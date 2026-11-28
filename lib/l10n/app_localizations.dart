@@ -1251,11 +1251,47 @@ abstract class AppLocalizations {
   /// **'Source code: {url}'**
   String aboutSource(String url);
 
-  /// Last line of the settings (Android only) that opens Low End's page on Google Play, where stars and reviews are given. Never ask for a number of stars.
+  /// Line of the settings' About section that opens the About box (version, licences).
   ///
   /// In en, this message translates to:
-  /// **'Leave a review'**
-  String get aboutRate;
+  /// **'Version and licences'**
+  String get aboutVersionLicences;
+
+  /// One line over the Rate and Share buttons in the settings' Low End section. No donations are asked: the app is free, without ads.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s free and ad-free: telling others about it is the easiest way to help.'**
+  String get supportText;
+
+  /// Button (Android only) that opens Low End's page on Google Play, where stars and reviews are given. Never ask for a number of stars.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get rateButton;
+
+  /// Said by screen readers after the Rate button: it leaves the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens Google Play'**
+  String get rateButtonHint;
+
+  /// Button that opens the phone's share sheet with a message recommending Low End.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareButton;
+
+  /// Message sent by the Share button: one sentence, then the Google Play link (Android first) and the web app link for iPhone and iPad.
+  ///
+  /// In en, this message translates to:
+  /// **'I recommend Low End: metronome, harmony, tuner and track player, free and ad-free.\n\nAndroid: {playUrl}\niPhone and iPad: {webUrl}'**
+  String shareAppMessage(String playUrl, String webUrl);
+
+  /// Notice at the top when the browser cannot share and the message was copied instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
 
   /// No description provided for @subdivisionQuarters.
   ///

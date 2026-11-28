@@ -667,7 +667,28 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get aboutRate => 'Bewertung schreiben';
+  String get aboutVersionLicences => 'Version und Lizenzen';
+
+  @override
+  String get supportText =>
+      'Kostenlos und ohne Werbung: Weitersagen ist die einfachste Art zu helfen.';
+
+  @override
+  String get rateButton => 'Bewerten';
+
+  @override
+  String get rateButtonHint => 'Öffnet Google Play';
+
+  @override
+  String get shareButton => 'Teilen';
+
+  @override
+  String shareAppMessage(String playUrl, String webUrl) {
+    return 'Ich empfehle dir Low End: Metronom, Harmonie, Stimmgerät und Player, kostenlos und ohne Werbung.\n\nAndroid: $playUrl\niPhone und iPad: $webUrl';
+  }
+
+  @override
+  String get linkCopied => 'Link kopiert';
 
   @override
   String get subdivisionQuarters => 'Viertel';

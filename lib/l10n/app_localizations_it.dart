@@ -664,7 +664,28 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get aboutRate => 'Lascia una recensione';
+  String get aboutVersionLicences => 'Versione e licenze';
+
+  @override
+  String get supportText =>
+      'È gratis e senza pubblicità: farlo conoscere è il modo più semplice per aiutarlo.';
+
+  @override
+  String get rateButton => 'Recensisci';
+
+  @override
+  String get rateButtonHint => 'Apre Google Play';
+
+  @override
+  String get shareButton => 'Condividi';
+
+  @override
+  String shareAppMessage(String playUrl, String webUrl) {
+    return 'Ti consiglio Low End: metronomo, armonia, accordatore e lettore di brani, gratis e senza pubblicità.\n\nAndroid: $playUrl\niPhone e iPad: $webUrl';
+  }
+
+  @override
+  String get linkCopied => 'Link copiato';
 
   @override
   String get subdivisionQuarters => 'Semiminime';

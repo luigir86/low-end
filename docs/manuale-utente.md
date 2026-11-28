@@ -85,7 +85,7 @@ L'ingranaggio in alto apre le impostazioni, divise in gruppi:
 
 In fondo, **Gesti e scorciatoie** mostra di nuovo la guida, su una pagina.
 
-**Ringraziamenti** va alla Power Flower Orchestra di Fossano, che ha ispirato e provato quest’app; il suo pulsante apre la loro pagina Instagram nel browser del telefono. **Informazioni** (in fondo alle impostazioni) mostra la licenza, il link al codice sorgente (anch'esso aperto nel browser) e, sotto *Visualizza licenze*, le licenze di tutto ciò con cui l'app è costruita, font e suoni del pianoforte compresi. Sotto, ultima voce, *Lascia una recensione* apre la pagina dell'app su Google Play per dare le stelle e scrivere una recensione (non nella web app).
+**Informazioni**, in fondo alle impostazioni, riunisce *Gesti e scorciatoie* e *Versione e licenze*: quest'ultima mostra la licenza, il link al codice sorgente (aperto nel browser) e, sotto *Visualizza licenze*, le licenze di tutto ciò con cui l'app è costruita, font e suoni del pianoforte compresi. Sotto, la sezione **Low End** ha due pulsanti: *Recensisci* apre la pagina dell'app su Google Play per dare le stelle e scrivere una recensione (non nella web app); *Condividi* prepara un messaggio con il link di Google Play per Android e quello della web app per iPhone e iPad, da mandare su WhatsApp o un'altra app (se il browser non sa condividere, il messaggio si copia). Per ultimi, i **Ringraziamenti** vanno alla Power Flower Orchestra di Fossano, che ha ispirato e provato quest'app; il suo pulsante apre la loro pagina Instagram nel browser del telefono.
 
 ## Suonare con lo schermo spento
 

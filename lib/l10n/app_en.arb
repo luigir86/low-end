@@ -448,9 +448,41 @@
       }
     }
   },
-  "aboutRate": "Leave a review",
-  "@aboutRate": {
-    "description": "Last line of the settings (Android only) that opens Low End's page on Google Play, where stars and reviews are given. Never ask for a number of stars."
+  "aboutVersionLicences": "Version and licences",
+  "@aboutVersionLicences": {
+    "description": "Line of the settings' About section that opens the About box (version, licences)."
+  },
+  "supportText": "It's free and ad-free: telling others about it is the easiest way to help.",
+  "@supportText": {
+    "description": "One line over the Rate and Share buttons in the settings' Low End section. No donations are asked: the app is free, without ads."
+  },
+  "rateButton": "Rate",
+  "@rateButton": {
+    "description": "Button (Android only) that opens Low End's page on Google Play, where stars and reviews are given. Never ask for a number of stars."
+  },
+  "rateButtonHint": "Opens Google Play",
+  "@rateButtonHint": {
+    "description": "Said by screen readers after the Rate button: it leaves the app."
+  },
+  "shareButton": "Share",
+  "@shareButton": {
+    "description": "Button that opens the phone's share sheet with a message recommending Low End."
+  },
+  "shareAppMessage": "I recommend Low End: metronome, harmony, tuner and track player, free and ad-free.\n\nAndroid: {playUrl}\niPhone and iPad: {webUrl}",
+  "@shareAppMessage": {
+    "description": "Message sent by the Share button: one sentence, then the Google Play link (Android first) and the web app link for iPhone and iPad.",
+    "placeholders": {
+      "playUrl": {
+        "type": "String"
+      },
+      "webUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "linkCopied": "Link copied",
+  "@linkCopied": {
+    "description": "Notice at the top when the browser cannot share and the message was copied instead."
   },
   "subdivisionQuarters": "Quarter notes",
   "subdivisionEighths": "Eighth notes",

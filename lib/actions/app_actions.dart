@@ -84,6 +84,7 @@ class AppActions {
     required this.navigation,
     required this.settings,
     this.openLink = about.openLink,
+    this.shareApp,
   });
 
   final DroneController drone;
@@ -99,6 +100,11 @@ class AppActions {
   /// Opens a web address outside the app (the store page for rate_app); a
   /// test passes one that only writes the address down.
   final Future<void> Function(String url) openLink;
+
+  /// Opens the share sheet with the message that recommends Low End, in the
+  /// app's language (the "Share" button of the settings); null where there
+  /// is none (some tests).
+  final Future<void> Function()? shareApp;
 
   static const _note = {
     'type': 'string',
@@ -500,10 +506,21 @@ class AppActions {
       name: 'rate_app',
       description:
           "Opens Low End's page on Google Play, where the person can give "
-          'stars and write a review, as the "Leave a review" line at the end '
-          'of the settings does. Only the person rates: never suggest a '
+          'stars and write a review, as the "Rate" button in the settings '
+          'does. Only the person rates: never suggest a '
           'number of stars. Android only; the web app is not on Google Play '
           'and answers with an error.',
+    ),
+    const AppAction(
+      name: 'share_app',
+      description:
+          "Opens the phone's share sheet with a message that recommends Low "
+          "End, in the app's language, as the 'Share' button in the settings "
+          'does: one sentence, then the Google Play link for Android and the '
+          'web app link for iPhone and iPad. The person chooses the app and '
+          'the people it goes to, or closes the sheet; nothing is sent '
+          'without them. Where the browser cannot share, the message is '
+          'copied instead and a notice says so.',
     ),
   ];
 
@@ -902,6 +919,10 @@ class AppActions {
           );
         }
         await openLink(about.playStoreUrl);
+      case 'share_app':
+        final share = shareApp;
+        if (share == null) throw ActionError('Sharing is not available here.');
+        await share();
       case 'settings_set':
         // Everything is checked before anything changes, so a call refused
         // for one argument leaves the others as they were.

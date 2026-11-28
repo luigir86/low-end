@@ -652,7 +652,16 @@
   },
   {
     "name": "rate_app",
-    "description": "Opens Low End's page on Google Play, where the person can give stars and write a review, as the \"Leave a review\" line at the end of the settings does. Only the person rates: never suggest a number of stars. Android only; the web app is not on Google Play and answers with an error.",
+    "description": "Opens Low End's page on Google Play, where the person can give stars and write a review, as the \"Rate\" button in the settings does. Only the person rates: never suggest a number of stars. Android only; the web app is not on Google Play and answers with an error.",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "share_app",
+    "description": "Opens the phone's share sheet with a message that recommends Low End, in the app's language, as the 'Share' button in the settings does: one sentence, then the Google Play link for Android and the web app link for iPhone and iPad. The person chooses the app and the people it goes to, or closes the sheet; nothing is sent without them. Where the browser cannot share, the message is copied instead and a notice says so.",
     "input_schema": {
       "type": "object",
       "properties": {},

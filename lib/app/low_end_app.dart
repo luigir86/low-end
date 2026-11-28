@@ -35,6 +35,7 @@ import 'notice.dart';
 import 'playback_rules.dart';
 import 'screen_awake.dart';
 import 'settings.dart';
+import 'share_app.dart';
 import 'theme.dart';
 
 class LowEndApp extends StatefulWidget {
@@ -189,6 +190,10 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     recording: _recording,
     navigation: _navigation,
     settings: _settings,
+    shareApp: () async {
+      final l10n = _notificationTexts();
+      if (await shareLowEnd(l10n)) _notices.currentState?.show(l10n.linkCopied);
+    },
   );
 
   // The reference A last given to the drone: the settings also change for

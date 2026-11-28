@@ -666,7 +666,28 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get aboutRate => 'Laisser un avis';
+  String get aboutVersionLicences => 'Version et licences';
+
+  @override
+  String get supportText =>
+      'Elle est gratuite et sans publicité : la faire connaître est la façon la plus simple de l\'aider.';
+
+  @override
+  String get rateButton => 'Noter';
+
+  @override
+  String get rateButtonHint => 'Ouvre Google Play';
+
+  @override
+  String get shareButton => 'Partager';
+
+  @override
+  String shareAppMessage(String playUrl, String webUrl) {
+    return 'Je te recommande Low End : métronome, harmonie, accordeur et lecteur de morceaux, gratuit et sans publicité.\n\nAndroid : $playUrl\niPhone et iPad : $webUrl';
+  }
+
+  @override
+  String get linkCopied => 'Lien copié';
 
   @override
   String get subdivisionQuarters => 'Noires';
