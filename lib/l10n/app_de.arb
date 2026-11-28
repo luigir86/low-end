@@ -89,6 +89,7 @@
   "stopListening": "Pause",
   "tunerWillPause": "Hören pausiert, was gerade spielt",
   "tunerIdleHint": "Stimmgerät pausiert: Tippe auf Hören",
+  "tuningForkLabel": "Stimmgabel, {note} {hz} Hz",
   "playAString": "Spiele einen Ton",
   "micPermissionDenied": "Low End braucht das Mikrofon, um dein Instrument zu hören. Falls du abgelehnt hast, erlaube es in den Einstellungen des Telefons unter Apps › Low End › Berechtigungen.",
   "micPermissionDeniedWeb": "Low End braucht das Mikrofon, um dein Instrument zu hören. Falls du abgelehnt hast, erlaube es dieser Seite in den Browsereinstellungen und tippe dann erneut auf Hören.",

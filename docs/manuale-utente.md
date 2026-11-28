@@ -50,6 +50,7 @@ Dodici tasti intorno a un cerchio (di norma nel cerchio delle quinte; nelle impo
 - **Strumenti traspositori**: nelle *Impostazioni* scegli Si♭ (clarinetto, tromba, sax soprano e tenore), Mi♭ (sax contralto e baritono) o Fa (corno), e l'accordatore cromatico mostra la nota **scritta**, con la tonalità accanto a «Cromatico» nel campo Strumento e sul cerchio.
 - Il campo **Strumento** dice sempre cosa stai accordando. Il suo menu comincia con Cromatico (qualsiasi nota), poi chitarra, violino, viola, violoncello, ukulele e basso con le loro corde a vuoto; con uno strumento l'accordatore mostra il numero della corda. L'ultimo strumento scelto resta ricordato.
 - L'accordatore smette di ascoltare quando lasci la sezione, apri le impostazioni o porti l'app in secondo piano.
+- **Diapason**: per accordare a orecchio tocca il diapason nella parte bassa del cerchio. Suona il La alla frequenza del La di riferimento (440 Hz, o quella che hai scelto) finché non lo tocchi di nuovo; con − e + il La cambia mentre suona. Mentre suona, la scheda Accordatore ha il pallino di suono attivo, il microfono è spento e le altre sezioni sono in pausa; tocca il centro del cerchio per tornare ad ascoltare.
 - Il suono è analizzato sul telefono e non viene mai registrato né inviato.
 - Se hai negato il microfono, consentilo nelle impostazioni del telefono in *App › Low End › Autorizzazioni*; l'app mostra un pulsante che apre quella pagina.
 

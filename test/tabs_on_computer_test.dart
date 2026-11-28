@@ -85,9 +85,14 @@ void main() {
       final tuner = find.byWidgetPredicate(
         (w) => w is NavigationDestination && w.label == 'Tuner',
       );
+      // The tuner's dot is for its tuning fork, which is silent here.
       expect(
-        find.descendant(of: tuner, matching: find.byType(Badge)),
-        findsNothing,
+        tester
+            .widget<Badge>(
+              find.descendant(of: tuner, matching: find.byType(Badge)),
+            )
+            .isLabelVisible,
+        isFalse,
       );
       await scope.metronome.stop();
       await tester.pump();

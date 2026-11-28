@@ -18,6 +18,8 @@ import '../../widgets/choice_menu.dart';
 import '../../widgets/dial.dart';
 import '../../widgets/reference_pitch_row.dart';
 import '../../widgets/row_controls.dart';
+import '../../widgets/section_icons.dart';
+import 'reference_tone.dart';
 import 'tuner_controller.dart';
 import 'tuner_reading.dart';
 import 'tuner_tuning.dart';
@@ -34,6 +36,7 @@ class TunerPanel extends StatefulWidget {
 
 class _TunerPanelState extends State<TunerPanel> {
   late TunerController _tuner;
+  late ReferenceTone _tone;
   late AppNavigation _navigation;
   late final AppLifecycleListener _lifecycle;
 
@@ -45,7 +48,11 @@ class _TunerPanelState extends State<TunerPanel> {
     // it. The callbacks use the controllers saved below: the context must
     // not be looked up from outside a build.
     _lifecycle = AppLifecycleListener(
-      onHide: () => _tuner.stop(),
+      onHide: () {
+        _tuner.stop();
+        // The tuning fork is for tuning in the app, not for the background.
+        _tone.stop();
+      },
       onShow: () {
         if (_navigation.tunerVisible) _tuner.resume();
       },
@@ -57,6 +64,7 @@ class _TunerPanelState extends State<TunerPanel> {
     super.didChangeDependencies();
     final scope = AudioScope.of(context);
     _tuner = scope.tuner;
+    _tone = scope.referenceTone;
     _navigation = scope.navigation;
   }
 
@@ -76,6 +84,7 @@ class _TunerPanelState extends State<TunerPanel> {
     return ListenableBuilder(
       listenable: Listenable.merge([
         _tuner,
+        _tone,
         settings,
         scope.drone,
         scope.metronome,
@@ -112,6 +121,12 @@ class _TunerPanelState extends State<TunerPanel> {
             numbering: settings.octaveNumbering,
             transposition: transposition,
             onToggle: _tuner.toggle,
+            toneOn: _tone.isPlaying,
+            toneLabel: l10n.tuningForkLabel(
+              const Note(9, 4).name(names),
+              '${settings.a4.round()}',
+            ),
+            onTone: _tone.toggle,
           ),
           // The cents scale sits in the first row, next to the strobe, which the
           // other tabs leave empty. Announced by screen readers, e.g. when the
@@ -287,6 +302,9 @@ class _StrobeDisc extends StatefulWidget {
     required this.numbering,
     required this.transposition,
     required this.onToggle,
+    required this.toneOn,
+    required this.toneLabel,
+    required this.onTone,
   });
 
   final TunerReading? reading;
@@ -308,6 +326,13 @@ class _StrobeDisc extends StatefulWidget {
 
   /// Touching the middle pauses or resumes listening.
   final VoidCallback onToggle;
+
+  /// The tuning fork, in the lowest quarter of the middle, sounds the
+  /// reference A: [toneOn] while it does, [toneLabel] its name for screen
+  /// readers ("Tuning fork, A 440 Hz"), [onTone] starts or stops it.
+  final bool toneOn;
+  final String toneLabel;
+  final VoidCallback onTone;
 
   @override
   State<_StrobeDisc> createState() => _StrobeDiscState();
@@ -404,40 +429,29 @@ class _StrobeDiscState extends State<_StrobeDisc>
             ),
           ),
         ),
-        // The hub is the button: as wide as the hub of the dial.
+        // The hub is two buttons, as wide as the hub of the dial: most of
+        // it starts and stops listening, as on the other two dials; its
+        // lowest quarter is the tuning fork.
         Center(
           child: FractionallySizedBox(
             widthFactor: DialGeometry.hubFraction,
             heightFactor: DialGeometry.hubFraction,
-            child: Semantics(
-              button: true,
-              label: widget.listening
-                  ? AppLocalizations.of(context).stopListening
-                  : AppLocalizations.of(context).startListening,
-              child: Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  key: const Key('tunerHub'),
-                  customBorder: const CircleBorder(),
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    widget.onToggle();
-                  },
-                  child: Center(
-                    child: FractionallySizedBox(
-                      widthFactor: 0.5 / DialGeometry.hubFraction,
-                      heightFactor: 0.5 / DialGeometry.hubFraction,
-                      child: _NoteDisplay(
-                        reading: r,
-                        held: widget.held,
-                        tolerance: widget.tolerance,
-                        listening: widget.listening,
-                        soundPlaying: widget.soundPlaying,
-                        names: widget.names,
-                        numbering: widget.numbering,
-                        transposition: widget.transposition,
+            child: LayoutBuilder(
+              builder: (context, box) => ClipOval(
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Column(
+                    children: [
+                      Expanded(child: _listenButton(context, r, box.maxWidth)),
+                      SizedBox(
+                        height: math.max(
+                          kMinInteractiveDimension,
+                          box.maxHeight / 4,
+                        ),
+                        width: double.infinity,
+                        child: _forkButton(context),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -445,6 +459,96 @@ class _StrobeDiscState extends State<_StrobeDisc>
           ),
         ),
       ],
+    );
+  }
+
+  /// The upper part of the hub: listening starts and stops here, and the
+  /// note heard shows here, as large as before the fork was added.
+  Widget _listenButton(BuildContext context, TunerReading? r, double hub) {
+    final display = hub * 0.5 / DialGeometry.hubFraction;
+    return Semantics(
+      button: true,
+      label: widget.listening
+          ? AppLocalizations.of(context).stopListening
+          : AppLocalizations.of(context).startListening,
+      child: InkWell(
+        key: const Key('tunerHub'),
+        onTap: () {
+          HapticFeedback.lightImpact();
+          widget.onToggle();
+        },
+        child: Padding(
+          // The block sits a little lower than the top of the hub, whose
+          // edge curves in; with large text it takes all the room it can.
+          padding: EdgeInsets.only(
+            top: MediaQuery.textScalerOf(context).scale(1) > 1.3
+                ? 0
+                : hub * 0.08,
+          ),
+          child: Center(
+            child: LayoutBuilder(
+              builder: (context, box) => SizedBox(
+                width: display,
+                height: math.min(display, box.maxHeight),
+                child: _NoteDisplay(
+                  reading: r,
+                  held: widget.held,
+                  tolerance: widget.tolerance,
+                  listening: widget.listening,
+                  soundPlaying: widget.soundPlaying,
+                  names: widget.names,
+                  numbering: widget.numbering,
+                  transposition: widget.transposition,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The lowest quarter of the hub: the tuning fork. Only this part lights
+  /// while the A sounds; the ring stays still, since the microphone is off.
+  Widget _forkButton(BuildContext context) {
+    final theme = Theme.of(context);
+    final bronze = LowEndColors.of(context).activeFill;
+    final on = widget.toneOn;
+    return Semantics(
+      button: true,
+      toggled: on,
+      label: widget.toneLabel,
+      child: Tooltip(
+        message: widget.toneLabel,
+        excludeFromSemantics: true,
+        child: Ink(
+          color: on ? bronze.withValues(alpha: 0.16) : null,
+          child: InkWell(
+            key: const Key('tuningFork'),
+            onTap: () {
+              HapticFeedback.lightImpact();
+              widget.onTone();
+            },
+            child: Padding(
+              // Above the curve of the hub's edge.
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Center(
+                child: IconTheme(
+                  data: IconThemeData(
+                    size: 32,
+                    // Dimmed while the tuner listens: the reading is what
+                    // matters then.
+                    color: widget.listening && !on
+                        ? theme.colorScheme.onSurfaceVariant
+                        : bronze,
+                  ),
+                  child: SectionIcon(SectionGlyph.tuningFork, filled: on),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

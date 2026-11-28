@@ -89,6 +89,7 @@
   "stopListening": "Pause",
   "tunerWillPause": "Écouter met en pause ce qui joue",
   "tunerIdleHint": "Accordeur en pause : touchez Écouter",
+  "tuningForkLabel": "Diapason, {note} {hz} Hz",
   "playAString": "Jouez une note",
   "micPermissionDenied": "Low End a besoin du micro pour entendre votre instrument. Si vous avez refusé, autorisez-le dans les paramètres du téléphone, sous Applications › Low End › Autorisations.",
   "micPermissionDeniedWeb": "Low End a besoin du micro pour entendre votre instrument. Si vous avez refusé, autorisez-le pour cette page dans les paramètres du navigateur, puis touchez à nouveau Écouter.",

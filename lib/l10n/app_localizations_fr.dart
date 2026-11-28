@@ -316,6 +316,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tunerIdleHint => 'Accordeur en pause : touchez Écouter';
 
   @override
+  String tuningForkLabel(String note, String hz) {
+    return 'Diapason, $note $hz Hz';
+  }
+
+  @override
   String get playAString => 'Jouez une note';
 
   @override

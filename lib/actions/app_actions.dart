@@ -16,6 +16,7 @@ import '../features/player/player_controller.dart';
 import '../features/player/recording_controller.dart';
 import '../features/player/take_name.dart';
 import '../features/songs/example_song.dart';
+import '../features/tuner/reference_tone.dart';
 import '../features/tuner/tuner_controller.dart';
 import '../features/tuner/tuner_reading.dart';
 import '../features/tuner/tuner_tuning.dart';
@@ -79,6 +80,7 @@ class AppActions {
     required this.drone,
     required this.metronome,
     required this.tuner,
+    this.referenceTone,
     required this.player,
     this.recording,
     required this.navigation,
@@ -90,6 +92,9 @@ class AppActions {
   final DroneController drone;
   final MetronomeController metronome;
   final TunerController tuner;
+
+  /// The tuner's tuning fork; null where there is none (some tests).
+  final ReferenceTone? referenceTone;
   final PlayerController player;
 
   /// The Player's recording; null where there is none (some tests).
@@ -120,8 +125,9 @@ class AppActions {
       description:
           'Returns what the app is doing now, without changing anything: the '
           'section on screen (metronome, drone, tuner, player); the tuner (status '
-          'idle, starting, listening, permissionDenied or failed, and the '
-          'last note heard with its cents off); the Harmony section, called '
+          'idle, starting, listening, permissionDenied or failed, the '
+          'last note heard with its cents off, and whether its tuning fork '
+          'sounds); the Harmony section, called '
           'drone (playing, note, voicing, chord, progression, style, held tone, '
           'current step of a progression); the metronome (playing, '
           'tempo, time signature, subdivision, click on 2 and 4); the '
@@ -173,6 +179,24 @@ class AppActions {
           'Pauses the tuner and turns the microphone off. It stays paused, '
           'also when its section or the app comes back, until tuner_start or '
           'a touch on its dial. It does not start anything else.',
+    ),
+    const AppAction(
+      name: 'tuner_tone_play',
+      description:
+          "Opens the tuner and sounds its tuning fork: the reference A (A4, at "
+          'the frequency of set_reference_pitch, 440 Hz by default), held '
+          'until stopped, for tuning by ear. It turns the microphone off (the '
+          'tuner would hear its own A) and pauses the metronome, Harmony and '
+          'the Player, with no notice. It stops with tuner_tone_stop, '
+          'tuner_start, a touch on the middle of the dial, another sound '
+          'starting, or the tuner leaving the screen. A new reference A while '
+          'it sounds retunes it. Already sounding, nothing changes.',
+    ),
+    const AppAction(
+      name: 'tuner_tone_stop',
+      description:
+          "Stops the tuner's tuning fork. The microphone stays off until "
+          'tuner_start or a touch on the middle of the dial.',
     ),
     const AppAction(
       name: 'drone_play',
@@ -734,6 +758,14 @@ class AppActions {
     }
   }
 
+  ReferenceTone _requireReferenceTone() {
+    final tone = referenceTone;
+    if (tone == null) {
+      throw ActionError('The tuning fork is not available here.');
+    }
+    return tone;
+  }
+
   RecordingController _requireRecording() {
     final rec = recording;
     if (rec == null) throw ActionError('Recording is not available here.');
@@ -757,6 +789,13 @@ class AppActions {
         // Like the Pause button: the tuner stays paused when its tab or the
         // app comes back.
         await tuner.pause();
+      case 'tuner_tone_play':
+        final tone = _requireReferenceTone();
+        // The fork sounds from the tuner, and stops when it leaves.
+        navigation.open(AppSection.tuner);
+        await tone.start();
+      case 'tuner_tone_stop':
+        await _requireReferenceTone().stop();
       case 'player_open':
         if (kIsWeb) {
           throw ActionError(
@@ -1107,6 +1146,8 @@ class AppActions {
       },
       'tuner': {
         'status': tuner.status.name,
+        // The tuning fork: the reference A sounding.
+        'tone_playing': referenceTone?.isPlaying ?? false,
         'reading': reading == null
             ? null
             : {

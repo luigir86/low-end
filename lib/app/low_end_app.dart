@@ -26,6 +26,7 @@ import '../features/metronome/metronome_controller.dart';
 import '../features/player/player_controller.dart';
 import '../features/player/recording_controller.dart';
 import '../features/player/take_name.dart';
+import '../features/tuner/reference_tone.dart';
 import '../features/tuner/tuner_controller.dart';
 import '../l10n/app_localizations.dart';
 import 'app_navigation.dart';
@@ -58,6 +59,7 @@ class LowEndApp extends StatefulWidget {
     this.trackFiles,
     this.takeRecorder,
     this.receivedTracks,
+    this.referenceToneOutput,
   });
 
   /// Audio output for the drone; defaults to the device's speakers.
@@ -65,6 +67,11 @@ class LowEndApp extends StatefulWidget {
 
   /// Audio output for the drone's piano; defaults to the device's speakers.
   final PianoOutput? pianoOutput;
+
+  /// Audio output for the tuner's tuning fork; defaults to the device's
+  /// speakers, and a silent one when a test gives its own tone or click
+  /// output.
+  final ToneOutput? referenceToneOutput;
 
   /// Audio output for the metronome; defaults to the device's speakers.
   final ClickOutput? clickOutput;
@@ -136,6 +143,12 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   StreamSubscription<void>? _playerInterrupted;
   StreamSubscription<TrackRef>? _received;
   late final _tuner = TunerController(widget.micInput ?? RecordMicInput());
+  // The tuning fork has a tone output of its own, so Harmony's note and
+  // chord stay as they are.
+  late final _referenceTone = ReferenceTone(
+    widget.referenceToneOutput ??
+        (_testOutputs ? SilentToneOutput() : SoLoudToneOutput()),
+  );
   // The Player makes its system player at the first track, not before
   // (RNF-AVV-01); the tests never touch the real one.
   late final _player = PlayerController(
@@ -186,6 +199,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     drone: _drone,
     metronome: _metronome,
     tuner: _tuner,
+    referenceTone: _referenceTone,
     player: _player,
     recording: _recording,
     navigation: _navigation,
@@ -205,6 +219,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     super.initState();
     // The drone plays at the reference A chosen in the settings.
     _drone.setReferencePitch(_droneA4);
+    _referenceTone.setReferencePitch(_droneA4);
     // The metronome comes back as it was left: time signature first, since
     // the fastest tempo depends on it.
     _metronome.setSignature(_settings.metronomeSignature);
@@ -242,6 +257,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _tuner.autoStartAllowed = () =>
         !_drone.isPlaying && !_metronome.isPlaying && !_player.isPlaying;
     _tuner.addListener(_onTunerChanged);
+    _referenceTone.addListener(_onReferenceToneChanged);
     _commands = _background.commands.listen(_notification.command);
     // Headphones pulled out: the sound stops before it reaches the speaker.
     _unplugged = _route.unplugged.listen(
@@ -327,6 +343,8 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     if (_settings.a4 == _droneA4) return;
     _droneA4 = _settings.a4;
     _drone.setReferencePitch(_droneA4);
+    // The tuning fork, sounding, glides to the new A.
+    _referenceTone.setReferencePitch(_droneA4);
   }
 
   /// The tuner listens whenever it is on screen, and only then; coming back
@@ -337,7 +355,13 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   /// with a touch (see [_onTunerChanged]). Leaving the tab, nothing starts by
   /// itself: the click must not come back unasked, out of time with the band.
   void _onNavigationChanged() {
-    _navigation.tunerVisible ? _tuner.resume() : _tuner.stop();
+    if (_navigation.tunerVisible) {
+      _tuner.resume();
+    } else {
+      _tuner.stop();
+      // The tuning fork belongs to the tuner, and goes with it.
+      _referenceTone.stop();
+    }
     if (_navigation.section == AppSection.player) {
       _player.activate();
     }
@@ -398,10 +422,31 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   /// player has just touched the tuner, and the dial shows what stopped.
   void _onTunerChanged() {
     _keepScreenOn();
+    // Listening again: the tuning fork stops, or the tuner would hear it.
+    if (_tuner.isListening) _referenceTone.stop();
     _showPaused(_pauses.tunerChanged(listening: _tuner.isListening));
   }
 
-  void _pauseFor(PauseReason why) => _showPaused(_pauses.pauseFor(why));
+  /// The tuning fork plays alone, as the Player does: starting it turns the
+  /// microphone off (the tuner would hear its own A) and pauses whatever
+  /// plays, with no notice (the touch is the reason).
+  var _toneWasPlaying = false;
+
+  void _onReferenceToneChanged() {
+    final playing = _referenceTone.isPlaying;
+    if (playing && !_toneWasPlaying) {
+      _tuner.pause();
+      _pauses.pauseFor(PauseReason.tuner);
+    }
+    _toneWasPlaying = playing;
+    _onPlayingChanged();
+  }
+
+  /// A call or the headphones pulled out stop the tuning fork too.
+  void _pauseFor(PauseReason why) {
+    _referenceTone.stop();
+    _showPaused(_pauses.pauseFor(why));
+  }
 
   /// A notice that says why the sound paused, with a button to play it
   /// again (see [PauseRules]), only when the reason is not plain to see.
@@ -425,6 +470,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
         (_drone.isPlaying ||
             _metronome.isPlaying ||
             _player.isPlaying ||
+            _referenceTone.isPlaying ||
             _tuner.isListening),
   );
 
@@ -437,6 +483,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   void _onPlayerChanged() {
     final playing = _player.isPlaying;
     if (playing && !_playerWasPlaying) {
+      _referenceTone.stop();
       _showPaused(_pauses.pauseFor(PauseReason.player));
     }
     _playerWasPlaying = playing;
@@ -450,12 +497,16 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     // notice (they are what the person just asked for). Only when one of
     // them starts, not while the Player's own start is pausing them.
     final sound = _drone.isPlaying || _metronome.isPlaying;
-    if (sound && !_soundWasPlaying && _player.isPlaying) _player.stop();
+    if (sound && !_soundWasPlaying) {
+      if (_player.isPlaying) _player.stop();
+      _referenceTone.stop();
+    }
     _soundWasPlaying = sound;
-    _route.playing = sound || _player.isPlaying;
+    final tone = _referenceTone.isPlaying;
+    _route.playing = sound || tone || _player.isPlaying;
     _keepScreenOn();
     // In a web page the engine sleeps a while after the last sound.
-    setWebAudioIdle(!_drone.isPlaying && !_metronome.isPlaying);
+    setWebAudioIdle(!sound && !tone);
     _notification.update();
   }
 
@@ -548,6 +599,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _player.removeListener(_onPlayerChanged);
     _player.removeListener(_rememberPlayer);
     _tuner.removeListener(_onTunerChanged);
+    _referenceTone.removeListener(_onReferenceToneChanged);
     _commands?.cancel();
     _received?.cancel();
     _unplugged?.cancel();
@@ -559,6 +611,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _drone.dispose();
     _metronome.dispose();
     _tuner.dispose();
+    _referenceTone.dispose();
     _recording.dispose();
     _player.dispose();
     _navigation.dispose();
@@ -572,6 +625,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
       drone: _drone,
       metronome: _metronome,
       tuner: _tuner,
+      referenceTone: _referenceTone,
       player: _player,
       recording: _recording,
       navigation: _navigation,
