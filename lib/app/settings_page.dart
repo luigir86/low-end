@@ -14,9 +14,11 @@ import '../widgets/section_group.dart';
 import 'about.dart';
 import 'guide.dart';
 import 'settings.dart';
+import 'share_app.dart';
+import 'theme.dart';
 
 /// The settings in three groups (the whole app, the tuner, the harmony), then
-/// the thanks, the guide and the About box.
+/// the guide and the About box, rating and sharing the app, and the thanks.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
@@ -257,6 +259,74 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ],
               ),
+              // The guide and the About box.
+              SectionGroup(
+                title: l10n.aboutTooltip,
+                children: [
+                  ListTile(
+                    leading: Icon(
+                      Icons.help_outline,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    title: Text(l10n.guideTitle),
+                    onTap: () => showGuide(context),
+                  ),
+                  ListTile(
+                    leading: Icon(
+                      Icons.info_outline,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    title: Text(l10n.aboutVersionLicences),
+                    onTap: () => showLowEndAbout(context),
+                  ),
+                ],
+              ),
+              // Rating and recommending the app, asked once in a line, never
+              // in a window of its own (28 November 2026).
+              SectionGroup(
+                title: l10n.appTitle,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                    child: Text(l10n.supportText),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    // Side by side; under each other when the text is large.
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        // Only the Android app is on Google Play; the web
+                        // app has no store. The only coloured icon of the
+                        // page, Luigi's choice.
+                        if (!kIsWeb)
+                          MergeSemantics(
+                            child: Semantics(
+                              hint: l10n.rateButtonHint,
+                              child: OutlinedButton.icon(
+                                key: const Key('rateLink'),
+                                onPressed: () => openLink(playStoreUrl),
+                                icon: Icon(
+                                  Icons.star,
+                                  color: LowEndColors.of(context).activeFill,
+                                ),
+                                label: Text(l10n.rateButton),
+                              ),
+                            ),
+                          ),
+                        OutlinedButton.icon(
+                          key: const Key('shareApp'),
+                          onPressed: () => shareLowEndFrom(context),
+                          icon: const Icon(Icons.share_outlined),
+                          label: Text(l10n.shareButton),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              // Last, where the app comes from.
               SectionGroup(
                 title: l10n.thanksTitle,
                 children: [
@@ -279,42 +349,6 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ],
               ),
-              const Divider(),
-              ListTile(
-                leading: Icon(
-                  Icons.help_outline,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                title: Text(l10n.guideTitle),
-                onTap: () => showGuide(context),
-              ),
-              ListTile(
-                leading: Icon(
-                  Icons.info_outline,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                title: Text(l10n.aboutTooltip),
-                onTap: () => showLowEndAbout(context),
-              ),
-              // The way to the stars on Google Play, last of the settings and
-              // not hidden in About (27 November 2026). Only the Android app is
-              // on Google Play; the web app has no store.
-              if (!kIsWeb)
-                ListTile(
-                  key: const Key('rateLink'),
-                  leading: Icon(
-                    Icons.star_outline,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  title: Text(l10n.aboutRate),
-                  // It leaves the app for the store.
-                  trailing: Icon(
-                    Icons.open_in_new,
-                    size: 18,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  onTap: () => openLink(playStoreUrl),
-                ),
             ],
           );
         },

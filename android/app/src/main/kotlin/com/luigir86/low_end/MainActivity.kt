@@ -48,6 +48,7 @@ class MainActivity : AudioServiceActivity() {
         TakeFiles.attach(this, flutterEngine.dartExecutor.binaryMessenger)
         ReceivedTracks.attach(flutterEngine.dartExecutor.binaryMessenger)
         TrackPeaks.attach(this, flutterEngine.dartExecutor.binaryMessenger)
+        AppShare.attach(this, flutterEngine.dartExecutor.binaryMessenger)
         // Android 13+ shows the notification only if the user allows it.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "low_end/notifications")
             .setMethodCallHandler { call, result ->

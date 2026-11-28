@@ -88,6 +88,26 @@ void main() {
     expect(navigation.section, AppNavigation().section);
   });
 
+  test('share_app opens the share sheet, also from a link', () async {
+    var shared = 0;
+    final sharing = AppActions(
+      drone: DroneController(output),
+      metronome: MetronomeController(SilentClickOutput()),
+      tuner: TunerController(mic),
+      player: PlayerController(track, files),
+      navigation: navigation,
+      settings: settings,
+      shareApp: () async => shared++,
+    );
+    expect((await sharing.call('share_app'))['ok'], true);
+    expect((await sharing.call('share_app', const {}, true))['ok'], true);
+    expect(shared, 2);
+    // Without a share sheet (some tests) it says so.
+    final none = await actions.call('share_app');
+    expect(none['ok'], false);
+    expect(none['error'], 'Sharing is not available here.');
+  });
+
   test('a link cannot change the saved settings, a direct call can', () async {
     for (final (name, args) in [
       ('set_reference_pitch', <String, Object?>{'hz': 442}),

@@ -660,7 +660,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aboutRate => 'Leave a review';
+  String get aboutVersionLicences => 'Version and licences';
+
+  @override
+  String get supportText =>
+      'It\'s free and ad-free: telling others about it is the easiest way to help.';
+
+  @override
+  String get rateButton => 'Rate';
+
+  @override
+  String get rateButtonHint => 'Opens Google Play';
+
+  @override
+  String get shareButton => 'Share';
+
+  @override
+  String shareAppMessage(String playUrl, String webUrl) {
+    return 'I recommend Low End: metronome, harmony, tuner and track player, free and ad-free.\n\nAndroid: $playUrl\niPhone and iPad: $webUrl';
+  }
+
+  @override
+  String get linkCopied => 'Link copied';
 
   @override
   String get subdivisionQuarters => 'Quarter notes';

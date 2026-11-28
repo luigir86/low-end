@@ -649,10 +649,10 @@ void main() {
 
     await tester.tap(find.tooltip('Settings'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('About'), 100);
-    await tester.ensureVisible(find.text('About'));
+    await tester.scrollUntilVisible(find.text('Version and licences'), 100);
+    await tester.ensureVisible(find.text('Version and licences'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('About'));
+    await tester.tap(find.text('Version and licences'));
     await tester.pumpAndSettle();
     expect(
       find.text(
@@ -665,13 +665,13 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(AboutDialog),
-        matching: find.text('Leave a review'),
+        matching: find.text('Rate'),
       ),
       findsNothing,
     );
   });
 
-  testWidgets('Leave a review is the last line of the settings', (
+  testWidgets('the settings end with About, rating and sharing, then thanks', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -685,16 +685,111 @@ void main() {
 
     await tester.tap(find.tooltip('Settings'));
     await tester.pumpAndSettle();
-    final rate = find.byKey(const Key('rateLink'));
-    await tester.scrollUntilVisible(rate, 100);
+    final instagram = find.byKey(const Key('orchestraLink'));
+    await tester.scrollUntilVisible(instagram, 100);
     await tester.pumpAndSettle();
-    // The way to the stars on Google Play: a plain link, no number asked,
-    // under the guide and About, in that order.
-    expect(find.text('Leave a review'), findsOneWidget);
-    final guide = tester.getTopLeft(find.text('Gestures and shortcuts')).dy;
-    final about = tester.getTopLeft(find.text('About')).dy;
-    expect(guide, lessThan(about));
-    expect(about, lessThan(tester.getTopLeft(rate).dy));
+    double top(Finder f) => tester.getTopLeft(f).dy;
+    final rate = find.byKey(const Key('rateLink'));
+    final share = find.byKey(const Key('shareApp'));
+    // About (the guide, then version and licences), then the Low End section
+    // (its line, then Rate and Share side by side), then the thanks, last.
+    expect(
+      top(find.text('Gestures and shortcuts')),
+      lessThan(top(find.text('Version and licences'))),
+    );
+    expect(
+      top(find.text('Version and licences')),
+      lessThan(top(find.text('Low End'))),
+    );
+    expect(top(find.text('Low End')), lessThan(top(rate)));
+    expect(top(rate), top(share));
+    expect(tester.getTopLeft(rate).dx, lessThan(tester.getTopLeft(share).dx));
+    expect(top(share), lessThan(top(find.text('Thanks'))));
+    expect(top(find.text('Thanks')), lessThan(top(instagram)));
+    // The way to the stars on Google Play: a plain button, no number asked,
+    // that says it leaves the app.
+    expect(find.text('Rate'), findsOneWidget);
+    expect(
+      tester.getSemantics(rate),
+      matchesSemantics(
+        label: 'Rate',
+        hint: 'Opens Google Play',
+        isButton: true,
+        hasTapAction: true,
+        hasFocusAction: true,
+        isFocusable: true,
+        hasEnabledState: true,
+        isEnabled: true,
+      ),
+    );
+  });
+
+  testWidgets('Share sends one message with both links, or copies it', (
+    tester,
+  ) async {
+    final shared = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('low_end/share'),
+      (call) async {
+        shared.add(call.arguments);
+        return true;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('low_end/share'),
+        null,
+      ),
+    );
+    await tester.pumpWidget(
+      LowEndApp(
+        toneOutput: SilentToneOutput(),
+        micInput: FakeMicInput(),
+        settings: _onMetronome(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.tooltip('Settings'));
+    await tester.pumpAndSettle();
+    final share = find.byKey(const Key('shareApp'));
+    await tester.scrollUntilVisible(share, 100);
+    await tester.pumpAndSettle();
+    await tester.tap(share);
+    await tester.pumpAndSettle();
+    expect(shared, [
+      'I recommend Low End: metronome, harmony, tuner and track player, free '
+          'and ad-free.\n\n'
+          'Android: https://play.google.com/store/apps/details?id=com.luigir86.low_end\n'
+          'iPhone and iPad: https://luigir86.github.io/low-end/',
+    ]);
+    // The share sheet opened: nothing copied, no notice.
+    expect(find.text('Link copied'), findsNothing);
+
+    // Where there is no share sheet the message is copied, and said so.
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('low_end/share'),
+      (call) async => false,
+    );
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await tester.tap(share);
+    await tester.pumpAndSettle();
+    expect(copied, shared.single);
+    expect(find.text('Link copied'), findsOneWidget);
   });
 
   testWidgets('the notification says what plays and follows the tempo', (
