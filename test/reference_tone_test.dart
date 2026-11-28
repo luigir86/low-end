@@ -171,6 +171,29 @@ void main() {
     expect(lit(), isEmpty);
   });
 
+  testWidgets('sounding, the fork breathes; silent or with animations off, '
+      'it runs no frames', (tester) async {
+    final app = await _open(tester);
+    // The tuner paused: nothing moves on the dial.
+    await tester.tap(find.byKey(const Key('tunerHub')));
+    await app.settle();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    await app.tapFork();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await app.tapFork();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.binding.hasScheduledFrame, isFalse);
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await app.tapFork();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(app.tone.isPlaying, isTrue);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
   testWidgets('it stops with the tuner leaving the screen', (tester) async {
     final app = await _open(tester);
     await app.tapFork();

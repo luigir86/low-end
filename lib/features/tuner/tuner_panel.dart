@@ -508,11 +508,11 @@ class _StrobeDiscState extends State<_StrobeDisc>
     );
   }
 
-  /// The lowest quarter of the hub: the tuning fork. Only this part lights
-  /// while the A sounds; the ring stays still, since the microphone is off.
+  /// The lowest quarter of the hub: the tuning fork, bronze while silent and
+  /// ivory with breathing lines while it sounds. The ring stays still then,
+  /// since the microphone is off.
   Widget _forkButton(BuildContext context) {
     final theme = Theme.of(context);
-    final bronze = LowEndColors.of(context).activeFill;
     final on = widget.toneOn;
     return Semantics(
       button: true,
@@ -521,29 +521,21 @@ class _StrobeDiscState extends State<_StrobeDisc>
       child: Tooltip(
         message: widget.toneLabel,
         excludeFromSemantics: true,
-        child: Ink(
-          color: on ? bronze.withValues(alpha: 0.16) : null,
-          child: InkWell(
-            key: const Key('tuningFork'),
-            onTap: () {
-              HapticFeedback.lightImpact();
-              widget.onTone();
-            },
-            child: Padding(
-              // Above the curve of the hub's edge.
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Center(
-                child: IconTheme(
-                  data: IconThemeData(
-                    size: 32,
-                    // Dimmed while the tuner listens: the reading is what
-                    // matters then.
-                    color: widget.listening && !on
-                        ? theme.colorScheme.onSurfaceVariant
-                        : bronze,
-                  ),
-                  child: SectionIcon(SectionGlyph.tuningFork, filled: on),
-                ),
+        child: InkWell(
+          key: const Key('tuningFork'),
+          onTap: () {
+            HapticFeedback.lightImpact();
+            widget.onTone();
+          },
+          child: Padding(
+            // Above the curve of the hub's edge.
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Center(
+              child: SoundingFork(
+                sounding: on,
+                color: on
+                    ? theme.colorScheme.onSurface
+                    : LowEndColors.of(context).activeFill,
               ),
             ),
           ),
