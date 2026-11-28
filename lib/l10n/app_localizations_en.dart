@@ -316,6 +316,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tunerIdleHint => 'Tuner paused: tap Listen';
 
   @override
+  String tuningForkLabel(String note, String hz) {
+    return 'Tuning fork, $note $hz Hz';
+  }
+
+  @override
   String get playAString => 'Play a note';
 
   @override

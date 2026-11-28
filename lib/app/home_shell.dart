@@ -452,7 +452,7 @@ class _HomeShellState extends State<HomeShell> {
 
 /// The icon of a tab, with a dot while its section plays: from the tuner or
 /// the other section, the click, the harmony or the track going on is seen,
-/// not only heard. The tuner makes no sound, so its tab never has one.
+/// not only heard. The tuner's dot is its tuning fork sounding.
 class _TabIcon extends StatelessWidget {
   const _TabIcon({required this.section, required this.icon});
 
@@ -462,13 +462,12 @@ class _TabIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = AudioScope.of(context);
-    final sound = switch (section) {
+    final Listenable sound = switch (section) {
       AppSection.metronome => scope.metronome,
       AppSection.drone => scope.drone,
       AppSection.player => scope.player,
-      AppSection.tuner => null,
+      AppSection.tuner => scope.referenceTone,
     };
-    if (sound == null) return icon;
     // Only the icon listens: the bar is not built again on every change.
     return ListenableBuilder(
       listenable: sound,
@@ -477,7 +476,7 @@ class _TabIcon extends StatelessWidget {
           AppSection.metronome => scope.metronome.isPlaying,
           AppSection.drone => scope.drone.isPlaying,
           AppSection.player => scope.player.isPlaying,
-          AppSection.tuner => false,
+          AppSection.tuner => scope.referenceTone.isPlaying,
         };
         return Semantics(
           value: playing ? AppLocalizations.of(context).sectionPlaying : null,

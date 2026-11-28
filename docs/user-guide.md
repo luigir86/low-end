@@ -50,6 +50,7 @@ Twelve keys round a dial (by default in the circle of fifths; you can ask for se
 - **Transposing instruments**: in *Settings*, choose B♭ (clarinet, trumpet, soprano and tenor sax), E♭ (alto and baritone sax) or F (horn), and the chromatic tuner names the **written** note, with the key beside "Chromatic" in the Instrument field and on the dial.
 - The **Instrument** field always names what you are tuning. Its menu starts with Chromatic (any note), then guitar, violin, viola, cello, ukulele and bass with their open strings; with an instrument the tuner shows the number of the string. The last instrument stays remembered.
 - The tuner stops listening when you leave the section, open the settings or send the app to the background.
+- **Tuning fork**: to tune by ear, touch the tuning fork in the lower part of the dial. It sounds A at the reference A (440 Hz, or the one you chose) until you touch it again; − and + retune it while it sounds. While it sounds the Tuner tab carries the playing dot, the microphone is off and the other sections are paused; touch the middle of the dial to listen again.
 - The sound is analysed on the phone and never recorded or sent anywhere.
 - If you said no to the microphone, allow it in the phone settings under *Apps › Low End › Permissions*; the app shows a button that opens that page.
 

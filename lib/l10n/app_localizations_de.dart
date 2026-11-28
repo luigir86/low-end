@@ -318,6 +318,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tunerIdleHint => 'Stimmgerät pausiert: Tippe auf Hören';
 
   @override
+  String tuningForkLabel(String note, String hz) {
+    return 'Stimmgabel, $note $hz Hz';
+  }
+
+  @override
   String get playAString => 'Spiele einen Ton';
 
   @override

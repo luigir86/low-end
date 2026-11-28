@@ -639,6 +639,12 @@ abstract class AppLocalizations {
   /// **'Tuner paused: tap Listen'**
   String get tunerIdleHint;
 
+  /// The tuning fork in the lowest quarter of the tuner's dial, for screen readers and its tooltip: it sounds the reference A, held, for tuning by ear. note is A in the note names chosen (A, La); hz the reference frequency, such as 440.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuning fork, {note} {hz} Hz'**
+  String tuningForkLabel(String note, String hz);
+
   /// No description provided for @playAString.
   ///
   /// In en, this message translates to:

@@ -7,9 +7,11 @@ import '../features/harmony/drone_controller.dart';
 import '../features/metronome/metronome_controller.dart';
 import '../features/player/player_controller.dart';
 import '../features/player/recording_controller.dart';
+import '../features/tuner/reference_tone.dart';
 import '../features/tuner/tuner_controller.dart';
 
-/// Makes the app's sound sources, the tuner listening to the microphone,
+/// Makes the app's sound sources, the tuner listening to the microphone and
+/// its tuning fork,
 /// the Player and its recording, the navigation, the action layer and the settings available to every
 /// screen.
 class AudioScope extends InheritedWidget {
@@ -18,6 +20,7 @@ class AudioScope extends InheritedWidget {
     required this.drone,
     required this.metronome,
     required this.tuner,
+    required this.referenceTone,
     required this.player,
     required this.recording,
     required this.navigation,
@@ -29,6 +32,9 @@ class AudioScope extends InheritedWidget {
   final DroneController drone;
   final MetronomeController metronome;
   final TunerController tuner;
+
+  /// The tuner's tuning fork: the reference A, for tuning by ear.
+  final ReferenceTone referenceTone;
   final PlayerController player;
 
   /// The Player's recording (REC).
@@ -48,6 +54,7 @@ class AudioScope extends InheritedWidget {
       drone != oldWidget.drone ||
       metronome != oldWidget.metronome ||
       tuner != oldWidget.tuner ||
+      referenceTone != oldWidget.referenceTone ||
       player != oldWidget.player ||
       recording != oldWidget.recording ||
       navigation != oldWidget.navigation ||

@@ -217,6 +217,18 @@
   "stopListening": "Pause",
   "tunerWillPause": "Listening pauses what is playing",
   "tunerIdleHint": "Tuner paused: tap Listen",
+  "tuningForkLabel": "Tuning fork, {note} {hz} Hz",
+  "@tuningForkLabel": {
+    "description": "The tuning fork in the lowest quarter of the tuner's dial, for screen readers and its tooltip: it sounds the reference A, held, for tuning by ear. note is A in the note names chosen (A, La); hz the reference frequency, such as 440.",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      },
+      "hz": {
+        "type": "String"
+      }
+    }
+  },
   "playAString": "Play a note",
   "micPermissionDenied": "Low End needs the microphone to hear your instrument. If you said no, allow it in the phone settings under Apps › Low End › Permissions.",
   "micPermissionDeniedWeb": "Low End needs the microphone to hear your instrument. If you said no, allow it for this page in the browser settings, then tap Listen again.",
