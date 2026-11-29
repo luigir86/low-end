@@ -327,7 +327,7 @@ class _StrobeDisc extends StatefulWidget {
   /// Touching the middle pauses or resumes listening.
   final VoidCallback onToggle;
 
-  /// The tuning fork, in the lowest quarter of the middle, sounds the
+  /// The tuning fork, small near the bottom of the middle, sounds the
   /// reference A: [toneOn] while it does, [toneLabel] its name for screen
   /// readers ("Tuning fork, A 440 Hz"), [onTone] starts or stops it.
   final bool toneOn;
@@ -429,31 +429,28 @@ class _StrobeDiscState extends State<_StrobeDisc>
             ),
           ),
         ),
-        // The hub is two buttons, as wide as the hub of the dial: most of
-        // it starts and stops listening, as on the other two dials; its
-        // lowest quarter is the tuning fork.
+        // The hub is the button that starts and stops listening, as on the
+        // other two dials, with the note in its middle as ever; the tuning
+        // fork sits small near its lower edge, a button of its own.
         Center(
           child: FractionallySizedBox(
             widthFactor: DialGeometry.hubFraction,
             heightFactor: DialGeometry.hubFraction,
             child: LayoutBuilder(
-              builder: (context, box) => ClipOval(
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: Column(
-                    children: [
-                      Expanded(child: _listenButton(context, r, box.maxWidth)),
-                      SizedBox(
-                        height: math.max(
-                          kMinInteractiveDimension,
-                          box.maxHeight / 4,
-                        ),
-                        width: double.infinity,
-                        child: _forkButton(context),
-                      ),
-                    ],
+              builder: (context, hub) => Stack(
+                children: [
+                  Positioned.fill(child: _listenButton(context, r)),
+                  // The fork's middle at [forkAlign] of the way down from
+                  // the hub's centre to its edge.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top:
+                        hub.maxHeight / 2 * (1 + forkAlign) -
+                        kMinInteractiveDimension / 2,
+                    child: Center(child: _forkButton(context)),
                   ),
-                ),
+                ],
               ),
             ),
           ),
@@ -462,34 +459,38 @@ class _StrobeDiscState extends State<_StrobeDisc>
     );
   }
 
-  /// The upper part of the hub: listening starts and stops here, and the
-  /// note heard shows here, as large as before the fork was added.
-  Widget _listenButton(BuildContext context, TunerReading? r, double hub) {
-    final display = hub * 0.5 / DialGeometry.hubFraction;
-    return Semantics(
-      button: true,
-      label: widget.listening
-          ? AppLocalizations.of(context).stopListening
-          : AppLocalizations.of(context).startListening,
+  /// Where the fork's middle sits in the hub, from its centre (0) to its
+  /// lower edge (1): below the block of the note, inside the hub's edge.
+  static const forkAlign = 0.8;
+
+  /// The hub: listening starts and stops here, and the note heard shows in
+  /// its middle.
+  Widget _listenButton(BuildContext context, TunerReading? r) => Semantics(
+    button: true,
+    label: widget.listening
+        ? AppLocalizations.of(context).stopListening
+        : AppLocalizations.of(context).startListening,
+    child: Material(
+      type: MaterialType.transparency,
       child: InkWell(
         key: const Key('tunerHub'),
+        customBorder: const CircleBorder(),
         onTap: () {
           HapticFeedback.lightImpact();
           widget.onToggle();
         },
-        child: Padding(
-          // The block sits a little lower than the top of the hub, whose
-          // edge curves in; with large text it takes all the room it can.
-          padding: EdgeInsets.only(
-            top: MediaQuery.textScalerOf(context).scale(1) > 1.3
-                ? 0
-                : hub * 0.08,
-          ),
-          child: Center(
-            child: LayoutBuilder(
-              builder: (context, box) => SizedBox(
-                width: display,
-                height: math.min(display, box.maxHeight),
+        child: LayoutBuilder(
+          builder: (context, hub) {
+            // The block of the note keeps its middle and its width; it only
+            // stops above the fork, which large text would otherwise reach
+            // (the block then shrinks to fit, as it does for long words).
+            final size = hub.maxWidth * 0.5 / DialGeometry.hubFraction;
+            final aboveFork =
+                2 * (hub.maxHeight / 2 * forkAlign - _forkIcon / 2 - 2);
+            return Center(
+              child: SizedBox(
+                width: size,
+                height: math.min(size, aboveFork),
                 child: _NoteDisplay(
                   reading: r,
                   held: widget.held,
@@ -501,16 +502,20 @@ class _StrobeDiscState extends State<_StrobeDisc>
                   transposition: widget.transposition,
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
-    );
-  }
+    ),
+  );
 
-  /// The lowest quarter of the hub: the tuning fork, bronze while silent and
-  /// ivory with breathing lines while it sounds. The ring stays still then,
-  /// since the microphone is off.
+  /// The size of the fork's picture.
+  static const _forkIcon = 28.0;
+
+  /// The tuning fork, small near the hub's lower edge: bronze while silent,
+  /// ivory with breathing lines while it sounds. A touch shows only a round
+  /// ripple around it, as on an icon button. The ring stays still while it
+  /// sounds, since the microphone is off.
   Widget _forkButton(BuildContext context) {
     final theme = Theme.of(context);
     final on = widget.toneOn;
@@ -521,21 +526,25 @@ class _StrobeDiscState extends State<_StrobeDisc>
       child: Tooltip(
         message: widget.toneLabel,
         excludeFromSemantics: true,
-        child: InkWell(
-          key: const Key('tuningFork'),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            widget.onTone();
-          },
-          child: Padding(
-            // Above the curve of the hub's edge.
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Center(
-              child: SoundingFork(
-                sounding: on,
-                color: on
-                    ? theme.colorScheme.onSurface
-                    : LowEndColors.of(context).activeFill,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            key: const Key('tuningFork'),
+            customBorder: const CircleBorder(),
+            onTap: () {
+              HapticFeedback.lightImpact();
+              widget.onTone();
+            },
+            child: SizedBox.square(
+              dimension: kMinInteractiveDimension,
+              child: Center(
+                child: SoundingFork(
+                  size: _forkIcon,
+                  sounding: on,
+                  color: on
+                      ? theme.colorScheme.onSurface
+                      : LowEndColors.of(context).activeFill,
+                ),
               ),
             ),
           ),
