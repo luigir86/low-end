@@ -219,7 +219,7 @@
   "tunerIdleHint": "Tuner paused: tap Listen",
   "tuningForkLabel": "Tuning fork, {note} {hz} Hz",
   "@tuningForkLabel": {
-    "description": "The tuning fork in the lowest quarter of the tuner's dial, for screen readers and its tooltip: it sounds the reference A, held, for tuning by ear. note is A in the note names chosen (A, La); hz the reference frequency, such as 440.",
+    "description": "The small tuning fork near the bottom of the middle of the tuner's dial, for screen readers and its tooltip: it sounds the reference A, held, for tuning by ear. note is A in the note names chosen (A, La); hz the reference frequency, such as 440.",
     "placeholders": {
       "note": {
         "type": "String"
