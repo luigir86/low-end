@@ -18,7 +18,7 @@ ACCORDEUR
 • Chromatique, avec un stroboscope rond : jouez n’importe quelle note et elle apparaît au centre, sans choisir de corde. Ou choisissez les cordes de guitare, violon, alto, violoncelle, ukulélé ou basse.
 • De 28 à 2800 Hz, de la basse à cinq cordes à la flûte.
 • Pour les instruments en Si♭, Mi♭ et Fa, il peut indiquer la note écrite.
-• La de référence : chaque hertz de 415 à 445. Le son est analysé sur le téléphone et jamais enregistré.
+• La de référence de 415 à 445 Hz, et un diapason pour accorder à l’oreille. Le son est analysé sur le téléphone, jamais enregistré.
 
 ÉCOUTE : TRAVAILLEZ VOS MORCEAUX
 • Ouvrez un morceau du téléphone (MP3, M4A, WAV, FLAC…) et naviguez sur sa forme d’onde autour du cercle.

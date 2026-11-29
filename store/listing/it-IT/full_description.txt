@@ -15,10 +15,10 @@ METRONOMO
 • Un anello che si accende movimento per movimento e un click breve e secco. Suddivisioni in crome, terzine, semicrome e swing, oppure il click solo su 2 e 4.
 
 ACCORDATORE
-• Cromatico, con uno strobo rotondo e la nota al centro: suona una nota qualsiasi e compare, senza scegliere prima la corda. Oppure scegli le corde di chitarra, violino, viola, violoncello, ukulele o basso.
+• Cromatico, con uno strobo rotondo e la nota al centro: suona una nota qualsiasi e compare, senza scegliere la corda. Oppure scegli le corde di chitarra, violino, viola, violoncello, ukulele o basso.
 • Da 28 a 2800 Hz, dal basso a cinque corde al flauto.
 • Per gli strumenti in Si♭, Mi♭ e Fa mostra anche la nota scritta.
-• La di riferimento: ogni hertz da 415 a 445. Il suono è analizzato sul telefono e mai registrato.
+• La di riferimento da 415 a 445 Hz, e un diapason per accordare a orecchio. Il suono è analizzato sul telefono, mai registrato.
 
 ASCOLTO: STUDIA I TUOI BRANI
 • Apri un brano dal telefono (MP3, M4A, WAV, FLAC…) e muoviti sulla sua forma d'onda intorno al cerchio.
@@ -35,6 +35,6 @@ PENSATA PER SUONARE
 
 PRIVATA E APERTA
 • Niente account, pubblicità, tracciamento né internet.
-• Il microfono è usato solo mentre l'accordatore è sullo schermo o mentre registri. Una ripresa non lascia mai il telefono, a meno che tu non la salvi o condivida.
+• Il microfono è usato solo mentre l'accordatore è sullo schermo o mentre registri. Una ripresa lascia il telefono solo se la salvi o condividi.
 • Software libero e open source con licenza MIT: https://github.com/luigir86/low-end
 • Suoni: pianoforte Salamander Grand Piano di Alexander Holm, contrabbasso Meatbass di Karoryfer Lecolds (pubblico dominio).

@@ -15,10 +15,10 @@ METRONOM
 • Ein Ring, der Schlag für Schlag aufleuchtet, und ein kurzer, trockener Klick. Unterteilungen in Achteln, Triolen, Sechzehnteln und Swing, oder ein Klick nur auf 2 und 4.
 
 STIMMGERÄT
-• Chromatisch, mit rundem Stroboskop und der Note in der Mitte: Spiele irgendeinen Ton und er erscheint, ohne Saitenwahl. Oder wähle die Saiten von Gitarre, Violine, Bratsche, Cello, Ukulele oder Bass.
+• Chromatisch, mit rundem Stroboskop und der Note in der Mitte: Spiele einen Ton und er erscheint, ohne Saitenwahl. Oder wähle die Saiten von Gitarre, Violine, Bratsche, Cello, Ukulele oder Bass.
 • Von 28 bis 2800 Hz, vom Fünfsaiter-Bass bis zur Flöte.
 • Für Instrumente in B, Es und F kann es den notierten Ton anzeigen.
-• Kammerton A: jedes Hertz von 415 bis 445. Der Klang wird auf dem Telefon analysiert und nie aufgenommen.
+• Kammerton A von 415 bis 445 Hz und eine Stimmgabel zum Stimmen nach Gehör. Der Klang wird auf dem Telefon analysiert, nie aufgenommen.
 
 PLAYER: ÜBE MIT DEINEN AUFNAHMEN
 • Öffne ein Stück vom Telefon (MP3, M4A, WAV, FLAC…) und navigiere auf seiner Wellenform rund um den Kreis.
@@ -35,6 +35,6 @@ GEMACHT ZUM SPIELEN
 
 PRIVAT UND OFFEN
 • Kein Konto, keine Werbung, kein Tracking, kein Internet.
-• Das Mikrofon läuft nur, solange das Stimmgerät auf dem Bildschirm ist oder du aufnimmst. Eine Aufnahme verlässt das Telefon nur, wenn du sie speicherst oder teilst.
+• Das Mikrofon läuft nur bei offenem Stimmgerät oder wenn du aufnimmst. Eine Aufnahme verlässt das Telefon nur, wenn du sie speicherst oder teilst.
 • Freie Open-Source-Software unter der MIT-Lizenz: https://github.com/luigir86/low-end
 • Klänge: Salamander Grand Piano von Alexander Holm, Meatbass-Kontrabass von Karoryfer Lecolds (gemeinfrei).
