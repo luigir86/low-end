@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.7.3+20` (name `1.7.3`, versionCode `20`),
+- [ ] `pubspec.yaml`: `version: 1.7.3+21` (name `1.7.3`, versionCode `21`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -32,7 +32,9 @@ marks anything that cannot be confirmed from the code.
       late piano tail dropped, tuner dot scale, flutter_soloud 5.4.0) prepared on 2026-11-27 for the internal test,
       then production (in production on 2026-11-28);
       1.7.3+20 (tuning fork for the reference A in the tuner, Settings with
-      Rate and Share in a Low End section) prepared on 2026-11-29 for the
+      Rate and Share in a Low End section) uploaded as an internal draft on
+      2026-11-29, replaced the same day by 1.7.3+21 (smaller tuning fork,
+      Listen back in the middle of the tuner) for the
       internal test.
       The number after `+`
       must grow with every upload to Play.
