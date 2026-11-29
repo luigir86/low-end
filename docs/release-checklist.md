@@ -35,7 +35,7 @@ marks anything that cannot be confirmed from the code.
       Rate and Share in a Low End section) uploaded as an internal draft on
       2026-11-29, replaced the same day by 1.7.3+21 (smaller tuning fork,
       Listen back in the middle of the tuner) for the
-      internal test.
+      internal test, and promoted to production on 2026-11-30.
       The number after `+`
       must grow with every upload to Play.
 - [ ] Target SDK: `flutter.targetSdkVersion` (36 with the current Flutter

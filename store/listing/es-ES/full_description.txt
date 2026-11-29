@@ -16,9 +16,9 @@ METRÓNOMO
 
 AFINADOR
 • Cromático, con un estroboscopio redondo y la nota en el centro: toca cualquier nota y aparece, sin elegir antes la cuerda. O elige las cuerdas de guitarra, violín, viola, violonchelo, ukelele o bajo.
-• De 28 a 2800 Hz, del Si grave de un bajo de cinco cuerdas a lo más alto del violín y la flauta.
+• De 28 a 2800 Hz, del bajo de cinco cuerdas a la flauta.
 • Para instrumentos en Si♭, Mi♭ y Fa puede indicar la nota escrita.
-• La de referencia: cada hercio de 415 a 445. El sonido se analiza en el teléfono y nunca se graba.
+• La de referencia de 415 a 445 Hz, y un diapasón que lo hace sonar para afinar de oído. El sonido se analiza en el teléfono, nunca se graba.
 
 ESCUCHA: ESTUDIA TUS PISTAS
 • Abre una pista del teléfono (MP3, M4A, WAV, FLAC…) y muévete por su forma de onda alrededor del círculo.

@@ -16,9 +16,9 @@ METRONOME
 
 TUNER
 • Chromatic, with a round strobe and the note in the middle: play any note and it shows up, no string to choose first. Or pick guitar, violin, viola, cello, ukulele or bass strings.
-• From 28 to 2800 Hz, from a low B on a five-string bass to the top of the violin and the flute.
+• From 28 to 2800 Hz, from a five-string bass to the flute.
 • For B♭, E♭ and F instruments it can name the written note.
-• Reference A: every hertz from 415 to 445. The sound is analysed on the phone and never recorded.
+• Reference A from 415 to 445 Hz, and a tuning fork that sounds it so you can tune by ear. The sound is analysed on the phone, never recorded.
 
 PLAYER: STUDY YOUR TRACKS
 • Open a track from your phone (MP3, M4A, WAV, FLAC…) and find your way on its waveform round the dial.
