@@ -16,7 +16,7 @@ Regole:
    - 1.7.2 in produzione dal 28/11, 1.7.3 dal 29/11: il diapason nell'accordatore (RF-ACC-11) e la sezione Low End con Recensisci e Condividi nelle Impostazioni (RF-IMP-06, RF-IMP-07), provati nel test interno; scheda Play con il diapason e la nuova schermata dell'accordatore. Riga 16 delle prove sul telefono da riprovare.
    - Una sessione di prove sul telefono con una lista fissa, partendo dal Player, e le misure mai prese: dal tocco al suono su Android, luce del battito contro suono (30 minuti a 120 bpm), memoria, avvio a freddo. I numeri vanno in [specs/requisiti.md](specs/requisiti.md), insieme agli stati verificati.
    - Documenti in ordine: questo elenco, [AGENTS.md](../AGENTS.md), il [modello di PR](../.github/pull_request_template.md) e l'[archivio](archivio/README.md) dei documenti superati sul tema.
-2. **Cappellino di Natale** (RF-GEN-08, deciso da Luigi il 1/12): solo dentro l'app, non sull'icona della Home. Va su Play prima del 20 dicembre, con la prossima release raggruppata; prova sul telefono spostando la data.
+2. **Cappellino di Natale** (RF-GEN-08, deciso da Luigi il 1/12): solo dentro l'app, non sull'icona della Home. Va su Play prima del 20 dicembre con la 1.7.4+22 (bozza nel test chiuso dal 1/12, insieme alla piccola luce bronzo sul diapason); prova sul telefono spostando la data.
 3. **Fondazione Fossano Musica** (Luigi): colloqui per un pilota con maestri e allievi. Non serve codice.
 
 ## Prossimi, in ordine

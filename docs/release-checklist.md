@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.7.3+21` (name `1.7.3`, versionCode `21`),
+- [ ] `pubspec.yaml`: `version: 1.7.4+22` (name `1.7.4`, versionCode `22`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -35,7 +35,10 @@ marks anything that cannot be confirmed from the code.
       Rate and Share in a Low End section) uploaded as an internal draft on
       2026-11-29, replaced the same day by 1.7.3+21 (smaller tuning fork,
       Listen back in the middle of the tuner) for the
-      internal test, and promoted to production on 2026-11-29.
+      internal test, and promoted to production on 2026-11-29;
+      1.7.4+22 (Christmas hat on the lion inside the app from 20 December to
+      6 January, small bronze light on touching the tuning fork) uploaded as a
+      closed-test draft on 2026-12-01.
       The number after `+`
       must grow with every upload to Play.
 - [ ] Target SDK: `flutter.targetSdkVersion` (36 with the current Flutter
