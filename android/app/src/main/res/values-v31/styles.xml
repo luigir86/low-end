@@ -11,6 +11,10 @@
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/brand_splash</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>
+    <!-- From 20 December to 6 January, on Android 13+ (ChristmasSplash.kt). -->
+    <style name="LaunchTheme.Christmas" parent="LaunchTheme">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/brand_splash_christmas</item>
+    </style>
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@color/app_background</item>
     </style>

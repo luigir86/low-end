@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/app/brand.dart';
+import 'package:low_end/app/festive.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> _save(String path, ui.Image image) async {
@@ -214,6 +215,14 @@ void main() {
               (c, s) => _lion(c, master, s, .50),
             ),
           );
+          // The Christmas splash of Android 13+ (MainActivity.kt).
+          await _save(
+            '$res/drawable-${e.key}/brand_splash_christmas.png',
+            await _render(layer * 288 ~/ 108, (c, s) {
+              _lion(c, master, s, .50);
+              const SantaHatPainter().paintIn(c, s);
+            }),
+          );
         }
         for (final size in [32, 180, 192, 512]) {
           final path = switch (size) {
@@ -243,6 +252,14 @@ void main() {
           await _render(864, (c, s) => _lion(c, master, s, .50)),
         );
         File('assets/brand/mark.png').copySync('web/brand-mark.png');
+        // The web app's first screen at Christmas (web/index.html).
+        await _save(
+          'web/brand-mark-christmas.png',
+          await _render(864, (c, s) {
+            _lion(c, master, s, .50);
+            const SantaHatPainter().paintIn(c, s);
+          }),
+        );
         await _save(
           'assets/brand/logo.png',
           await _render(192, (c, s) {

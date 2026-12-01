@@ -10,6 +10,8 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>
+    <!-- The Christmas splash exists only on Android 13+ (values-v31). -->
+    <style name="LaunchTheme.Christmas" parent="LaunchTheme" />
     <!-- Theme applied to the Android Window as soon as the process has started.
          This theme determines the color of the Android Window while your
          Flutter UI initializes, as well as behind your Flutter UI while its

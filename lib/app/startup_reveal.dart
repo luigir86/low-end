@@ -3,13 +3,17 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'brand.dart';
+import 'festive.dart';
 
 /// Continues the native/web splash over the live app, without gating input or
 /// delaying its construction. Used only at the process entry point.
 class StartupReveal extends StatefulWidget {
-  const StartupReveal({super.key, required this.child});
+  const StartupReveal({super.key, required this.child, this.now});
 
   final Widget child;
+
+  /// Today's date, for the Christmas hat; the phone's clock when null.
+  final DateTime? now;
 
   @override
   State<StartupReveal> createState() => _StartupRevealState();
@@ -68,21 +72,27 @@ class _StartupRevealState extends State<StartupReveal>
                       LowEndBrand.splashExtent,
                       constraints.biggest.shortestSide,
                     );
+                    final lion = Image.asset(
+                      LowEndBrand.mark,
+                      width: extent,
+                      height: extent,
+                      frameBuilder: (context, child, frame, synchronous) {
+                        if (frame != null) _reveal();
+                        return child;
+                      },
+                      errorBuilder: (context, error, stack) {
+                        // A missing image must never trap the startup layer.
+                        _reveal();
+                        return const SizedBox.shrink();
+                      },
+                    );
                     return Center(
-                      child: Image.asset(
-                        LowEndBrand.mark,
-                        width: extent,
-                        height: extent,
-                        frameBuilder: (context, child, frame, synchronous) {
-                          if (frame != null) _reveal();
-                          return child;
-                        },
-                        errorBuilder: (context, error, stack) {
-                          // A missing image must never trap the startup layer.
-                          _reveal();
-                          return const SizedBox.shrink();
-                        },
-                      ),
+                      child: isChristmasTime(widget.now ?? DateTime.now())
+                          ? CustomPaint(
+                              foregroundPainter: const SantaHatPainter(),
+                              child: lion,
+                            )
+                          : lion,
                     );
                   },
                 ),

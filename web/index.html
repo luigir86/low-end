@@ -33,6 +33,16 @@
 </head>
 <body>
   <div id="loading"><img src="brand-mark.png" alt="Low End"></div>
+  <script>
+    // The lion wears a Santa hat from 20 December to 6 January, by the
+    // phone's date: the same dates as lib/app/festive.dart.
+    (function () {
+      var now = new Date(), month = now.getMonth() + 1, day = now.getDate();
+      if ((month === 12 && day >= 20) || (month === 1 && day <= 6)) {
+        document.querySelector('#loading img').src = 'brand-mark-christmas.png';
+      }
+    })();
+  </script>
   <noscript>Low End needs JavaScript.</noscript>
   <script src="flutter_bootstrap.js" async></script>
 </body>

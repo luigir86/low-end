@@ -23,6 +23,7 @@ Fuori dallo scopo, per decisione presa: libreria PDF e conversione in MusicXML/M
 | RF-GEN-05 | "Blocca i gesti" disattiva soltanto lo scorrimento tra le sezioni; azioni e schede funzionano ancora. | ✓ | `gestures_and_tempo_test` |
 | RF-GEN-06 | Guida dei gesti al primo avvio, suggerimento dello scorrimento una volta sola. | ✓ | `widget_test` |
 | RF-GEN-07 | Il volume è quello multimediale del telefono; nessun controllo di volume o di bilanciamento nell'app. | ✓ | (vincolo) |
+| RF-GEN-08 | **Cappellino di Natale** (deciso il 1/12/2026): dal 20 dicembre al 6 gennaio compresi, secondo la data del telefono, il leone dell'apertura (Flutter, web app e, da Android 13, la schermata di avvio del sistema dalla seconda apertura) e il logo di Informazioni portano un cappellino rosso con risvolto avorio. L'icona sulla Home non cambia mai: cambiarla può farla sparire su alcuni launcher. | ◐ | `festive_test`, `ChristmasSplashTest`; telefono con la data spostata |
 
 ### 2.2 Armonia (RF-ARM)
 

@@ -61,6 +61,9 @@ abstract final class LowEndBrand {
   static const ffmRed = Color(0xFFA6282C);
   static const bronze = Color(0xFFD4A373);
 
+  /// The Santa hat's red, from Luigi's draft (lib/app/festive.dart).
+  static const santaRed = Color(0xFFB71F20);
+
   /// A touch warmer than a neutral black (9 November 2026, was #141312).
   static const ebony = Color(0xFF18140F);
   static const ivory = Color(0xFFF1E8D5);
