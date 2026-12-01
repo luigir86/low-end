@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
+import 'festive.dart';
 import 'version.dart';
 
 const sourceCodeUrl = 'https://github.com/luigir86/low-end';
@@ -34,7 +35,12 @@ void showLowEndAbout(BuildContext context) {
     applicationName: l10n.appTitle,
     applicationVersion: appVersionLabel,
     applicationIcon: ExcludeSemantics(
-      child: Image.asset('assets/brand/logo.png', width: 80, height: 80),
+      child: CustomPaint(
+        foregroundPainter: isChristmasTime(DateTime.now())
+            ? const SantaHatPainter(fill: .8)
+            : null,
+        child: Image.asset('assets/brand/logo.png', width: 80, height: 80),
+      ),
     ),
     applicationLegalese: l10n.aboutLegalese,
     children: [

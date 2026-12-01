@@ -23,6 +23,7 @@ class MainActivity : AudioServiceActivity() {
             intent = Intent(Intent.ACTION_MAIN)
         }
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) ChristmasSplash.apply(this)
         // The volume buttons set the drone's loudness (media volume), even
         // before it starts, rather than the ringer.
         volumeControlStream = AudioManager.STREAM_MUSIC
