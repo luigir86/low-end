@@ -448,7 +448,16 @@ class _StrobeDiscState extends State<_StrobeDisc>
                     top:
                         hub.maxHeight / 2 * (1 + forkAlign) -
                         kMinInteractiveDimension / 2,
-                    child: Center(child: _forkButton(context)),
+                    child: Center(
+                      child: _forkButton(
+                        context,
+                        // The light's room below the fork, inside the hub.
+                        math.min(
+                          _forkGlow,
+                          hub.maxHeight / 2 * (1 - forkAlign) - 1,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -512,11 +521,16 @@ class _StrobeDiscState extends State<_StrobeDisc>
   /// The size of the fork's picture.
   static const _forkIcon = 28.0;
 
+  /// The round light of a touch on the fork, at most: it stays inside the
+  /// hub, whose edge is only 15 to 20 dp below the fork's middle (the 48 dp
+  /// grey ripple of before was cut flat by it, 30 November 2026).
+  static const _forkGlow = 18.0;
+
   /// The tuning fork, small near the hub's lower edge: bronze while silent,
-  /// ivory with breathing lines while it sounds. A touch shows only a round
-  /// ripple around it, as on an icon button. The ring stays still while it
+  /// ivory with breathing lines while it sounds. A touch shows only a small
+  /// round bronze light around it, inside the hub. The ring stays still while it
   /// sounds, since the microphone is off.
-  Widget _forkButton(BuildContext context) {
+  Widget _forkButton(BuildContext context, double glow) {
     final theme = Theme.of(context);
     final on = widget.toneOn;
     return Semantics(
@@ -528,9 +542,15 @@ class _StrobeDiscState extends State<_StrobeDisc>
         excludeFromSemantics: true,
         child: Material(
           type: MaterialType.transparency,
-          child: InkWell(
+          child: InkResponse(
             key: const Key('tuningFork'),
-            customBorder: const CircleBorder(),
+            radius: glow,
+            highlightShape: BoxShape.circle,
+            highlightColor: LowEndColors.of(context).activeFill
+                .withValues(alpha: .16),
+            // Only the round light: the default ripple fills the square of
+            // the button.
+            splashFactory: NoSplash.splashFactory,
             onTap: () {
               HapticFeedback.lightImpact();
               widget.onTone();

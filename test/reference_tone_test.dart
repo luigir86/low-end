@@ -250,4 +250,26 @@ void main() {
     expect(app.tone.isPlaying, isFalse);
     expect(app.tuner.isListening, isTrue);
   });
+
+  testWidgets('the light of a touch on the fork stays inside the hub', (
+    tester,
+  ) async {
+    // Before, a 48 dp grey ripple was cut flat by the hub's edge.
+    for (final size in const [Size(320, 568), Size(360, 640), Size(411, 914)]) {
+      tester.view.physicalSize = size * 2;
+      tester.view.devicePixelRatio = 2;
+      final app = await _open(tester);
+      tester.view.physicalSize = size * 2;
+      tester.view.devicePixelRatio = 2;
+      await app.settle();
+      final fork = find.byKey(const Key('tuningFork'));
+      final light = tester.widget<InkResponse>(fork);
+      expect(light.splashFactory, NoSplash.splashFactory);
+      expect(light.highlightShape, BoxShape.circle);
+      final hub = tester.getRect(find.byKey(const Key('tunerHub')));
+      final reach =
+          (tester.getCenter(fork) - hub.center).distance + light.radius!;
+      expect(reach, lessThanOrEqualTo(hub.width / 2), reason: '$size');
+    }
+  });
 }
