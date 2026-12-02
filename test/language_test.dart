@@ -71,6 +71,17 @@ void main() {
     expect(find.text('Stimmgerät'), findsOneWidget);
   });
 
+  // One Portuguese, written as in Brazil, for Portugal too.
+  testWidgets('a Brazilian or Portuguese phone gets Portuguese', (
+    tester,
+  ) async {
+    await open(tester, const [Locale('pt', 'BR')]);
+    expect(l10n(tester).localeName, 'pt');
+    expect(find.text('Afinador'), findsOneWidget);
+    await open(tester, const [Locale('pt', 'PT')]);
+    expect(l10n(tester).localeName, 'pt');
+  });
+
   testWidgets('a language chosen in the settings wins over the phone', (
     tester,
   ) async {

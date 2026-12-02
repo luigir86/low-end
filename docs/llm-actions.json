@@ -604,7 +604,8 @@
             "it",
             "es",
             "fr",
-            "de"
+            "de",
+            "pt"
           ],
           "description": "App language; \"system\" follows the phone."
         },
@@ -616,7 +617,7 @@
             "letters",
             "german"
           ],
-          "description": "\"solfege\" is Do Re Mi (Do Ré Mi in French), \"letters\" is C D E, \"german\" is C D E… H (H is B natural, B is B♭), \"auto\" is Do Re Mi in Italian, Spanish and French, german in German and C D E otherwise. Chord words follow the note names: English with C D E (\"C major\"), German with german (\"C-Dur\", \"a-Moll\"), the app language with Do Re Mi (\"Do mayor\", Italian when the app is in English or German). The octave numbers are set apart, with octave_numbering. Notes given to actions are always English letters or Do Re Mi: B is B natural."
+          "description": "\"solfege\" is Do Re Mi (Do Ré Mi in French, Dó Ré Mi in Portuguese), \"letters\" is C D E, \"german\" is C D E… H (H is B natural, B is B♭), \"auto\" is Do Re Mi in Italian, Spanish, French and Portuguese, german in German and C D E otherwise. Chord words follow the note names: English with C D E (\"C major\"), German with german (\"C-Dur\", \"a-Moll\"), the app language with Do Re Mi (\"Do mayor\", \"Dó maior\", Italian when the app is in English or German). The octave numbers are set apart, with octave_numbering. Notes given to actions are always English letters or Do Re Mi: B is B natural."
         },
         "octave_numbering": {
           "type": "string",

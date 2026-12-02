@@ -458,19 +458,20 @@ class AppActions {
         },
         'language': {
           'type': 'string',
-          'enum': ['system', 'en', 'it', 'es', 'fr', 'de'],
+          'enum': ['system', 'en', 'it', 'es', 'fr', 'de', 'pt'],
           'description': 'App language; "system" follows the phone.',
         },
         'note_names': {
           'type': 'string',
           'enum': ['auto', 'solfege', 'letters', 'german'],
           'description':
-              '"solfege" is Do Re Mi (Do Ré Mi in French), "letters" is C D E, '
-              '"german" is C D E… H (H is B natural, B is B♭), "auto" is '
-              'Do Re Mi in Italian, Spanish and French, german in German and '
-              'C D E otherwise. Chord words follow the note names: English '
-              'with C D E ("C major"), German with german ("C-Dur", '
-              '"a-Moll"), the app language with Do Re Mi ("Do mayor", Italian '
+              '"solfege" is Do Re Mi (Do Ré Mi in French, Dó Ré Mi in '
+              'Portuguese), "letters" is C D E, "german" is C D E… H (H is B '
+              'natural, B is B♭), "auto" is Do Re Mi in Italian, Spanish, '
+              'French and Portuguese, german in German and C D E otherwise. '
+              'Chord words follow the note names: English with C D E '
+              '("C major"), German with german ("C-Dur", "a-Moll"), the app '
+              'language with Do Re Mi ("Do mayor", "Dó maior", Italian '
               'when the app is in English or German). The octave numbers are '
               'set apart, with octave_numbering. Notes given to actions are '
               'always English letters or Do Re Mi: B is B natural.',
@@ -968,9 +969,9 @@ class AppActions {
         final language = args['language'];
         final code = switch (language) {
           null || 'system' => null,
-          'en' || 'it' || 'es' || 'fr' || 'de' => language as String,
+          'en' || 'it' || 'es' || 'fr' || 'de' || 'pt' => language as String,
           _ => throw ActionError(
-            '"language" must be system, en, it, es, fr or de.',
+            '"language" must be system, en, it, es, fr, de or pt.',
           ),
         };
         final naming = args['note_names'] == null
@@ -1290,21 +1291,24 @@ String noteId(Note n) => '${_sharpNames[n.pitchClass]}${n.octave}';
 const _letters = {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11};
 const _solfege = {
   'do': 0,
+  'dó': 0,
   're': 2,
   'ré': 2,
   'mi': 4,
   'fa': 5,
+  'fá': 5,
   'sol': 7,
   'la': 9,
+  'lá': 9,
   'si': 11,
 };
 
-/// Reads a note name in English or solfège (Italian, Spanish or French), with an optional sharp or flat
-/// and octave: "A", "Bb2", "F♯", "La", "Sib1", "do#". The octave is null when
-/// not given.
+/// Reads a note name in English or solfège (Italian, Spanish, French or
+/// Portuguese), with an optional sharp or flat and octave: "A", "Bb2", "F♯",
+/// "La", "Sib1", "do#", "Fá♯". The octave is null when not given.
 ({int pitchClass, int? octave})? parseNote(String text) {
   final match = RegExp(
-    r'^\s*(do|ré|re|mi|fa|sol|la|si|[a-g])\s*(#|♯|b|♭)?\s*(-?\d)?\s*$',
+    r'^\s*(dó|do|ré|re|mi|fá|fa|sol|lá|la|si|[a-g])\s*(#|♯|b|♭)?\s*(-?\d)?\s*$',
     caseSensitive: false,
   ).firstMatch(text);
   if (match == null) return null;

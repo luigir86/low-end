@@ -30,7 +30,7 @@ GEMACHT ZUM SPIELEN
 • Der Player spielt allein: Startest du ihn, pausieren Metronom und Harmonie.
 • Wische nach links und rechts, um den Bereich zu wechseln; für die Probe lassen sich die Gesten sperren.
 • Spielt bei ausgeschaltetem Bildschirm weiter, mit einer Benachrichtigung, die sagt, was klingt. Kopfhörer ab oder ein Anruf, und der Klang pausiert.
-• Ebenholz und Bronze; fünf Sprachen; Notennamen deutsch (C D E … H, B), als C D E oder Do Re Mi.
+• Ebenholz und Bronze; sechs Sprachen; Notennamen deutsch (C D E … H, B), als C D E oder Do Re Mi.
 • Barrierearm: Beschriftungen für Screenreader, vergrößerbarer Text und Farben, die nie der einzige Hinweis sind.
 
 PRIVAT UND OFFEN

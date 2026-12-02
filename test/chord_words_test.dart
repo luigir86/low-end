@@ -60,9 +60,30 @@ void main() {
     expect(const Note(9, 4).label(NoteNames.solfegeFrench), 'La3');
   });
 
+  // Brazil writes Dó, Ré, Fá and Lá with accents: "Dó maior", "Lá menor".
+  test('Do Re Mi in Portuguese takes its accents and words', () {
+    const p = NoteNames.solfegePortuguese;
+    const major = (root: 0, quality: ChordQuality.major);
+    const minor = (root: 9, quality: ChordQuality.minor);
+    const dim = (root: 11, quality: ChordQuality.diminished);
+    const half = (root: 11, quality: ChordQuality.halfDiminished);
+    expect(const Note(0, 4).name(p), 'Dó');
+    expect(const Note(5, 4).name(p), 'Fá');
+    expect(const Note(6, 4).name(p), 'Fá♯');
+    expect(const Note(10, 4).name(p, flat: true), 'Si♭');
+    expect(const Note(9, 4).label(p), 'Lá3');
+    expect(chordSymbol(major, 'Dó', p), 'Dó maior');
+    expect(chordSymbol(minor, 'Lá', p), 'Lá menor');
+    expect(chordSymbol(dim, 'Si', p), 'Si diminuto');
+    expect(chordSymbol(half, 'Si', p), 'Si meio-diminuto');
+    expect(writtenKey('Mi♭', p, minor: false), 'Mi♭ maior');
+    expect(NoteNames.solfegeFor('pt'), p);
+    expect(AppSettings().noteNames(const Locale('pt', 'BR')), p);
+  });
+
   test('never letters with other words, whatever the language', () {
     final s = AppSettings();
-    for (final lang in ['it', 'es', 'fr']) {
+    for (final lang in ['it', 'es', 'fr', 'pt']) {
       expect(s.noteNames(Locale(lang)).isSolfege, isTrue, reason: lang);
       expect(s.noteNames(Locale(lang)).words, lang);
     }
@@ -70,7 +91,7 @@ void main() {
     expect(s.noteNames(const Locale('pl')), NoteNames.letters);
     expect(s.noteNames(const Locale('de')), NoteNames.german);
     s.setNaming(NoteNaming.letters);
-    for (final lang in ['en', 'it', 'es', 'fr', 'de']) {
+    for (final lang in ['en', 'it', 'es', 'fr', 'de', 'pt']) {
       expect(s.noteNames(Locale(lang)).words, 'en', reason: lang);
     }
     // Do Re Mi in an English app has Italian words: Do maggiore.
@@ -121,8 +142,11 @@ void main() {
     expect(s.noteNames(const Locale('de')), NoteNames.solfege);
   });
 
-  test('assistants may write Ré', () {
+  test('assistants may write Ré, Dó, Fá and Lá', () {
     expect(parseNote('Ré')?.pitchClass, 2);
+    expect(parseNote('Dó')?.pitchClass, 0);
+    expect(parseNote('Fá#')?.pitchClass, 6);
+    expect(parseNote('lá2'), (pitchClass: 9, octave: 2));
     expect(parseNote('réb2'), (pitchClass: 1, octave: 2));
   });
 }

@@ -70,6 +70,7 @@ class SettingsPage extends StatelessWidget {
                         const Choice(value: 'es', title: 'Español'),
                         const Choice(value: 'fr', title: 'Français'),
                         const Choice(value: 'de', title: 'Deutsch'),
+                        const Choice(value: 'pt', title: 'Português'),
                       ],
                       onSelected: (code) =>
                           settings.setLanguage(code.isEmpty ? null : code),

@@ -16,6 +16,7 @@ void main() {
     'es': 'Ajustes',
     'fr': 'Paramètres',
     'de': 'Einstellungen',
+    'pt': 'Configurações',
   };
   const keys = [
     'languageMenu',

@@ -30,7 +30,7 @@ FAITE POUR JOUER
 • Écoute joue seule : la lancer met en pause le métronome et l’harmonie.
 • Glissez à gauche et à droite pour changer de section ; pour les répétitions, verrouillez les gestes.
 • Continue de jouer écran éteint, avec une notification qui dit ce qui sonne. Écouteurs débranchés ou appel : le son se met en pause.
-• Ébène et bronze ; cinq langues ; notes Do Ré Mi, C D E ou allemandes.
+• Ébène et bronze ; six langues ; notes Do Ré Mi, C D E ou allemandes.
 • Accessible : libellés pour lecteurs d’écran, texte agrandissable, jamais la couleur comme seul indice.
 
 PRIVÉE ET OUVERTE

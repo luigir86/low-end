@@ -112,6 +112,10 @@ void main() {
       expect(s.noteNames(const Locale('en')), NoteNames.letters);
       expect(s.noteNames(const Locale('pl')), NoteNames.letters);
       expect(s.noteNames(const Locale('de', 'AT')), NoteNames.german);
+      expect(
+        s.noteNames(const Locale('pt', 'BR')),
+        NoteNames.solfegePortuguese,
+      );
       s.setNaming(NoteNaming.solfege);
       expect(s.noteNames(const Locale('en')), NoteNames.solfege);
       s.setNaming(NoteNaming.letters);
