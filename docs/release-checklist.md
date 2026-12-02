@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.7.4+22` (name `1.7.4`, versionCode `22`),
+- [ ] `pubspec.yaml`: `version: 1.7.5+23` (name `1.7.5`, versionCode `23`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -38,7 +38,10 @@ marks anything that cannot be confirmed from the code.
       internal test, and promoted to production on 2026-11-29;
       1.7.4+22 (Christmas hat on the lion inside the app from 20 December to
       6 January, small bronze light on touching the tuning fork) uploaded as a
-      closed-test draft on 2026-12-01.
+      closed-test draft on 2026-12-01;
+      1.7.5+23 (Portuguese, the language review of de, fr, es and pt, holidays
+      on the lion with Christmas narrowed to 24-26 December) uploaded as a
+      closed-test draft on 2026-12-02, replacing 1.7.4+22.
       The number after `+`
       must grow with every upload to Play.
 - [ ] Target SDK: `flutter.targetSdkVersion` (36 with the current Flutter
