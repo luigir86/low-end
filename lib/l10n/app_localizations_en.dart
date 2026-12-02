@@ -90,7 +90,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get metronomeHint => 'Tap to start';
 
   @override
-  String get tempoDial => 'Tempo dial';
+  String get tempoDial => 'Tempo ring';
 
   @override
   String get tempoDialHint =>
@@ -541,7 +541,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get swipeHint =>
-      'Swipe up or down over the dial or the tabs to change section.';
+      'Swipe up or down over the circle or the tabs to change section.';
 
   @override
   String get gesturesLockedTitle => 'Lock the gestures';
@@ -562,7 +562,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideRing =>
-      'Each section starts and stops when you touch the middle of its dial. In Harmony, touch a note.';
+      'Each section starts and stops when you touch the middle of its circle. In Harmony, touch a note.';
 
   @override
   String get guideTempo => 'Hold − or + and the tempo runs, faster and faster.';
@@ -796,5 +796,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guidePlayerLoop =>
-      'In Player, tap Mark start and Mark end while listening. Drag A and B round the dial to move them; on the waveform below for fine adjustments.';
+      'In Player, tap Mark start and Mark end while listening. Drag A and B round the circle to move them; on the waveform below for fine adjustments.';
 }

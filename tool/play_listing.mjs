@@ -1,5 +1,5 @@
 // Sends the store listing in store/ (texts, phone screenshots, feature
-// graphics, five languages) to Google Play through the Play Developer API,
+// graphics, six languages) to Google Play through the Play Developer API,
 // without publishing it. Run by .github/workflows/store-listing.yml.
 //
 //   node tool/play_listing.mjs validate   uploads into an edit, asks Play to
@@ -20,7 +20,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const packageName = 'com.luigir86.low_end';
-const locales = ['en-US', 'it-IT', 'es-ES', 'fr-FR', 'de-DE'];
+const locales = ['en-US', 'it-IT', 'es-ES', 'fr-FR', 'de-DE', 'pt-BR'];
 const api = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${packageName}`;
 const uploadApi = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${packageName}`;
 

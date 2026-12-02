@@ -89,13 +89,13 @@ marks anything that cannot be confirmed from the code.
 
 ## 4. Store listing
 
-- [ ] Texts: `store/listing/<locale>/` for en-US, it-IT, es-ES, fr-FR and de-DE (title ≤ 30,
+- [ ] Texts: `store/listing/<locale>/` for en-US, it-IT, es-ES, fr-FR, de-DE and pt-BR (title ≤ 30,
       short ≤ 80, full ≤ 4000, release notes ≤ 500 characters; already within
       the limits, see store/README.md). Read them against
       `docs/specs/requisiti.md`: nothing promised that is not there, nothing
       said differently. Count characters, not bytes (accents and ♭ are one each):
       `node -e` with `[...text].length`, or Play Console itself.
-- [ ] TO VERIFY: Spanish, French and German were written by Claude; a musician
+- [ ] TO VERIFY: Spanish, French, German and Portuguese (Brazilian) were written by Claude; a musician
       who speaks each language reads the app texts and the listing.
 - [ ] Graphics: `store/graphics/icon-512.png`, feature graphic 1024×500 per
       language, phone screenshots in `store/graphics/phone/<locale>/`.
@@ -103,7 +103,7 @@ marks anything that cannot be confirmed from the code.
       `flutter test test_screenshots/store_screenshots_test.dart --update-goldens`
       only if the UI changes (five per language since 1.6.0, the fifth the
       Player). TO VERIFY by eye that all screenshots (en, it, es, fr)
-      match the final UI (German too).
+      match the final UI (German and Portuguese too).
 - [ ] Privacy policy URL: Play needs a public URL. `PRIVACY.md` is in the
       repository; TO VERIFY that the repository (or a published page) is
       public and that the URL is entered in Play Console.

@@ -1,1 +1,1 @@
-Toca sobre acordes de piano, con metrónomo, afinador y reproductor de pistas.
+Practica con acordes de piano, metrónomo, afinador y reproductor de pistas.

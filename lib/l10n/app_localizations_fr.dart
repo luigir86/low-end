@@ -12,13 +12,13 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get takeDiscard => 'Abandonner';
+  String get takeDiscard => 'Retirer';
 
   @override
   String get takeRecord => 'Enregistrer';
 
   @override
-  String get takeDeleted => 'Enregistrement abandonné';
+  String get takeDeleted => 'Enregistrement supprimé';
 
   @override
   String get takeUndo => 'Annuler';
@@ -90,11 +90,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get metronomeHint => 'Touchez pour démarrer';
 
   @override
-  String get tempoDial => 'Molette du tempo';
+  String get tempoDial => 'Anneau du tempo';
 
   @override
   String get tempoDialHint =>
-      'Glissez dans le sens horaire pour augmenter le tempo ; antihoraire pour le réduire';
+      'Glissez dans le sens horaire pour augmenter le tempo ; antihoraire pour le réduire';
 
   @override
   String bpmValue(String bpm) {
@@ -117,7 +117,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get faster => 'Plus rapide';
 
   @override
-  String get tapTempo => 'Battez le tempo';
+  String get tapTempo => 'Taper le tempo';
 
   @override
   String get droneStop => 'Arrêter l’harmonie';
@@ -136,12 +136,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String progressionAndalusianLike(String song) {
-    return 'Cadence andalouse, comme $song';
+    return 'Cadence andalouse, comme dans $song';
   }
 
   @override
   String progressionAnatoleLike(String song) {
-    return 'L’Anatole, comme $song';
+    return 'L’Anatole, comme dans $song';
   }
 
   @override
@@ -152,12 +152,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String progressionLike(String song) {
-    return 'Comme $song';
+    return 'Comme dans $song';
   }
 
   @override
   String progressionGiroLike(String song) {
-    return 'La progression des années 50, comme $song';
+    return 'La progression des années 50, comme dans $song';
   }
 
   @override
@@ -235,7 +235,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chordLabel => 'Accord';
 
   @override
-  String get noteAlone => 'La note seule';
+  String get noteAlone => 'Note seule';
 
   @override
   String get chordMajor => 'Majeur';
@@ -402,7 +402,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Métronome, harmonie et accordeur pour musiciens. Créée par un contrebassiste amateur en pensant aux amis de l’orchestre, et utile à tous. Low End fonctionne hors ligne. L’accordeur écoute sur votre appareil. Dans le lecteur, vous pouvez enregistrer, sauvegarder et partager votre audio.';
+      'Métronome, harmonie et accordeur pour musiciens. Une app créée par un contrebassiste amateur en pensant aux amis de l’orchestre, et utile à tous. Low End fonctionne hors ligne. L’accordeur écoute sur votre appareil. Dans Écoute, vous pouvez enregistrer, sauvegarder et partager votre audio.';
 
   @override
   String get aboutPiano =>
@@ -554,7 +554,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pour les répétitions : pas de glissement entre les sections';
 
   @override
-  String get inTuneZoneTitle => 'Juste à moins de';
+  String get inTuneZoneTitle => 'Tolérance de justesse';
 
   @override
   String get inTuneZoneSubtitle =>
@@ -653,7 +653,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Au centre, les chiffres romains sont les mesures de la progression, par lignes de quatre comme sur une partition : celui en gras est la mesure qui sonne.';
+      'Au centre, les chiffres romains sont les mesures de la progression, par lignes de quatre comme sur une grille : celui en gras est la mesure qui sonne.';
 
   @override
   String get songsTitle => 'Morceaux d’exemple';
@@ -675,7 +675,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get supportText =>
-      'Elle est gratuite et sans publicité : la faire connaître est la façon la plus simple de l\'aider.';
+      'Elle est gratuite et sans publicité : la faire connaître est la façon la plus simple de l’aider.';
 
   @override
   String get rateButton => 'Noter';
@@ -688,7 +688,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shareAppMessage(String playUrl, String webUrl) {
-    return 'Je te recommande Low End : métronome, harmonie, accordeur et lecteur de morceaux, gratuit et sans publicité.\n\nAndroid : $playUrl\niPhone et iPad : $webUrl';
+    return 'Je te recommande Low End : métronome, harmonie, accordeur et lecteur de morceaux, gratuit et sans publicité.\n\nAndroid : $playUrl\niPhone et iPad : $webUrl';
   }
 
   @override
@@ -802,5 +802,5 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guidePlayerLoop =>
-      'Dans le lecteur, marquez le début puis la fin en écoutant. Faites glisser A et B le long du cercle pour les déplacer ; sur la forme d’onde en dessous pour affiner.';
+      'Dans Écoute, touchez Marquer le début puis Marquer la fin en écoutant. Faites glisser A et B le long du cercle pour les déplacer ; sur la forme d’onde en dessous pour affiner.';
 }

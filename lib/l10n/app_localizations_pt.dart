@@ -1,0 +1,804 @@
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Portuguese (`pt`).
+class AppLocalizationsPt extends AppLocalizations {
+  AppLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String get takeDiscard => 'Descartar';
+
+  @override
+  String get takeRecord => 'Gravar';
+
+  @override
+  String get takeDeleted => 'Gravação descartada';
+
+  @override
+  String get takeUndo => 'Desfazer';
+
+  @override
+  String get takeStop => 'Parar';
+
+  @override
+  String get takeRecording => 'Gravação';
+
+  @override
+  String get takeTemporary => 'Temporária';
+
+  @override
+  String get takeSave => 'Salvar';
+
+  @override
+  String get takeShare => 'Compartilhar';
+
+  @override
+  String get takeReplaceQuestion => 'Substituir a gravação temporária?';
+
+  @override
+  String get takeKeep => 'Manter';
+
+  @override
+  String get takeReplace => 'Substituir';
+
+  @override
+  String get takeError => 'A operação de áudio falhou. Tente de novo.';
+
+  @override
+  String get takeShareUnavailable =>
+      'Este navegador não consegue compartilhar arquivos de áudio. Salve o arquivo e anexe-o no WhatsApp.';
+
+  @override
+  String get takeSaved => 'Salva';
+
+  @override
+  String get takeStarting => 'Ligando o microfone…';
+
+  @override
+  String takeFileName(int number, String date) {
+    return 'Take${number}_$date';
+  }
+
+  @override
+  String get takeNameLabel => 'Nome do arquivo';
+
+  @override
+  String get appTitle => 'Low End';
+
+  @override
+  String get tunerTab => 'Afinador';
+
+  @override
+  String get metronomeTab => 'Metrônomo';
+
+  @override
+  String get harmonyTab => 'Harmonia';
+
+  @override
+  String get metronomeStart => 'Iniciar o metrônomo';
+
+  @override
+  String get metronomeStop => 'Parar o metrônomo';
+
+  @override
+  String get metronomeHint => 'Toque para começar';
+
+  @override
+  String get tempoDial => 'Anel de andamento';
+
+  @override
+  String get tempoDialHint =>
+      'Arraste no sentido horário para acelerar o andamento; no anti-horário para desacelerar';
+
+  @override
+  String bpmValue(String bpm) {
+    return '$bpm BPM';
+  }
+
+  @override
+  String get timeSignature => 'Fórmula de compasso';
+
+  @override
+  String get backgroundPlaying => 'Tocando em segundo plano';
+
+  @override
+  String get sectionPlaying => 'Tocando';
+
+  @override
+  String get slower => 'Mais lento';
+
+  @override
+  String get faster => 'Mais rápido';
+
+  @override
+  String get tapTempo => 'Marcar o andamento';
+
+  @override
+  String get droneStop => 'Parar a harmonia';
+
+  @override
+  String get subdivisionLabel => 'Subdivisão';
+
+  @override
+  String get progressionLabel => 'Progressão';
+
+  @override
+  String get progressionMinorTwoFiveOne => 'II–V–I menor';
+
+  @override
+  String get progressionBlues => 'Blues de 12 compassos';
+
+  @override
+  String progressionAndalusianLike(String song) {
+    return 'Cadência andaluza, como $song';
+  }
+
+  @override
+  String progressionAnatoleLike(String song) {
+    return 'O Anatole, como $song';
+  }
+
+  @override
+  String get progressionCircleOfFifths => 'Ciclo das quintas';
+
+  @override
+  String get progressionMinorBlues => 'Blues menor';
+
+  @override
+  String progressionLike(String song) {
+    return 'Como $song';
+  }
+
+  @override
+  String progressionGiroLike(String song) {
+    return 'A progressão dos anos 50, como $song';
+  }
+
+  @override
+  String get progressionSectionPopRock => 'Pop e rock';
+
+  @override
+  String get progressionSectionBlues => 'Blues';
+
+  @override
+  String get progressionSectionJazz => 'Jazz';
+
+  @override
+  String get thanksTitle => 'Agradecimentos';
+
+  @override
+  String get thanksInstagram => 'Siga no Instagram';
+
+  @override
+  String get thanksText =>
+      'Obrigado à Power Flower Orchestra de Fossano, que inspirou este app e o colocou à prova.';
+
+  @override
+  String droneChordDiminished(String note) {
+    return '$note diminuto';
+  }
+
+  @override
+  String get referencePitch => 'Lá de referência';
+
+  @override
+  String get lowerPitch => 'Abaixar o Lá de referência';
+
+  @override
+  String get higherPitch => 'Subir o Lá de referência';
+
+  @override
+  String get choosePitch => 'Escolher um Lá de referência padrão';
+
+  @override
+  String get pitchBaroque => 'Barroco';
+
+  @override
+  String get pitchVerdi => 'Verdi';
+
+  @override
+  String get pitchConcert => 'Diapasão padrão';
+
+  @override
+  String get pitchOrchestras => 'Orquestras';
+
+  @override
+  String referencePitchHint(String note) {
+    return 'A frequência do $note, para o afinador e a harmonia.';
+  }
+
+  @override
+  String frequencyHz(String frequency) {
+    return '$frequency Hz';
+  }
+
+  @override
+  String stopSound(String name) {
+    return 'Parar $name';
+  }
+
+  @override
+  String playSound(String name) {
+    return 'Tocar $name';
+  }
+
+  @override
+  String get droneHint => 'Toque em uma nota para começar';
+
+  @override
+  String get chordLabel => 'Acorde';
+
+  @override
+  String get noteAlone => 'Só a nota';
+
+  @override
+  String get chordMajor => 'Maior';
+
+  @override
+  String get chordMinor => 'Menor';
+
+  @override
+  String get chordDominant => 'Sétima da dominante (7)';
+
+  @override
+  String get chordDominantFlat9 => 'Sétima da dominante com ♭9 (7♭9)';
+
+  @override
+  String get chordMajor7 => 'Sétima maior (maj7)';
+
+  @override
+  String get chordMinor7 => 'Sétima menor (m7)';
+
+  @override
+  String get chordHalfDiminished => 'Meio-diminuto (m7♭5)';
+
+  @override
+  String get chordDiminished => 'Diminuto (dim)';
+
+  @override
+  String get chordSus4 => 'Quarta suspensa (sus4)';
+
+  @override
+  String droneChordHalfDiminished(String note) {
+    return '$note meio-diminuto';
+  }
+
+  @override
+  String progressionInKey(String name, String key) {
+    return '$name em $key';
+  }
+
+  @override
+  String droneChordMajor(String note) {
+    return '$note maior';
+  }
+
+  @override
+  String droneChordMinor(String note) {
+    return '$note menor';
+  }
+
+  @override
+  String droneChordSeventh(String note) {
+    return '${note}7';
+  }
+
+  @override
+  String get audioUnavailable =>
+      'Não foi possível iniciar o som neste aparelho.';
+
+  @override
+  String get audioDownloadFailed =>
+      'Não foi possível baixar os sons. Verifique a conexão e toque de novo.';
+
+  @override
+  String get soundsPreparing => 'Preparando os sons…';
+
+  @override
+  String get soundsDownloadingSlowly =>
+      'Baixando os sons: a conexão está lenta. Aguarde um pouco.';
+
+  @override
+  String get startListening => 'Ouvir';
+
+  @override
+  String get stopListening => 'Pausar';
+
+  @override
+  String get tunerWillPause => 'Ouvir pausa o que está tocando';
+
+  @override
+  String get tunerIdleHint => 'Afinador em pausa: toque em Ouvir';
+
+  @override
+  String tuningForkLabel(String note, String hz) {
+    return 'Diapasão, $note $hz Hz';
+  }
+
+  @override
+  String get playAString => 'Toque uma nota';
+
+  @override
+  String get micPermissionDenied =>
+      'O Low End precisa do microfone para ouvir seu instrumento. Se você negou, permita nas configurações do celular, em Apps › Low End › Permissões.';
+
+  @override
+  String get micPermissionDeniedWeb =>
+      'O Low End precisa do microfone para ouvir seu instrumento. Se você negou, permita para esta página nas configurações do navegador e toque em Ouvir de novo.';
+
+  @override
+  String get micUnavailable =>
+      'Não foi possível iniciar o microfone neste aparelho.';
+
+  @override
+  String get inTune => 'Afinado';
+
+  @override
+  String get flat => 'Abaixo';
+
+  @override
+  String get sharp => 'Acima';
+
+  @override
+  String get centsTitle => 'Cents';
+
+  @override
+  String centsValue(String cents) {
+    return '$cents cents';
+  }
+
+  @override
+  String get settingsTitle => 'Configurações';
+
+  @override
+  String get settingsGeneral => 'Geral';
+
+  @override
+  String get languageLabel => 'Idioma';
+
+  @override
+  String get languageSystem => 'Igual ao celular';
+
+  @override
+  String get noteNamesLabel => 'Nomes das notas';
+
+  @override
+  String get noteNamesAuto => 'Conforme o idioma';
+
+  @override
+  String get noteNamesSolfege => 'Dó Ré Mi';
+
+  @override
+  String get noteNamesLetters => 'C D E';
+
+  @override
+  String get noteNamesGerman => 'C D E … H';
+
+  @override
+  String get circleLayoutLabel => 'Círculo da harmonia';
+
+  @override
+  String get circleLayoutFifths => 'Ciclo das quintas';
+
+  @override
+  String get circleLayoutFifthsShort => 'Quintas';
+
+  @override
+  String get circleLayoutChromatic => 'Por semitons (Dó, Dó♯, Ré…)';
+
+  @override
+  String get circleLayoutChromaticShort => 'Semitons';
+
+  @override
+  String get aboutTooltip => 'Sobre';
+
+  @override
+  String get aboutLegalese =>
+      'Software livre e de código aberto, publicado sob a licença MIT.';
+
+  @override
+  String get aboutDescription =>
+      'Metrônomo, harmonia e afinador para músicos. Feito por um contrabaixista amador pensando nos amigos da orquestra, e útil para todos. O Low End funciona sem internet. O afinador escuta no seu aparelho. No Player você pode gravar, salvar e compartilhar seu próprio áudio.';
+
+  @override
+  String get aboutPiano =>
+      'Sons de piano: Salamander Grand Piano, de Alexander Holm (domínio público).';
+
+  @override
+  String get aboutBass =>
+      'Sons de contrabaixo: Meatbass, de Karoryfer Lecolds, tocado por Drogomir Smolken (CC0, domínio público).';
+
+  @override
+  String styleButton(String style) {
+    return 'Estilo: $style';
+  }
+
+  @override
+  String get styleHeld => 'Acorde a cada compasso';
+
+  @override
+  String get styleBeat => 'Acorde a cada tempo';
+
+  @override
+  String get styleArpeggio => 'Arpejo';
+
+  @override
+  String get styleWalking => 'Walking bass';
+
+  @override
+  String styleTempo(String tempo, String signature) {
+    return 'Segue o metrônomo: $tempo, $signature';
+  }
+
+  @override
+  String get beatUnitQuarter => 'semínima';
+
+  @override
+  String get beatUnitDottedQuarter => 'semínima pontuada';
+
+  @override
+  String get beatUnitEighth => 'colcheia';
+
+  @override
+  String get pausedInterrupted => 'Em pausa: o som foi interrompido';
+
+  @override
+  String get resume => 'Retomar';
+
+  @override
+  String get openSettings => 'Abrir configurações';
+
+  @override
+  String get keepScreenOnTitle => 'Manter a tela ligada';
+
+  @override
+  String get keepScreenOnSubtitle => 'Enquanto toca ou o afinador escuta';
+
+  @override
+  String get setTempo => 'Digitar o andamento';
+
+  @override
+  String get continuousToneTitle => 'Som contínuo';
+
+  @override
+  String get continuousToneSubtitle =>
+      'Um som fixo em vez do piano tocado repetidas vezes.';
+
+  @override
+  String get octaveNumberingLabel => 'Números das oitavas';
+
+  @override
+  String get octaveNumberingHint =>
+      'Só muda o número depois do nome da nota: a nota é a mesma.';
+
+  @override
+  String get octaveScientific => 'Científica (padrão)';
+
+  @override
+  String get octaveScientificShort => 'Científica';
+
+  @override
+  String get octaveItalian => 'Franco-belga';
+
+  @override
+  String octaveExamples(String a4, String e1) {
+    return '$a4 = 440 Hz, o Mi grave do contrabaixo é $e1';
+  }
+
+  @override
+  String get tuningChromatic => 'Cromático';
+
+  @override
+  String get tuningInstrument => 'Instrumento';
+
+  @override
+  String get tempoLabel => 'Andamento';
+
+  @override
+  String get voicingLabel => 'Modo';
+
+  @override
+  String get voicingChordHint => 'Uma nota ou um acorde, até você parar';
+
+  @override
+  String get voicingProgressionHint =>
+      'Acordes um após o outro, no andamento do metrônomo';
+
+  @override
+  String get tuningChromaticHint => 'Qualquer nota, sem escolher a corda';
+
+  @override
+  String get tuningGuitar => 'Violão/guitarra';
+
+  @override
+  String get tuningViolin => 'Violino';
+
+  @override
+  String get tuningViola => 'Viola';
+
+  @override
+  String get tuningCello => 'Violoncelo';
+
+  @override
+  String get tuningUkulele => 'Ukulele';
+
+  @override
+  String get tuningBass => 'Baixo';
+
+  @override
+  String tunerString(String number) {
+    return 'Corda $number';
+  }
+
+  @override
+  String tunerHeard(String note) {
+    return 'Soa $note';
+  }
+
+  @override
+  String get swipeHint =>
+      'Deslize para cima ou para baixo sobre o círculo ou as abas para mudar de seção.';
+
+  @override
+  String get gesturesLockedTitle => 'Bloquear os gestos';
+
+  @override
+  String get gesturesLockedSubtitle =>
+      'Para os ensaios: sem deslizar entre as seções';
+
+  @override
+  String get inTuneZoneTitle => 'Margem de afinação';
+
+  @override
+  String get inTuneZoneSubtitle =>
+      'Quanto uma nota pode se desviar, em cents (centésimos de semitom), e ainda aparecer afinada';
+
+  @override
+  String get guideTitle => 'Gestos e atalhos';
+
+  @override
+  String get guideRing =>
+      'Cada seção começa e para quando você toca no centro do seu círculo. Na Harmonia, toque em uma nota.';
+
+  @override
+  String get guideTempo =>
+      'Segure − ou + e o andamento corre, cada vez mais rápido.';
+
+  @override
+  String get guideSwipe =>
+      'Deslize para a esquerda e para a direita para mudar de seção.';
+
+  @override
+  String get guideVolume => 'O volume é o do celular: use os botões de volume.';
+
+  @override
+  String get guideDone => 'Entendi';
+
+  @override
+  String writeAs(String note) {
+    return 'Escrever como $note';
+  }
+
+  @override
+  String get progressionBluesShort => 'Blues';
+
+  @override
+  String barOfBars(int bar, int count) {
+    return 'Compasso $bar de $count';
+  }
+
+  @override
+  String keyLine(String progression, String key) {
+    return '$progression em $key';
+  }
+
+  @override
+  String keySheetTitle(String key) {
+    return 'Tonalidade: $key';
+  }
+
+  @override
+  String get degreeName1 => 'Tônica';
+
+  @override
+  String get degreeName2 => 'Supertônica';
+
+  @override
+  String get degreeName3 => 'Mediante';
+
+  @override
+  String get degreeName4 => 'Subdominante';
+
+  @override
+  String get degreeName5 => 'Dominante';
+
+  @override
+  String get degreeName6 => 'Superdominante';
+
+  @override
+  String get degreeName7 => 'Sensível';
+
+  @override
+  String get degreeName7Minor => 'Subtônica';
+
+  @override
+  String get legendTitle => 'Legenda';
+
+  @override
+  String get legendButton => 'Legenda e graus';
+
+  @override
+  String get legendRoot => 'Nota que soa (a fundamental)';
+
+  @override
+  String get legendChord => 'Outras notas do acorde que soa';
+
+  @override
+  String get legendInKey => 'Notas da tonalidade';
+
+  @override
+  String get legendOutOfKey => 'Notas fora da tonalidade, esmaecidas';
+
+  @override
+  String get legendNumerals =>
+      'Os números romanos indicam o grau da tonalidade sobre o qual cada acorde é construído. Toque em um no círculo para lê-lo aqui.';
+
+  @override
+  String get legendBars =>
+      'No centro, os números romanos são os compassos da progressão, em linhas de quatro como numa partitura: o que está em negrito é o compasso que soa.';
+
+  @override
+  String get songsTitle => 'Músicas de exemplo';
+
+  @override
+  String get songsSubtitle =>
+      'Define a tonalidade, a progressão, o andamento e o estilo com um toque';
+
+  @override
+  String get tunerHeld => 'Mantendo a última nota';
+
+  @override
+  String aboutSource(String url) {
+    return 'Código-fonte: $url';
+  }
+
+  @override
+  String get aboutVersionLicences => 'Versão e licenças';
+
+  @override
+  String get supportText =>
+      'É grátis e sem anúncios: indicar para outras pessoas é o jeito mais fácil de ajudar.';
+
+  @override
+  String get rateButton => 'Avaliar';
+
+  @override
+  String get rateButtonHint => 'Abre o Google Play';
+
+  @override
+  String get shareButton => 'Compartilhar';
+
+  @override
+  String shareAppMessage(String playUrl, String webUrl) {
+    return 'Recomendo o Low End: metrônomo, harmonia, afinador e player de faixas, grátis e sem anúncios.\n\nAndroid: $playUrl\niPhone e iPad: $webUrl';
+  }
+
+  @override
+  String get linkCopied => 'Link copiado';
+
+  @override
+  String get subdivisionQuarters => 'Semínimas';
+
+  @override
+  String get subdivisionEighths => 'Colcheias';
+
+  @override
+  String get subdivisionSwungEighths => 'Colcheias com swing';
+
+  @override
+  String get subdivisionTriplets => 'Tercinas';
+
+  @override
+  String get subdivisionSixteenths => 'Semicolcheias';
+
+  @override
+  String get subdivisionSwungSixteenths => 'Semicolcheias com swing';
+
+  @override
+  String get backbeatTitle => 'Clique no 2 e no 4';
+
+  @override
+  String get backbeatSubtitle =>
+      'Os tempos 1 e 3 ficam em silêncio, como o chimbal no jazz. Em 2/4 e 4/4.';
+
+  @override
+  String get backbeatShort => '2 e 4';
+
+  @override
+  String get transpositionTitle => 'Instrumento transpositor';
+
+  @override
+  String get transpositionSubtitle =>
+      'Para instrumentos em Si♭, Mi♭ e Fá, o afinador cromático mostra a nota escrita';
+
+  @override
+  String get transpositionConcert => 'Som real';
+
+  @override
+  String transpositionKey(String key) {
+    return 'em $key';
+  }
+
+  @override
+  String get playerTab => 'Player';
+
+  @override
+  String get playerTrack => 'Faixa';
+
+  @override
+  String get playerChoose => 'Escolha uma faixa';
+
+  @override
+  String get playerPlay => 'Tocar';
+
+  @override
+  String get playerPause => 'Pausar';
+
+  @override
+  String playerTimeOf(String position, String duration) {
+    return '$position de $duration';
+  }
+
+  @override
+  String get playerUnreadable => 'Não é possível abrir este arquivo.';
+
+  @override
+  String get playerMissing => 'O arquivo não está mais disponível.';
+
+  @override
+  String get playerSpeed => 'Velocidade';
+
+  @override
+  String get playerCaptureStart => 'Marcar início';
+
+  @override
+  String get playerCaptureEnd => 'Marcar fim';
+
+  @override
+  String get playerLoopActive => 'Loop ativo';
+
+  @override
+  String get playerResumeLoop => 'Retomar o loop';
+
+  @override
+  String get playerNewPassage => 'Novo trecho';
+
+  @override
+  String get playerLoop => 'Loop';
+
+  @override
+  String get playerMarkStart => 'Marcar o início aqui';
+
+  @override
+  String get playerMarkEnd => 'Marcar o fim aqui';
+
+  @override
+  String playerStartAt(String time) {
+    return 'Início $time';
+  }
+
+  @override
+  String playerEndAt(String time) {
+    return 'Fim $time';
+  }
+
+  @override
+  String get guidePlayerLoop =>
+      'No Player, toque em Marcar início e Marcar fim enquanto ouve. Arraste A e B pelo círculo para movê-los; na forma de onda abaixo para ajustes finos.';
+}

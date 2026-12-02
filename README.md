@@ -1,6 +1,6 @@
 # Low End
 
-Low End is a free, open-source practice app for musicians, built around **Harmony**: a real grand piano that plays chords and progressions in any key for you to play over, from pop and blues to jazz standards with a walking double bass, always in time with its **metronome**. A chromatic **tuner** and a **Player** for your own tracks (slow a passage down, loop it, record yourself over it) complete it. It is one light Android app, also usable on iPhone as a [web app](docs/web.md). It was made by an amateur double bass player with the friends from the orchestra in mind, and it is useful to everyone who plays: scales, improvisation, your part of a song, or ear training, with a band that never gets tired. It is built with [Flutter](https://flutter.dev), works fully offline and is available in English, Italian, Spanish, French and German.
+Low End is a free, open-source practice app for musicians, built around **Harmony**: a real grand piano that plays chords and progressions in any key for you to play over, from pop and blues to jazz standards with a walking double bass, always in time with its **metronome**. A chromatic **tuner** and a **Player** for your own tracks (slow a passage down, loop it, record yourself over it) complete it. It is one light Android app, also usable on iPhone as a [web app](docs/web.md). It was made by an amateur double bass player with the friends from the orchestra in mind, and it is useful to everyone who plays: scales, improvisation, your part of a song, or ear training, with a band that never gets tired. It is built with [Flutter](https://flutter.dev), works fully offline and is available in English, Italian, Spanish, French, German and Portuguese.
 
 <p>
   <img src="store/graphics/phone/en-US/1_harmony.png" alt="Harmony playing a progression" width="19%">
@@ -24,7 +24,7 @@ The four tabs are **Metronome**, **Harmony**, **Player** and **Tuner**, and the 
 
 ### Metronome
 
-- Tempo from 30 to 250 BPM (up to 400 in 7/8, where it counts eighths): drag the thin light outer tempo dial (clockwise faster, counterclockwise slower; a quarter turn is 30 BPM), touch the pencil to type it, touch − or + to move by one or hold them to run, or tap TAP. The tempo has its Italian name under it (Andante, Allegro…).
+- Tempo from 30 to 250 BPM (up to 400 in 7/8, where it counts eighths): drag the thin light outer tempo ring (clockwise faster, counterclockwise slower; a quarter turn is 30 BPM), touch the pencil to type it, touch − or + to move by one or hold them to run, or tap TAP. The tempo has its Italian name under it (Andante, Allegro…).
 - Time signatures 1/1 (one click a bar), 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 and 12/8, with the beats grouped the way you count them.
 - A ring that lights up beat by beat (the downbeat marked) and a short, dry woodblock-like click (higher on the downbeat). The second row under the dial has two fields: the time signature, and a menu of what fills each beat (quarter notes, eighths, triplets, sixteenths, and swung eighths and sixteenths, played long-short as MuseScore plays "Swing"). The time signature list also has a click on 2 and 4 only. The audio engine loops a whole bar, so the time stays steady.
 - Tempo, time signature, subdivision and the click on 2 and 4 are kept for the next launch.
@@ -49,7 +49,7 @@ The four tabs are **Metronome**, **Harmony**, **Player** and **Tuner**, and the 
 
 ### Settings
 
-The gear in the top corner opens the settings: language (English, Italian, Spanish, French, German, or the phone's), keep the screen on (on by default), note names (Do Re Mi, C D E or the German C D E … H, or follow the language), reference A (every hertz from 415 to 445), the harmony circle (fifths or semitones), octave numbers (scientific, A4 = 440 Hz, or Italian, La3 = 440 Hz), lock the gestures (turns off only the swipes between sections), how close a note must be to count as in tune (±2, ±5 or ±10 cents) and the transposing instrument of the chromatic tuner. They are kept on the phone. The gesture guide is shown at the first launch and from the settings. At the bottom, **About** holds the gesture guide and the version, licence, source code and licences of every component; the **Low End** section has **Rate** (Android: Low End's page on Google Play) and **Share** (one message with the Google Play link for Android and the web app link for iPhone and iPad); the thanks to the Power Flower Orchestra close the page. The app is always dark; there is no theme to choose.
+The gear in the top corner opens the settings: language (English, Italian, Spanish, French, German, Portuguese, or the phone's), keep the screen on (on by default), note names (Do Re Mi, C D E or the German C D E … H, or follow the language), reference A (every hertz from 415 to 445), the harmony circle (fifths or semitones), octave numbers (scientific, A4 = 440 Hz, or Italian, La3 = 440 Hz), lock the gestures (turns off only the swipes between sections), how close a note must be to count as in tune (±2, ±5 or ±10 cents) and the transposing instrument of the chromatic tuner. They are kept on the phone. The gesture guide is shown at the first launch and from the settings. At the bottom, **About** holds the gesture guide and the version, licence, source code and licences of every component; the **Low End** section has **Rate** (Android: Low End's page on Google Play) and **Share** (one message with the Google Play link for Android and the web app link for iPhone and iPad); the thanks to the Power Flower Orchestra close the page. The app is always dark; there is no theme to choose.
 
 With the screen off or the app in the background the metronome and the harmony keep playing, with a notification that says what is sounding.
 
@@ -72,7 +72,7 @@ Nothing here is promised.
 
 - Metronome: more time signatures, a tempo trainer.
 - Harmony: more progressions and chords.
-- More languages (German, with its own note names H and B, Portuguese, Japanese).
+- More languages (Japanese).
 
 ## Project structure
 
@@ -130,7 +130,7 @@ The same code also runs in a browser: `.github/workflows/web.yml` publishes it o
 
 ## Translations
 
-Texts live in `lib/l10n/app_en.arb` (English, the reference), `app_it.arb` (Italian), `app_es.arb` (Spanish), `app_fr.arb` (French) and `app_de.arb` (German): a new text goes in all five. After changing them, run `flutter gen-l10n`.
+Texts live in `lib/l10n/app_en.arb` (English, the reference), `app_it.arb` (Italian), `app_es.arb` (Spanish), `app_fr.arb` (French), `app_de.arb` (German) and `app_pt.arb` (Portuguese, written as in Brazil): a new text goes in all six. After changing them, run `flutter gen-l10n`.
 
 ## Documentation
 

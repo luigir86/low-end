@@ -16,14 +16,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    // The app speaks English, Italian, Spanish and French (lib/l10n). They
-    // must be in the APK as resources: Android hands the app the phone's
-    // languages only as far as the app declares them, so an app with no
-    // Italian resources is told the phone is in English. res/values-it,
-    // -es and -fr hold them; the filter keeps the libraries' other
-    // translations out of the APK.
+    // The app speaks English, Italian, Spanish, French, German and Portuguese
+    // (lib/l10n). They must be in the APK as resources: Android hands the app
+    // the phone's languages only as far as the app declares them, so an app
+    // with no Italian resources is told the phone is in English.
+    // res/values-it, -es, -fr, -de and -pt hold them; the filter keeps the
+    // libraries' other translations out of the APK.
     androidResources {
-        localeFilters += listOf("en", "it", "es", "fr", "de")
+        localeFilters += listOf("en", "it", "es", "fr", "de", "pt")
     }
 
     defaultConfig {

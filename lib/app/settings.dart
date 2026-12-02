@@ -156,7 +156,7 @@ class AppSettings extends ChangeNotifier {
   static Future<AppSettings> load() async =>
       AppSettings._(await SharedPreferences.getInstance());
 
-  static const supportedLanguages = ['en', 'it', 'es', 'fr', 'de'];
+  static const supportedLanguages = ['en', 'it', 'es', 'fr', 'de', 'pt'];
   static const _languageKey = 'language';
   static const _namingKey = 'note_names';
   static const _a4Key = 'reference_pitch';
@@ -214,9 +214,9 @@ class AppSettings extends ChangeNotifier {
 
   /// The note names to use when the app shows [appLocale].
   /// Do Re Mi takes the words of the app's language when it has a solfège of
-  /// its own (Do mayor, Do majeur), Italian ones otherwise; by itself, the
-  /// app uses Do Re Mi where musicians read it (Italian, Spanish, French)
-  /// and the German letters, with H, in German.
+  /// its own (Do mayor, Do majeur, Dó maior), Italian ones otherwise; by
+  /// itself, the app uses Do Re Mi where musicians read it (Italian, Spanish,
+  /// French, Portuguese) and the German letters, with H, in German.
   NoteNames noteNames(Locale appLocale) => switch (_naming) {
     NoteNaming.solfege => NoteNames.solfegeFor(appLocale.languageCode),
     NoteNaming.letters => NoteNames.letters,
@@ -230,7 +230,7 @@ class AppSettings extends ChangeNotifier {
   };
 
   /// The languages whose musicians read Do Re Mi.
-  static const solfegeLanguages = ['it', 'es', 'fr'];
+  static const solfegeLanguages = ['it', 'es', 'fr', 'pt'];
 
   void setLanguage(String? code) {
     assert(code == null || supportedLanguages.contains(code));

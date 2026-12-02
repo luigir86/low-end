@@ -26,7 +26,7 @@
   "metronomeStart": "Start the metronome",
   "metronomeStop": "Stop the metronome",
   "metronomeHint": "Tap to start",
-  "tempoDial": "Tempo dial",
+  "tempoDial": "Tempo ring",
   "tempoDialHint": "Drag clockwise to increase the tempo; counterclockwise to decrease it",
   "bpmValue": "{bpm} BPM",
   "@bpmValue": {
@@ -380,13 +380,13 @@
       }
     }
   },
-  "swipeHint": "Swipe up or down over the dial or the tabs to change section.",
+  "swipeHint": "Swipe up or down over the circle or the tabs to change section.",
   "gesturesLockedTitle": "Lock the gestures",
   "gesturesLockedSubtitle": "For rehearsals: no swiping between sections",
   "inTuneZoneTitle": "In tune within",
   "inTuneZoneSubtitle": "How far off a note can be, in cents (hundredths of a semitone), and still show as in tune",
   "guideTitle": "Gestures and shortcuts",
-  "guideRing": "Each section starts and stops when you touch the middle of its dial. In Harmony, touch a note.",
+  "guideRing": "Each section starts and stops when you touch the middle of its circle. In Harmony, touch a note.",
   "guideTempo": "Hold − or + and the tempo runs, faster and faster.",
   "guideSwipe": "Swipe left and right to change section.",
   "guideVolume": "The volume is the phone's: use its volume keys.",
@@ -578,7 +578,7 @@
       }
     }
   },
-  "guidePlayerLoop": "In Player, tap Mark start and Mark end while listening. Drag A and B round the dial to move them; on the waveform below for fine adjustments.",
+  "guidePlayerLoop": "In Player, tap Mark start and Mark end while listening. Drag A and B round the circle to move them; on the waveform below for fine adjustments.",
   "@guidePlayerLoop": {
     "description": "A line of the first-launch guide. The name of the Player tab (Ascolto in Italian) must match playerTab."
   }

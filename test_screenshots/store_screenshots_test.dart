@@ -54,6 +54,7 @@ void main() {
     ('es-ES', 'es', 'Ensayo con la banda'),
     ('fr-FR', 'fr', 'Répétition du groupe'),
     ('de-DE', 'de', 'Bandprobe'),
+    ('pt-BR', 'pt', 'Ensaio da banda'),
   ]) {
     testWidgets('store screenshots $locale', (tester) async {
       final l10n = lookupAppLocalizations(Locale(lang));

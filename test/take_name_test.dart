@@ -22,6 +22,7 @@ void main() {
     expect(name('es', 1), 'Toma1_9_nov_2026');
     expect(name('fr', 3), 'Prise3_9_nov_2026');
     expect(name('de', 1), 'Aufnahme1_9_nov_2026');
+    expect(name('pt', 1), 'Take1_9_nov_2026');
     expect(
       takeName(
         lookupAppLocalizations(const Locale('fr')),

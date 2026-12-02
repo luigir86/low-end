@@ -91,7 +91,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get metronomeHint => 'Zum Starten tippen';
 
   @override
-  String get tempoDial => 'Temporad';
+  String get tempoDial => 'Tempo-Ring';
 
   @override
   String get tempoDialHint =>
@@ -118,7 +118,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get faster => 'Schneller';
 
   @override
-  String get tapTempo => 'Tempo tippen';
+  String get tapTempo => 'Tap-Tempo';
 
   @override
   String get droneStop => 'Harmonie stoppen';
@@ -230,7 +230,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get droneHint => 'Zum Starten eine Note tippen';
+  String get droneHint => 'Zum Starten eine Note antippen';
 
   @override
   String get chordLabel => 'Akkord';
@@ -263,7 +263,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chordDiminished => 'Vermindert (dim)';
 
   @override
-  String get chordSus4 => 'Vorhaltsquarte (sus4)';
+  String get chordSus4 => 'Quartvorhalt (sus4)';
 
   @override
   String droneChordHalfDiminished(String note) {
@@ -405,7 +405,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Metronom, Harmonie und Stimmgerät für Musiker. Gemacht von einem Hobby-Kontrabassisten mit den Freunden aus dem Orchester im Sinn, und nützlich für alle. Low End funktioniert offline. Das Stimmgerät hört auf deinem Gerät zu. Im Player kannst du eigene Aufnahmen machen, speichern und teilen.';
+      'Metronom, Harmonie und Stimmgerät für Musiker. Gemacht von einem Hobby-Kontrabassisten für die Freunde aus dem Orchester und nützlich für alle. Low End funktioniert offline. Das Stimmgerät hört auf deinem Gerät zu. Im Player kannst du eigene Aufnahmen machen, speichern und teilen.';
 
   @override
   String get aboutPiano =>
@@ -421,7 +421,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get styleHeld => 'Akkord jeden Takt';
+  String get styleHeld => 'Akkord pro Takt';
 
   @override
   String get styleBeat => 'Akkord auf jedem Schlag';
@@ -545,7 +545,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get swipeHint =>
-      'Wische über dem Kreis oder den Tabs nach oben oder unten, um den Bereich zu wechseln.';
+      'Wische auf dem Kreis oder den Tabs nach oben oder unten, um den Bereich zu wechseln.';
 
   @override
   String get gesturesLockedTitle => 'Gesten sperren';
@@ -555,18 +555,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Für die Probe: kein Wischen zwischen den Bereichen';
 
   @override
-  String get inTuneZoneTitle => 'Gestimmt innerhalb';
+  String get inTuneZoneTitle => 'Stimmtoleranz';
 
   @override
   String get inTuneZoneSubtitle =>
       'Wie weit ein Ton abweichen darf, in Cent (Hundertstel eines Halbtons), und noch als gestimmt gilt';
 
   @override
-  String get guideTitle => 'Gesten und Abkürzungen';
+  String get guideTitle => 'Gesten und Tipps';
 
   @override
   String get guideRing =>
-      'Jeder Bereich startet und stoppt, wenn du die Mitte seines Kreises berührst. In Harmonie berühre eine Note.';
+      'Jeder Bereich startet und stoppt, wenn du die Mitte seines Kreises berührst. Im Bereich Harmonie tippe eine Note an.';
 
   @override
   String get guideTempo =>
@@ -650,7 +650,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legendNumerals =>
-      'Die römischen Zahlen nennen die Stufe der Tonart, auf der jeder Akkord steht. Tippe eine auf dem Kreis an, um sie hier zu lesen.';
+      'Die römischen Ziffern nennen die Stufe der Tonart, auf der jeder Akkord steht. Tippe eine auf dem Kreis an, um sie hier zu lesen.';
 
   @override
   String get legendBars =>
@@ -661,7 +661,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get songsSubtitle =>
-      'Stellt Tonart, Akkordfolge, Tempo und Stil mit einem Tipp ein';
+      'Stellt Tonart, Akkordfolge, Tempo und Stil mit einem Fingertipp ein';
 
   @override
   String get tunerHeld => 'Letzter Ton gehalten';

@@ -4,13 +4,13 @@ Everything the Play Console asks for, ready to copy. Nothing here is built into 
 
 ```
 store/
-  listing/<locale>/      en-US, it-IT, es-ES, fr-FR, de-DE: title, short and full description, release notes
+  listing/<locale>/      en-US, it-IT, es-ES, fr-FR, de-DE, pt-BR: title, short and full description, release notes
   graphics/icon-512.png  app icon (512 × 512)
   graphics/<locale>/feature-graphic-1024x500.png  (text: tool/feature_graphic_text_test.dart)
   graphics/phone/<locale>/*.png   phone screenshots (1156 × 2312), five per language: Harmony, progressions, metronome, tuner, Player
 ```
 
-Default language of the listing: English (United States), with Italian (Italy), Spanish (Spain, es-ES), French (France, fr-FR) and German (Germany, de-DE) as translations. Spanish, French and German were written by Claude: have a musician who speaks each language read them before publishing. In Play Console, German is added under Store presence > Main store listing > Manage translations; Germany, Austria and Switzerland all see de-DE.
+Default language of the listing: English (United States), with Italian (Italy), Spanish (Spain, es-ES), French (France, fr-FR), German (Germany, de-DE) and Portuguese (Brazil, pt-BR) as translations. Spanish, French, German and Portuguese were written by Claude: have a musician who speaks each language read them before publishing. In Play Console, German is added under Store presence > Main store listing > Manage translations; Germany, Austria and Switzerland all see de-DE. Portuguese is one language for Brazil and Portugal, written as in Brazil: in the app, a phone in pt-PT gets it too; on Play, add only pt-BR (Portugal then sees the default English listing unless pt-PT is added with the same texts).
 
 ## Build the bundle
 
@@ -32,7 +32,7 @@ The texts in `listing/` describe the app to the people on Google Play; what it d
 
 | Field | Value |
 | --- | --- |
-| App name | Low End: Metronome & Tuner (it: Low End: Metronomo Accordatore; es: Low End: Metrónomo y Afinador; fr: Low End: Métronome & Accordeur; de: Low End: Metronom & Stimmgerät) |
+| App name | Low End: Metronome & Tuner (it: Low End: Metronomo Accordatore; es: Low End: Metrónomo y Afinador; fr: Low End: Métronome & Accordeur; de: Low End: Metronom & Stimmgerät; pt-BR: Low End: Metrônomo e Afinador) |
 | Category | Music & Audio |
 | Free or paid | Free |
 | Contains ads | No |

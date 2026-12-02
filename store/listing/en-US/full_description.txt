@@ -1,7 +1,7 @@
 Low End gives you a band to practise with. Pick a key and a progression and a real grand piano plays it for you, in time with a metronome, while you play over it: scales, improvisation, your part of a song, or simply training your ear. From pop to the blues and jazz standards, with a walking double bass. A chromatic tuner and a player for your own tracks complete it. Made by an amateur double bass player with the friends from the orchestra in mind, it is useful to everyone who plays. It is free, has no ads, needs no account and works fully offline.
 
 HARMONY: YOUR PIANO PLAYER
-• Twelve keys on a dial: touch a note and it plays on a real grand piano, recorded in stereo, in time with the metronome.
+• Twelve keys on a circle: touch a note and it plays on a real grand piano, recorded in stereo, in time with the metronome.
 • Nine progressions, from the easiest, for pop and rock, blues and jazz: I–VI–IV–V, I–V–VI–IV, the Andalusian cadence, the twelve-bar blues (major and minor), II–V–I (major and minor), I–VI–II–V and the circle of fifths, in any key.
 • The centre reads like a lead sheet: the chord in large signs (D−7, G7, CΔ7) and the whole progression in Roman numerals, with the bar that is playing lit.
 • Example songs (Stand by Me, Sweet Home Chicago, Blue Bossa, Autumn Leaves and more) set the key, the progression, the tempo and the piano style in one tap.
@@ -10,9 +10,9 @@ HARMONY: YOUR PIANO PLAYER
 • Start it while the click runs and it comes in on the next bar, after a countdown. Change song or style while it plays: the new one starts on the next "one", as in a band.
 
 METRONOME
-• Tempo from 30 to 250 BPM: turn the outer dial, type it with the pencil, hold − or + to run through it, or use TAP.
+• Tempo from 30 to 250 BPM: turn the outer tempo ring, type it with the pencil, hold − or + to run through it, or use TAP.
 • Time signatures 1/1, 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 and 12/8, with the beats grouped the way you count them.
-• A ring that lights up beat by beat and a short, dry click that stays steady. Subdivisions in eighths, triplets, sixteenths and swing, or a click on 2 and 4 only.
+• A circle that lights up beat by beat and a short, dry click that stays steady. Subdivisions in eighths, triplets, sixteenths and swing, or a click on 2 and 4 only.
 
 TUNER
 • Chromatic, with a round strobe and the note in the middle: play any note and it shows up, no string to choose first. Or pick guitar, violin, viola, cello, ukulele or bass strings.
@@ -21,20 +21,20 @@ TUNER
 • Reference A from 415 to 445 Hz, and a tuning fork that sounds it so you can tune by ear. The sound is analysed on the phone, never recorded.
 
 PLAYER: STUDY YOUR TRACKS
-• Open a track from your phone (MP3, M4A, WAV, FLAC…) and find your way on its waveform round the dial.
+• Open a track from your phone (MP3, M4A, WAV, FLAC…) and find your way on its waveform round the circle.
 • Slow it down to 50% or speed it up to 125% without changing the pitch.
 • Mark A and B to loop a passage, then drag the A and B handles to adjust it.
-• Record yourself with REC, over the click if you like, listen back, then save or share the take.
+• Record yourself with REC, over the click if you like, listen back, then save or share the recording.
 
 MADE FOR PLAYING
 • The Player plays on its own: starting it pauses the metronome and the harmony.
 • Swipe left and right to change section; for rehearsals, lock the gestures in the settings.
 • Keeps playing with the screen off, with a notification that says what is sounding. Unplug the headphones or take a call and the sound pauses.
-• A dark look in ebony and bronze, easy on the eyes on stage; in five languages; note names as C D E, Do Re Mi or the German C D E … H.
+• A dark look in ebony and bronze, easy on the eyes on stage; in six languages; note names as C D E, Do Re Mi or the German C D E … H.
 • Built to be accessible: screen-reader labels, enlargeable text, and colours that are never the only cue.
 
 PRIVATE AND OPEN
 • No account, no ads, no tracking, no internet connection needed.
-• The microphone is used only while the tuner is on screen or while you record. A take never leaves the phone unless you save or share it.
+• The microphone is used only while the tuner is on screen or while you record. A recording never leaves the phone unless you save or share it.
 • Free and open-source software under the MIT License: https://github.com/luigir86/low-end
 • Sounds: Salamander Grand Piano by Alexander Holm, Meatbass double bass by Karoryfer Lecolds (public domain).

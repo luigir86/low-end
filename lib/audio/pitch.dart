@@ -18,9 +18,9 @@ final referencePitches = [
 
 /// How note names are written: a system of names, and the language of the
 /// words written round them in chord names ("C major", "Do maggiore",
-/// "Do mayor", "Do majeur"). The words follow the note names, never letters
-/// with other words ("C maggiore"). Another system is one more value here
-/// with its own names and words.
+/// "Do mayor", "Do majeur", "Dó maior"). The words follow the note names,
+/// never letters with other words ("C maggiore"). Another system is one more
+/// value here with its own names and words.
 enum NoteNames {
   /// C, D, E… with English words, and by default scientific octave numbers:
   /// A4 = 440 Hz.
@@ -36,6 +36,10 @@ enum NoteNames {
 
   /// Do, Ré, Mi… with French words: "Do majeur", "La mineur".
   solfegeFrench(['Do', 'Ré', 'Mi', 'Fa', 'Sol', 'La', 'Si'], words: 'fr'),
+
+  /// Dó, Ré, Mi… with Portuguese words, as written in Brazil: "Dó maior",
+  /// "Lá menor".
+  solfegePortuguese(['Dó', 'Ré', 'Mi', 'Fá', 'Sol', 'Lá', 'Si'], words: 'pt'),
 
   /// The German letters: C D E F G A H, where H is B natural and B is B♭,
   /// with German words ("C-Dur", "a-Moll") and scientific octave numbers.
@@ -59,6 +63,7 @@ enum NoteNames {
   static NoteNames solfegeFor(String languageCode) => switch (languageCode) {
     'es' => solfegeSpanish,
     'fr' => solfegeFrench,
+    'pt' => solfegePortuguese,
     _ => solfege,
   };
 }

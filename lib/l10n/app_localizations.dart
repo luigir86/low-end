@@ -11,6 +11,7 @@ import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
 import 'app_localizations_fr.dart';
 import 'app_localizations_it.dart';
+import 'app_localizations_pt.dart';
 
 // ignore_for_file: type=lint
 
@@ -103,6 +104,7 @@ abstract class AppLocalizations {
     Locale('es'),
     Locale('fr'),
     Locale('it'),
+    Locale('pt'),
   ];
 
   /// No description provided for @takeDiscard.
@@ -258,7 +260,7 @@ abstract class AppLocalizations {
   /// No description provided for @tempoDial.
   ///
   /// In en, this message translates to:
-  /// **'Tempo dial'**
+  /// **'Tempo ring'**
   String get tempoDial;
 
   /// No description provided for @tempoDialHint.
@@ -1044,7 +1046,7 @@ abstract class AppLocalizations {
   /// No description provided for @swipeHint.
   ///
   /// In en, this message translates to:
-  /// **'Swipe up or down over the dial or the tabs to change section.'**
+  /// **'Swipe up or down over the circle or the tabs to change section.'**
   String get swipeHint;
 
   /// No description provided for @gesturesLockedTitle.
@@ -1080,7 +1082,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideRing.
   ///
   /// In en, this message translates to:
-  /// **'Each section starts and stops when you touch the middle of its dial. In Harmony, touch a note.'**
+  /// **'Each section starts and stops when you touch the middle of its circle. In Harmony, touch a note.'**
   String get guideRing;
 
   /// No description provided for @guideTempo.
@@ -1494,7 +1496,7 @@ abstract class AppLocalizations {
   /// A line of the first-launch guide. The name of the Player tab (Ascolto in Italian) must match playerTab.
   ///
   /// In en, this message translates to:
-  /// **'In Player, tap Mark start and Mark end while listening. Drag A and B round the dial to move them; on the waveform below for fine adjustments.'**
+  /// **'In Player, tap Mark start and Mark end while listening. Drag A and B round the circle to move them; on the waveform below for fine adjustments.'**
   String get guidePlayerLoop;
 }
 
@@ -1508,8 +1510,14 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['de', 'en', 'es', 'fr', 'it'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'it',
+    'pt',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -1528,6 +1536,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsFr();
     case 'it':
       return AppLocalizationsIt();
+    case 'pt':
+      return AppLocalizationsPt();
   }
 
   throw FlutterError(

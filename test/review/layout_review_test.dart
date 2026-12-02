@@ -70,8 +70,9 @@ const _configs = [
   ),
   _Config('en_640x360_x2', scale: 2, size: Size(640, 360)),
   _Config('en_1280x800_x1', size: Size(1280, 800)),
-  // French and German are the longest of the languages, Spanish close to
-  // them: the narrowest phone, with large text, and a landscape one.
+  // French and German are the longest of the languages, Spanish and
+  // Portuguese close to them: the narrowest phone, with large text, and a
+  // landscape one.
   _Config('fr_320x568_x2', lang: 'fr', scale: 2, size: Size(320, 568)),
   _Config('fr_360x640_x2', lang: 'fr', scale: 2),
   _Config('fr_640x360_x1.5', lang: 'fr', scale: 1.5, size: Size(640, 360)),
@@ -80,6 +81,8 @@ const _configs = [
   _Config('de_320x568_x2', lang: 'de', scale: 2, size: Size(320, 568)),
   _Config('de_360x640_x2', lang: 'de', scale: 2),
   _Config('de_640x360_x1.5', lang: 'de', scale: 1.5, size: Size(640, 360)),
+  _Config('pt_320x568_x2', lang: 'pt', scale: 2, size: Size(320, 568)),
+  _Config('pt_360x640_x2', lang: 'pt', scale: 2),
 ];
 
 class _H {
@@ -357,7 +360,7 @@ void main() {
       await edwin.load();
     });
 
-    for (final lang in ['en', 'it', 'es', 'fr', 'de']) {
+    for (final lang in ['en', 'it', 'es', 'fr', 'de', 'pt']) {
       for (final size in const [Size(360, 640), Size(640, 360)]) {
         final name = '$lang ${size.width.round()}x${size.height.round()}';
         testWidgets(name, (tester) async {

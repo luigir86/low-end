@@ -651,7 +651,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Al centro, i numeri romani sono le battute del giro, a righe di quattro come su uno spartito: quello in grassetto è la battuta che suona.';
+      'Al centro, i numeri romani sono le battute della progressione, a righe di quattro come su uno spartito: quello in grassetto è la battuta che suona.';
 
   @override
   String get songsTitle => 'Brani d\'esempio';
