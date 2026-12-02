@@ -2,6 +2,8 @@
 
 Low End is a free, open-source practice app for musicians, built around **Harmony**: a real grand piano that plays chords and progressions in any key for you to play over, from pop and blues to jazz standards with a walking double bass, always in time with its **metronome**. A chromatic **tuner** and a **Player** for your own tracks (slow a passage down, loop it, record yourself over it) complete it. It is one light Android app, also usable on iPhone as a [web app](docs/web.md). It was made by an amateur double bass player with the friends from the orchestra in mind, and it is useful to everyone who plays: scales, improvisation, your part of a song, or ear training, with a band that never gets tired. It is built with [Flutter](https://flutter.dev), works fully offline and is available in English, Italian, Spanish, French, German and Portuguese.
 
+Get it on [Google Play](https://play.google.com/store/apps/details?id=com.luigir86.low_end) for Android, or open the [web app](https://luigir86.github.io/low-end/) on iPhone and iPad.
+
 <p>
   <img src="store/graphics/phone/en-US/1_harmony.png" alt="Harmony playing a progression" width="19%">
   <img src="store/graphics/phone/en-US/2_progressions.png" alt="The progressions menu" width="19%">
@@ -49,7 +51,7 @@ The four tabs are **Metronome**, **Harmony**, **Player** and **Tuner**, and the 
 
 ### Settings
 
-The gear in the top corner opens the settings: language (English, Italian, Spanish, French, German, Portuguese, or the phone's), keep the screen on (on by default), note names (Do Re Mi, C D E or the German C D E … H, or follow the language), reference A (every hertz from 415 to 445), the harmony circle (fifths or semitones), octave numbers (scientific, A4 = 440 Hz, or Italian, La3 = 440 Hz), lock the gestures (turns off only the swipes between sections), how close a note must be to count as in tune (±2, ±5 or ±10 cents) and the transposing instrument of the chromatic tuner. They are kept on the phone. The gesture guide is shown at the first launch and from the settings. At the bottom, **About** holds the gesture guide and the version, licence, source code and licences of every component; the **Low End** section has **Rate** (Android: Low End's page on Google Play) and **Share** (one message with the Google Play link for Android and the web app link for iPhone and iPad); the thanks to the Power Flower Orchestra close the page. The app is always dark; there is no theme to choose.
+The gear in the top corner opens the settings: language (English, Italian, Spanish, French, German, Portuguese, or the phone's), keep the screen on (on by default), note names (Do Re Mi, written Dó Ré Mi in Portuguese, C D E or the German C D E … H with H for B natural and B for B♭, or follow the language), reference A (every hertz from 415 to 445), the harmony circle (fifths or semitones), octave numbers (scientific, A4 = 440 Hz, or Italian, La3 = 440 Hz), lock the gestures (turns off only the swipes between sections), how close a note must be to count as in tune (±2, ±5 or ±10 cents) and the transposing instrument of the chromatic tuner. They are kept on the phone. The gesture guide is shown at the first launch and from the settings. At the bottom, **About** holds the gesture guide and the version, licence, source code and licences of every component; the **Low End** section has **Rate** (Android: Low End's page on Google Play) and **Share** (one message with the Google Play link for Android and the web app link for iPhone and iPad); the thanks to the Power Flower Orchestra close the page. The app is always dark; there is no theme to choose.
 
 With the screen off or the app in the background the metronome and the harmony keep playing, with a notification that says what is sounding.
 
@@ -89,7 +91,7 @@ lib/
     player/                 the Player: your own tracks, speed, passage loop and recording
   audio/                    pitch maths, sound output, microphone, track files and recorder
   widgets/                  shared UI pieces
-  l10n/                     translations (app_en.arb, app_it.arb, app_es.arb, app_fr.arb)
+  l10n/                     translations (app_en.arb, app_it.arb, app_es.arb, app_fr.arb, app_de.arb, app_pt.arb)
 test/                       automated tests (test/review: layouts, languages, text sizes)
 test_screenshots/           screenshot harness used to review every screen
 tool/                       scripts that make the icons, feature graphics and piano samples
