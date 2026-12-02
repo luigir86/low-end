@@ -90,7 +90,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get metronomeHint => 'Toque para começar';
 
   @override
-  String get tempoDial => 'Seletor de andamento';
+  String get tempoDial => 'Anel de andamento';
 
   @override
   String get tempoDialHint =>
@@ -117,7 +117,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get faster => 'Mais rápido';
 
   @override
-  String get tapTempo => 'Marque o andamento';
+  String get tapTempo => 'Marcar o andamento';
 
   @override
   String get droneStop => 'Parar a harmonia';
@@ -194,7 +194,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get higherPitch => 'Subir o Lá de referência';
 
   @override
-  String get choosePitch => 'Escolha um Lá de referência padrão';
+  String get choosePitch => 'Escolher um Lá de referência padrão';
 
   @override
   String get pitchBaroque => 'Barroco';
@@ -229,7 +229,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get droneHint => 'Toque uma nota para começar';
+  String get droneHint => 'Toque em uma nota para começar';
 
   @override
   String get chordLabel => 'Acorde';
@@ -308,7 +308,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get startListening => 'Ouvir';
 
   @override
-  String get stopListening => 'Pausa';
+  String get stopListening => 'Pausar';
 
   @override
   String get tunerWillPause => 'Ouvir pausa o que está tocando';
@@ -340,10 +340,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get inTune => 'Afinado';
 
   @override
-  String get flat => 'Baixo';
+  String get flat => 'Abaixo';
 
   @override
-  String get sharp => 'Alto';
+  String get sharp => 'Acima';
 
   @override
   String get centsTitle => 'Cents';
@@ -461,14 +461,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get keepScreenOnSubtitle => 'Enquanto toca ou o afinador escuta';
 
   @override
-  String get setTempo => 'Digite o andamento';
+  String get setTempo => 'Digitar o andamento';
 
   @override
   String get continuousToneTitle => 'Som contínuo';
 
   @override
   String get continuousToneSubtitle =>
-      'Um som fixo em vez do piano tocado de novo e de novo.';
+      'Um som fixo em vez do piano tocado repetidas vezes.';
 
   @override
   String get octaveNumberingLabel => 'Números das oitavas';
@@ -514,7 +514,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tuningChromaticHint => 'Qualquer nota, sem escolher a corda';
 
   @override
-  String get tuningGuitar => 'Violão';
+  String get tuningGuitar => 'Violão/guitarra';
 
   @override
   String get tuningViolin => 'Violino';
@@ -553,7 +553,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Para os ensaios: sem deslizar entre as seções';
 
   @override
-  String get inTuneZoneTitle => 'Afinado dentro de';
+  String get inTuneZoneTitle => 'Margem de afinação';
 
   @override
   String get inTuneZoneSubtitle =>
@@ -564,7 +564,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get guideRing =>
-      'Cada seção começa e para quando você toca o centro do seu círculo. Na Harmonia, toque uma nota.';
+      'Cada seção começa e para quando você toca no centro do seu círculo. Na Harmonia, toque em uma nota.';
 
   @override
   String get guideTempo =>
@@ -651,7 +651,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'No centro, os números romanos são os compassos da progressão, em linhas de quatro como numa partitura: o em negrito é o compasso que soa.';
+      'No centro, os números romanos são os compassos da progressão, em linhas de quatro como numa partitura: o que está em negrito é o compasso que soa.';
 
   @override
   String get songsTitle => 'Músicas de exemplo';
@@ -748,7 +748,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get playerPlay => 'Tocar';
 
   @override
-  String get playerPause => 'Pausa';
+  String get playerPause => 'Pausar';
 
   @override
   String playerTimeOf(String position, String duration) {

@@ -91,7 +91,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get metronomeHint => 'Toca para empezar';
 
   @override
-  String get tempoDial => 'Dial del tempo';
+  String get tempoDial => 'Anillo del tempo';
 
   @override
   String get tempoDialHint =>
@@ -118,7 +118,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get faster => 'Más rápido';
 
   @override
-  String get tapTempo => 'Marca el tempo';
+  String get tapTempo => 'Marcar el tempo';
 
   @override
   String get droneStop => 'Detener la armonía';
@@ -195,7 +195,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get higherPitch => 'Subir el La de referencia';
 
   @override
-  String get choosePitch => 'Elige un La de referencia estándar';
+  String get choosePitch => 'Elegir un La de referencia estándar';
 
   @override
   String get pitchBaroque => 'Barroco';
@@ -341,10 +341,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inTune => 'Afinado';
 
   @override
-  String get flat => 'Bajo';
+  String get flat => 'Grave';
 
   @override
-  String get sharp => 'Alto';
+  String get sharp => 'Agudo';
 
   @override
   String get centsTitle => 'Cents';
@@ -405,7 +405,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Metrónomo, armonía y afinador para músicos. Hecha por un contrabajista aficionado pensando en los amigos de la orquesta, y útil para todos. Low End funciona sin conexión. El afinador escucha en tu dispositivo. En el reproductor puedes grabar, guardar y compartir tu propio audio.';
+      'Metrónomo, armonía y afinador para músicos. Una app hecha por un contrabajista aficionado pensando en los amigos de la orquesta, y útil para todos. Low End funciona sin conexión. El afinador escucha en tu dispositivo. En Escucha puedes grabar, guardar y compartir tu propio audio.';
 
   @override
   String get aboutPiano =>
@@ -462,7 +462,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get keepScreenOnSubtitle => 'Mientras suena o el afinador escucha';
 
   @override
-  String get setTempo => 'Escribe el tempo';
+  String get setTempo => 'Escribir el tempo';
 
   @override
   String get continuousToneTitle => 'Sonido continuo';
@@ -554,7 +554,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Para los ensayos: sin deslizar entre secciones';
 
   @override
-  String get inTuneZoneTitle => 'Afinado dentro de';
+  String get inTuneZoneTitle => 'Margen de afinación';
 
   @override
   String get inTuneZoneSubtitle =>
@@ -652,7 +652,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'En el centro, los números romanos son los compases de la progresión, en filas de cuatro como en una partitura: el de negrita es el compás que suena.';
+      'En el centro, los números romanos son los compases de la progresión, en filas de cuatro como en una partitura: el que está en negrita es el compás que suena.';
 
   @override
   String get songsTitle => 'Temas de ejemplo';
@@ -801,5 +801,5 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get guidePlayerLoop =>
-      'En el reproductor, marca el inicio y el fin mientras escuchas. Arrastra A y B por el círculo para moverlos; en la forma de onda de abajo para afinar.';
+      'En Escucha, toca Marcar inicio y Marcar fin mientras escuchas. Arrastra A y B por el círculo para moverlos; en la forma de onda de abajo, para ajustarlos con precisión.';
 }

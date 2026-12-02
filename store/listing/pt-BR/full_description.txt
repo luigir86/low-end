@@ -1,4 +1,4 @@
-O Low End te dá uma banda para praticar. Escolha uma tonalidade e uma progressão e um piano de cauda de verdade toca para você, no andamento de um metrônomo, enquanto você toca por cima: escalas, improviso, a sua parte de uma música ou simplesmente treinar o ouvido. Do pop ao blues e aos standards de jazz, com um contrabaixo em walking. Completam o app um afinador cromático e um player para as suas faixas. Feito por um contrabaixista amador pensando nos amigos da orquestra, é útil para todo mundo que toca. É grátis, sem anúncios, sem conta e funciona totalmente sem internet.
+O Low End é a sua banda para praticar. Escolha uma tonalidade e uma progressão e um piano de cauda de verdade toca para você, no andamento de um metrônomo, enquanto você toca por cima: escalas, improviso, a sua parte de uma música ou simplesmente treinar o ouvido. Do pop ao blues e aos standards de jazz, com walking bass no contrabaixo. Completam o app um afinador cromático e um player para as suas faixas. Feito por um contrabaixista amador pensando nos amigos da orquestra, é útil para todo mundo que toca. É grátis, sem anúncios, sem conta e funciona totalmente sem internet.
 
 HARMONIA: O SEU PIANISTA
 • Doze tonalidades em um círculo: toque uma nota e ela soa em um piano de cauda de verdade, gravado em estéreo, no andamento do metrônomo.
@@ -12,7 +12,7 @@ HARMONIA: O SEU PIANISTA
 METRÔNOMO
 • Andamento de 30 a 250 BPM: gire o anel externo, digite com o lápis, segure − ou + para percorrer, ou use o TAP.
 • Fórmulas de compasso 1/1, 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 e 12/8, com os tempos agrupados do jeito que você conta.
-• Um anel que acende tempo a tempo e um clique curto e seco, sempre estável. Subdivisões em colcheias, tercinas, semicolcheias e swing, ou um clique só no 2 e no 4.
+• Um círculo que acende tempo a tempo e um clique curto e seco, sempre estável. Subdivisões em colcheias, tercinas, semicolcheias e swing, ou um clique só no 2 e no 4.
 
 AFINADOR
 • Cromático, com um estroboscópio redondo e a nota no centro: toque qualquer nota e ela aparece, sem escolher a corda antes. Ou escolha as cordas de violão, violino, viola, violoncelo, ukulele ou baixo.
@@ -24,7 +24,7 @@ PLAYER: ESTUDE AS SUAS FAIXAS
 • Abra uma faixa do celular (MP3, M4A, WAV, FLAC…) e navegue pela forma de onda ao redor do círculo.
 • Desacelere até 50% ou acelere até 125% sem mudar a afinação.
 • Marque A e B para repetir um trecho e depois arraste as alças A e B para ajustá-lo.
-• Grave-se com o REC, também por cima do clique, ouça de novo e depois salve ou compartilhe o take.
+• Grave-se com o REC, também por cima do clique, ouça de novo e salve ou compartilhe a gravação.
 
 FEITO PARA TOCAR
 • O Player toca sozinho: ao iniciá-lo, o metrônomo e a harmonia pausam.
@@ -35,6 +35,6 @@ FEITO PARA TOCAR
 
 PRIVADO E ABERTO
 • Sem conta, sem anúncios, sem rastreamento, sem internet.
-• O microfone só é usado enquanto o afinador está na tela ou enquanto você grava. Um take só sai do celular se você o salvar ou compartilhar.
+• O microfone só é usado enquanto o afinador está na tela ou enquanto você grava. Uma gravação só sai do celular se você a salvar ou compartilhar.
 • Software livre e de código aberto sob a licença MIT: https://github.com/luigir86/low-end
 • Sons: Salamander Grand Piano, de Alexander Holm, contrabaixo Meatbass, de Karoryfer Lecolds (domínio público).

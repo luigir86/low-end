@@ -320,7 +320,7 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     final scope = await _open(tester);
-    final finder = find.bySemanticsLabel('Tempo dial');
+    final finder = find.bySemanticsLabel('Tempo ring');
     final node = tester.getSemantics(finder);
     expect(node.getSemanticsData().flagsCollection.isSlider, isTrue);
     expect(node.getSemanticsData().value, '80 BPM');

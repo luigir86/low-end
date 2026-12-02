@@ -260,7 +260,7 @@ abstract class AppLocalizations {
   /// No description provided for @tempoDial.
   ///
   /// In en, this message translates to:
-  /// **'Tempo dial'**
+  /// **'Tempo ring'**
   String get tempoDial;
 
   /// No description provided for @tempoDialHint.
@@ -1046,7 +1046,7 @@ abstract class AppLocalizations {
   /// No description provided for @swipeHint.
   ///
   /// In en, this message translates to:
-  /// **'Swipe up or down over the dial or the tabs to change section.'**
+  /// **'Swipe up or down over the circle or the tabs to change section.'**
   String get swipeHint;
 
   /// No description provided for @gesturesLockedTitle.
@@ -1082,7 +1082,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideRing.
   ///
   /// In en, this message translates to:
-  /// **'Each section starts and stops when you touch the middle of its dial. In Harmony, touch a note.'**
+  /// **'Each section starts and stops when you touch the middle of its circle. In Harmony, touch a note.'**
   String get guideRing;
 
   /// No description provided for @guideTempo.
@@ -1496,7 +1496,7 @@ abstract class AppLocalizations {
   /// A line of the first-launch guide. The name of the Player tab (Ascolto in Italian) must match playerTab.
   ///
   /// In en, this message translates to:
-  /// **'In Player, tap Mark start and Mark end while listening. Drag A and B round the dial to move them; on the waveform below for fine adjustments.'**
+  /// **'In Player, tap Mark start and Mark end while listening. Drag A and B round the circle to move them; on the waveform below for fine adjustments.'**
   String get guidePlayerLoop;
 }
 

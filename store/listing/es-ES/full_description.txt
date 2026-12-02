@@ -1,4 +1,4 @@
-Low End te da una banda con la que practicar. Elige una tonalidad y una progresión y un piano de cola de verdad la toca para ti, a tempo con un metrónomo, mientras tú tocas encima: escalas, improvisación, tu parte de un tema o simplemente entrenar el oído. Del pop al blues y los standards de jazz, con un contrabajo en walking. Lo completan un afinador cromático y un reproductor para tus propias pistas. Hecha por un contrabajista aficionado pensando en los amigos de la orquesta, es útil para todo el que toca. Es gratuita, sin anuncios, sin cuenta y funciona totalmente sin conexión.
+Low End te da una banda con la que practicar. Elige una tonalidad y una progresión y un piano de cola de verdad la toca para ti, a tempo con un metrónomo, mientras tú tocas encima: escalas, improvisación, tu parte de un tema o simplemente entrenar el oído. Del pop al blues y los standards de jazz, con un walking bass de contrabajo. Completan la app un afinador cromático y un reproductor para tus pistas. Hecha por un contrabajista aficionado pensando en los amigos de la orquesta, es útil para todo el que toca. Es gratuita, sin anuncios, sin cuenta y funciona totalmente sin conexión.
 
 ARMONÍA: TU PIANISTA
 • Doce tonalidades en un círculo: toca una nota y suena en un piano de cola real a tempo con el metrónomo.
@@ -12,7 +12,7 @@ ARMONÍA: TU PIANISTA
 METRÓNOMO
 • Tempo de 30 a 250 BPM: gira el anillo exterior, escríbelo con el lápiz, mantén pulsado − o + para recorrerlo, o usa TAP.
 • Compases 1/1, 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 y 12/8, con los tiempos agrupados como los cuentas.
-• Un anillo que se ilumina tiempo a tiempo y un clic corto y seco. Subdivisiones en corcheas, tresillos, semicorcheas y swing, o un clic solo en 2 y 4.
+• Un círculo que se ilumina tiempo a tiempo y un clic corto y seco. Subdivisiones en corcheas, tresillos, semicorcheas y swing, o un clic solo en 2 y 4.
 
 AFINADOR
 • Cromático, con un estroboscopio redondo y la nota en el centro: toca cualquier nota y aparece, sin elegir antes la cuerda. O elige las cuerdas de guitarra, violín, viola, violonchelo, ukelele o bajo.
@@ -24,17 +24,17 @@ ESCUCHA: ESTUDIA TUS PISTAS
 • Abre una pista del teléfono (MP3, M4A, WAV, FLAC…) y muévete por su forma de onda alrededor del círculo.
 • Ralentízala hasta el 50% o acelérala hasta el 125% sin cambiar la afinación.
 • Marca A y B para repetir un pasaje y luego arrastra las asas A y B para ajustarlo.
-• Grábate con REC, también sobre el clic, escúchate y guarda o comparte la toma.
+• Grábate con REC, también sobre el clic, escúchate y guarda o comparte la grabación.
 
 HECHA PARA TOCAR
 • Escucha suena sola: al iniciarla, pausa el metrónomo y la armonía.
 • Desliza a izquierda y derecha para cambiar de sección; para los ensayos, bloquea los gestos en los ajustes.
 • Sigue sonando con la pantalla apagada, con una notificación que dice lo que suena. Si desconectas los auriculares o entra una llamada, el sonido se pausa.
-• Ébano y bronce; seis idiomas; notas Do Re Mi, C D E o a la alemana (H, B).
+• Ébano y bronce; seis idiomas; notas Do Re Mi, C D E o alemanas (C D E … H).
 • Accesible: etiquetas para lectores de pantalla, texto ampliable y colores que nunca son la única señal.
 
 PRIVADA Y ABIERTA
 • Sin cuenta, sin anuncios, sin rastreo, sin internet.
-• El micrófono solo se usa mientras el afinador está en pantalla o mientras grabas. Una toma nunca sale del teléfono salvo que la guardes o compartas.
+• El micrófono solo se usa mientras el afinador está en pantalla o mientras grabas. Una grabación nunca sale del teléfono salvo que la guardes o compartas.
 • Software libre y de código abierto con licencia MIT: https://github.com/luigir86/low-end
 • Sonidos: Salamander Grand Piano de Alexander Holm, contrabajo Meatbass de Karoryfer Lecolds (dominio público).

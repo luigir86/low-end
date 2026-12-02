@@ -3,16 +3,16 @@ Low End ti dà una band con cui studiare. Scegli una tonalità e una progression
 ARMONIA: IL TUO PIANISTA
 • Dodici tasti su un cerchio: tocca una nota e suona su un vero pianoforte a coda a tempo con il metronomo.
 • Nove progressioni per pop e rock, blues e jazz: il giro di Do (I–VI–IV–V), I–V–VI–IV, la cadenza andalusa, il blues di dodici battute (maggiore e minore), II–V–I (maggiore e minore), I–VI–II–V e il ciclo delle quinte, in ogni tonalità.
-• Il centro si legge come uno spartito: l'accordo grande con le sigle (Re−7, Sol7, DoΔ7) e tutto il giro in numeri romani, con la battuta che suona accesa.
+• Il centro si legge come uno spartito: l'accordo grande con le sigle (Re−7, Sol7, DoΔ7) e tutta la progressione in numeri romani, con la battuta che suona accesa.
 • I brani d'esempio (Stand by Me, Blue Bossa, Autumn Leaves…) impostano tonalità, progressione, tempo e stile del pianoforte in un tocco.
-• Quattro modi di suonare: accordi tenuti per la battuta, battuti a ogni movimento, arpeggiati, oppure il walking bass: una linea jazz su un contrabbasso pizzicato, con il pianoforte che accompagna leggero.
+• Quattro modi di suonare: accordi tenuti per la battuta, battuti a ogni tempo, arpeggiati, oppure il walking bass: una linea jazz su un contrabbasso pizzicato, con il pianoforte che accompagna leggero.
 • Oppure un accordo solo da tenere (nove tipi, dal maggiore al sus4), la nota da sola, o un tono continuo al posto del pianoforte.
 • Avviata mentre il click suona, entra alla battuta dopo, con un conto alla rovescia. Cambia brano o stile mentre suona: il nuovo entra sul "uno" successivo, come in una band.
 
 METRONOMO
 • Tempo da 30 a 250 BPM: gira la ghiera esterna, scrivilo con la matita, tieni premuto − o + per farlo scorrere, oppure usa TAP.
-• Tempi 1/1, 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 e 12/8, con i movimenti raggruppati come si contano.
-• Un anello che si accende movimento per movimento e un click breve e secco. Suddivisioni in crome, terzine, semicrome e swing, oppure il click solo su 2 e 4.
+• Misure 1/1, 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 e 12/8, con i tempi raggruppati come si contano.
+• Un cerchio che si accende tempo per tempo e un click breve e secco. Suddivisioni in crome, terzine, semicrome e swing, oppure il click solo su 2 e 4.
 
 ACCORDATORE
 • Cromatico, con uno strobo rotondo e la nota al centro: suona una nota qualsiasi e compare, senza scegliere la corda. Oppure scegli le corde di chitarra, violino, viola, violoncello, ukulele o basso.
@@ -24,7 +24,7 @@ ASCOLTO: STUDIA I TUOI BRANI
 • Apri un brano dal telefono (MP3, M4A, WAV, FLAC…) e muoviti sulla sua forma d'onda intorno al cerchio.
 • Rallentalo fino al 50% o acceleralo fino al 125% senza cambiare l'intonazione.
 • Segna A e B per ripetere un passaggio, poi trascina le maniglie A e B per rifinirlo.
-• Registrati con REC, anche sul click, riascoltati, poi salva o condividi la ripresa.
+• Registrati con REC, anche sul click, riascoltati, poi salva o condividi la registrazione.
 
 PENSATA PER SUONARE
 • Ascolto suona da solo: avviarlo mette in pausa metronomo e armonia.
@@ -35,6 +35,6 @@ PENSATA PER SUONARE
 
 PRIVATA E APERTA
 • Niente account, pubblicità, tracciamento né internet.
-• Il microfono è usato solo mentre l'accordatore è sullo schermo o mentre registri. Una ripresa lascia il telefono solo se la salvi o condividi.
+• Il microfono è usato solo mentre l'accordatore è sullo schermo o mentre registri. Una registrazione lascia il telefono solo se la salvi o condividi.
 • Software libero e open source con licenza MIT: https://github.com/luigir86/low-end
 • Suoni: pianoforte Salamander Grand Piano di Alexander Holm, contrabbasso Meatbass di Karoryfer Lecolds (pubblico dominio).
