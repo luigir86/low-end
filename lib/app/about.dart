@@ -36,9 +36,12 @@ void showLowEndAbout(BuildContext context) {
     applicationVersion: appVersionLabel,
     applicationIcon: ExcludeSemantics(
       child: CustomPaint(
-        foregroundPainter: isChristmasTime(DateTime.now())
-            ? const SantaHatPainter(fill: .8)
-            : null,
+        // The holiday's detail, without the New Year's number: the logo
+        // is too small for it.
+        foregroundPainter: switch (festivityOn(DateTime.now())) {
+          final festivity? => FestivePainter(festivity, fill: .8),
+          null => null,
+        },
         child: Image.asset('assets/brand/logo.png', width: 80, height: 80),
       ),
     ),

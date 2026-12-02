@@ -2,9 +2,9 @@
 // flutter test tool/make_icons_test.dart
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/app/brand.dart';
 import 'package:low_end/app/festive.dart';
@@ -167,11 +167,33 @@ void _writeBrandColors() {
   );
 }
 
+/// The splash pictures of the holidays (lib/app/festive.dart): one for each,
+/// and the New Year's again with each year of [newYearSplashYears].
+final _festiveSplashes = <(String, Festivity, int?)>[
+  ('newyear', Festivity.newYear, null),
+  for (final year in newYearSplashYears)
+    ('newyear_$year', Festivity.newYear, year),
+  ('carnival', Festivity.carnival, null),
+  ('valentine', Festivity.valentine, null),
+  ('easter', Festivity.easter, null),
+  ('halloween', Festivity.halloween, null),
+  ('christmas', Festivity.christmas, null),
+];
+
 void main() {
   testWidgets(
     'generate the approved lion across launcher, splash, web and store',
     (tester) async {
       await tester.runAsync(() async {
+        // The New Year's number is in the app's font.
+        await (FontLoader('Edwin')..addFont(
+              Future.value(
+                ByteData.sublistView(
+                  File('assets/fonts/Edwin-Bold.otf').readAsBytesSync(),
+                ),
+              ),
+            ))
+            .load();
         _writeBrandColors();
         final master = await _master();
         await _save('design/lion-mark.png', master);
@@ -215,14 +237,16 @@ void main() {
               (c, s) => _lion(c, master, s, .50),
             ),
           );
-          // The Christmas splash of Android 13+ (MainActivity.kt).
-          await _save(
-            '$res/drawable-${e.key}/brand_splash_christmas.png',
-            await _render(layer * 288 ~/ 108, (c, s) {
-              _lion(c, master, s, .50);
-              const SantaHatPainter().paintIn(c, s);
-            }),
-          );
+          // The holiday splashes of Android 13+ (FestiveSplash.kt).
+          for (final (name, festivity, year) in _festiveSplashes) {
+            await _save(
+              '$res/drawable-${e.key}/brand_splash_$name.png',
+              await _render(layer * 288 ~/ 108, (c, s) {
+                _lion(c, master, s, .50);
+                FestivePainter(festivity, year: year).paintIn(c, s);
+              }),
+            );
+          }
         }
         for (final size in [32, 180, 192, 512]) {
           final path = switch (size) {
@@ -252,14 +276,16 @@ void main() {
           await _render(864, (c, s) => _lion(c, master, s, .50)),
         );
         File('assets/brand/mark.png').copySync('web/brand-mark.png');
-        // The web app's first screen at Christmas (web/index.html).
-        await _save(
-          'web/brand-mark-christmas.png',
-          await _render(864, (c, s) {
-            _lion(c, master, s, .50);
-            const SantaHatPainter().paintIn(c, s);
-          }),
-        );
+        // The web app's first screen on a holiday (web/index.html).
+        for (final (name, festivity, year) in _festiveSplashes) {
+          await _save(
+            'web/brand-mark-${name.replaceAll('_', '-')}.png',
+            await _render(864, (c, s) {
+              _lion(c, master, s, .50);
+              FestivePainter(festivity, year: year).paintIn(c, s);
+            }),
+          );
+        }
         await _save(
           'assets/brand/logo.png',
           await _render(192, (c, s) {
