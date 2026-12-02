@@ -12,7 +12,7 @@ class StartupReveal extends StatefulWidget {
 
   final Widget child;
 
-  /// Today's date, for the Christmas hat; the phone's clock when null.
+  /// Today's date, for the holidays on the lion; the phone's clock when null.
   final DateTime? now;
 
   @override
@@ -86,13 +86,18 @@ class _StartupRevealState extends State<StartupReveal>
                         return const SizedBox.shrink();
                       },
                     );
+                    final now = widget.now ?? DateTime.now();
+                    final festivity = festivityOn(now);
                     return Center(
-                      child: isChristmasTime(widget.now ?? DateTime.now())
-                          ? CustomPaint(
-                              foregroundPainter: const SantaHatPainter(),
+                      child: festivity == null
+                          ? lion
+                          : CustomPaint(
+                              foregroundPainter: FestivePainter(
+                                festivity,
+                                year: newYearOf(now),
+                              ),
                               child: lion,
-                            )
-                          : lion,
+                            ),
                     );
                   },
                 ),

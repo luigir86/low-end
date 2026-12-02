@@ -61,8 +61,17 @@ abstract final class LowEndBrand {
   static const ffmRed = Color(0xFFA6282C);
   static const bronze = Color(0xFFD4A373);
 
-  /// The Santa hat's red, from Luigi's draft (lib/app/festive.dart).
+  /// The Santa hat's red, from Luigi's draft (lib/app/festive.dart), and
+  /// the Valentine heart's.
   static const santaRed = Color(0xFFB71F20);
+
+  /// The other holidays on the lion (lib/app/festive.dart, 2 December
+  /// 2026): warm shades next to Ebony & Bronze, the gold and the sage of
+  /// the tuner among them.
+  static const festiveGold = Color(0xFFDEC27A);
+  static const festiveSage = Color(0xFFA9BC8B);
+  static const festiveWine = Color(0xFF6E2238);
+  static const festivePumpkin = Color(0xFFC8661E);
 
   /// A touch warmer than a neutral black (9 November 2026, was #141312).
   static const ebony = Color(0xFF18140F);

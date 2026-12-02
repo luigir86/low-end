@@ -11,7 +11,28 @@
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/brand_splash</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>
-    <!-- From 20 December to 6 January, on Android 13+ (ChristmasSplash.kt). -->
+    <!-- The holidays on the lion, on Android 13+ (FestiveSplash.kt). -->
+    <style name="LaunchTheme.NewYear" parent="LaunchTheme">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/brand_splash_newyear</item>
+    </style>
+    <style name="LaunchTheme.NewYear2027" parent="LaunchTheme">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/brand_splash_newyear_2027</item>
+    </style>
+    <style name="LaunchTheme.NewYear2028" parent="LaunchTheme">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/brand_splash_newyear_2028</item>
+    </style>
+    <style name="LaunchTheme.Carnival" parent="LaunchTheme">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/brand_splash_carnival</item>
+    </style>
+    <style name="LaunchTheme.Valentine" parent="LaunchTheme">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/brand_splash_valentine</item>
+    </style>
+    <style name="LaunchTheme.Easter" parent="LaunchTheme">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/brand_splash_easter</item>
+    </style>
+    <style name="LaunchTheme.Halloween" parent="LaunchTheme">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/brand_splash_halloween</item>
+    </style>
     <style name="LaunchTheme.Christmas" parent="LaunchTheme">
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/brand_splash_christmas</item>
     </style>

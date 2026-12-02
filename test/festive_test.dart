@@ -7,52 +7,122 @@ import 'package:low_end/app/startup_reveal.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('the hat is worn from 20 December to 6 January inclusive', () {
-    // The same table as ChristmasSplashTest.kt and web/index.html.
-    for (final (date, hat) in [
-      (DateTime(2026, 12, 19, 23, 59), false),
-      (DateTime(2026, 12, 20), true),
-      (DateTime(2026, 12, 31), true),
-      (DateTime(2027, 1, 1), true),
-      (DateTime(2027, 1, 6, 23, 59), true),
-      (DateTime(2027, 1, 7), false),
-      (DateTime(2027, 7, 15), false),
+  test('Easter Sunday matches the calendar', () {
+    for (final (year, month, day) in [
+      (2026, 4, 5),
+      (2027, 3, 28),
+      (2028, 4, 16),
+      (2029, 4, 1),
+      (2038, 4, 25),
+      (2285, 3, 22),
     ]) {
-      expect(isChristmasTime(date), hat, reason: '$date');
+      expect(easterSunday(year), DateTime.utc(year, month, day));
     }
   });
 
-  Finder hat() => find.byWidgetPredicate(
-    (w) => w is CustomPaint && w.foregroundPainter is SantaHatPainter,
+  test('each holiday has its days, and no more', () {
+    // The same table as FestiveSplashTest.kt and web/index.html.
+    for (final (date, festivity) in [
+      (DateTime(2026, 12, 23, 23, 59), null),
+      (DateTime(2026, 12, 24), Festivity.christmas),
+      (DateTime(2026, 12, 26, 23, 59), Festivity.christmas),
+      (DateTime(2026, 12, 27), null),
+      (DateTime(2026, 12, 30), null),
+      (DateTime(2026, 12, 31), Festivity.newYear),
+      (DateTime(2027, 1, 1, 23, 59), Festivity.newYear),
+      (DateTime(2027, 1, 2), null),
+      (DateTime(2027, 2, 6), null),
+      // Shrove Tuesday 2027 is 9 February: Sunday to Tuesday.
+      (DateTime(2027, 2, 7), Festivity.carnival),
+      (DateTime(2027, 2, 9), Festivity.carnival),
+      (DateTime(2027, 2, 10), null),
+      (DateTime(2027, 2, 13), Festivity.valentine),
+      (DateTime(2027, 2, 14), Festivity.valentine),
+      (DateTime(2027, 2, 15), null),
+      // Shrove Tuesday 2029 is 13 February: the mask keeps the 13th and
+      // the heart the 14th.
+      (DateTime(2029, 2, 11), Festivity.carnival),
+      (DateTime(2029, 2, 13), Festivity.carnival),
+      (DateTime(2029, 2, 14), Festivity.valentine),
+      (DateTime(2027, 3, 28), Festivity.easter),
+      (DateTime(2027, 3, 29), Festivity.easter),
+      (DateTime(2027, 3, 30), null),
+      // No April fool: 1 April is Easter only when Easter falls on it.
+      (DateTime(2027, 4, 1), null),
+      (DateTime(2029, 4, 1), Festivity.easter),
+      (DateTime(2027, 10, 29), null),
+      (DateTime(2027, 10, 30), Festivity.halloween),
+      (DateTime(2027, 10, 31), Festivity.halloween),
+      (DateTime(2027, 11, 1), null),
+      (DateTime(2027, 7, 15), null),
+    ]) {
+      expect(festivityOn(date), festivity, reason: '$date');
+    }
+  });
+
+  test('both New Year days show the coming year', () {
+    expect(newYearOf(DateTime(2026, 12, 31)), 2027);
+    expect(newYearOf(DateTime(2027, 1, 1)), 2027);
+  });
+
+  Finder detail(Festivity festivity) => find.byWidgetPredicate(
+    (w) =>
+        w is CustomPaint &&
+        w.foregroundPainter is FestivePainter &&
+        (w.foregroundPainter! as FestivePainter).festivity == festivity,
   );
 
-  for (final (date, worn) in [
-    (DateTime(2026, 12, 24), true),
-    (DateTime(2026, 12, 1), false),
+  for (final (date, festivity) in [
+    (DateTime(2026, 12, 24), Festivity.christmas),
+    (DateTime(2026, 12, 31), Festivity.newYear),
+    (DateTime(2027, 2, 8), Festivity.carnival),
+    (DateTime(2027, 2, 14), Festivity.valentine),
+    (DateTime(2027, 3, 29), Festivity.easter),
+    (DateTime(2027, 10, 31), Festivity.halloween),
+    (DateTime(2026, 12, 1), null),
   ]) {
-    testWidgets('the startup lion wears the hat: $worn on $date', (
-      tester,
-    ) async {
+    testWidgets('the startup lion on $date: $festivity', (tester) async {
       await tester.pumpWidget(
         StartupReveal(now: date, child: const SizedBox()),
       );
       expect(find.byType(Image), findsOneWidget);
-      expect(hat(), worn ? findsOneWidget : findsNothing);
+      if (festivity == null) {
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is CustomPaint && w.foregroundPainter is FestivePainter,
+          ),
+          findsNothing,
+        );
+      } else {
+        expect(detail(festivity), findsOneWidget);
+      }
       await tester.pump(LowEndBrand.transition);
       await tester.pump();
     });
   }
 
-  test('the hat paints at any size without errors', () {
+  test('every detail paints at any size without errors', () {
     final recorder = PictureRecorder();
     final canvas = Canvas(recorder);
-    for (final fill in [.5, .8]) {
-      SantaHatPainter(fill: fill).paint(canvas, const Size(80, 80));
+    for (final festivity in Festivity.values) {
+      for (final fill in [.5, .8]) {
+        FestivePainter(
+          festivity,
+          fill: fill,
+          year: 2027,
+        ).paint(canvas, const Size(80, 80));
+      }
     }
     recorder.endRecording().dispose();
     expect(
-      const SantaHatPainter().shouldRepaint(const SantaHatPainter()),
+      const FestivePainter(Festivity.easter)
+          .shouldRepaint(const FestivePainter(Festivity.easter)),
       isFalse,
+    );
+    expect(
+      const FestivePainter(Festivity.easter)
+          .shouldRepaint(const FestivePainter(Festivity.halloween)),
+      isTrue,
     );
   });
 }

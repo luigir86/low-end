@@ -10,7 +10,14 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>
-    <!-- The Christmas splash exists only on Android 13+ (values-v31). -->
+    <!-- The holiday splashes exist only on Android 13+ (values-v31, FestiveSplash.kt). -->
+    <style name="LaunchTheme.NewYear" parent="LaunchTheme" />
+    <style name="LaunchTheme.NewYear2027" parent="LaunchTheme" />
+    <style name="LaunchTheme.NewYear2028" parent="LaunchTheme" />
+    <style name="LaunchTheme.Carnival" parent="LaunchTheme" />
+    <style name="LaunchTheme.Valentine" parent="LaunchTheme" />
+    <style name="LaunchTheme.Easter" parent="LaunchTheme" />
+    <style name="LaunchTheme.Halloween" parent="LaunchTheme" />
     <style name="LaunchTheme.Christmas" parent="LaunchTheme" />
     <!-- Theme applied to the Android Window as soon as the process has started.
          This theme determines the color of the Android Window while your
