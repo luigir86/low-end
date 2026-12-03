@@ -102,7 +102,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get timeSignature => 'Fórmula de compasso';
+  String get timeSignature => 'Compasso';
 
   @override
   String get backgroundPlaying => 'Tocando em segundo plano';
@@ -762,7 +762,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get playerMissing => 'O arquivo não está mais disponível.';
 
   @override
-  String get playerSpeed => 'Velocidade';
+  String get playerSpeed => 'Veloc.';
 
   @override
   String get playerCaptureStart => 'Marcar início';
