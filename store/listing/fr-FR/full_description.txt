@@ -1,4 +1,4 @@
-Low End vous donne un groupe avec qui travailler. Choisissez une tonalité et une progression et un vrai piano à queue la joue pour vous, en rythme avec un métronome, pendant que vous jouez par-dessus : gammes, improvisation, votre partie d’un morceau ou l’oreille. De la pop au blues et aux standards de jazz, avec une contrebasse en walking. Un accordeur chromatique et un lecteur pour vos morceaux complètent l’ensemble. Créée par un contrebassiste amateur pour les amis de l’orchestre, elle sert à tous ceux qui jouent. Elle est gratuite, sans publicité, sans compte et fonctionne entièrement hors ligne.
+Low End vous donne un groupe avec qui travailler. Choisissez une tonalité et une progression, et un vrai piano à queue la joue pour vous, en rythme avec un métronome, pendant que vous jouez par-dessus : gammes, improvisation, votre partie d’un morceau ou à l’oreille. De la pop au blues et aux standards de jazz, avec une contrebasse en walking. Un accordeur chromatique et un lecteur pour vos pistes complètent l’ensemble. Créée par un contrebassiste amateur pour les amis de l’orchestre, elle sert à tous ceux qui jouent. Gratuite, sans publicité ni compte, elle fonctionne entièrement hors ligne.
 
 HARMONIE : VOTRE PIANISTE
 • Douze tonalités sur un cercle : touchez une note et elle sonne sur un vrai piano à queue en rythme avec le métronome.
@@ -10,31 +10,31 @@ HARMONIE : VOTRE PIANISTE
 • Lancée pendant le clic, elle entre à la mesure suivante, après un décompte. Changez de morceau ou de style en jouant : le nouveau entre sur le « un » suivant, comme dans un groupe.
 
 MÉTRONOME
-• Tempo de 30 à 250 BPM : tournez l’anneau extérieur, saisissez-le avec le crayon, maintenez − ou +, ou utilisez TAP.
+• Tempo de 30 à 250 BPM : tournez l’anneau extérieur, saisissez-le avec le crayon, maintenez − ou +, ou utilisez TAP.
 • Mesures 1/1, 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 et 12/8, avec les temps groupés comme vous les comptez.
 • Un cercle qui s’allume temps par temps et un clic court et sec. Subdivisions en croches, triolets, doubles croches et swing, ou un clic sur 2 et 4 seulement.
 
 ACCORDEUR
 • Chromatique, avec un stroboscope rond : jouez n’importe quelle note et elle apparaît au centre, sans choisir de corde. Ou choisissez les cordes de guitare, violon, alto, violoncelle, ukulélé ou basse.
-• De 28 à 2800 Hz, de la basse à cinq cordes à la flûte.
+• De 28 à 2800 Hz, de la basse à cinq cordes à la flûte.
 • Pour les instruments en Si♭, Mi♭ et Fa, il peut indiquer la note écrite.
-• La de référence de 415 à 445 Hz, et un diapason pour accorder à l’oreille. Le son est analysé sur le téléphone, jamais enregistré.
+• La de référence de 415 à 445 Hz, et un diapason pour accorder à l’oreille. Le son est analysé sur le téléphone, jamais enregistré.
 
 ÉCOUTE : TRAVAILLEZ VOS MORCEAUX
-• Ouvrez un morceau du téléphone (MP3, M4A, WAV, FLAC…) et naviguez sur sa forme d’onde autour du cercle.
+• Ouvrez une piste du téléphone (MP3, M4A, WAV, FLAC…) et naviguez sur sa forme d’onde autour du cercle.
 • De 50 % à 125 % de la vitesse, sans changer la hauteur.
 • Marquez A et B pour boucler un passage, puis ajustez-le avec les poignées.
-• Enregistrez-vous avec REC, sur le clic, réécoutez, puis sauvegardez ou partagez l’enregistrement.
+• Enregistrez-vous avec REC, même sur le clic, réécoutez, puis sauvegardez ou partagez l’enregistrement.
 
 FAITE POUR JOUER
-• Écoute joue seule : la lancer met en pause le métronome et l’harmonie.
+• La section Écoute joue seule : la lancer met en pause métronome et harmonie.
 • Glissez à gauche et à droite pour changer de section ; pour les répétitions, verrouillez les gestes.
 • Continue de jouer écran éteint, avec une notification qui dit ce qui sonne. Écouteurs débranchés ou appel : le son se met en pause.
-• Ébène et bronze ; six langues ; notes Do Ré Mi, C D E ou allemandes.
+• Thème ébène et bronze ; six langues ; notes Do Ré Mi, C D E ou allemandes.
 • Accessible : libellés pour lecteurs d’écran, texte agrandissable, jamais la couleur comme seul indice.
 
 PRIVÉE ET OUVERTE
-• Pas de compte, pas de publicité, pas de pistage, pas d’internet.
+• Ni compte, ni publicité, ni pistage, ni internet.
 • Le micro ne sert que lorsque l’accordeur est à l’écran ou quand vous enregistrez. Un enregistrement ne quitte le téléphone que si vous le sauvegardez ou le partagez.
 • Logiciel libre et open source sous licence MIT : https://github.com/luigir86/low-end
 • Sons : Salamander Grand Piano d’Alexander Holm, contrebasse Meatbass de Karoryfer Lecolds (domaine public).

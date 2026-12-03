@@ -12,13 +12,13 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get takeDiscard => 'Verwerfen';
+  String get takeDiscard => 'Entfernen';
 
   @override
   String get takeRecord => 'Aufnehmen';
 
   @override
-  String get takeDeleted => 'Aufnahme verworfen';
+  String get takeDeleted => 'Aufnahme entfernt';
 
   @override
   String get takeUndo => 'Rückgängig';
@@ -88,7 +88,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get metronomeStop => 'Metronom stoppen';
 
   @override
-  String get metronomeHint => 'Zum Starten tippen';
+  String get metronomeHint => 'Zum Start tippen';
 
   @override
   String get tempoDial => 'Tempo-Ring';
@@ -137,28 +137,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String progressionAndalusianLike(String song) {
-    return 'Andalusische Kadenz, wie $song';
+    return 'Andalusische Kadenz, wie in $song';
   }
 
   @override
   String progressionAnatoleLike(String song) {
-    return 'Anatole, wie $song';
+    return 'Turnaround, wie in $song';
   }
 
   @override
-  String get progressionCircleOfFifths => 'Quintenzirkel';
+  String get progressionCircleOfFifths => 'Quintfallsequenz';
 
   @override
   String get progressionMinorBlues => 'Moll-Blues';
 
   @override
   String progressionLike(String song) {
-    return 'Wie $song';
+    return 'Wie in $song';
   }
 
   @override
   String progressionGiroLike(String song) {
-    return '50er-Jahre-Folge, wie $song';
+    return '50er-Jahre-Folge, wie in $song';
   }
 
   @override
@@ -174,7 +174,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get thanksTitle => 'Danke';
 
   @override
-  String get thanksInstagram => 'Folge ihnen auf Instagram';
+  String get thanksInstagram => 'Auf Instagram folgen';
 
   @override
   String get thanksText =>
@@ -248,7 +248,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chordDominant => 'Dominantseptakkord (7)';
 
   @override
-  String get chordDominantFlat9 => 'Dominantseptakkord mit ♭9 (7♭9)';
+  String get chordDominantFlat9 => 'Dominante ♭9 (7♭9)';
 
   @override
   String get chordMajor7 => 'Großer Septakkord (maj7)';
@@ -312,7 +312,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stopListening => 'Pause';
 
   @override
-  String get tunerWillPause => 'Hören pausiert, was gerade spielt';
+  String get tunerWillPause => 'Beim Hören pausiert, was spielt';
 
   @override
   String get tunerIdleHint => 'Stimmgerät pausiert: Tippe auf Hören';
@@ -405,7 +405,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Metronom, Harmonie und Stimmgerät für Musiker. Gemacht von einem Hobby-Kontrabassisten für die Freunde aus dem Orchester und nützlich für alle. Low End funktioniert offline. Das Stimmgerät hört auf deinem Gerät zu. Im Player kannst du eigene Aufnahmen machen, speichern und teilen.';
+      'Metronom, Harmonie und Stimmgerät für Musiker. Gemacht von einem Hobby-Kontrabassisten für die Freunde aus dem Orchester und nützlich für alle. Low End funktioniert offline. Das Stimmgerät analysiert den Klang auf deinem Gerät. Im Player kannst du eigene Aufnahmen machen, speichern und teilen.';
 
   @override
   String get aboutPiano =>
@@ -477,7 +477,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get octaveNumberingHint =>
-      'Nur die Zahl nach dem Notennamen: derselbe Ton, eine andere Zahl.';
+      'Nur die Zahl nach dem Notennamen ändert sich: Der Ton bleibt derselbe.';
 
   @override
   String get octaveScientific => 'Wissenschaftlich (Standard)';
@@ -490,7 +490,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String octaveExamples(String a4, String e1) {
-    return '$a4 = 440 Hz, das tiefe E des Basses ist $e1';
+    return '$a4 = 440 Hz, die tiefste Saite des Basses ist $e1';
   }
 
   @override
@@ -566,11 +566,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideRing =>
-      'Jeder Bereich startet und stoppt, wenn du die Mitte seines Kreises berührst. Im Bereich Harmonie tippe eine Note an.';
+      'Jeder Bereich startet und stoppt, wenn du die Mitte seines Kreises antippst. Im Bereich Harmonie tippe eine Note an.';
 
   @override
   String get guideTempo =>
-      'Halte − oder + gedrückt und das Tempo läuft, immer schneller.';
+      'Halte − oder + gedrückt: Das Tempo ändert sich immer schneller.';
 
   @override
   String get guideSwipe =>
@@ -578,7 +578,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideVolume =>
-      'Die Lautstärke ist die des Telefons: Nutze seine Lautstärketasten.';
+      'Die Lautstärke regelst du mit den Lautstärketasten des Telefons.';
 
   @override
   String get guideDone => 'Verstanden';
@@ -654,7 +654,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'In der Mitte stehen die Takte der Akkordfolge als römische Ziffern, in Reihen zu vier wie auf einem Leadsheet: Der fett gedruckte ist der klingende Takt.';
+      'In der Mitte stehen die Takte der Akkordfolge als römische Ziffern, in Viererreihen wie auf einem Leadsheet: Der fett gedruckte ist der klingende Takt.';
 
   @override
   String get songsTitle => 'Beispielstücke';
@@ -742,10 +742,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get playerTab => 'Player';
 
   @override
-  String get playerTrack => 'Stück';
+  String get playerTrack => 'Titel';
 
   @override
-  String get playerChoose => 'Ein Stück wählen';
+  String get playerChoose => 'Einen Titel wählen';
 
   @override
   String get playerPlay => 'Abspielen';
@@ -783,9 +783,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get playerNewPassage => 'Neue Stelle';
 
   @override
-  String get playerLoop => 'Schleife';
-
-  @override
   String get playerMarkStart => 'Start hier setzen';
 
   @override
@@ -803,5 +800,5 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guidePlayerLoop =>
-      'Tippe im Player beim Hören auf Start setzen und Ende setzen. Ziehe A und B am Kreis entlang, um sie zu verschieben; auf der Wellenform darunter zum Feinjustieren.';
+      'Tippe im Player beim Abspielen auf „Start setzen“ und „Ende setzen“. Ziehe A und B am Kreis entlang, um sie zu verschieben; auf der Wellenform darunter zum Feinjustieren.';
 }

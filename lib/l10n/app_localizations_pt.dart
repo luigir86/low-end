@@ -12,7 +12,7 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
-  String get takeDiscard => 'Descartar';
+  String get takeDiscard => 'Remover';
 
   @override
   String get takeRecord => 'Gravar';
@@ -87,7 +87,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get metronomeStop => 'Parar o metrônomo';
 
   @override
-  String get metronomeHint => 'Toque para começar';
+  String get metronomeHint => 'Toque para iniciar';
 
   @override
   String get tempoDial => 'Anel de andamento';
@@ -132,7 +132,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get progressionMinorTwoFiveOne => 'II–V–I menor';
 
   @override
-  String get progressionBlues => 'Blues de 12 compassos';
+  String get progressionBlues => 'Blues maior';
 
   @override
   String progressionAndalusianLike(String song) {
@@ -141,7 +141,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String progressionAnatoleLike(String song) {
-    return 'O Anatole, como $song';
+    return 'Turnaround, como $song';
   }
 
   @override
@@ -173,7 +173,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thanksTitle => 'Agradecimentos';
 
   @override
-  String get thanksInstagram => 'Siga no Instagram';
+  String get thanksInstagram => 'Seguir no Instagram';
 
   @override
   String get thanksText =>
@@ -185,7 +185,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get referencePitch => 'Lá de referência';
+  String get referencePitch => 'Diapasão';
 
   @override
   String get lowerPitch => 'Abaixar o Lá de referência';
@@ -247,7 +247,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chordDominant => 'Sétima da dominante (7)';
 
   @override
-  String get chordDominantFlat9 => 'Sétima da dominante com ♭9 (7♭9)';
+  String get chordDominantFlat9 => 'Dominante ♭9 (7♭9)';
 
   @override
   String get chordMajor7 => 'Sétima maior (maj7)';
@@ -384,7 +384,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get circleLayoutLabel => 'Círculo da harmonia';
 
   @override
-  String get circleLayoutFifths => 'Ciclo das quintas';
+  String get circleLayoutFifths => 'Círculo das quintas';
 
   @override
   String get circleLayoutFifthsShort => 'Quintas';
@@ -404,7 +404,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Metrônomo, harmonia e afinador para músicos. Feito por um contrabaixista amador pensando nos amigos da orquestra, e útil para todos. O Low End funciona sem internet. O afinador escuta no seu aparelho. No Player você pode gravar, salvar e compartilhar seu próprio áudio.';
+      'Metrônomo, harmonia e afinador para músicos. Feito por um contrabaixista amador pensando nos amigos da orquestra, e útil para todos. O Low End funciona sem internet. O afinador analisa o som no seu aparelho. No Player você pode gravar, salvar e compartilhar seu próprio áudio.';
 
   @override
   String get aboutPiano =>
@@ -488,7 +488,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String octaveExamples(String a4, String e1) {
-    return '$a4 = 440 Hz, o Mi grave do contrabaixo é $e1';
+    return '$a4 = 440 Hz, a corda mais grave do contrabaixo é $e1';
   }
 
   @override
@@ -560,7 +560,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Quanto uma nota pode se desviar, em cents (centésimos de semitom), e ainda aparecer afinada';
 
   @override
-  String get guideTitle => 'Gestos e atalhos';
+  String get guideTitle => 'Gestos e dicas';
 
   @override
   String get guideRing =>
@@ -568,7 +568,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get guideTempo =>
-      'Segure − ou + e o andamento corre, cada vez mais rápido.';
+      'Segure − ou + e o andamento muda sem parar, cada vez mais rápido.';
 
   @override
   String get guideSwipe =>
@@ -711,7 +711,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get subdivisionSwungSixteenths => 'Semicolcheias com swing';
 
   @override
-  String get backbeatTitle => 'Clique no 2 e no 4';
+  String get backbeatTitle => 'Metrônomo no 2 e no 4';
 
   @override
   String get backbeatSubtitle =>
@@ -774,13 +774,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get playerLoopActive => 'Loop ativo';
 
   @override
-  String get playerResumeLoop => 'Retomar o loop';
+  String get playerResumeLoop => 'Retomar loop';
 
   @override
   String get playerNewPassage => 'Novo trecho';
-
-  @override
-  String get playerLoop => 'Loop';
 
   @override
   String get playerMarkStart => 'Marcar o início aqui';

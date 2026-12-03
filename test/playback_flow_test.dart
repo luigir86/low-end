@@ -527,12 +527,12 @@ void main() {
       final app = await _open(tester, settings: settings);
       await tester.tap(find.tooltip('Settings'));
       await app.settle();
-      await tester.scrollUntilVisible(find.text('Lock the gestures'), 200);
+      await tester.scrollUntilVisible(find.text('Lock gestures'), 200);
       await app.settle();
-      await tester.tap(find.text('Lock the gestures'));
+      await tester.tap(find.text('Lock gestures'));
       await app.settle();
       expect(settings.gesturesLocked, isTrue);
-      await tester.tap(find.text('Lock the gestures'));
+      await tester.tap(find.text('Lock gestures'));
       await app.settle();
       expect(settings.gesturesLocked, isFalse);
     });

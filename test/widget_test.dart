@@ -603,7 +603,7 @@ void main() {
     await tester.tap(find.text('Italiano'));
     await tester.pumpAndSettle();
     expect(find.text('Impostazioni'), findsOneWidget);
-    expect(find.text('La di riferimento'), findsOneWidget);
+    expect(find.text('Diapason'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('noteNamesMenu')));
     await tester.pumpAndSettle();
@@ -649,10 +649,10 @@ void main() {
 
     await tester.tap(find.tooltip('Settings'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Version and licences'), 100);
-    await tester.ensureVisible(find.text('Version and licences'));
+    await tester.scrollUntilVisible(find.text('Version and licenses'), 100);
+    await tester.ensureVisible(find.text('Version and licenses'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Version and licences'));
+    await tester.tap(find.text('Version and licenses'));
     await tester.pumpAndSettle();
     expect(
       find.text(
@@ -694,11 +694,11 @@ void main() {
     // About (the guide, then version and licences), then the Low End section
     // (its line, then Rate and Share side by side), then the thanks, last.
     expect(
-      top(find.text('Gestures and shortcuts')),
-      lessThan(top(find.text('Version and licences'))),
+      top(find.text('Gestures and tips')),
+      lessThan(top(find.text('Version and licenses'))),
     );
     expect(
-      top(find.text('Version and licences')),
+      top(find.text('Version and licenses')),
       lessThan(top(find.text('Low End'))),
     );
     expect(top(find.text('Low End')), lessThan(top(rate)));
@@ -950,14 +950,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Gestures and shortcuts'), findsOneWidget);
+    expect(find.text('Gestures and tips'), findsOneWidget);
     expect(settings.seenGuide, isTrue);
     // One page, five tips, closed by Got it.
     expect(find.byType(ListTile), findsNWidgets(5));
     await tester.ensureVisible(find.text('Got it'));
     await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
-    expect(find.text('Gestures and shortcuts'), findsNothing);
+    expect(find.text('Gestures and tips'), findsNothing);
 
     // Remembered: the next launch does not show it again.
     expect((await AppSettings.load()).seenGuide, isTrue);
@@ -965,10 +965,10 @@ void main() {
     // And it can be read again from the settings.
     await tester.tap(find.tooltip('Settings'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Gestures and shortcuts'), 100);
-    await tester.ensureVisible(find.text('Gestures and shortcuts'));
+    await tester.scrollUntilVisible(find.text('Gestures and tips'), 100);
+    await tester.ensureVisible(find.text('Gestures and tips'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Gestures and shortcuts'));
+    await tester.tap(find.text('Gestures and tips'));
     await tester.pumpAndSettle();
     expect(find.text('Got it'), findsOneWidget);
   });

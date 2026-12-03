@@ -18,7 +18,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get takeRecord => 'Enregistrer';
 
   @override
-  String get takeDeleted => 'Enregistrement supprimé';
+  String get takeDeleted => 'Enregistrement retiré';
 
   @override
   String get takeUndo => 'Annuler';
@@ -87,7 +87,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get metronomeStop => 'Arrêter le métronome';
 
   @override
-  String get metronomeHint => 'Touchez pour démarrer';
+  String get metronomeHint => 'Touchez pour lancer';
 
   @override
   String get tempoDial => 'Anneau du tempo';
@@ -108,7 +108,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get backgroundPlaying => 'Lecture en arrière-plan';
 
   @override
-  String get sectionPlaying => 'En lecture';
+  String get sectionPlaying => 'En marche';
 
   @override
   String get slower => 'Plus lent';
@@ -132,7 +132,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get progressionMinorTwoFiveOne => 'II–V–I mineur';
 
   @override
-  String get progressionBlues => 'Blues de 12 mesures';
+  String get progressionBlues => 'Blues 12 mesures';
 
   @override
   String progressionAndalusianLike(String song) {
@@ -185,7 +185,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get referencePitch => 'La de référence';
+  String get referencePitch => 'Diapason';
 
   @override
   String get lowerPitch => 'Baisser le La de référence';
@@ -247,7 +247,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chordDominant => 'Septième de dominante (7)';
 
   @override
-  String get chordDominantFlat9 => 'Septième de dominante ♭9 (7♭9)';
+  String get chordDominantFlat9 => 'Dominante ♭9 (7♭9)';
 
   @override
   String get chordMajor7 => 'Septième majeure (maj7)';
@@ -382,7 +382,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get circleLayoutLabel => 'Cercle de l’harmonie';
 
   @override
-  String get circleLayoutFifths => 'Cycle des quintes';
+  String get circleLayoutFifths => 'Cercle des quintes';
 
   @override
   String get circleLayoutFifthsShort => 'Quintes';
@@ -402,7 +402,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Métronome, harmonie et accordeur pour musiciens. Une app créée par un contrebassiste amateur en pensant aux amis de l’orchestre, et utile à tous. Low End fonctionne hors ligne. L’accordeur écoute sur votre appareil. Dans Écoute, vous pouvez enregistrer, sauvegarder et partager votre audio.';
+      'Métronome, harmonie et accordeur pour musiciens. Une app créée par un contrebassiste amateur en pensant aux amis de l’orchestre, et utile à tous. Low End fonctionne hors ligne. L’accordeur analyse le son sur votre appareil. Dans Écoute, vous pouvez enregistrer, sauvegarder et partager votre audio.';
 
   @override
   String get aboutPiano =>
@@ -467,7 +467,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get continuousToneSubtitle =>
-      'Un son fixe au lieu du piano frappé encore et encore.';
+      'Un son continu au lieu du piano rejoué sans cesse.';
 
   @override
   String get octaveNumberingLabel => 'Numéros des octaves';
@@ -487,7 +487,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String octaveExamples(String a4, String e1) {
-    return '$a4 = 440 Hz, le Mi grave de la basse est $e1';
+    return '$a4 = 440 Hz, la corde la plus grave de la basse est $e1';
   }
 
   @override
@@ -561,7 +561,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'De combien une note peut s’écarter, en cents (centièmes de demi-ton), tout en restant juste';
 
   @override
-  String get guideTitle => 'Gestes et raccourcis';
+  String get guideTitle => 'Gestes et astuces';
 
   @override
   String get guideRing =>
@@ -688,7 +688,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shareAppMessage(String playUrl, String webUrl) {
-    return 'Je te recommande Low End : métronome, harmonie, accordeur et lecteur de morceaux, gratuit et sans publicité.\n\nAndroid : $playUrl\niPhone et iPad : $webUrl';
+    return 'Je te recommande Low End : métronome, harmonie, accordeur et lecteur de pistes, gratuit et sans publicité.\n\nAndroid : $playUrl\niPhone et iPad : $webUrl';
   }
 
   @override
@@ -741,10 +741,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get playerTab => 'Écoute';
 
   @override
-  String get playerTrack => 'Morceau';
+  String get playerTrack => 'Piste';
 
   @override
-  String get playerChoose => 'Choisissez un morceau';
+  String get playerChoose => 'Choisir une piste';
 
   @override
   String get playerPlay => 'Lire';
@@ -767,10 +767,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get playerSpeed => 'Vitesse';
 
   @override
-  String get playerCaptureStart => 'Marquer le début';
+  String get playerCaptureStart => 'Fixer le début';
 
   @override
-  String get playerCaptureEnd => 'Marquer la fin';
+  String get playerCaptureEnd => 'Fixer la fin';
 
   @override
   String get playerLoopActive => 'Boucle active';
@@ -782,13 +782,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get playerNewPassage => 'Nouveau passage';
 
   @override
-  String get playerLoop => 'Boucle';
+  String get playerMarkStart => 'Fixer le début ici';
 
   @override
-  String get playerMarkStart => 'Marquer le début ici';
-
-  @override
-  String get playerMarkEnd => 'Marquer la fin ici';
+  String get playerMarkEnd => 'Fixer la fin ici';
 
   @override
   String playerStartAt(String time) {
@@ -802,5 +799,5 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guidePlayerLoop =>
-      'Dans Écoute, touchez Marquer le début puis Marquer la fin en écoutant. Faites glisser A et B le long du cercle pour les déplacer ; sur la forme d’onde en dessous pour affiner.';
+      'Dans Écoute, touchez Fixer le début puis Fixer la fin en écoutant. Faites glisser A et B le long du cercle pour les déplacer ; sur la forme d’onde en dessous pour affiner.';
 }

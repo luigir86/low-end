@@ -22,7 +22,7 @@ void main() {
     expect(
       shareAppText(lookupAppLocalizations(const Locale('it'))),
       'Ti consiglio Low End: metronomo, armonia, accordatore e lettore di '
-      'brani, gratis e senza pubblicità.\n\n'
+      'tracce, gratis e senza pubblicità.\n\n'
       'Android: $playStoreUrl\n'
       'iPhone e iPad: $webAppUrl',
     );

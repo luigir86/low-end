@@ -12,7 +12,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get takeDiscard => 'Descartar';
+  String get takeDiscard => 'Quitar';
 
   @override
   String get takeRecord => 'Grabar';
@@ -133,32 +133,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String get progressionMinorTwoFiveOne => 'II–V–I menor';
 
   @override
-  String get progressionBlues => 'Blues de 12 compases';
+  String get progressionBlues => 'Blues mayor';
 
   @override
   String progressionAndalusianLike(String song) {
-    return 'Cadencia andaluza, como $song';
+    return 'Cadencia andaluza, como en $song';
   }
 
   @override
   String progressionAnatoleLike(String song) {
-    return 'El Anatole, como $song';
+    return 'El turnaround, como en $song';
   }
 
   @override
-  String get progressionCircleOfFifths => 'Círculo de quintas';
+  String get progressionCircleOfFifths => 'Ciclo de quintas';
 
   @override
   String get progressionMinorBlues => 'Blues menor';
 
   @override
   String progressionLike(String song) {
-    return 'Como $song';
+    return 'Como en $song';
   }
 
   @override
   String progressionGiroLike(String song) {
-    return 'La progresión de los años 50, como $song';
+    return 'La progresión de los años 50, como en $song';
   }
 
   @override
@@ -186,7 +186,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get referencePitch => 'La de referencia';
+  String get referencePitch => 'Diapasón';
 
   @override
   String get lowerPitch => 'Bajar el La de referencia';
@@ -248,7 +248,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chordDominant => 'Séptima de dominante (7)';
 
   @override
-  String get chordDominantFlat9 => 'Séptima de dominante con ♭9 (7♭9)';
+  String get chordDominantFlat9 => 'Dominante ♭9 (7♭9)';
 
   @override
   String get chordMajor7 => 'Séptima mayor (maj7)';
@@ -309,7 +309,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get startListening => 'Escuchar';
 
   @override
-  String get stopListening => 'Pausa';
+  String get stopListening => 'Pausar';
 
   @override
   String get tunerWillPause => 'Escuchar pone en pausa lo que suena';
@@ -405,7 +405,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Metrónomo, armonía y afinador para músicos. Una app hecha por un contrabajista aficionado pensando en los amigos de la orquesta, y útil para todos. Low End funciona sin conexión. El afinador escucha en tu dispositivo. En Escucha puedes grabar, guardar y compartir tu propio audio.';
+      'Metrónomo, armonía y afinador para músicos. Una app hecha por un contrabajista aficionado pensando en los amigos de la orquesta, y útil para todos. Low End funciona sin conexión. El afinador analiza el sonido en tu dispositivo. En Escucha puedes grabar, guardar y compartir tu propio audio.';
 
   @override
   String get aboutPiano =>
@@ -489,7 +489,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String octaveExamples(String a4, String e1) {
-    return '$a4 = 440 Hz, el Mi grave del bajo es $e1';
+    return '$a4 = 440 Hz, la cuerda más grave del bajo es $e1';
   }
 
   @override
@@ -558,18 +558,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inTuneZoneSubtitle =>
-      'Cuánto puede desviarse una nota, en cents (centésimas de semitono), y seguir apareciendo afinada';
+      'Cuánto puede desviarse una nota, en cents (centésimas de semitono), y seguir considerándose afinada';
 
   @override
-  String get guideTitle => 'Gestos y atajos';
+  String get guideTitle => 'Gestos y consejos';
 
   @override
   String get guideRing =>
-      'Cada sección empieza y se detiene tocando el centro de su círculo. En Armonía, toca una nota.';
+      'Cada sección empieza y se detiene al tocar el centro de su círculo. En Armonía, toca una nota.';
 
   @override
   String get guideTempo =>
-      'Mantén pulsado − o + y el tempo corre, cada vez más rápido.';
+      'Mantén pulsado − o + y el tempo cambia, cada vez más rápido.';
 
   @override
   String get guideSwipe =>
@@ -716,7 +716,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backbeatSubtitle =>
-      'Los tiempos 1 y 3 quedan en silencio, como el charles en el jazz. En 2/4 y 4/4.';
+      'Los tiempos 1 y 3 quedan en silencio, como el hi-hat en el jazz. En 2/4 y 4/4.';
 
   @override
   String get backbeatShort => '2 y 4';
@@ -749,7 +749,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get playerPlay => 'Reproducir';
 
   @override
-  String get playerPause => 'Pausa';
+  String get playerPause => 'Pausar';
 
   @override
   String playerTimeOf(String position, String duration) {
@@ -779,9 +779,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get playerNewPassage => 'Nuevo pasaje';
-
-  @override
-  String get playerLoop => 'Bucle';
 
   @override
   String get playerMarkStart => 'Marcar el inicio aquí';
