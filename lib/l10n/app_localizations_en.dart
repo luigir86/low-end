@@ -12,7 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get takeDiscard => 'Discard';
+  String get takeDiscard => 'Remove';
 
   @override
   String get takeRecord => 'Record';
@@ -141,7 +141,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String progressionAnatoleLike(String song) {
-    return 'The Anatole, like $song';
+    return 'The turnaround, like $song';
   }
 
   @override
@@ -203,7 +203,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pitchVerdi => 'Verdi';
 
   @override
-  String get pitchConcert => 'Concert pitch';
+  String get pitchConcert => 'Standard pitch';
 
   @override
   String get pitchOrchestras => 'Orchestras';
@@ -235,7 +235,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chordLabel => 'Chord';
 
   @override
-  String get noteAlone => 'Note alone';
+  String get noteAlone => 'Note only';
 
   @override
   String get chordMajor => 'Major';
@@ -294,7 +294,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get audioDownloadFailed =>
-      'The sounds could not be downloaded. Check the connection and touch again.';
+      'The sounds could not be downloaded. Check your connection and tap again.';
 
   @override
   String get soundsPreparing => 'Getting the sounds ready…';
@@ -402,7 +402,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Metronome, harmony and tuner for musicians. Made by an amateur double bass player with the friends from the orchestra in mind, and useful to everyone. Low End works offline. The tuner listens on your device. In the Player you can record, save and share your own audio.';
+      'Metronome, harmony and tuner for musicians. Made by an amateur double bass player with his friends in the orchestra in mind, and useful to everyone. Low End works offline. The tuner analyzes the sound on your device. In the Player you can record, save and share your own audio.';
 
   @override
   String get aboutPiano =>
@@ -473,7 +473,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get octaveNumberingHint =>
-      'Only the number after the note name: the same note, a different number.';
+      'Changes only the number after the note name: the note stays the same.';
 
   @override
   String get octaveScientific => 'Scientific (default)';
@@ -486,7 +486,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String octaveExamples(String a4, String e1) {
-    return '$a4 = 440 Hz, the bass low E is $e1';
+    return '$a4 = 440 Hz, the lowest string of the bass is $e1';
   }
 
   @override
@@ -541,10 +541,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get swipeHint =>
-      'Swipe up or down over the circle or the tabs to change section.';
+      'Swipe up or down over the circle or the tabs to switch sections.';
 
   @override
-  String get gesturesLockedTitle => 'Lock the gestures';
+  String get gesturesLockedTitle => 'Lock gestures';
 
   @override
   String get gesturesLockedSubtitle =>
@@ -558,20 +558,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'How far off a note can be, in cents (hundredths of a semitone), and still show as in tune';
 
   @override
-  String get guideTitle => 'Gestures and shortcuts';
+  String get guideTitle => 'Gestures and tips';
 
   @override
   String get guideRing =>
-      'Each section starts and stops when you touch the middle of its circle. In Harmony, touch a note.';
+      'Each section starts and stops when you tap the middle of its circle. In Harmony, tap a note.';
 
   @override
-  String get guideTempo => 'Hold − or + and the tempo runs, faster and faster.';
+  String get guideTempo =>
+      'Hold − or + and the tempo keeps changing, faster the longer you hold.';
 
   @override
-  String get guideSwipe => 'Swipe left and right to change section.';
+  String get guideSwipe => 'Swipe left and right to switch sections.';
 
   @override
-  String get guideVolume => 'The volume is the phone\'s: use its volume keys.';
+  String get guideVolume =>
+      'The volume is the phone’s: use its volume buttons.';
 
   @override
   String get guideDone => 'Got it';
@@ -630,10 +632,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legendButton => 'Legend and degrees';
 
   @override
-  String get legendRoot => 'Note sounding (the root)';
+  String get legendRoot => 'Sounding note (the root)';
 
   @override
-  String get legendChord => 'Other notes of the chord sounding';
+  String get legendChord => 'Other notes of the sounding chord';
 
   @override
   String get legendInKey => 'Notes of the key';
@@ -647,7 +649,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'In the middle, the Roman numerals are the bars of the progression, in rows of four as on a lead sheet: the bold one is the bar sounding.';
+      'In the middle, the Roman numerals are the bars of the progression, in rows of four as on a lead sheet: the bold one is the bar now playing.';
 
   @override
   String get songsTitle => 'Example songs';
@@ -665,11 +667,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aboutVersionLicences => 'Version and licences';
+  String get aboutVersionLicences => 'Version and licenses';
 
   @override
   String get supportText =>
-      'It\'s free and ad-free: telling others about it is the easiest way to help.';
+      'It’s free and ad-free: telling others about it is the easiest way to help.';
 
   @override
   String get rateButton => 'Rate';
@@ -752,7 +754,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get playerUnreadable => 'This file can\'t be opened.';
+  String get playerUnreadable => 'This file can’t be opened.';
 
   @override
   String get playerMissing => 'The file is no longer available.';
@@ -776,9 +778,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerNewPassage => 'New passage';
 
   @override
-  String get playerLoop => 'Loop';
-
-  @override
   String get playerMarkStart => 'Mark the start here';
 
   @override
@@ -796,5 +795,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guidePlayerLoop =>
-      'In Player, tap Mark start and Mark end while listening. Drag A and B round the circle to move them; on the waveform below for fine adjustments.';
+      'In the Player, tap Mark start and Mark end while listening. Drag A and B around the circle to move them; on the waveform below for fine adjustments.';
 }

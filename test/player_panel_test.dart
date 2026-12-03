@@ -113,7 +113,7 @@ void main() {
       await screen.settle();
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.byKey(DialLayout.rowKeys.last), findsOneWidget);
-      await tester.tap(find.tooltip('Discard'));
+      await tester.tap(find.tooltip('Remove'));
       await screen.settle();
       expect(screen.player.track, same(_song));
       expect(screen.player.position, at);
@@ -149,7 +149,7 @@ void main() {
       expect(find.tooltip('Record'), findsOneWidget);
       expect(find.byIcon(Icons.delete_outline), findsNothing);
       // The X in the track field discards the take.
-      expect(find.tooltip('Discard'), findsOneWidget);
+      expect(find.tooltip('Remove'), findsOneWidget);
       // The field gives the length of the take.
       expect(
         find.descendant(
@@ -174,7 +174,7 @@ void main() {
       expect(find.text('Saved'), findsOneWidget);
       expect(find.tooltip('Record'), findsOneWidget);
       final take = screen.player.track;
-      await tester.tap(find.tooltip('Discard'));
+      await tester.tap(find.tooltip('Remove'));
       await screen.settle();
       // The track studied before the take comes back; a saved take needs
       // no Undo.
@@ -184,11 +184,11 @@ void main() {
       expect(find.byKey(DiscardedRow.undoKey), findsNothing);
       // A second X empties the Player, and the file is no longer
       // remembered.
-      await tester.tap(find.tooltip('Discard'));
+      await tester.tap(find.tooltip('Remove'));
       await screen.settle();
       expect(screen.player.track, isNull);
       expect(screen.player.setup, isNull);
-      expect(find.tooltip('Discard'), findsNothing);
+      expect(find.tooltip('Remove'), findsNothing);
       expect(find.text('Choose a track'), findsWidgets);
     },
   );
@@ -203,7 +203,7 @@ void main() {
       await screen.settle();
       await tester.tap(find.tooltip('Record'));
       await screen.settle();
-      await tester.tap(find.tooltip('Discard'));
+      await tester.tap(find.tooltip('Remove'));
       permission.complete(true);
       await screen.settle();
       expect(recorder.starts, 0);
@@ -230,7 +230,7 @@ void main() {
     await tester.tap(find.text('Keep'));
     await screen.settle();
     expect(screen.player.track, same(take));
-    await tester.tap(find.tooltip('Discard'));
+    await tester.tap(find.tooltip('Remove'));
     await screen.settle();
     expect(screen.player.track, _song);
     // Said in the track row, not in a notice over the controls.
@@ -245,7 +245,7 @@ void main() {
     expect(screen.files.released, isNot(contains(take)));
     // Discarded again and left alone: the row comes back by itself, and
     // only then is the file let go.
-    await tester.tap(find.tooltip('Discard'));
+    await tester.tap(find.tooltip('Remove'));
     await screen.settle();
     expect(find.text('Recording discarded'), findsOneWidget);
     await tester.pump(PlayerController.undoTime);
@@ -258,19 +258,19 @@ void main() {
 
   testWidgets('the X empties the Player of a file', (tester) async {
     final screen = await _open(tester);
-    expect(find.tooltip('Discard'), findsNothing);
+    expect(find.tooltip('Remove'), findsNothing);
     await screen.player.open(_song);
     screen.player.setSpeed(70);
     await screen.player.start();
     await screen.settle();
-    await tester.tap(find.tooltip('Discard'));
+    await tester.tap(find.tooltip('Remove'));
     await screen.settle();
     expect(screen.player.track, isNull);
     expect(screen.player.isPlaying, isFalse);
     expect(screen.player.setup, isNull);
     expect(screen.files.released, contains(_song));
     expect(find.byKey(DiscardedRow.undoKey), findsNothing);
-    expect(find.tooltip('Discard'), findsNothing);
+    expect(find.tooltip('Remove'), findsNothing);
   });
 
   testWidgets('with no track the middle asks for one, and a touch opens the '
@@ -422,7 +422,7 @@ void main() {
     screen.output.failWith = TrackOpenException(TrackProblem.unreadable);
     await tester.tap(hub);
     await screen.settle();
-    expect(find.text("This file can't be opened."), findsOneWidget);
+    expect(find.text("This file can’t be opened."), findsOneWidget);
     expect(find.byIcon(Icons.folder_open), findsOneWidget);
 
     screen.output.failWith = TrackOpenException(TrackProblem.missing);

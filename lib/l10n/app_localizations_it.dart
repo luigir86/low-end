@@ -12,7 +12,7 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
-  String get takeDiscard => 'Scarta';
+  String get takeDiscard => 'Rimuovi';
 
   @override
   String get takeRecord => 'Registra';
@@ -52,7 +52,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get takeShareUnavailable =>
-      'Questo browser non può condividere file audio. Usa Salva, poi allega il file in WhatsApp.';
+      'Questo browser non può condividere file audio. Usa Salva, poi allega il file su WhatsApp.';
 
   @override
   String get takeSaved => 'Salvata';
@@ -132,7 +132,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get progressionMinorTwoFiveOne => 'II–V–I minore';
 
   @override
-  String get progressionBlues => 'Blues in 12 battute';
+  String get progressionBlues => 'Blues di 12 battute';
 
   @override
   String progressionAndalusianLike(String song) {
@@ -141,7 +141,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String progressionAnatoleLike(String song) {
-    return 'Anatole, come $song';
+    return 'Turnaround, come $song';
   }
 
   @override
@@ -185,7 +185,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get referencePitch => 'La di riferimento';
+  String get referencePitch => 'Diapason';
 
   @override
   String get lowerPitch => 'Abbassa il La di riferimento';
@@ -247,7 +247,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chordDominant => 'Settima di dominante (7)';
 
   @override
-  String get chordDominantFlat9 => 'Settima di dominante con ♭9 (7♭9)';
+  String get chordDominantFlat9 => 'Dominante ♭9 (7♭9)';
 
   @override
   String get chordMajor7 => 'Settima maggiore (maj7)';
@@ -404,7 +404,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Metronomo, armonia e accordatore per musicisti. Realizzata da un contrabbassista amatoriale pensando agli amici dell\'orchestra, ma utile a tutti. Low End funziona offline. L\'accordatore ascolta sul dispositivo. In Ascolto puoi registrare, salvare e condividere il tuo audio.';
+      'Metronomo, armonia e accordatore per musicisti. Un\'app realizzata da un contrabbassista amatoriale pensando agli amici dell\'orchestra, ma utile a tutti. Low End funziona offline. L\'accordatore analizza il suono sul dispositivo. In Ascolto puoi registrare, salvare e condividere il tuo audio.';
 
   @override
   String get aboutPiano =>
@@ -464,7 +464,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get setTempo => 'Scrivi il tempo';
 
   @override
-  String get continuousToneTitle => 'Tono continuo';
+  String get continuousToneTitle => 'Suono continuo';
 
   @override
   String get continuousToneSubtitle =>
@@ -488,7 +488,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String octaveExamples(String a4, String e1) {
-    return '$a4 = 440 Hz, il Mi grave del basso è $e1';
+    return '$a4 = 440 Hz, la corda più grave del basso è $e1';
   }
 
   @override
@@ -538,7 +538,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String tunerHeard(String note) {
-    return 'Senti $note';
+    return 'Sento $note';
   }
 
   @override
@@ -553,18 +553,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'Per le prove: niente scorrimenti tra le sezioni';
 
   @override
-  String get inTuneZoneTitle => 'Intonato entro';
+  String get inTuneZoneTitle => 'Tolleranza di intonazione';
 
   @override
   String get inTuneZoneSubtitle =>
       'Quanto può scostarsi una nota (in cent, centesimi di semitono) e risultare ancora intonata';
 
   @override
-  String get guideTitle => 'Gesti e scorciatoie';
+  String get guideTitle => 'Gesti e consigli';
 
   @override
   String get guideRing =>
-      'Ogni sezione parte e si ferma toccando il centro del suo cerchio. In Armonia tocca una nota.';
+      'Ogni sezione parte e si ferma quando tocchi il centro del suo cerchio. In Armonia tocca una nota.';
 
   @override
   String get guideTempo =>
@@ -661,7 +661,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Imposta tonalità, progressione, tempo e stile in un tocco';
 
   @override
-  String get tunerHeld => 'Nota in attesa';
+  String get tunerHeld => 'Ultima nota';
 
   @override
   String aboutSource(String url) {
@@ -686,7 +686,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String shareAppMessage(String playUrl, String webUrl) {
-    return 'Ti consiglio Low End: metronomo, armonia, accordatore e lettore di brani, gratis e senza pubblicità.\n\nAndroid: $playUrl\niPhone e iPad: $webUrl';
+    return 'Ti consiglio Low End: metronomo, armonia, accordatore e lettore di tracce, gratis e senza pubblicità.\n\nAndroid: $playUrl\niPhone e iPad: $webUrl';
   }
 
   @override
@@ -739,10 +739,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get playerTab => 'Ascolto';
 
   @override
-  String get playerTrack => 'Brano';
+  String get playerTrack => 'Traccia';
 
   @override
-  String get playerChoose => 'Scegli un brano';
+  String get playerChoose => 'Scegli una traccia';
 
   @override
   String get playerPlay => 'Riproduci';
@@ -778,9 +778,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get playerNewPassage => 'Nuovo passaggio';
-
-  @override
-  String get playerLoop => 'Loop';
 
   @override
   String get playerMarkStart => 'Segna l\'inizio qui';

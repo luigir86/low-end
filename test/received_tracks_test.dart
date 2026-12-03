@@ -89,8 +89,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(scope.navigation.section, AppSection.player);
-    expect(find.text("This file can't be opened."), findsOneWidget);
-    final notice = tester.getCenter(find.text("This file can't be opened."));
+    expect(find.text("This file can’t be opened."), findsOneWidget);
+    final notice = tester.getCenter(find.text("This file can’t be opened."));
     expect(notice.dy, lessThan(2400 / 2.625 / 2));
     expect(scope.player.track, isNull);
 

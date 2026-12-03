@@ -111,7 +111,7 @@ String progressionSectionName(AppLocalizations l10n, ProgressionSection s) =>
 
 /// The line under the name in the menu: "Like With or Without You"; for I–VI–IV–V,
 /// I–♭VII–♭VI–V and I–VI–II–V also their common names, the "giro di Do" of
-/// Italian musicians, the Andalusian cadence and the Anatole of jazz
+/// Italian musicians, the Andalusian cadence and the turnaround of jazz
 /// musicians.
 String progressionNote(AppLocalizations l10n, Progression p) => switch (p) {
   Progression.oneSixFourFive => l10n.progressionGiroLike(progressionSong(p)),

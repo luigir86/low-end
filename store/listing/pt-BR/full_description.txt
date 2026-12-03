@@ -1,21 +1,21 @@
-O Low End é a sua banda para praticar. Escolha uma tonalidade e uma progressão e um piano de cauda de verdade toca para você, no andamento de um metrônomo, enquanto você toca por cima: escalas, improviso, a sua parte de uma música ou simplesmente treinar o ouvido. Do pop ao blues e aos standards de jazz, com walking bass no contrabaixo. Completam o app um afinador cromático e um player para as suas faixas. Feito por um contrabaixista amador pensando nos amigos da orquestra, é útil para todo mundo que toca. É grátis, sem anúncios, sem conta e funciona totalmente sem internet.
+O Low End é a sua banda para praticar. Escolha uma tonalidade e uma progressão, e um piano de cauda de verdade toca para você, no andamento de um metrônomo, enquanto você toca por cima: escalas, improviso, a sua parte de uma música ou simplesmente treino de ouvido. Do pop ao blues e aos standards de jazz, com walking bass no contrabaixo. Completam o app um afinador cromático e um player para as suas faixas. Feito por um contrabaixista amador pensando nos amigos da orquestra, é útil para todo mundo que toca. É grátis, sem anúncios, sem conta e funciona totalmente sem internet.
 
 HARMONIA: O SEU PIANISTA
-• Doze tonalidades em um círculo: toque uma nota e ela soa em um piano de cauda de verdade, gravado em estéreo, no andamento do metrônomo.
+• Doze tonalidades em um círculo: toque em uma nota e ela soa em um piano de cauda de verdade, gravado em estéreo, no andamento do metrônomo.
 • Nove progressões, das mais fáceis, para pop e rock, blues e jazz: I–VI–IV–V, I–V–VI–IV, a cadência andaluza, o blues de doze compassos (maior e menor), II–V–I (maior e menor), I–VI–II–V e o ciclo das quintas, em qualquer tonalidade.
 • O centro se lê como uma partitura: o acorde em cifra grande (Ré−7, Sol7, DóΔ7) e a progressão inteira em números romanos, com o compasso que soa aceso.
 • Músicas de exemplo (Stand by Me, Blue Bossa, Autumn Leaves e outras) definem a tonalidade, a progressão, o andamento e o estilo do piano com um toque.
-• Quatro jeitos de tocar: acordes sustentados no compasso, a cada tempo, arpejados, ou um walking bass: uma linha de jazz em um contrabaixo em pizzicato, com o piano acompanhando de leve por cima.
+• Quatro jeitos de tocar: acordes sustentados no compasso, a cada tempo, arpejados, ou um walking bass: uma linha de jazz no contrabaixo em pizzicato, com o piano acompanhando de leve por cima.
 • Ou um único acorde sustentado (nove tipos, de maior a sus4), só a nota, ou um som contínuo no lugar do piano.
-• Comece enquanto o clique toca e ela entra no compasso seguinte, depois de uma contagem. Troque de música ou de estilo enquanto toca: o novo entra no próximo "um", como numa banda.
+• Comece com o clique tocando e a harmonia entra no compasso seguinte, após uma contagem. Troque de música ou de estilo enquanto toca: o novo entra no próximo "um", como numa banda.
 
 METRÔNOMO
 • Andamento de 30 a 250 BPM: gire o anel externo, digite com o lápis, segure − ou + para percorrer, ou use o TAP.
-• Fórmulas de compasso 1/1, 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 e 12/8, com os tempos agrupados do jeito que você conta.
+• Compassos 1/1, 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 e 12/8, com os tempos agrupados do jeito que você conta.
 • Um círculo que acende tempo a tempo e um clique curto e seco, sempre estável. Subdivisões em colcheias, tercinas, semicolcheias e swing, ou um clique só no 2 e no 4.
 
 AFINADOR
-• Cromático, com um estroboscópio redondo e a nota no centro: toque qualquer nota e ela aparece, sem escolher a corda antes. Ou escolha as cordas de violão, violino, viola, violoncelo, ukulele ou baixo.
+• Cromático, com um estroboscópio redondo e a nota no centro: toque qualquer nota e ela aparece, sem escolher a corda antes. Ou escolha as cordas de violão/guitarra, violino, viola, violoncelo, ukulele ou baixo.
 • De 28 a 2800 Hz, do baixo de cinco cordas à flauta.
 • Para instrumentos em Si♭, Mi♭ e Fá pode mostrar a nota escrita.
 • Lá de referência de 415 a 445 Hz, e um diapasão que o faz soar para afinar de ouvido. O som é analisado no celular, nunca gravado.
@@ -30,7 +30,7 @@ FEITO PARA TOCAR
 • O Player toca sozinho: ao iniciá-lo, o metrônomo e a harmonia pausam.
 • Deslize para a esquerda e para a direita para mudar de seção; para os ensaios, bloqueie os gestos nas configurações.
 • Continua tocando com a tela desligada, com uma notificação que diz o que está soando. Ao desconectar os fones ou receber uma ligação, o som pausa.
-• Ébano e bronze; seis idiomas; notas Dó Ré Mi, C D E ou alemãs (C D E … H).
+• Tema ébano e bronze; seis idiomas; notas Dó Ré Mi, C D E ou alemãs (C D E … H).
 • Acessível: rótulos para leitores de tela, texto ampliável e cores que nunca são o único sinal.
 
 PRIVADO E ABERTO

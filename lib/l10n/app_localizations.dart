@@ -110,7 +110,7 @@ abstract class AppLocalizations {
   /// No description provided for @takeDiscard.
   ///
   /// In en, this message translates to:
-  /// **'Discard'**
+  /// **'Remove'**
   String get takeDiscard;
 
   /// No description provided for @takeRecord.
@@ -347,10 +347,10 @@ abstract class AppLocalizations {
   /// **'Andalusian cadence, like {song}'**
   String progressionAndalusianLike(String song);
 
-  /// Under I–VI–II–V in the progression menu: its name among jazz musicians (the Anatole, the A section of rhythm changes) and a well-known song that uses it.
+  /// Under I–VI–II–V in the progression menu: its name among jazz musicians (the turnaround of the A section of rhythm changes; French jazz musicians call it l’Anatole) and a well-known song that uses it.
   ///
   /// In en, this message translates to:
-  /// **'The Anatole, like {song}'**
+  /// **'The turnaround, like {song}'**
   String progressionAnatoleLike(String song);
 
   /// No description provided for @progressionCircleOfFifths.
@@ -458,7 +458,7 @@ abstract class AppLocalizations {
   /// No description provided for @pitchConcert.
   ///
   /// In en, this message translates to:
-  /// **'Concert pitch'**
+  /// **'Standard pitch'**
   String get pitchConcert;
 
   /// No description provided for @pitchOrchestras.
@@ -506,7 +506,7 @@ abstract class AppLocalizations {
   /// No description provided for @noteAlone.
   ///
   /// In en, this message translates to:
-  /// **'Note alone'**
+  /// **'Note only'**
   String get noteAlone;
 
   /// No description provided for @chordMajor.
@@ -563,7 +563,7 @@ abstract class AppLocalizations {
   /// **'Suspended 4th (sus4)'**
   String get chordSus4;
 
-  /// The half-diminished seventh chord (m7♭5) in the middle of the drone dial.
+  /// The half-diminished seventh chord (m7♭5) in the middle of the Harmony circle.
   ///
   /// In en, this message translates to:
   /// **'{note} half-diminished'**
@@ -575,7 +575,7 @@ abstract class AppLocalizations {
   /// **'{name} in {key}'**
   String progressionInKey(String name, String key);
 
-  /// The chord in the middle of the drone dial, such as A major.
+  /// The chord in the middle of the Harmony circle, such as A major.
   ///
   /// In en, this message translates to:
   /// **'{note} major'**
@@ -602,10 +602,10 @@ abstract class AppLocalizations {
   /// Web app: the sound failed to start, almost always because a download failed.
   ///
   /// In en, this message translates to:
-  /// **'The sounds could not be downloaded. Check the connection and touch again.'**
+  /// **'The sounds could not be downloaded. Check your connection and tap again.'**
   String get audioDownloadFailed;
 
-  /// Harmony hub, between the touch and the first chord heard.
+  /// In the middle of the Harmony circle, between the tap and the first chord heard.
   ///
   /// In en, this message translates to:
   /// **'Getting the sounds ready…'**
@@ -641,7 +641,7 @@ abstract class AppLocalizations {
   /// **'Tuner paused: tap Listen'**
   String get tunerIdleHint;
 
-  /// The small tuning fork near the bottom of the middle of the tuner's dial, for screen readers and its tooltip: it sounds the reference A, held, for tuning by ear. note is A in the note names chosen (A, La); hz the reference frequency, such as 440.
+  /// The small tuning fork near the bottom of the middle of the tuner's circle, for screen readers and its tooltip: it sounds the reference A, held, for tuning by ear. note is A in the note names chosen (A, La); hz the reference frequency, such as 440.
   ///
   /// In en, this message translates to:
   /// **'Tuning fork, {note} {hz} Hz'**
@@ -800,7 +800,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutDescription.
   ///
   /// In en, this message translates to:
-  /// **'Metronome, harmony and tuner for musicians. Made by an amateur double bass player with the friends from the orchestra in mind, and useful to everyone. Low End works offline. The tuner listens on your device. In the Player you can record, save and share your own audio.'**
+  /// **'Metronome, harmony and tuner for musicians. Made by an amateur double bass player with his friends in the orchestra in mind, and useful to everyone. Low End works offline. The tuner analyzes the sound on your device. In the Player you can record, save and share your own audio.'**
   String get aboutDescription;
 
   /// No description provided for @aboutPiano.
@@ -926,7 +926,7 @@ abstract class AppLocalizations {
   /// No description provided for @octaveNumberingHint.
   ///
   /// In en, this message translates to:
-  /// **'Only the number after the note name: the same note, a different number.'**
+  /// **'Changes only the number after the note name: the note stays the same.'**
   String get octaveNumberingHint;
 
   /// No description provided for @octaveScientific.
@@ -950,7 +950,7 @@ abstract class AppLocalizations {
   /// No description provided for @octaveExamples.
   ///
   /// In en, this message translates to:
-  /// **'{a4} = 440 Hz, the bass low E is {e1}'**
+  /// **'{a4} = 440 Hz, the lowest string of the bass is {e1}'**
   String octaveExamples(String a4, String e1);
 
   /// No description provided for @tuningChromatic.
@@ -1046,13 +1046,13 @@ abstract class AppLocalizations {
   /// No description provided for @swipeHint.
   ///
   /// In en, this message translates to:
-  /// **'Swipe up or down over the circle or the tabs to change section.'**
+  /// **'Swipe up or down over the circle or the tabs to switch sections.'**
   String get swipeHint;
 
   /// No description provided for @gesturesLockedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Lock the gestures'**
+  /// **'Lock gestures'**
   String get gesturesLockedTitle;
 
   /// No description provided for @gesturesLockedSubtitle.
@@ -1076,31 +1076,31 @@ abstract class AppLocalizations {
   /// No description provided for @guideTitle.
   ///
   /// In en, this message translates to:
-  /// **'Gestures and shortcuts'**
+  /// **'Gestures and tips'**
   String get guideTitle;
 
   /// No description provided for @guideRing.
   ///
   /// In en, this message translates to:
-  /// **'Each section starts and stops when you touch the middle of its circle. In Harmony, touch a note.'**
+  /// **'Each section starts and stops when you tap the middle of its circle. In Harmony, tap a note.'**
   String get guideRing;
 
   /// No description provided for @guideTempo.
   ///
   /// In en, this message translates to:
-  /// **'Hold − or + and the tempo runs, faster and faster.'**
+  /// **'Hold − or + and the tempo keeps changing, faster the longer you hold.'**
   String get guideTempo;
 
   /// No description provided for @guideSwipe.
   ///
   /// In en, this message translates to:
-  /// **'Swipe left and right to change section.'**
+  /// **'Swipe left and right to switch sections.'**
   String get guideSwipe;
 
   /// No description provided for @guideVolume.
   ///
   /// In en, this message translates to:
-  /// **'The volume is the phone\'s: use its volume keys.'**
+  /// **'The volume is the phone’s: use its volume buttons.'**
   String get guideVolume;
 
   /// No description provided for @guideDone.
@@ -1109,7 +1109,7 @@ abstract class AppLocalizations {
   /// **'Got it'**
   String get guideDone;
 
-  /// What holding a key of the drone does: C♯ written as D♭.
+  /// Screen-reader hint for holding a note on the Harmony circle: C♯ is then written as D♭.
   ///
   /// In en, this message translates to:
   /// **'Write as {note}'**
@@ -1121,7 +1121,7 @@ abstract class AppLocalizations {
   /// **'Blues'**
   String get progressionBluesShort;
 
-  /// Read aloud for the bars of a progression in the middle of Harmony's dial: Bar 6 of 12.
+  /// Read aloud for the bars of a progression in the middle of the Harmony circle: Bar 6 of 12.
   ///
   /// In en, this message translates to:
   /// **'Bar {bar} of {count}'**
@@ -1202,13 +1202,13 @@ abstract class AppLocalizations {
   /// No description provided for @legendRoot.
   ///
   /// In en, this message translates to:
-  /// **'Note sounding (the root)'**
+  /// **'Sounding note (the root)'**
   String get legendRoot;
 
   /// No description provided for @legendChord.
   ///
   /// In en, this message translates to:
-  /// **'Other notes of the chord sounding'**
+  /// **'Other notes of the sounding chord'**
   String get legendChord;
 
   /// No description provided for @legendInKey.
@@ -1232,7 +1232,7 @@ abstract class AppLocalizations {
   /// No description provided for @legendBars.
   ///
   /// In en, this message translates to:
-  /// **'In the middle, the Roman numerals are the bars of the progression, in rows of four as on a lead sheet: the bold one is the bar sounding.'**
+  /// **'In the middle, the Roman numerals are the bars of the progression, in rows of four as on a lead sheet: the bold one is the bar now playing.'**
   String get legendBars;
 
   /// No description provided for @songsTitle.
@@ -1262,13 +1262,13 @@ abstract class AppLocalizations {
   /// Line of the settings' About section that opens the About box (version, licences).
   ///
   /// In en, this message translates to:
-  /// **'Version and licences'**
+  /// **'Version and licenses'**
   String get aboutVersionLicences;
 
   /// One line over the Rate and Share buttons in the settings' Low End section. No donations are asked: the app is free, without ads.
   ///
   /// In en, this message translates to:
-  /// **'It\'s free and ad-free: telling others about it is the easiest way to help.'**
+  /// **'It’s free and ad-free: telling others about it is the easiest way to help.'**
   String get supportText;
 
   /// Button (Android only) that opens Low End's page on Google Play, where stars and reviews are given. Never ask for a number of stars.
@@ -1379,7 +1379,7 @@ abstract class AppLocalizations {
   /// **'in {key}'**
   String transpositionKey(String key);
 
-  /// Name of the tab where the person plays a track of their own to study it. Short: it has to fit under an icon.
+  /// Name of the tab where the person plays a track from their phone to study it. Short: it has to fit under an icon.
   ///
   /// In en, this message translates to:
   /// **'Player'**
@@ -1418,7 +1418,7 @@ abstract class AppLocalizations {
   /// No description provided for @playerUnreadable.
   ///
   /// In en, this message translates to:
-  /// **'This file can\'t be opened.'**
+  /// **'This file can’t be opened.'**
   String get playerUnreadable;
 
   /// No description provided for @playerMissing.
@@ -1463,19 +1463,13 @@ abstract class AppLocalizations {
   /// **'New passage'**
   String get playerNewPassage;
 
-  /// Name of the switch that repeats the stretch between the points A and B of the track. Short.
-  ///
-  /// In en, this message translates to:
-  /// **'Loop'**
-  String get playerLoop;
-
-  /// Screen reader action on the ring of the Player: marks the start of the loop (point A) at the point being heard. There is no button for it.
+  /// Screen reader action on the Player's circle: marks the start of the loop (point A) at the point being heard, as the Mark start button does.
   ///
   /// In en, this message translates to:
   /// **'Mark the start here'**
   String get playerMarkStart;
 
-  /// Screen reader action on the ring of the Player: marks the end of the loop (point B) at the point being heard and turns the loop on.
+  /// Screen reader action on the Player's circle: marks the end of the loop (point B) at the point being heard and turns the loop on.
   ///
   /// In en, this message translates to:
   /// **'Mark the end here'**
@@ -1496,7 +1490,7 @@ abstract class AppLocalizations {
   /// A line of the first-launch guide. The name of the Player tab (Ascolto in Italian) must match playerTab.
   ///
   /// In en, this message translates to:
-  /// **'In Player, tap Mark start and Mark end while listening. Drag A and B round the circle to move them; on the waveform below for fine adjustments.'**
+  /// **'In the Player, tap Mark start and Mark end while listening. Drag A and B around the circle to move them; on the waveform below for fine adjustments.'**
   String get guidePlayerLoop;
 }
 

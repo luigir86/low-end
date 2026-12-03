@@ -1,13 +1,13 @@
-Low End te da una banda con la que practicar. Elige una tonalidad y una progresión y un piano de cola de verdad la toca para ti, a tempo con un metrónomo, mientras tú tocas encima: escalas, improvisación, tu parte de un tema o simplemente entrenar el oído. Del pop al blues y los standards de jazz, con un walking bass de contrabajo. Completan la app un afinador cromático y un reproductor para tus pistas. Hecha por un contrabajista aficionado pensando en los amigos de la orquesta, es útil para todo el que toca. Es gratuita, sin anuncios, sin cuenta y funciona totalmente sin conexión.
+Low End te da una banda con la que practicar. Elige una tonalidad y una progresión y un piano de cola de verdad la toca para ti, a tempo con un metrónomo, mientras tú tocas encima: escalas, improvisación, tu parte de un tema o simplemente entrenar el oído. Del pop al blues y los standards de jazz, con un walking bass de contrabajo. Completan la app un afinador cromático y un reproductor para tus pistas. Hecha por un contrabajista aficionado pensando en los amigos de la orquesta, es útil para todo el que toca. Es gratuita, sin anuncios, sin cuenta y funciona sin conexión.
 
 ARMONÍA: TU PIANISTA
 • Doce tonalidades en un círculo: toca una nota y suena en un piano de cola real a tempo con el metrónomo.
-• Nueve progresiones para pop y rock, blues y jazz: I–VI–IV–V, I–V–VI–IV, la cadencia andaluza, el blues de doce compases (mayor y menor), II–V–I (mayor y menor), I–VI–II–V y el círculo de quintas, en cualquier tonalidad.
+• Nueve progresiones para pop y rock, blues y jazz: I–VI–IV–V, I–V–VI–IV, la cadencia andaluza, el blues de doce compases (mayor y menor), II–V–I (mayor y menor), I–VI–II–V y el ciclo de quintas, en cualquier tonalidad.
 • El centro se lee como una partitura: el acorde en grande con su cifrado (Re−7, Sol7, DoΔ7) y toda la progresión en números romanos, con el compás que suena iluminado.
 • Temas de ejemplo (Stand by Me, Blue Bossa, Autumn Leaves…) fijan la tonalidad, la progresión, el tempo y el estilo del piano con un toque.
-• Cuatro maneras de tocar: acordes tenidos durante el compás, en cada tiempo, arpegiados, o un walking bass: una línea de jazz en un contrabajo en pizzicato, con el piano acompañando suavemente encima.
-• O un solo acorde tenido (nueve tipos, de mayor a sus4), la nota sola, o un sonido continuo en lugar del piano.
-• Iníciala mientras suena el clic y entra en el compás siguiente, tras una cuenta atrás. Cambia de tema o de estilo mientras suena: el nuevo entra en el siguiente "uno", como en una banda.
+• Cuatro maneras de tocar: acordes mantenidos todo el compás, en cada tiempo, arpegiados, o un walking bass: una línea de jazz en un contrabajo en pizzicato, con el piano acompañando suavemente encima.
+• O un solo acorde mantenido (nueve tipos, de mayor a sus4), la nota sola, o un sonido continuo en lugar del piano.
+• Si la inicias mientras suena el clic, entra en el compás siguiente tras una cuenta atrás. Cambia de tema o de estilo mientras suena: el nuevo entra en el siguiente "uno", como en una banda.
 
 METRÓNOMO
 • Tempo de 30 a 250 BPM: gira el anillo exterior, escríbelo con el lápiz, mantén pulsado − o + para recorrerlo, o usa TAP.
@@ -27,10 +27,10 @@ ESCUCHA: ESTUDIA TUS PISTAS
 • Grábate con REC, también sobre el clic, escúchate y guarda o comparte la grabación.
 
 HECHA PARA TOCAR
-• Escucha suena sola: al iniciarla, pausa el metrónomo y la armonía.
+• La sección Escucha suena sola: al iniciarla, pausa el metrónomo y la armonía.
 • Desliza a izquierda y derecha para cambiar de sección; para los ensayos, bloquea los gestos en los ajustes.
 • Sigue sonando con la pantalla apagada, con una notificación que dice lo que suena. Si desconectas los auriculares o entra una llamada, el sonido se pausa.
-• Ébano y bronce; seis idiomas; notas Do Re Mi, C D E o alemanas (C D E … H).
+• Colores ébano y bronce; seis idiomas; notas Do Re Mi, C D E o alemanas (C D E … H).
 • Accesible: etiquetas para lectores de pantalla, texto ampliable y colores que nunca son la única señal.
 
 PRIVADA Y ABIERTA

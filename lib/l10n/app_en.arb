@@ -1,5 +1,5 @@
 {
-  "takeDiscard": "Discard",
+  "takeDiscard": "Remove",
   "takeRecord": "Record",
   "takeDeleted": "Recording discarded",
   "takeUndo": "Undo",
@@ -59,9 +59,9 @@
       }
     }
   },
-  "progressionAnatoleLike": "The Anatole, like {song}",
+  "progressionAnatoleLike": "The turnaround, like {song}",
   "@progressionAnatoleLike": {
-    "description": "Under I–VI–II–V in the progression menu: its name among jazz musicians (the Anatole, the A section of rhythm changes) and a well-known song that uses it.",
+    "description": "Under I–VI–II–V in the progression menu: its name among jazz musicians (the turnaround of the A section of rhythm changes; French jazz musicians call it l’Anatole) and a well-known song that uses it.",
     "placeholders": {
       "song": {
         "type": "String"
@@ -108,7 +108,7 @@
   "choosePitch": "Choose a standard reference A",
   "pitchBaroque": "Baroque",
   "pitchVerdi": "Verdi",
-  "pitchConcert": "Concert pitch",
+  "pitchConcert": "Standard pitch",
   "pitchOrchestras": "Orchestras",
   "referencePitchHint": "The frequency of {note}, for the tuner and the harmony.",
   "@referencePitchHint": {
@@ -144,7 +144,7 @@
   },
   "droneHint": "Tap a note to start",
   "chordLabel": "Chord",
-  "noteAlone": "Note alone",
+  "noteAlone": "Note only",
   "chordMajor": "Major",
   "chordMinor": "Minor",
   "chordDominant": "Dominant 7th (7)",
@@ -156,7 +156,7 @@
   "chordSus4": "Suspended 4th (sus4)",
   "droneChordHalfDiminished": "{note} half-diminished",
   "@droneChordHalfDiminished": {
-    "description": "The half-diminished seventh chord (m7♭5) in the middle of the drone dial.",
+    "description": "The half-diminished seventh chord (m7♭5) in the middle of the Harmony circle.",
     "placeholders": {
       "note": {
         "type": "String"
@@ -177,7 +177,7 @@
   },
   "droneChordMajor": "{note} major",
   "@droneChordMajor": {
-    "description": "The chord in the middle of the drone dial, such as A major.",
+    "description": "The chord in the middle of the Harmony circle, such as A major.",
     "placeholders": {
       "note": {
         "type": "String"
@@ -201,13 +201,13 @@
     }
   },
   "audioUnavailable": "Sound could not start on this device.",
-  "audioDownloadFailed": "The sounds could not be downloaded. Check the connection and touch again.",
+  "audioDownloadFailed": "The sounds could not be downloaded. Check your connection and tap again.",
   "@audioDownloadFailed": {
     "description": "Web app: the sound failed to start, almost always because a download failed."
   },
   "soundsPreparing": "Getting the sounds ready…",
   "@soundsPreparing": {
-    "description": "Harmony hub, between the touch and the first chord heard."
+    "description": "In the middle of the Harmony circle, between the tap and the first chord heard."
   },
   "soundsDownloadingSlowly": "Downloading the sounds: the connection is slow. Please wait.",
   "@soundsDownloadingSlowly": {
@@ -219,7 +219,7 @@
   "tunerIdleHint": "Tuner paused: tap Listen",
   "tuningForkLabel": "Tuning fork, {note} {hz} Hz",
   "@tuningForkLabel": {
-    "description": "The small tuning fork near the bottom of the middle of the tuner's dial, for screen readers and its tooltip: it sounds the reference A, held, for tuning by ear. note is A in the note names chosen (A, La); hz the reference frequency, such as 440.",
+    "description": "The small tuning fork near the bottom of the middle of the tuner's circle, for screen readers and its tooltip: it sounds the reference A, held, for tuning by ear. note is A in the note names chosen (A, La); hz the reference frequency, such as 440.",
     "placeholders": {
       "note": {
         "type": "String"
@@ -276,7 +276,7 @@
   },
   "aboutTooltip": "About",
   "aboutLegalese": "Free and open-source software, released under the MIT License.",
-  "aboutDescription": "Metronome, harmony and tuner for musicians. Made by an amateur double bass player with the friends from the orchestra in mind, and useful to everyone. Low End works offline. The tuner listens on your device. In the Player you can record, save and share your own audio.",
+  "aboutDescription": "Metronome, harmony and tuner for musicians. Made by an amateur double bass player with his friends in the orchestra in mind, and useful to everyone. Low End works offline. The tuner analyzes the sound on your device. In the Player you can record, save and share your own audio.",
   "aboutPiano": "Piano sounds: Salamander Grand Piano by Alexander Holm (public domain).",
   "aboutBass": "Double bass sounds: Meatbass by Karoryfer Lecolds, played by Drogomir Smolken (CC0, public domain).",
   "styleButton": "Style: {style}",
@@ -322,14 +322,14 @@
   "continuousToneTitle": "Held tone",
   "continuousToneSubtitle": "A steady tone instead of the piano struck again and again.",
   "octaveNumberingLabel": "Octave numbers",
-  "octaveNumberingHint": "Only the number after the note name: the same note, a different number.",
+  "octaveNumberingHint": "Changes only the number after the note name: the note stays the same.",
   "octaveScientific": "Scientific (default)",
   "octaveScientificShort": "Scientific",
   "@octaveScientificShort": {
     "description": "In the Octave numbers field of the settings: the scientific numbering, in one word (the menu says it is the default)."
   },
   "octaveItalian": "Italian",
-  "octaveExamples": "{a4} = 440 Hz, the bass low E is {e1}",
+  "octaveExamples": "{a4} = 440 Hz, the lowest string of the bass is {e1}",
   "@octaveExamples": {
     "placeholders": {
       "a4": {
@@ -380,20 +380,20 @@
       }
     }
   },
-  "swipeHint": "Swipe up or down over the circle or the tabs to change section.",
-  "gesturesLockedTitle": "Lock the gestures",
+  "swipeHint": "Swipe up or down over the circle or the tabs to switch sections.",
+  "gesturesLockedTitle": "Lock gestures",
   "gesturesLockedSubtitle": "For rehearsals: no swiping between sections",
   "inTuneZoneTitle": "In tune within",
   "inTuneZoneSubtitle": "How far off a note can be, in cents (hundredths of a semitone), and still show as in tune",
-  "guideTitle": "Gestures and shortcuts",
-  "guideRing": "Each section starts and stops when you touch the middle of its circle. In Harmony, touch a note.",
-  "guideTempo": "Hold − or + and the tempo runs, faster and faster.",
-  "guideSwipe": "Swipe left and right to change section.",
-  "guideVolume": "The volume is the phone's: use its volume keys.",
+  "guideTitle": "Gestures and tips",
+  "guideRing": "Each section starts and stops when you tap the middle of its circle. In Harmony, tap a note.",
+  "guideTempo": "Hold − or + and the tempo keeps changing, faster the longer you hold.",
+  "guideSwipe": "Swipe left and right to switch sections.",
+  "guideVolume": "The volume is the phone’s: use its volume buttons.",
   "guideDone": "Got it",
   "writeAs": "Write as {note}",
   "@writeAs": {
-    "description": "What holding a key of the drone does: C♯ written as D♭.",
+    "description": "Screen-reader hint for holding a note on the Harmony circle: C♯ is then written as D♭.",
     "placeholders": {
       "note": {
         "type": "String"
@@ -403,7 +403,7 @@
   "progressionBluesShort": "Blues",
   "barOfBars": "Bar {bar} of {count}",
   "@barOfBars": {
-    "description": "Read aloud for the bars of a progression in the middle of Harmony's dial: Bar 6 of 12.",
+    "description": "Read aloud for the bars of a progression in the middle of the Harmony circle: Bar 6 of 12.",
     "placeholders": {
       "bar": {
         "type": "int"
@@ -443,12 +443,12 @@
   "degreeName7Minor": "Subtonic",
   "legendTitle": "Legend",
   "legendButton": "Legend and degrees",
-  "legendRoot": "Note sounding (the root)",
-  "legendChord": "Other notes of the chord sounding",
+  "legendRoot": "Sounding note (the root)",
+  "legendChord": "Other notes of the sounding chord",
   "legendInKey": "Notes of the key",
   "legendOutOfKey": "Notes outside the key, faded",
   "legendNumerals": "The Roman numerals give the degree of the key each chord is built on. Tap one on the circle to read it here.",
-  "legendBars": "In the middle, the Roman numerals are the bars of the progression, in rows of four as on a lead sheet: the bold one is the bar sounding.",
+  "legendBars": "In the middle, the Roman numerals are the bars of the progression, in rows of four as on a lead sheet: the bold one is the bar now playing.",
   "songsTitle": "Example songs",
   "songsSubtitle": "Sets the key, the progression, the tempo and the style in one tap",
   "tunerHeld": "Holding the last note",
@@ -460,11 +460,11 @@
       }
     }
   },
-  "aboutVersionLicences": "Version and licences",
+  "aboutVersionLicences": "Version and licenses",
   "@aboutVersionLicences": {
     "description": "Line of the settings' About section that opens the About box (version, licences)."
   },
-  "supportText": "It's free and ad-free: telling others about it is the easiest way to help.",
+  "supportText": "It’s free and ad-free: telling others about it is the easiest way to help.",
   "@supportText": {
     "description": "One line over the Rate and Share buttons in the settings' Low End section. No donations are asked: the app is free, without ads."
   },
@@ -519,7 +519,7 @@
   },
   "playerTab": "Player",
   "@playerTab": {
-    "description": "Name of the tab where the person plays a track of their own to study it. Short: it has to fit under an icon."
+    "description": "Name of the tab where the person plays a track from their phone to study it. Short: it has to fit under an icon."
   },
   "playerTrack": "Track",
   "playerChoose": "Choose a track",
@@ -537,7 +537,7 @@
       }
     }
   },
-  "playerUnreadable": "This file can't be opened.",
+  "playerUnreadable": "This file can’t be opened.",
   "playerMissing": "The file is no longer available.",
   "playerSpeed": "Speed",
   "@playerSpeed": {
@@ -548,17 +548,13 @@
   "playerLoopActive": "Loop active",
   "playerResumeLoop": "Resume loop",
   "playerNewPassage": "New passage",
-  "playerLoop": "Loop",
-  "@playerLoop": {
-    "description": "Name of the switch that repeats the stretch between the points A and B of the track. Short."
-  },
   "playerMarkStart": "Mark the start here",
   "@playerMarkStart": {
-    "description": "Screen reader action on the ring of the Player: marks the start of the loop (point A) at the point being heard. There is no button for it."
+    "description": "Screen reader action on the Player's circle: marks the start of the loop (point A) at the point being heard, as the Mark start button does."
   },
   "playerMarkEnd": "Mark the end here",
   "@playerMarkEnd": {
-    "description": "Screen reader action on the ring of the Player: marks the end of the loop (point B) at the point being heard and turns the loop on."
+    "description": "Screen reader action on the Player's circle: marks the end of the loop (point B) at the point being heard and turns the loop on."
   },
   "playerStartAt": "Start {time}",
   "@playerStartAt": {
@@ -578,7 +574,7 @@
       }
     }
   },
-  "guidePlayerLoop": "In Player, tap Mark start and Mark end while listening. Drag A and B round the circle to move them; on the waveform below for fine adjustments.",
+  "guidePlayerLoop": "In the Player, tap Mark start and Mark end while listening. Drag A and B around the circle to move them; on the waveform below for fine adjustments.",
   "@guidePlayerLoop": {
     "description": "A line of the first-launch guide. The name of the Player tab (Ascolto in Italian) must match playerTab."
   }
