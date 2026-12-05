@@ -17,7 +17,7 @@ Exact versions of every package are in [pubspec.lock](pubspec.lock). Keep this f
 | [wakelock_plus](https://pub.dev/packages/wakelock_plus) | 1.8.2 | Keep the screen on (optional) | BSD-3-Clause |
 | [material_ui](https://pub.dev/packages/material_ui) | 1.12.0 | Material widgets (buttons, menus, sheets, theme), moved out of the Flutter SDK | BSD-3-Clause |
 | [url_launcher](https://pub.dev/packages/url_launcher) | 6.3.3 | Opens the source-code link and Low End's page on Google Play (to rate it) | BSD-3-Clause |
-| [intl](https://pub.dev/packages/intl) | 0.20.3 | Languages (English, Italian, Spanish, French, German) | BSD-3-Clause |
+| [intl](https://pub.dev/packages/intl) | 0.20.3 | Languages (English, Italian, Spanish, French, German, Portuguese) | BSD-3-Clause |
 
 Build and test only (not in the app): `flutter_test` and `flutter_lints` (BSD-3-Clause). The screenshot and test harnesses also use Roboto and the Material Icons font copied from the Flutter SDK into `test/fonts/` (Apache-2.0, licences beside them); they are not part of the app.
 
