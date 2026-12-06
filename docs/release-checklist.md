@@ -46,7 +46,12 @@ marks anything that cannot be confirmed from the code.
       at 360 dp, Flutter 3.50.2, flutter_soloud 5.5.1, material_ui 1.12.0,
       Gradle 9.9.3, AGP 9.5.3) prepared on 2026-12-05 for the internal test.
       1.7.7+25 (Roman numerals in small letters for minor chords: i, iv,
-      ii, vi, vii) prepared on 2026-12-06 for the internal test.
+      ii, vi, vii) uploaded as an internal draft on 2026-12-06, the candidate
+      for production after 1.7.3+21: it carries everything since (Portuguese,
+      the two text reviews, the fork's light, the libraries, the holidays and
+      the Christmas hat, which must be live before 20 December). Production
+      release notes in `store/listing/<locale>/release_notes.txt` are written
+      for people coming from 1.7.3 and do not name the holidays (a surprise).
       The number after `+`
       must grow with every upload to Play.
 - [ ] Target SDK: `flutter.targetSdkVersion` (36 with the current Flutter
@@ -110,8 +115,12 @@ marks anything that cannot be confirmed from the code.
       Regenerate with
       `flutter test test_screenshots/store_screenshots_test.dart --update-goldens`
       only if the UI changes (five per language since 1.6.0, the fifth the
-      Player). TO VERIFY by eye that all screenshots (en, it, es, fr)
-      match the final UI (German and Portuguese too).
+      Player). TO VERIFY by eye that all screenshots (en, it, es, fr, de, pt)
+      match the final UI. Regenerated on 2026-12-06 for the lowercase
+      numerals (1_harmony, 2_progressions); the Play listing was last sent
+      on 2026-11-29, so Portuguese, the reviewed texts and these screenshots
+      reach Play only with a new Actions > Store listing run (validate, then
+      managed, on the owner's go).
 - [ ] Privacy policy URL: Play needs a public URL. `PRIVACY.md` is in the
       repository; TO VERIFY that the repository (or a published page) is
       public and that the URL is entered in Play Console.
@@ -140,7 +149,12 @@ Consistent with PRIVACY.md and the code (to be filled in by the owner):
       developer): metronome, harmony (with the countdown), tuner and its
       "Resume" snackbar, Player (open a track, speed, passage loop, REC,
       Save, Share, delete the take and the studied track comes back), screen off for a few minutes with sound playing,
-      incoming call / headphones unplugged, in each of the four languages.
+      incoming call / headphones unplugged, in each of the six languages.
+      Before 1.7.7 goes to production, on the phone: German and Portuguese
+      (Settings > Language, note names H/B and Dó Ré Mi, no text cut), a
+      quick look at French and Spanish after the reviews, the lowercase
+      numerals in Harmony (also with large text), and the Christmas hat by
+      moving the phone's date to 24 December.
 - [ ] Internal testing track first, then closed/open per Play's requirements
       for new personal accounts (TO VERIFY: the current testing requirements
       of the owner's developer account).
