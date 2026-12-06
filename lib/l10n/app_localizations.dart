@@ -328,7 +328,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressionMinorTwoFiveOne.
   ///
   /// In en, this message translates to:
-  /// **'II–V–I minor'**
+  /// **'ii–V–i minor'**
   String get progressionMinorTwoFiveOne;
 
   /// No description provided for @progressionBlues.
@@ -337,13 +337,13 @@ abstract class AppLocalizations {
   /// **'12-bar blues'**
   String get progressionBlues;
 
-  /// Under I–♭VII–♭VI–V in the progression menu: its name and a well-known song that uses it.
+  /// Under i–♭VII–♭VI–V in the progression menu: its name and a well-known song that uses it.
   ///
   /// In en, this message translates to:
   /// **'Andalusian cadence, like {song}'**
   String progressionAndalusianLike(String song);
 
-  /// Under I–VI–II–V in the progression menu: its name among jazz musicians (the turnaround of the A section of rhythm changes; French jazz musicians call it l’Anatole) and a well-known song that uses it.
+  /// Under I–VI–ii–V in the progression menu: its name among jazz musicians (the turnaround of the A section of rhythm changes; French jazz musicians call it l’Anatole) and a well-known song that uses it.
   ///
   /// In en, this message translates to:
   /// **'The turnaround, like {song}'**
@@ -367,7 +367,7 @@ abstract class AppLocalizations {
   /// **'Like {song}'**
   String progressionLike(String song);
 
-  /// Under I–VI–IV–V in the progression menu: its common name (in Italian, the giro di Do) and a well-known song that uses it.
+  /// Under I–vi–IV–V in the progression menu: its common name (in Italian, the giro di Do) and a well-known song that uses it.
   ///
   /// In en, this message translates to:
   /// **'The ’50s progression, like {song}'**
@@ -565,7 +565,7 @@ abstract class AppLocalizations {
   /// **'{note} half-diminished'**
   String droneChordHalfDiminished(String note);
 
-  /// In the media notification while a progression plays: its name and the key it is in, such as II–V–I in G. It does not change as the chords do.
+  /// In the media notification while a progression plays: its name and the key it is in, such as ii–V–I in G. It does not change as the chords do.
   ///
   /// In en, this message translates to:
   /// **'{name} in {key}'**
@@ -1123,7 +1123,7 @@ abstract class AppLocalizations {
   /// **'Bar {bar} of {count}'**
   String barOfBars(int bar, int count);
 
-  /// The progression and its key: II–V–I in A major.
+  /// The progression and its key: ii–V–I in A major.
   ///
   /// In en, this message translates to:
   /// **'{progression} in {key}'**

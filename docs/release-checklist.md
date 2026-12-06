@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.7.6+24` (name `1.7.6`, versionCode `24`),
+- [ ] `pubspec.yaml`: `version: 1.7.7+25` (name `1.7.7`, versionCode `25`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -45,6 +45,8 @@ marks anything that cannot be confirmed from the code.
       1.7.6+24 (second review of the texts in all six languages, no text cut
       at 360 dp, Flutter 3.50.2, flutter_soloud 5.5.1, material_ui 1.12.0,
       Gradle 9.9.3, AGP 9.5.3) prepared on 2026-12-05 for the internal test.
+      1.7.7+25 (Roman numerals in small letters for minor chords: i, iv,
+      ii, vi, vii) prepared on 2026-12-06 for the internal test.
       The number after `+`
       must grow with every upload to Play.
 - [ ] Target SDK: `flutter.targetSdkVersion` (36 with the current Flutter

@@ -48,11 +48,11 @@
   "droneStop": "Stop the harmony",
   "subdivisionLabel": "Subdivision",
   "progressionLabel": "Progression",
-  "progressionMinorTwoFiveOne": "II–V–I minor",
+  "progressionMinorTwoFiveOne": "ii–V–i minor",
   "progressionBlues": "12-bar blues",
   "progressionAndalusianLike": "Andalusian cadence, like {song}",
   "@progressionAndalusianLike": {
-    "description": "Under I–♭VII–♭VI–V in the progression menu: its name and a well-known song that uses it.",
+    "description": "Under i–♭VII–♭VI–V in the progression menu: its name and a well-known song that uses it.",
     "placeholders": {
       "song": {
         "type": "String"
@@ -61,7 +61,7 @@
   },
   "progressionAnatoleLike": "The turnaround, like {song}",
   "@progressionAnatoleLike": {
-    "description": "Under I–VI–II–V in the progression menu: its name among jazz musicians (the turnaround of the A section of rhythm changes; French jazz musicians call it l’Anatole) and a well-known song that uses it.",
+    "description": "Under I–VI–ii–V in the progression menu: its name among jazz musicians (the turnaround of the A section of rhythm changes; French jazz musicians call it l’Anatole) and a well-known song that uses it.",
     "placeholders": {
       "song": {
         "type": "String"
@@ -81,7 +81,7 @@
   },
   "progressionGiroLike": "The ’50s progression, like {song}",
   "@progressionGiroLike": {
-    "description": "Under I–VI–IV–V in the progression menu: its common name (in Italian, the giro di Do) and a well-known song that uses it.",
+    "description": "Under I–vi–IV–V in the progression menu: its common name (in Italian, the giro di Do) and a well-known song that uses it.",
     "placeholders": {
       "song": {
         "type": "String"
@@ -165,7 +165,7 @@
   },
   "progressionInKey": "{name} in {key}",
   "@progressionInKey": {
-    "description": "In the media notification while a progression plays: its name and the key it is in, such as II–V–I in G. It does not change as the chords do.",
+    "description": "In the media notification while a progression plays: its name and the key it is in, such as ii–V–I in G. It does not change as the chords do.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -415,7 +415,7 @@
   },
   "keyLine": "{progression} in {key}",
   "@keyLine": {
-    "description": "The progression and its key: II–V–I in A major.",
+    "description": "The progression and its key: ii–V–I in A major.",
     "placeholders": {
       "progression": {
         "type": "String"

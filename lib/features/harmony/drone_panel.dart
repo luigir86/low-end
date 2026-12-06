@@ -534,7 +534,7 @@ class _DialCenterState extends State<_DialCenter> {
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    // In a progression, the key in words: "II–V–I in La maggiore".
+    // In a progression, the key in words: "ii–V–I in La maggiore".
     final keyText = drone.showsKey ? keyLine(l10n, drone, names) : null;
     if (!drone.isPlaying) {
       return Column(

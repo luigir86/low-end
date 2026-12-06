@@ -2,7 +2,7 @@ Low End te da una banda con la que practicar. Elige una tonalidad y una progresi
 
 ARMONÍA: TU PIANISTA
 • Doce tonalidades en un círculo: toca una nota y suena en un piano de cola real a tempo con el metrónomo.
-• Nueve progresiones para pop y rock, blues y jazz: I–VI–IV–V, I–V–VI–IV, la cadencia andaluza, el blues de doce compases (mayor y menor), II–V–I (mayor y menor), I–VI–II–V y el ciclo de quintas, en cualquier tonalidad.
+• Nueve progresiones para pop y rock, blues y jazz: I–vi–IV–V, I–V–vi–IV, la cadencia andaluza, el blues de doce compases (mayor y menor), ii–V–I (mayor y menor), I–VI–ii–V y el ciclo de quintas, en cualquier tonalidad.
 • El centro se lee como una partitura: el acorde en grande con su cifrado (Re−7, Sol7, DoΔ7) y toda la progresión en números romanos, con el compás que suena iluminado.
 • Temas de ejemplo (Stand by Me, Blue Bossa, Autumn Leaves…) fijan la tonalidad, la progresión, el tempo y el estilo del piano con un toque.
 • Cuatro maneras de tocar: acordes mantenidos todo el compás, en cada tiempo, arpegiados, o un walking bass: una línea de jazz en un contrabajo en pizzicato, con el piano acompañando suavemente encima.

@@ -54,8 +54,8 @@ class _KeySheet extends StatelessWidget {
     final colors = theme.colorScheme;
     final disc = LowEndColors.of(context).disc;
     final showsKey = drone.showsKey;
-    // Each chord once, in the order of the progression: VI twice in the
-    // circle of fifths, as Am7 and as the A7 that turns it around.
+    // Each chord once, in the order of the progression: the circle of fifths
+    // has vi (Am7) and VI, the A7 that turns it around.
     final seen = <(String, ChordQuality)>{};
     final steps = [
       for (final s in drone.progression.steps)
@@ -101,14 +101,10 @@ class _KeySheet extends StatelessWidget {
           heading(l10n.keySheetTitle(keyName(drone, names))),
           for (final s in steps)
             ListTile(
-              // The second chord on a numeral (A7 after Am7) adds its kind.
-              key: ValueKey(
-                steps.indexWhere((o) => o.numeral == s.numeral) ==
-                        steps.indexOf(s)
-                    ? 'degree-${s.numeral}'
-                    : 'degree-${s.numeral}-${s.quality.name}',
-              ),
-              selected: s.numeral == numeral,
+              // Each chord has its own numeral: vi for Am7, VI for A7.
+              key: ValueKey('degree-${s.numeral}'),
+              // A note with two numerals ("vi · VI") marks both rows.
+              selected: numeral?.split(' · ').contains(s.numeral) ?? false,
               leading: SizedBox(
                 width: 40,
                 child: Text(

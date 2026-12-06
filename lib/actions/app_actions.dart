@@ -639,14 +639,16 @@ class AppActions {
       'description':
           'The progression played when voicing is "progression", one chord a '
           'bar, each 4, 8 or 12 bars long, from the easiest: pop and rock '
-          '(I-VI-IV-V, I-V-VI-IV or the Andalusian cadence, '
-          'minor), blues (12-bar blues, minor blues) and jazz (II-V-I as '
-          'Dm7 G7 Cmaj7 A7, minor II-V-I as Dm7b5 G7b9 Cm7 Cm7, I-VI-II-V as '
+          '(I-vi-IV-V, I-V-vi-IV or the Andalusian cadence, '
+          'minor), blues (12-bar blues, minor blues) and jazz (ii-V-I as '
+          'Dm7 G7 Cmaj7 A7, minor ii-V-i as Dm7b5 G7b9 Cm7 Cm7, I-VI-ii-V as '
           'Cmaj7 A7 Dm7 G7, the turnaround of I Got Rhythm, '
-          'circle of fifths in 8 bars as in Autumn Leaves; the major II-V-I '
+          'circle of fifths in 8 bars as in Autumn Leaves; the major ii-V-I '
           'and the circle end on a VI7 that turns the loop around, the minor '
-          'II-V-I rests on the I for two bars). I-VI-IV-V, the "giro di Do", is the one '
-          'chosen first.',
+          'ii-V-i rests on the i for two bars). I-vi-IV-V, the "giro di Do", is the one '
+          'chosen first. Numerals are written as musicians write them: small '
+          'letters for minor chords (i, ii, iv, vi), capitals for major and '
+          'dominant ones.',
     },
     'style': {
       'type': 'string',

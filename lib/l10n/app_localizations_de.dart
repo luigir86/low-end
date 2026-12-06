@@ -128,7 +128,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get progressionLabel => 'Akkordfolge';
 
   @override
-  String get progressionMinorTwoFiveOne => 'II–V–I in Moll';
+  String get progressionMinorTwoFiveOne => 'ii–V–i in Moll';
 
   @override
   String get progressionBlues => '12-taktiger Blues';

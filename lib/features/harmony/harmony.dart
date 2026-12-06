@@ -64,7 +64,11 @@ enum ChordQuality {
 }
 
 /// One chord of a progression: its root, in semitones above the key, its
-/// quality and its Roman numeral.
+/// quality and its Roman numeral. The numeral is written as musicians write
+/// it: in small letters for a chord with a minor third (minor, m7, m7♭5,
+/// diminished: i, iv, ii, vii), in capitals for major and dominant ones (I,
+/// IV, V, ♭VI), so i–iv–♭VI–V reads as a minor blues before the chords sound.
+/// Not "Im": the minor sign of the dial is "−".
 class ProgressionStep {
   const ProgressionStep(this.offset, this.quality, this.numeral);
 
@@ -73,7 +77,7 @@ class ProgressionStep {
   final String numeral;
 
   /// Steps up the scale from the key, 0 for I, 4 for V: which letter the
-  /// root is written with. A ♭ before the numeral does not count.
+  /// root is written with. A ♭ before the numeral and its case do not count.
   int get degree => const [
     'I',
     'II',
@@ -93,26 +97,26 @@ class ProgressionStep {
 /// at the start, then from the easiest to the richest, in sections by
 /// [ProgressionSection].
 enum Progression {
-  /// I–VI–IV–V, the "giro di Do" of Italian musicians and the doo-wop
+  /// I–vi–IV–V, the "giro di Do" of Italian musicians and the doo-wop
   /// progression, as in Stand by Me: in C, C Am F G7.
   oneSixFourFive([
     ProgressionStep(0, ChordQuality.major, 'I'),
-    ProgressionStep(9, ChordQuality.minor, 'VI'),
+    ProgressionStep(9, ChordQuality.minor, 'vi'),
     ProgressionStep(5, ChordQuality.major, 'IV'),
     ProgressionStep(7, ChordQuality.dominant, 'V'),
   ]),
 
-  /// I–V–VI–IV: in C, C G Am F.
+  /// I–V–vi–IV: in C, C G Am F.
   oneFiveSixFour([
     ProgressionStep(0, ChordQuality.major, 'I'),
     ProgressionStep(7, ChordQuality.major, 'V'),
-    ProgressionStep(9, ChordQuality.minor, 'VI'),
+    ProgressionStep(9, ChordQuality.minor, 'vi'),
     ProgressionStep(5, ChordQuality.major, 'IV'),
   ]),
 
   /// Andalusian cadence, in a minor key: in A, Am G F E.
   andalusian([
-    ProgressionStep(0, ChordQuality.minor, 'I'),
+    ProgressionStep(0, ChordQuality.minor, 'i'),
     ProgressionStep(10, ChordQuality.major, '♭VII'),
     ProgressionStep(8, ChordQuality.major, '♭VI'),
     ProgressionStep(7, ChordQuality.major, 'V'),
@@ -134,50 +138,50 @@ enum Progression {
     ProgressionStep(7, ChordQuality.dominant, 'V'),
   ]),
 
-  /// Minor blues, twelve bars: Im7 for four, IVm7 IVm7 Im7 Im7, ♭VI7 V7♭9
-  /// Im7 V7♭9. In C minor, Cm7 … Fm7 … A♭7 G7♭9.
+  /// Minor blues, twelve bars: i i i i, iv iv i i, ♭VI V i V, as Im7 for
+  /// four, IVm7 IVm7 Im7 Im7, ♭VI7 V7♭9 Im7 V7♭9. In C minor, Cm7 … Fm7 … A♭7 G7♭9.
   minorBlues([
-    ProgressionStep(0, ChordQuality.minor7, 'I'),
-    ProgressionStep(0, ChordQuality.minor7, 'I'),
-    ProgressionStep(0, ChordQuality.minor7, 'I'),
-    ProgressionStep(0, ChordQuality.minor7, 'I'),
-    ProgressionStep(5, ChordQuality.minor7, 'IV'),
-    ProgressionStep(5, ChordQuality.minor7, 'IV'),
-    ProgressionStep(0, ChordQuality.minor7, 'I'),
-    ProgressionStep(0, ChordQuality.minor7, 'I'),
+    ProgressionStep(0, ChordQuality.minor7, 'i'),
+    ProgressionStep(0, ChordQuality.minor7, 'i'),
+    ProgressionStep(0, ChordQuality.minor7, 'i'),
+    ProgressionStep(0, ChordQuality.minor7, 'i'),
+    ProgressionStep(5, ChordQuality.minor7, 'iv'),
+    ProgressionStep(5, ChordQuality.minor7, 'iv'),
+    ProgressionStep(0, ChordQuality.minor7, 'i'),
+    ProgressionStep(0, ChordQuality.minor7, 'i'),
     ProgressionStep(8, ChordQuality.dominant, '♭VI'),
     ProgressionStep(7, ChordQuality.dominantFlat9, 'V'),
-    ProgressionStep(0, ChordQuality.minor7, 'I'),
+    ProgressionStep(0, ChordQuality.minor7, 'i'),
     ProgressionStep(7, ChordQuality.dominantFlat9, 'V'),
   ], minor: true),
 
-  /// Major II–V–I, closed by the VI7 that turns it around to the II: in C,
+  /// Major ii–V–I, closed by the VI7 that turns it around to the II: in C,
   /// Dm7 G7 Cmaj7 A7, and A7 leads back to Dm7.
   twoFiveOne([
-    ProgressionStep(2, ChordQuality.minor7, 'II'),
+    ProgressionStep(2, ChordQuality.minor7, 'ii'),
     ProgressionStep(7, ChordQuality.dominant, 'V'),
     ProgressionStep(0, ChordQuality.major7, 'I'),
     ProgressionStep(9, ChordQuality.dominant, 'VI'),
   ]),
 
-  /// Minor II–V–I with the I held for two bars: in C, Dm7♭5 G7♭9 Cm7 Cm7,
+  /// Minor ii–V–i with the I held for two bars: in C, Dm7♭5 G7♭9 Cm7 Cm7,
   /// as Blue Bossa ends. No turnaround: A♭7 (the tritone substitute of D7)
   /// wants to go to G, not back to Dm7♭5, and A7 would bring C♯ and E into
   /// the minor key. The V has the ♭9 of the minor key (see
   /// [ChordQuality.dominantFlat9]).
   minorTwoFiveOne([
-    ProgressionStep(2, ChordQuality.halfDiminished, 'II'),
+    ProgressionStep(2, ChordQuality.halfDiminished, 'ii'),
     ProgressionStep(7, ChordQuality.dominantFlat9, 'V'),
-    ProgressionStep(0, ChordQuality.minor7, 'I'),
-    ProgressionStep(0, ChordQuality.minor7, 'I'),
+    ProgressionStep(0, ChordQuality.minor7, 'i'),
+    ProgressionStep(0, ChordQuality.minor7, 'i'),
   ], minor: true),
 
-  /// I–VI–II–V, the jazz turnaround that jazz musicians call the Anatole,
+  /// I–VI–ii–V, the jazz turnaround that jazz musicians call the Anatole,
   /// as in the A section of I Got Rhythm: in C, Cmaj7 A7 Dm7 G7.
   oneSixTwoFive([
     ProgressionStep(0, ChordQuality.major7, 'I'),
     ProgressionStep(9, ChordQuality.dominant, 'VI'),
-    ProgressionStep(2, ChordQuality.minor7, 'II'),
+    ProgressionStep(2, ChordQuality.minor7, 'ii'),
     ProgressionStep(7, ChordQuality.dominant, 'V'),
   ]),
 
@@ -185,13 +189,13 @@ enum Progression {
   /// Dm7 G7 Cmaj7 Fmaj7 Bm7♭5 E7♭9 Am7 A7, and A7 turns it around to Dm7.
   /// E7♭9 is the V of A minor, so it has the ♭9 of that key.
   circleOfFifths([
-    ProgressionStep(2, ChordQuality.minor7, 'II'),
+    ProgressionStep(2, ChordQuality.minor7, 'ii'),
     ProgressionStep(7, ChordQuality.dominant, 'V'),
     ProgressionStep(0, ChordQuality.major7, 'I'),
     ProgressionStep(5, ChordQuality.major7, 'IV'),
-    ProgressionStep(11, ChordQuality.halfDiminished, 'VII'),
+    ProgressionStep(11, ChordQuality.halfDiminished, 'vii'),
     ProgressionStep(4, ChordQuality.dominantFlat9, 'III'),
-    ProgressionStep(9, ChordQuality.minor7, 'VI'),
+    ProgressionStep(9, ChordQuality.minor7, 'vi'),
     ProgressionStep(9, ChordQuality.dominant, 'VI'),
   ]);
 
