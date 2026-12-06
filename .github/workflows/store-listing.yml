@@ -1,7 +1,7 @@
 name: Store listing
 
 # Sends the Play listing in store/ (texts, phone screenshots, feature
-# graphics, five languages) to Google Play WITHOUT publishing it: "validate"
+# graphics, six languages) to Google Play WITHOUT publishing it: "validate"
 # only lets Play check it, "draft" leaves the changes waiting in Play Console
 # until the owner sends them for review. Started by hand only. Details:
 # docs/play-release.md.
