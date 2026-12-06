@@ -62,7 +62,7 @@ void main() {
     );
     expect(drone.chordTones, {5, 9, 0}); // F, A and C
     // The numerals stay on their notes while it plays.
-    expect(drone.degreeLabels, {2: 'II', 7: 'V', 0: 'I', 9: 'VI'});
+    expect(drone.degreeLabels, {2: 'ii', 7: 'V', 0: 'I', 9: 'VI'});
     // Every chord is made ready at the start.
     expect(output.prepared, hasLength(4));
 
@@ -301,7 +301,7 @@ void main() {
     for (final step in steps.sublist(2)) {
       expect(
         (step.offset, step.quality, step.numeral),
-        (0, ChordQuality.minor7, 'I'),
+        (0, ChordQuality.minor7, 'i'),
       );
     }
   });
@@ -371,5 +371,36 @@ void main() {
     expect(p.steps[8].quality, ChordQuality.dominant);
     expect(p.steps[9].offset, 7);
     expect(p.steps.first.quality, ChordQuality.minor7);
+  });
+
+  test('numerals are small for chords with a minor third, capitals for the '
+      'others, as musicians write them', () {
+    const minorThird = {
+      ChordQuality.minor,
+      ChordQuality.minor7,
+      ChordQuality.halfDiminished,
+      ChordQuality.diminished,
+    };
+    for (final p in Progression.values) {
+      for (final step in p.steps) {
+        final letters = step.numeral.replaceAll('♭', '');
+        expect(
+          letters,
+          minorThird.contains(step.quality)
+              ? letters.toLowerCase()
+              : letters.toUpperCase(),
+          reason: '${p.name} ${step.numeral} ${step.quality.name}',
+        );
+      }
+    }
+    // The minor blues no longer reads as the major one.
+    expect(
+      [for (final s in Progression.minorBlues.steps) s.numeral].join(' '),
+      'i i i i iv iv i i ♭VI V i V',
+    );
+    expect(
+      [for (final s in Progression.blues.steps) s.numeral].join(' '),
+      'I I I I IV IV I I V IV I V',
+    );
   });
 }

@@ -77,15 +77,15 @@ String _chordSymbol(
 
 /// The name of a progression, as listed in its menu.
 String progressionName(AppLocalizations l10n, Progression p) => switch (p) {
-  Progression.twoFiveOne => 'II–V–I',
+  Progression.twoFiveOne => 'ii–V–I',
   Progression.minorTwoFiveOne => l10n.progressionMinorTwoFiveOne,
   Progression.circleOfFifths => l10n.progressionCircleOfFifths,
-  Progression.oneSixTwoFive => 'I–VI–II–V',
+  Progression.oneSixTwoFive => 'I–VI–ii–V',
   Progression.blues => l10n.progressionBlues,
   Progression.minorBlues => l10n.progressionMinorBlues,
-  Progression.oneSixFourFive => 'I–VI–IV–V',
-  Progression.oneFiveSixFour => 'I–V–VI–IV',
-  Progression.andalusian => 'I–♭VII–♭VI–V',
+  Progression.oneSixFourFive => 'I–vi–IV–V',
+  Progression.oneFiveSixFour => 'I–V–vi–IV',
+  Progression.andalusian => 'i–♭VII–♭VI–V',
 };
 
 /// The well-known song a progression is named after in the menu.
@@ -109,8 +109,8 @@ String progressionSectionName(AppLocalizations l10n, ProgressionSection s) =>
       ProgressionSection.jazz => l10n.progressionSectionJazz,
     };
 
-/// The line under the name in the menu: "Like With or Without You"; for I–VI–IV–V,
-/// I–♭VII–♭VI–V and I–VI–II–V also their common names, the "giro di Do" of
+/// The line under the name in the menu: "Like With or Without You"; for I–vi–IV–V,
+/// i–♭VII–♭VI–V and I–VI–ii–V also their common names, the "giro di Do" of
 /// Italian musicians, the Andalusian cadence and the turnaround of jazz
 /// musicians.
 String progressionNote(AppLocalizations l10n, Progression p) => switch (p) {
@@ -135,14 +135,14 @@ String writtenKey(String tonic, NoteNames names, {required bool minor}) {
 }
 
 /// A progression by its numerals, or the name of the blues, which is too long
-/// to list (the key says whether it is minor): "II–V–I", "Blues".
+/// to list (the key says whether it is minor): "ii–V–I", "Blues".
 String progressionShort(AppLocalizations l10n, Progression p) => switch (p) {
-  Progression.minorTwoFiveOne => 'II–V–I',
+  Progression.minorTwoFiveOne => 'ii–V–i',
   Progression.blues || Progression.minorBlues => l10n.progressionBluesShort,
   _ => progressionName(l10n, p),
 };
 
-/// "II–V–I in La maggiore": what is being practised, and in which key.
+/// "ii–V–I in La maggiore": what is being practised, and in which key.
 String keyLine(AppLocalizations l10n, DroneController drone, NoteNames names) =>
     l10n.keyLine(
       progressionShort(l10n, drone.progression),

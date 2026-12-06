@@ -47,7 +47,7 @@ void main() {
     await _open(tester);
     // Chosen, the field says only the name: the song would not fit.
     // The giro di Do comes first, and is the one chosen.
-    expect(find.text('I–VI–IV–V'), findsOneWidget);
+    expect(find.text('I–vi–IV–V'), findsOneWidget);
     await tester.tap(find.byKey(const Key('progressionMenu')));
     await tester.pumpAndSettle();
     // The genre is a section heading, the song is under each name.
@@ -60,7 +60,7 @@ void main() {
     }
     expect(find.text('Like With or Without You'), findsOneWidget);
     expect(find.text('The ’50s progression, like Stand by Me'), findsOneWidget);
-    expect(find.text('I–♭VII–♭VI–V'), findsOneWidget);
+    expect(find.text('i–♭VII–♭VI–V'), findsOneWidget);
     expect(
       find.text('Andalusian cadence, like Hit the Road Jack'),
       findsOneWidget,
@@ -97,9 +97,9 @@ void main() {
     expect(find.text('Pop e rock'), findsOneWidget);
     expect(find.text('Blues di 12 battute'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('II–V–I minore'));
+    await tester.tap(find.text('ii–V–i minore'));
     await tester.pumpAndSettle();
-    expect(find.text('II–V–I minore'), findsOneWidget);
+    expect(find.text('ii–V–i minore'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

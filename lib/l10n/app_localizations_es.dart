@@ -128,7 +128,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get progressionLabel => 'Progresión';
 
   @override
-  String get progressionMinorTwoFiveOne => 'II–V–I menor';
+  String get progressionMinorTwoFiveOne => 'ii–V–i menor';
 
   @override
   String get progressionBlues => 'Blues mayor';

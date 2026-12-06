@@ -2,7 +2,7 @@ Low End gibt dir eine Band zum Üben. Wähle eine Tonart und eine Akkordfolge, u
 
 HARMONIE: DEIN PIANIST
 • Zwölf Tonarten auf einem Kreis: Tippe eine Note an und sie erklingt auf einem echten Konzertflügel im Takt des Metronoms.
-• Neun Akkordfolgen für Pop und Rock, Blues und Jazz: I–VI–IV–V, I–V–VI–IV, die andalusische Kadenz, der 12-taktige Blues (Dur und Moll), II–V–I (Dur und Moll), I–VI–II–V und die Quintfallsequenz, in jeder Tonart.
+• Neun Akkordfolgen für Pop und Rock, Blues und Jazz: I–vi–IV–V, I–V–vi–IV, die andalusische Kadenz, der 12-taktige Blues (Dur und Moll), ii–V–I (Dur und Moll), I–VI–ii–V und die Quintfallsequenz, in jeder Tonart.
 • Die Mitte liest sich wie ein Leadsheet: der Akkord groß als Symbol (D−7, G7, CΔ7) und die ganze Folge in römischen Ziffern, der klingende Takt hervorgehoben.
 • Beispielstücke (Stand by Me, Blue Bossa, Autumn Leaves…) stellen Tonart, Akkordfolge, Tempo und Klavierstil mit einem Fingertipp ein.
 • Vier Spielweisen: Akkorde über den Takt gehalten, auf jedem Schlag angeschlagen, als Arpeggio oder als Walking Bass: eine Jazzlinie auf gezupftem Kontrabass, mit leichtem Klavier darüber.

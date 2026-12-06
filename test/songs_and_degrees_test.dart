@@ -142,8 +142,8 @@ void main() {
     // are written just below.
     scope.drone.setProgression(Progression.twoFiveOne);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('II–V–I–VI', findRichText: true), findsOneWidget);
-    expect(find.textContaining('II–V–I in'), findsNothing);
+    expect(find.text('ii–V–I–VI', findRichText: true), findsOneWidget);
+    expect(find.textContaining('ii–V–I in'), findsNothing);
     expect(find.text('F major'), findsOneWidget);
     await scope.drone.stop();
     await tester.pumpAndSettle();
@@ -166,9 +166,9 @@ void main() {
       ..setProgression(Progression.twoFiveOne)
       ..setVoicing(DroneVoicing.progression);
     await tester.pumpAndSettle();
-    expect(find.text('II–V–I in A major'), findsOneWidget);
+    expect(find.text('ii–V–I in A major'), findsOneWidget);
 
-    await tester.tap(find.text('II'));
+    await tester.tap(find.text('ii'));
     await tester.pumpAndSettle();
     expect(find.text('Key: A major'), findsOneWidget);
     expect(find.text('Supertonic'), findsOneWidget);
@@ -176,27 +176,35 @@ void main() {
     expect(find.text('Legend'), findsOneWidget);
   });
 
-  testWidgets('the circle of fifths lists both chords on VI: Am7 and A7', (
-    tester,
-  ) async {
-    final scope = await _launch(tester, portrait: true);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.tooltip('Harmony'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    scope.drone
-      ..setPitchClass(0)
-      ..setProgression(Progression.circleOfFifths)
-      ..setVoicing(DroneVoicing.progression);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('VI'));
-    await tester.pumpAndSettle();
-    expect(find.text('A−7'), findsOneWidget);
-    expect(find.text('A7'), findsOneWidget);
-  });
+  testWidgets(
+    'the circle of fifths writes vi for Am7 and VI for A7, on the same note',
+    (tester) async {
+      final scope = await _launch(tester, portrait: true);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.tooltip('Harmony'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      scope.drone
+        ..setPitchClass(0)
+        ..setProgression(Progression.circleOfFifths)
+        ..setVoicing(DroneVoicing.progression);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('vi · VI'));
+      await tester.pumpAndSettle();
+      expect(find.text('A−7'), findsOneWidget);
+      expect(find.text('A7'), findsOneWidget);
+      // Touching the note marks both rows.
+      for (final key in ['degree-vi', 'degree-VI']) {
+        expect(
+          tester.widget<ListTile>(find.byKey(ValueKey(key))).selected,
+          isTrue,
+        );
+      }
+    },
+  );
 
   testWidgets(
     'a note out of the key is written on the circle as the chord sounding writes it',

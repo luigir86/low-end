@@ -2,7 +2,7 @@ Low End gives you a band to practice with. Pick a key and a progression and a re
 
 HARMONY: YOUR PIANIST
 • Twelve notes on a circle: tap one and it plays on a real grand piano, recorded in stereo, in time with the metronome.
-• Nine progressions, from the easiest, for pop and rock, blues and jazz: I–VI–IV–V, I–V–VI–IV, the Andalusian cadence, the twelve-bar blues (major and minor), II–V–I (major and minor), I–VI–II–V and the circle of fifths, in any key.
+• Nine progressions, from the easiest, for pop and rock, blues and jazz: I–vi–IV–V, I–V–vi–IV, the Andalusian cadence, the twelve-bar blues (major and minor), ii–V–I (major and minor), I–VI–ii–V and the circle of fifths, in any key.
 • The center reads like a lead sheet: the chord symbol in large type (D−7, G7, CΔ7) and the whole progression in Roman numerals, with the bar that is playing lit.
 • Example songs (Stand by Me, Sweet Home Chicago, Blue Bossa, Autumn Leaves and more) set the key, the progression, the tempo and the piano style in one tap.
 • Four ways to play: chords held for the bar, struck on every beat, arpeggiated, or a walking bass: a jazz line on a plucked double bass, with the piano comping lightly above it.
