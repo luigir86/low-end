@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.7.7+25` (name `1.7.7`, versionCode `25`),
+- [ ] `pubspec.yaml`: `version: 1.7.8+26` (name `1.7.8`, versionCode `26`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -49,9 +49,15 @@ marks anything that cannot be confirmed from the code.
       ii, vi, vii) uploaded as an internal draft on 2026-12-06, the candidate
       for production after 1.7.3+21: it carries everything since (Portuguese,
       the two text reviews, the fork's light, the libraries, the holidays and
-      the Christmas hat, which must be live before 20 December). Production
-      release notes in `store/listing/<locale>/release_notes.txt` are written
-      for people coming from 1.7.3 and do not name the holidays (a surprise).
+      the Christmas hat, which must be live before 20 December); in production
+      by 7 December.
+      1.7.8+26 (the tuning fork plays a real violin's open A, simpler Harmony
+      colours with the numeral under the note name and intervals in Chord
+      mode, 95% in the Player's speed list, a chord chosen while the note
+      alone plays no longer strikes the note again, flutter_soloud 5.5.2)
+      prepared on 2026-12-07 for the internal test. Release notes in
+      `store/listing/<locale>/release_notes.txt` are written for people
+      coming from 1.7.7.
       The number after `+`
       must grow with every upload to Play.
 - [ ] Target SDK: `flutter.targetSdkVersion` (36 with the current Flutter
@@ -150,11 +156,11 @@ Consistent with PRIVACY.md and the code (to be filled in by the owner):
       "Resume" snackbar, Player (open a track, speed, passage loop, REC,
       Save, Share, delete the take and the studied track comes back), screen off for a few minutes with sound playing,
       incoming call / headphones unplugged, in each of the six languages.
-      Before 1.7.7 goes to production, on the phone: German and Portuguese
-      (Settings > Language, note names H/B and Dó Ré Mi, no text cut), a
-      quick look at French and Spanish after the reviews, the lowercase
-      numerals in Harmony (also with large text), and the Christmas hat by
-      moving the phone's date to 24 December.
+      Before 1.7.8 goes to production, on the phone: the violin A of the
+      tuning fork (also in the web app on iPhone), the new Harmony colours and
+      numerals (also in bright light and with large text), 95% in the Player,
+      and a chord chosen from the menu while the note alone plays (the note
+      must not restart; the chord comes in on the countdown's bar line).
 - [ ] Internal testing track first, then closed/open per Play's requirements
       for new personal accounts (TO VERIFY: the current testing requirements
       of the owner's developer account).
