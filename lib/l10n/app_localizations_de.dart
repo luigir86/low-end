@@ -645,14 +645,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get legendChord => 'Weitere Töne des klingenden Akkords';
 
   @override
-  String get legendInKey => 'Töne der Tonart';
+  String get legendDegrees =>
+      'Töne, auf denen die Akkorde der Akkordfolge stehen';
+
+  @override
+  String get legendInKey => 'Weitere Töne der Tonart';
 
   @override
   String get legendOutOfKey => 'Töne außerhalb der Tonart, blass';
 
   @override
+  String get legendEdge =>
+      'Der helle Rand markiert alle Töne, die gerade klingen.';
+
+  @override
   String get legendNumerals =>
-      'Die römischen Ziffern nennen die Stufe der Tonart, auf der jeder Akkord steht. Tippe eine auf dem Kreis an, um sie hier zu lesen.';
+      'Unter dem Namen nennen die römischen Ziffern die Stufe der Tonart, auf der jeder Akkord der Akkordfolge steht. Tippe eine auf dem Kreis an, um sie hier zu lesen.';
+
+  @override
+  String get legendIntervals =>
+      'Im Modus Akkord steht unter dem Namen die Rolle des Tons im Akkord: 3 die Terz, 5 die Quinte, ♭7 die kleine Septime.';
 
   @override
   String get legendBars =>

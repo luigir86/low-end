@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/app/brand.dart';
 import 'package:low_end/app/theme.dart';
+import 'package:low_end/features/harmony/drone_panel.dart' show RingShades;
 import 'package:material_ui/material_ui.dart';
 
 String _hex(Color c) =>
@@ -140,6 +141,29 @@ void main() {
           expect(contrast(verdict, e.disc), greaterThanOrEqualTo(3));
           expect(contrast(verdict, c.surface), greaterThanOrEqualTo(3));
         }
+      });
+      test('the Harmony ring keeps its names readable', () {
+        // Dark ink on the chord's tinted notes, muted ivory on the key's
+        // notes and on those that recede, ivory on the giro's notes.
+        expect(
+          contrast(c.onSecondary, RingShades.chordTone(c)),
+          greaterThanOrEqualTo(4.5),
+        );
+        for (final shade in [
+          RingShades.inKey(c, e.disc),
+          RingShades.receded(c, e.disc),
+        ]) {
+          expect(
+            contrast(c.onSurfaceVariant, shade),
+            greaterThanOrEqualTo(4.5),
+          );
+        }
+        expect(
+          contrast(c.onSurface, c.outlineVariant),
+          greaterThanOrEqualTo(4.5),
+        );
+        // The ivory edge of the notes sounding stands out from the disc.
+        expect(contrast(c.onSurface, e.disc), greaterThanOrEqualTo(3));
       });
       test('idle strobe is quiet and verdicts remain semantic', () {
         // A grey of the palette, far less saturated than any verdict.

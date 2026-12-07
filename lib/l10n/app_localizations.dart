@@ -1213,10 +1213,16 @@ abstract class AppLocalizations {
   /// **'Other notes of the sounding chord'**
   String get legendChord;
 
+  /// No description provided for @legendDegrees.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes the chords of the progression stand on'**
+  String get legendDegrees;
+
   /// No description provided for @legendInKey.
   ///
   /// In en, this message translates to:
-  /// **'Notes of the key'**
+  /// **'Other notes of the key'**
   String get legendInKey;
 
   /// No description provided for @legendOutOfKey.
@@ -1225,11 +1231,23 @@ abstract class AppLocalizations {
   /// **'Notes outside the key, faded'**
   String get legendOutOfKey;
 
+  /// No description provided for @legendEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'The light edge marks every note sounding now.'**
+  String get legendEdge;
+
   /// No description provided for @legendNumerals.
   ///
   /// In en, this message translates to:
-  /// **'The Roman numerals give the degree of the key each chord is built on. Tap one on the circle to read it here.'**
+  /// **'Under the name, the Roman numerals give the degree of the key each chord of the progression stands on. Tap one on the circle to read it here.'**
   String get legendNumerals;
+
+  /// No description provided for @legendIntervals.
+  ///
+  /// In en, this message translates to:
+  /// **'In Chord mode, under the name is the note\'s role in the chord: 3 the third, 5 the fifth, ♭7 the minor seventh.'**
+  String get legendIntervals;
 
   /// No description provided for @legendBars.
   ///
