@@ -61,6 +61,26 @@ enum ChordQuality {
 
   /// The notes above the root, in semitones.
   List<int> get semitones => _semitones;
+
+  /// The notes above the root as intervals, the way chord formulas write
+  /// them: 3 and ♭3, 5 and ♭5, 7 and ♭7, ♭9, 4. The number is the letter
+  /// step; the sign, how far the note is from the major scale of the root.
+  List<String> get intervals => [
+    for (final (i, steps) in letterSteps.indexed)
+      _intervalName(steps, _semitones[i]),
+  ];
+
+  static String _intervalName(int steps, int semitones) {
+    // The major scale of the root, by letter step: 2nds to 9ths.
+    const major = {1: 2, 2: 4, 3: 5, 4: 7, 5: 9, 6: 11, 8: 14};
+    final sign = switch (semitones - major[steps]!) {
+      -2 => '𝄫',
+      -1 => '♭',
+      1 => '♯',
+      _ => '',
+    };
+    return '$sign${steps + 1}';
+  }
 }
 
 /// One chord of a progression: its root, in semitones above the key, its
