@@ -76,14 +76,15 @@ bool _kept(String path) =>
     }.contains(path) &&
     !const ['.sh', '.bat', '.dart', '.deps', '.map'].any(path.endsWith);
 
-/// Whether [path] is one of the recordings (piano and double bass, 13 MB
-/// of the 17): kept after the app has taken over, not before, so that the
+/// Whether [path] is one of the recordings (piano, double bass and the
+/// tuning fork's violin, 14 MB of the 18): kept after the app has taken over, not before, so that the
 /// first opening reloads itself into its steady sound within seconds
 /// instead of after all of them have come (22 s in 4G, 93 s in a slow 4G).
 /// They are kept apart, so that a new version of the app keeps them.
 bool _isSound(String path) =>
     path.startsWith('assets/assets/piano/') ||
-    path.startsWith('assets/assets/bass/');
+    path.startsWith('assets/assets/bass/') ||
+    path.startsWith('assets/assets/violin/');
 
 /// The builds the worker picks from, as Flutter's loader does. Chrome, Edge
 /// and Samsung Internet take the app compiled to WebAssembly and Skwasm, the

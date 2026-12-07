@@ -118,6 +118,7 @@
   "aboutDescription": "Metronom, Harmonie und Stimmgerät für Musiker. Gemacht von einem Hobby-Kontrabassisten für die Freunde aus dem Orchester und nützlich für alle. Low End funktioniert offline. Das Stimmgerät analysiert den Klang auf deinem Gerät. Im Player kannst du eigene Aufnahmen machen, speichern und teilen.",
   "aboutPiano": "Klavierklänge: Salamander Grand Piano von Alexander Holm (gemeinfrei).",
   "aboutBass": "Kontrabassklänge: Meatbass von Karoryfer Lecolds, gespielt von Drogomir Smolken (CC0, gemeinfrei).",
+  "aboutViolin": "Geigenklang (das A des Stimmgeräts): Musical Instrument Samples, Electronic Music Studios der University of Iowa (frei nutzbar, ohne Einschränkungen).",
   "styleButton": "Stil: {style}",
   "styleHeld": "Akkord pro Takt",
   "styleBeat": "Akkord auf jedem Schlag",

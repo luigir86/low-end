@@ -118,6 +118,7 @@
   "aboutDescription": "Métronome, harmonie et accordeur pour musiciens. Une app créée par un contrebassiste amateur en pensant aux amis de l’orchestre, et utile à tous. Low End fonctionne hors ligne. L’accordeur analyse le son sur votre appareil. Dans Écoute, vous pouvez enregistrer, sauvegarder et partager votre audio.",
   "aboutPiano": "Sons du piano : Salamander Grand Piano d’Alexander Holm (domaine public).",
   "aboutBass": "Sons de la contrebasse : Meatbass de Karoryfer Lecolds, jouée par Drogomir Smolken (CC0, domaine public).",
+  "aboutViolin": "Son du violon (le La de l'accordeur) : Musical Instrument Samples, Electronic Music Studios de l'University of Iowa (utilisation libre, sans restriction).",
   "styleButton": "Style : {style}",
   "styleHeld": "Accord à chaque mesure",
   "styleBeat": "Accord à chaque temps",

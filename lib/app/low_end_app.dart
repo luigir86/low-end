@@ -18,6 +18,7 @@ import '../audio/take_recorder.dart';
 import '../audio/tone_output.dart';
 import '../audio/track_files.dart';
 import '../audio/track_output.dart';
+import '../audio/violin_tone_output.dart';
 import '../audio/web_audio_engine.dart';
 import '../features/harmony/drone_controller.dart';
 import '../features/harmony/harmony_names.dart'
@@ -143,11 +144,11 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   StreamSubscription<void>? _playerInterrupted;
   StreamSubscription<TrackRef>? _received;
   late final _tuner = TunerController(widget.micInput ?? RecordMicInput());
-  // The tuning fork has a tone output of its own, so Harmony's note and
-  // chord stay as they are.
+  // The tuning fork plays a violin's open A through an output of its own,
+  // so Harmony's note and chord stay as they are.
   late final _referenceTone = ReferenceTone(
     widget.referenceToneOutput ??
-        (_testOutputs ? SilentToneOutput() : SoLoudToneOutput()),
+        (_testOutputs ? SilentToneOutput() : ViolinToneOutput()),
   );
   // The Player makes its system player at the first track, not before
   // (RNF-AVV-01); the tests never touch the real one.

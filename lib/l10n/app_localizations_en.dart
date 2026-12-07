@@ -411,6 +411,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Double bass sounds: Meatbass by Karoryfer Lecolds, played by Drogomir Smolken (CC0, public domain).';
 
   @override
+  String get aboutViolin =>
+      'Violin sound (the tuner\'s A): Musical Instrument Samples, University of Iowa Electronic Music Studios (free to use without restrictions).';
+
+  @override
   String styleButton(String style) {
     return 'Style: $style';
   }

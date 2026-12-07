@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Adds the licences of the fonts and the piano recordings to the page that
+/// Adds the licences of the fonts and the recordings (piano, double bass,
+/// violin) to the page that
 /// the About dialog opens, next to the ones Flutter collects for the code
 /// packages. They are read only when that page is opened.
 void registerAssetLicenses() {
@@ -27,6 +28,13 @@ void registerAssetLicenses() {
       'Double bass recordings by Karoryfer Lecolds (a 1958 Otto Rubner '
       'double bass played by Drogomir Smolken), released under CC0 1.0: '
       'dedicated to the public domain. No licence is needed to use them.',
+    );
+    yield const LicenseEntryWithLineBreaks(
+      ['University of Iowa Musical Instrument Samples'],
+      'The violin A of the tuning fork (the open A string, bowed), from the '
+      'Musical Instrument Samples of the University of Iowa Electronic '
+      'Music Studios, which "may be downloaded and used for any projects, '
+      'without restrictions" (theremin.music.uiowa.edu/MIS.html).',
     );
   });
 }
