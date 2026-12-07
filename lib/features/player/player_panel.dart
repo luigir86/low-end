@@ -34,7 +34,7 @@ class PlayerPanel extends StatefulWidget {
 
   /// The speeds offered in the menu, in percent: the usual steps of study,
   /// from half speed up, a little faster at the end.
-  static const speedChoices = [50, 60, 70, 75, 80, 85, 90, 100, 110, 125];
+  static const speedChoices = [50, 60, 70, 75, 80, 85, 90, 95, 100, 110, 125];
 
   @override
   State<PlayerPanel> createState() => _PlayerPanelState();
