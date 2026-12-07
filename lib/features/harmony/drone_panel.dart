@@ -112,30 +112,43 @@ class _FifthsDial extends StatelessWidget {
         : drone.showsKey
         ? drone.note.pitchClass
         : drone.rootPitchClass;
-    // The rest of the chord, lit in a second colour while it sounds.
-    final chord = drone.isPlaying ? drone.chordTones : const <int>{};
-    // With a progression selected: the key's seven notes in front of the
-    // rest.
+    // The Roman numerals of the progression, written under the notes the
+    // chords stand on, and not moving: you read II, then go to V.
+    final degrees = drone.degreeLabels;
+    // With a progression, those notes are lit and the rest of the key a
+    // little less; the chord sounding is outlined, its other notes tinted
+    // towards sand. Without one, the rest of the chord is sand.
     final tonic = drone.showsKey ? drone.note.pitchClass : null;
     final keyNotes = drone.keyNotes;
-    // The notes that recede into the disc, still there to be touched: out of
-    // the key in a progression; otherwise, while it sounds, all but those
+    final others = drone.isPlaying ? drone.chordTones : const <int>{};
+    final chord = drone.showsKey ? const <int>{} : others;
+    final tinted = drone.showsKey ? others : const <int>{};
+    // Everything sounding has an ivory edge, the root too: an edge means
+    // heard now.
+    final outlined = playing == null ? const <int>{} : {playing, ...others};
+    // The notes that recede into the disc, still there to be touched: with
+    // a progression, all but its roots and the chord sounding (the rest of
+    // the key a step lighter); otherwise, while it sounds, all but those
     // sounding, so that a lit note always means one heard.
     final receding = <int>{
       for (var pc = 0; pc < 12; pc++)
-        if (keyNotes.isNotEmpty
-            ? !keyNotes.contains(pc)
+        if (drone.showsKey
+            ? !degrees.containsKey(pc) && pc != playing && !tinted.contains(pc)
             : playing != null && pc != playing && !chord.contains(pc))
           pc,
     };
-    // The Roman numerals of the progression, written small on the notes
-    // they stand on, and not moving: you read II, then go to V.
-    final degrees = drone.degreeLabels;
+    // In Chord mode, what each note sounding is in the chord: 3, 5, ♭7.
+    final sounding = drone.isPlaying ? drone.currentChord : null;
+    final intervals = drone.showsKey || sounding == null
+        ? const <int, String>{}
+        : {
+            for (final (i, name) in sounding.quality.intervals.indexed)
+              (sounding.root + sounding.quality.semitones[i]) % 12: name,
+          };
     // A note in the key is written as the key writes it (C♭ in G♭ major);
     // one out of the key but in the chord sounding, as the chord writes it
     // in the hub (D♯ in B7, G♭ in A♭7); the others as chosen, and a hold on
     // C♯ or F♯ writes them the other way.
-    final sounding = drone.isPlaying ? drone.currentChord : null;
     final chordSpelling = sounding == null
         ? const <int, String>{}
         : {
@@ -176,6 +189,9 @@ class _FifthsDial extends StatelessWidget {
                   order: order,
                   playing: playing,
                   chord: chord,
+                  tinted: tinted,
+                  inKey: keyNotes,
+                  outlined: outlined,
                   receding: receding,
                   chosen: chosen,
                   colors: theme.colorScheme,
@@ -195,8 +211,11 @@ class _FifthsDial extends StatelessWidget {
                   name: nameOf(order[i], flat: drone.spelledFlat(order[i])),
                   playing: playing == order[i],
                   chosen: chosen == order[i],
-                  inChord: chord.contains(order[i]),
+                  // Tinted or sand, it takes dark ink.
+                  inChord:
+                      chord.contains(order[i]) || tinted.contains(order[i]),
                   degree: degrees[order[i]],
+                  interval: intervals[order[i]],
                   // Touching the numeral says what the degree is.
                   onDegreeTap: (numeral) =>
                       showKeySheet(context, numeral: numeral),
@@ -262,14 +281,38 @@ class _FifthsDial extends StatelessWidget {
   }
 }
 
+/// The colours of the ring's segments, shared with the legend.
+abstract final class RingShades {
+  /// A note that recedes into the disc.
+  static Color receded(ColorScheme colors, Color disc) =>
+      Color.lerp(disc, colors.surface, 0.6)!;
+
+  /// A note of the key that no chord of the progression stands on: a step
+  /// lighter than the notes out of the key.
+  static Color inKey(ColorScheme colors, Color disc) =>
+      Color.lerp(receded(colors, disc), colors.outlineVariant, 0.7)!;
+
+  /// A note of the chord sounding in a progression, other than its root:
+  /// most of the way to sand, light enough for dark ink (4.9:1).
+  static Color chordTone(ColorScheme colors) =>
+      Color.lerp(colors.outlineVariant, colors.secondary, 0.75)!;
+
+  /// The width of the ivory edge of the notes sounding.
+  static const edge = 3.0;
+}
+
 /// The ring of twelve segments: the root playing lit, the rest of a chord
-/// in a second colour. The Roman numerals of a progression are written on
-/// the keys themselves ([_NoteKey]), not painted here.
+/// in a second colour, all of it edged in ivory. The Roman numerals of a
+/// progression are written on the keys themselves ([_NoteKey]), not
+/// painted here.
 class _FifthsPainter extends CustomPainter {
   _FifthsPainter({
     required this.order,
     required this.playing,
     required this.chord,
+    required this.tinted,
+    required this.inKey,
+    required this.outlined,
     required this.receding,
     required this.chosen,
     required this.colors,
@@ -280,6 +323,15 @@ class _FifthsPainter extends CustomPainter {
   final List<int> order;
   final int? playing;
   final Set<int> chord;
+
+  /// The other notes of the chord sounding in a progression, tinted.
+  final Set<int> tinted;
+
+  /// The key's notes, a step lighter when they recede.
+  final Set<int> inKey;
+
+  /// The notes sounding, edged in ivory.
+  final Set<int> outlined;
 
   /// The notes that recede into the disc (still there to be touched).
   final Set<int> receding;
@@ -309,11 +361,28 @@ class _FifthsPainter extends CustomPainter {
             ? activeFill
             : inChord
             ? colors.secondary
+            : tinted.contains(pc)
+            ? RingShades.chordTone(colors)
             : recedes
-            ? Color.lerp(disc, colors.surface, 0.6)!
+            ? inKey.contains(pc)
+                  ? RingShades.inKey(colors, disc)
+                  : RingShades.receded(colors, disc)
             : colors.outlineVariant,
         border: colors.outline,
       );
+      if (outlined.contains(pc)) {
+        // Inside the edge, so the gap to the neighbours stays.
+        const w = RingShades.edge;
+        dial.paintSegment(
+          canvas,
+          startAngle: start,
+          sweep: sweep,
+          color: colors.onSurface,
+          stroke: w,
+          inner: dial.ringInner + w / 2,
+          outer: dial.ringOuter - w / 2,
+        );
+      }
       if (pc == chosen) {
         // Inside the edge, so the gap to the neighbours stays.
         dial.paintSegment(
@@ -335,6 +404,9 @@ class _FifthsPainter extends CustomPainter {
       old.playing != playing ||
       old.chosen != chosen ||
       !setEquals(old.chord, chord) ||
+      !setEquals(old.tinted, tinted) ||
+      !setEquals(old.inKey, inKey) ||
+      !setEquals(old.outlined, outlined) ||
       !setEquals(old.receding, receding) ||
       old.colors != colors ||
       old.disc != disc ||
@@ -350,6 +422,7 @@ class _NoteKey extends StatelessWidget {
     required this.chosen,
     required this.inChord,
     required this.degree,
+    required this.interval,
     required this.onDegreeTap,
     required this.receding,
     required this.onTap,
@@ -373,6 +446,9 @@ class _NoteKey extends StatelessWidget {
 
   /// The Roman numeral of the progression on this note ("V"), or null.
   final String? degree;
+
+  /// In Chord mode, what the note is in the chord sounding ("♭7"), or null.
+  final String? interval;
 
   /// Called with the numeral when it is touched, rather than the note.
   final void Function(String numeral) onDegreeTap;
@@ -412,59 +488,63 @@ class _NoteKey extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // The function in the progression, small and still, on
-                    // the line of the note: a line of its own made the label
-                    // taller than the key on a narrow phone.
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        if (degree != null) ...[
-                          GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => onDegreeTap(degree!),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 3,
-                                vertical: 4,
-                              ),
-                              child: Text(
-                                degree!,
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: playing
-                                      ? LowEndColors.of(context).onActiveFill
-                                      : inChord
-                                      ? colors.onSecondary
-                                      : colors.onSurfaceVariant,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                    Text(
+                      name,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: playing
+                            ? LowEndColors.of(context).onActiveFill
+                            : inChord
+                            ? colors.onSecondary
+                            : receding
+                            ? colors.onSurfaceVariant
+                            : colors.onSurface,
+                        // Bold for the root, and for the note outlined
+                        // when stopped, so it stands out by more than
+                        // colour alone.
+                        fontWeight: playing || chosen
+                            ? FontWeight.w700
+                            : FontWeight.w400,
+                      ),
+                    ),
+                    // The role, right under the name and as one with it:
+                    // the degree in the key (touch it to read it), or the
+                    // interval in the chord. Then no second spelling.
+                    if (degree case final degree?)
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onDegreeTap(degree),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Text(
+                            // "vi · VI" would be wider than the key.
+                            degree.replaceAll(' · ', '·'),
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              height: 1,
+                              color: playing
+                                  ? LowEndColors.of(context).onActiveFill
+                                  : inChord
+                                  ? colors.onSecondary
+                                  : colors.onSurface,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                        ],
-                        Text(
-                          name,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: playing
-                                ? LowEndColors.of(context).onActiveFill
-                                : inChord
-                                ? colors.onSecondary
-                                : receding
-                                ? colors.onSurfaceVariant
-                                : colors.onSurface,
-                            // Bold for the root, and for the note outlined
-                            // when stopped, so it stands out by more than
-                            // colour alone.
-                            fontWeight: playing || chosen
-                                ? FontWeight.w700
-                                : FontWeight.w400,
-                          ),
                         ),
-                      ],
-                    ),
+                      )
+                    else if (interval case final interval?)
+                      Text(
+                        interval,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          height: 1,
+                          color: playing
+                              ? LowEndColors.of(context).onActiveFill
+                              : inChord
+                              ? colors.onSecondary
+                              : colors.onSurface,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      )
                     // The other way to write it, small: F♯ over G♭.
-                    if (respelling != null)
+                    else if (respelling != null)
                       Text(
                         respelling,
                         style: theme.textTheme.labelMedium?.copyWith(

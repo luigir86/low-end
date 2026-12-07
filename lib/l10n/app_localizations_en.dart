@@ -636,14 +636,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legendChord => 'Other notes of the sounding chord';
 
   @override
-  String get legendInKey => 'Notes of the key';
+  String get legendDegrees => 'Notes the chords of the progression stand on';
+
+  @override
+  String get legendInKey => 'Other notes of the key';
 
   @override
   String get legendOutOfKey => 'Notes outside the key, faded';
 
   @override
+  String get legendEdge => 'The light edge marks every note sounding now.';
+
+  @override
   String get legendNumerals =>
-      'The Roman numerals give the degree of the key each chord is built on. Tap one on the circle to read it here.';
+      'Under the name, the Roman numerals give the degree of the key each chord of the progression stands on. Tap one on the circle to read it here.';
+
+  @override
+  String get legendIntervals =>
+      'In Chord mode, under the name is the note\'s role in the chord: 3 the third, 5 the fifth, ♭7 the minor seventh.';
 
   @override
   String get legendBars =>

@@ -639,14 +639,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get legendChord => 'Otras notas del acorde que suena';
 
   @override
-  String get legendInKey => 'Notas de la tonalidad';
+  String get legendDegrees =>
+      'Notas sobre las que se apoyan los acordes de la progresión';
+
+  @override
+  String get legendInKey => 'Otras notas de la tonalidad';
 
   @override
   String get legendOutOfKey => 'Notas fuera de la tonalidad, atenuadas';
 
   @override
+  String get legendEdge =>
+      'El borde claro marca todas las notas que suenan ahora.';
+
+  @override
   String get legendNumerals =>
-      'Los números romanos indican el grado de la tonalidad sobre el que se construye cada acorde. Toca uno en el círculo para leerlo aquí.';
+      'Bajo el nombre, los números romanos indican el grado de la tonalidad sobre el que se apoya cada acorde de la progresión. Toca uno en el círculo para leerlo aquí.';
+
+  @override
+  String get legendIntervals =>
+      'En el modo Acorde, bajo el nombre está el papel de la nota en el acorde: 3 la tercera, 5 la quinta, ♭7 la séptima menor.';
 
   @override
   String get legendBars =>

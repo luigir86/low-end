@@ -192,7 +192,8 @@ void main() {
         ..setProgression(Progression.circleOfFifths)
         ..setVoicing(DroneVoicing.progression);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('vi · VI'));
+      // Written tight under La, to fit the key.
+      await tester.tap(find.text('vi·VI'));
       await tester.pumpAndSettle();
       expect(find.text('A−7'), findsOneWidget);
       expect(find.text('A7'), findsOneWidget);
@@ -203,6 +204,59 @@ void main() {
           isTrue,
         );
       }
+    },
+  );
+
+  test('chord qualities name their notes as intervals', () {
+    expect(ChordQuality.major.intervals, ['3', '5']);
+    expect(ChordQuality.minor.intervals, ['♭3', '5']);
+    expect(ChordQuality.dominant.intervals, ['3', '5', '♭7']);
+    expect(ChordQuality.dominantFlat9.intervals, ['3', '5', '♭7', '♭9']);
+    expect(ChordQuality.major7.intervals, ['3', '5', '7']);
+    expect(ChordQuality.minor7.intervals, ['♭3', '5', '♭7']);
+    expect(ChordQuality.halfDiminished.intervals, ['♭3', '♭5', '♭7']);
+    expect(ChordQuality.diminished.intervals, ['♭3', '♭5']);
+    expect(ChordQuality.sus4.intervals, ['4', '5']);
+  });
+
+  testWidgets(
+    'in Chord mode the notes sounding say what they are in the chord, '
+    'in a progression the circle keeps only the Roman numerals',
+    (tester) async {
+      final scope = await _launch(tester, portrait: true);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.tooltip('Harmony'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final drone = scope.drone
+        ..setPitchClass(0)
+        ..setChord(ChordQuality.dominant)
+        ..setVoicing(DroneVoicing.chord);
+      await tester.pumpAndSettle();
+      // Stopped: no intervals.
+      expect(find.text('♭7'), findsNothing);
+      await drone.tapNote(0);
+      await tester.pump(const Duration(milliseconds: 500));
+      for (final i in ['3', '5', '♭7']) {
+        expect(find.text(i), findsOneWidget, reason: i);
+      }
+      await drone.stop();
+      await tester.pumpAndSettle();
+      drone
+        ..setProgression(Progression.oneSixFourFive)
+        ..setVoicing(DroneVoicing.progression);
+      await tester.pumpAndSettle();
+      await drone.tapNote(0);
+      await tester.pump(const Duration(milliseconds: 500));
+      for (final n in ['I', 'vi', 'IV', 'V']) {
+        expect(find.text(n), findsOneWidget, reason: n);
+      }
+      expect(find.text('5'), findsNothing);
+      await drone.stop();
+      await tester.pumpAndSettle();
     },
   );
 
