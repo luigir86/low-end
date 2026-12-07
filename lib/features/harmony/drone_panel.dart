@@ -1037,8 +1037,13 @@ class _ChordMenu extends StatelessWidget {
                         ],
                       );
                       if (c == null) return;
-                      if (c.quality case final q?) drone.setChord(q);
-                      drone.setVoicing(c.voicing);
+                      // One change: the chord alone would strike the note
+                      // again from the top, and the hand-over to the chord
+                      // begun during that start would be lost.
+                      drone.applyAll(() {
+                        if (c.quality case final q?) drone.setChord(q);
+                        drone.setVoicing(c.voicing);
+                      });
                     },
                   ),
           ),
