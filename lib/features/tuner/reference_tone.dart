@@ -4,9 +4,9 @@ import '../../audio/loop_transport.dart';
 import '../../audio/tone_output.dart';
 
 /// The tuner's tuning fork: the reference A (A4, at the hertz chosen) held
-/// for tuning by ear, in the voice of Harmony's held tone. It has a tone
-/// output of its own, so the note and chord chosen in Harmony stay as they
-/// are.
+/// for tuning by ear, in the voice of a violin's open A string (see
+/// ViolinToneOutput). It has a tone output of its own, so the note and
+/// chord chosen in Harmony stay as they are.
 ///
 /// It only plays: the app pauses everything else when it starts, turns the
 /// microphone off (the tuner would hear its own A), and stops it when the
@@ -17,7 +17,8 @@ class ReferenceTone extends ChangeNotifier {
 
   final ToneOutput _output;
 
-  /// As loud as Harmony's held tone.
+  /// As loud as Harmony's held tone (the violin recording is levelled to
+  /// it).
   static const volume = 0.8;
 
   var _playing = false;
@@ -47,8 +48,8 @@ class ReferenceTone extends ChangeNotifier {
 
   Future<void> toggle() => _playing ? stop() : start();
 
-  /// The reference A changed (− and +, the settings): playing, the tone
-  /// glides to it, the old one fading out under the new one.
+  /// The reference A changed (− and +, the settings): playing, the A
+  /// glides to it without stopping.
   Future<void> setReferencePitch(double hz) async {
     if (hz == _a4) return;
     _a4 = hz;

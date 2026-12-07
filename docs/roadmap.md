@@ -18,7 +18,8 @@ Regole:
    - Una sessione di prove sul telefono con una lista fissa, partendo dal Player, e le misure mai prese: dal tocco al suono su Android, luce del battito contro suono (30 minuti a 120 bpm), memoria, avvio a freddo. I numeri vanno in [specs/requisiti.md](specs/requisiti.md), insieme agli stati verificati.
    - Documenti in ordine: questo elenco, [AGENTS.md](../AGENTS.md), il [modello di PR](../.github/pull_request_template.md) e l'[archivio](archivio/README.md) dei documenti superati sul tema.
 2. **Feste sul leone** (RF-GEN-08): cappellino di Natale deciso il 1/12 (nella 1.7.4+22 dal 20/12 al 6/1, nel test chiuso dal 1/12); il 2/12 Luigi ha esteso l'idea a Capodanno, Carnevale, San Valentino, Pasqua e Halloween (senza pesce d'aprile) e ristretto Natale al 24-26/12; tutto nella 1.7.5+23, bozza nel test chiuso dal 2/12 al posto della +22 (le note di rilascio non ne parlano: è una sorpresa). Solo dentro l'app, mai sull'icona della Home. Deve essere su Play prima del 20 dicembre: arriva in produzione con la 1.7.7+25; prova sul telefono spostando la data.
-3. **Fondazione Fossano Musica** (Luigi): colloqui per un pilota con maestri e allievi. Non serve codice.
+3. **Il La del violino nel diapason** (deciso da Luigi il 6/12, RF-ACC-11): al posto del tono sintetico, il La sulla corda vuota di un violino vero (University of Iowa, uso libero), intonazione raddrizzata, arcate lunghe, sala in stereo; scelto a orecchio fra molte prove (demo in `audio-demo/la-violino/`, la 28). PR aperta il 7/12, da non unire né mettere in una build finché Luigi non l'ha provata sul telefono (anche la web app).
+4. **Fondazione Fossano Musica** (Luigi): colloqui per un pilota con maestri e allievi. Non serve codice.
 
 ## Prossimi, in ordine
 
@@ -34,6 +35,7 @@ Regole:
 ## Idee, non ora
 
 - "LLM first" con Android App Functions: da rivalutare nel 2027 (deciso il 20 novembre 2026).
+- Archi nell'Armonia (idea di Luigi del 6/12): il suono continuo, o un nuovo stile di accompagnamento "Archi", con contrabbasso, violoncelli e violino veri; demo del trio sul Re in `audio-demo/la-violino/archi/`. Da valutare dopo il violino del diapason.
 - Nuovi suoni per l'Armonia, dopo la 1.8: chitarra (bossa, strumming, shuffle, swing alla Freddie Green), assolo di sax, progressioni metal con batteria. Si parte da una demo della chitarra bossa.
 - App nativa per iPhone: 99 € l'anno di Apple e un Mac, oppure tramite la Fondazione.
 - Ghiera del tempo nell'Armonia e cerchi della stessa misura in tutte le schede: scartate per ora (9 e 13 novembre), da ripensare più avanti.

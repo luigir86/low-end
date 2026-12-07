@@ -811,6 +811,12 @@ abstract class AppLocalizations {
   /// **'Double bass sounds: Meatbass by Karoryfer Lecolds, played by Drogomir Smolken (CC0, public domain).'**
   String get aboutBass;
 
+  /// Credit in the About dialog for the recorded violin A that the tuner's tuning fork plays.
+  ///
+  /// In en, this message translates to:
+  /// **'Violin sound (the tuner\'s A): Musical Instrument Samples, University of Iowa Electronic Music Studios (free to use without restrictions).'**
+  String get aboutViolin;
+
   /// The button of the Harmony row that shows the style playing and opens the menu of the styles.
   ///
   /// In en, this message translates to:

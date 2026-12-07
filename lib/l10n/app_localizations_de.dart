@@ -414,6 +414,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kontrabassklänge: Meatbass von Karoryfer Lecolds, gespielt von Drogomir Smolken (CC0, gemeinfrei).';
 
   @override
+  String get aboutViolin =>
+      'Geigenklang (das A des Stimmgeräts): Musical Instrument Samples, Electronic Music Studios der University of Iowa (frei nutzbar, ohne Einschränkungen).';
+
+  @override
   String styleButton(String style) {
     return 'Stil: $style';
   }

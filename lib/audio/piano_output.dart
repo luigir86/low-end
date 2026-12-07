@@ -263,8 +263,8 @@ class PianoLibrary {
   }
 
   /// The number of samples in a FLAC file, from its header (the 36 bits
-  /// that end its STREAMINFO block).
-  @visibleForTesting
+  /// that end its STREAMINFO block). Also used for the violin
+  /// (ViolinToneOutput).
   static int flacFrames(Uint8List flac) {
     if (flac.length < 26 ||
         String.fromCharCodes(flac.sublist(0, 4)) != 'fLaC') {

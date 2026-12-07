@@ -60,6 +60,7 @@ class FakeLoopEngine implements LoopEngine {
     double volume = 1,
     bool paused = false,
     bool looping = false,
+    Duration loopingStartAt = Duration.zero,
   }) => _add(
     FakeVoice(
       source.soundPath,
@@ -68,7 +69,7 @@ class FakeLoopEngine implements LoopEngine {
       volume: volume,
       startsAt: paused ? null : now,
       at: now,
-    ),
+    )..loopingStartAt = loopingStartAt,
   );
 
   @override
@@ -124,6 +125,15 @@ class FakeLoopEngine implements LoopEngine {
       _voice(handle)?.fade(now, now, to, time);
 
   @override
+  void setRelativePlaySpeed(SoundHandle handle, double speed) =>
+      _voice(handle)?.speed = speed;
+
+  /// Only where the speed goes is kept (no clock of its own).
+  @override
+  void fadeRelativePlaySpeed(SoundHandle handle, double to, Duration time) =>
+      _voice(handle)?.speed = to;
+
+  @override
   void fadeScheduled(
     SoundHandle handle,
     Duration atTime,
@@ -177,6 +187,13 @@ class FakeVoice {
   final String name;
   final Duration length;
   final bool looping;
+
+  /// Where a loop starts again (see LoopEngine.play).
+  Duration loopingStartAt = Duration.zero;
+
+  /// How fast it plays (see LoopEngine.setRelativePlaySpeed); the fake's
+  /// positions do not follow it.
+  double speed = 1;
 
   /// When it sounds from [offset], on the engine's clock; null while paused.
   Duration? startsAt;

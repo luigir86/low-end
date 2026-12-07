@@ -411,6 +411,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sons de la contrebasse : Meatbass de Karoryfer Lecolds, jouée par Drogomir Smolken (CC0, domaine public).';
 
   @override
+  String get aboutViolin =>
+      'Son du violon (le La de l\'accordeur) : Musical Instrument Samples, Electronic Music Studios de l\'University of Iowa (utilisation libre, sans restriction).';
+
+  @override
   String styleButton(String style) {
     return 'Style : $style';
   }

@@ -52,6 +52,7 @@ flutter:
     - assets/brand/
     - assets/piano/
     - assets/bass/
+    - assets/violin/
     - assets/fonts/OFL-Edwin.txt
     - assets/fonts/OFL-NotoMusic.txt
     - assets/licenses/Apache-2.0.txt

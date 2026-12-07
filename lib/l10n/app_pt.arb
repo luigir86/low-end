@@ -118,6 +118,7 @@
   "aboutDescription": "Metrônomo, harmonia e afinador para músicos. Feito por um contrabaixista amador pensando nos amigos da orquestra, e útil para todos. O Low End funciona sem internet. O afinador analisa o som no seu aparelho. No Player você pode gravar, salvar e compartilhar seu próprio áudio.",
   "aboutPiano": "Sons de piano: Salamander Grand Piano, de Alexander Holm (domínio público).",
   "aboutBass": "Sons de contrabaixo: Meatbass, de Karoryfer Lecolds, tocado por Drogomir Smolken (CC0, domínio público).",
+  "aboutViolin": "Som do violino (o Lá do afinador): Musical Instrument Samples, Electronic Music Studios da University of Iowa (uso livre, sem restrições).",
   "styleButton": "Estilo: {style}",
   "styleHeld": "Acorde a cada compasso",
   "styleBeat": "Acorde a cada tempo",

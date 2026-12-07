@@ -22,11 +22,13 @@ abstract interface class LoopEngine {
   /// The engine's own clock, the time base of the scheduled calls.
   Duration getEngineTime();
 
+  /// Looping, it starts again from [loopingStartAt] once at the end.
   SoundHandle play(
     AudioSource source, {
     double volume = 1,
     bool paused = false,
     bool looping = false,
+    Duration loopingStartAt = Duration.zero,
   });
 
   /// Starts [source] at [atTime] on the engine's clock, to the sample.
@@ -45,6 +47,12 @@ abstract interface class LoopEngine {
 
   /// From the volume [handle] has now to [to] over [time].
   void fadeVolume(SoundHandle handle, double to, Duration time);
+
+  /// Plays [handle] [speed] times as fast (and as high) as recorded.
+  void setRelativePlaySpeed(SoundHandle handle, double speed);
+
+  /// From the speed [handle] has now to [to] over [time].
+  void fadeRelativePlaySpeed(SoundHandle handle, double to, Duration time);
 
   /// The same, starting at [atTime] on the engine's clock; then stops it
   /// if [thenStop].
@@ -93,7 +101,14 @@ class _SoLoudLoopEngine implements LoopEngine {
     double volume = 1,
     bool paused = false,
     bool looping = false,
-  }) => _soloud.play(source, volume: volume, paused: paused, looping: looping);
+    Duration loopingStartAt = Duration.zero,
+  }) => _soloud.play(
+    source,
+    volume: volume,
+    paused: paused,
+    looping: looping,
+    loopingStartAt: loopingStartAt,
+  );
 
   @override
   SoundHandle playScheduled(
@@ -124,6 +139,14 @@ class _SoLoudLoopEngine implements LoopEngine {
   @override
   void fadeVolume(SoundHandle handle, double to, Duration time) =>
       _soloud.fadeVolume(handle, to, time);
+
+  @override
+  void setRelativePlaySpeed(SoundHandle handle, double speed) =>
+      _soloud.setRelativePlaySpeed(handle, speed);
+
+  @override
+  void fadeRelativePlaySpeed(SoundHandle handle, double to, Duration time) =>
+      _soloud.fadeRelativePlaySpeed(handle, to, time);
 
   @override
   void fadeScheduled(

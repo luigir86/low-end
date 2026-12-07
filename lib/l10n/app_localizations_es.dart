@@ -414,6 +414,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sonidos del contrabajo: Meatbass de Karoryfer Lecolds, tocado por Drogomir Smolken (CC0, dominio público).';
 
   @override
+  String get aboutViolin =>
+      'Sonido del violín (el La del afinador): Musical Instrument Samples, Electronic Music Studios de la University of Iowa (uso libre, sin restricciones).';
+
+  @override
   String styleButton(String style) {
     return 'Estilo: $style';
   }
