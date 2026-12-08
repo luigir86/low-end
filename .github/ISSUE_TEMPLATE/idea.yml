@@ -1,0 +1,18 @@
+name: Idea
+description: Something Low End could do for musicians.
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: Low End stays small, free and offline. Please check docs/roadmap.md first, where what is planned and what was decided against is written down.
+  - type: textarea
+    id: need
+    attributes:
+      label: What you would like to do while practising
+      description: Tell the need first (for example "practise a passage slower"), then, if you like, how the app could do it.
+    validations:
+      required: true
+  - type: input
+    id: instrument
+    attributes:
+      label: Your instrument

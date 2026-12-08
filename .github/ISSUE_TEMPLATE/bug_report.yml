@@ -1,0 +1,43 @@
+name: Something does not work
+description: A sound, the tuner, a button or a screen that behaves wrongly.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Android app (Google Play)
+        - Web app on iPhone or iPad
+        - Web app on a computer
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: section
+    attributes:
+      label: Section
+      options:
+        - Harmony
+        - Metronome
+        - Tuner
+        - Player
+        - Settings
+        - Everywhere
+  - type: input
+    id: device
+    attributes:
+      label: Phone or browser, and version of Low End
+      description: For example "Galaxy S20 FE, Android 13, Low End 1.7.8" (the version is in Settings › About).
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: For tuner problems, which instrument and note, and whether you used the phone's microphone or an external one. Screenshots or a short recording help.
