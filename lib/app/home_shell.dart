@@ -17,6 +17,7 @@ import 'app_navigation.dart';
 import 'guide.dart';
 import 'notice.dart';
 import 'settings_page.dart';
+import '../widgets/temperament_tag.dart';
 import 'style.dart';
 import 'theme.dart';
 
@@ -378,6 +379,20 @@ class _HomeShellState extends State<HomeShell> {
                       : pages,
                 ),
               ),
+              if ((section == AppSection.tuner || section == AppSection.drone) &&
+                  (showsTag('top') || showsTag('warn')))
+                PositionedDirectional(
+                  top: 0,
+                  start: previewFixSmall && landscape ? null : 0,
+                  end: previewFixSmall && landscape ? kMinInteractiveDimension : null,
+                  child: SafeArea(
+                    bottom: false,
+                    child: TemperamentChip(
+                      names: AudioScope.of(context).settings.noteNames(Localizations.localeOf(context)),
+                      warn: showsTag('warn'),
+                    ),
+                  ),
+                ),
               PositionedDirectional(
                 top: 0,
                 end: 0,

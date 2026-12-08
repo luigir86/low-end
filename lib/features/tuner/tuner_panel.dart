@@ -13,6 +13,7 @@ import '../../app/theme.dart';
 import '../../audio/audio_scope.dart';
 import '../../audio/mic_input.dart';
 import '../../audio/pitch.dart';
+import '../../widgets/temperament_tag.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/dial.dart';
@@ -754,6 +755,11 @@ class _NoteDisplay extends StatelessWidget {
       final children = [
         Icon(Icons.mic, size: 32, color: LowEndColors.of(context).activeFill),
         Text(l10n.startListening, style: muted, textAlign: TextAlign.center),
+        if (showsTag('hub'))
+          Text(
+            temperamentTag(names),
+            style: muted?.copyWith(color: theme.colorScheme.primary),
+          ),
         // Something sounds: touching will pause it, and the player is told
         // before, not after. It wraps on two lines inside the hub rather
         // than shrinking the whole block to one long line.
@@ -878,6 +884,11 @@ class _NoteDisplay extends StatelessWidget {
                   : l10n.frequencyHz(decimalText(l10n, r.frequency)),
               style: muted,
             ),
+            if (showsTag('hub'))
+              Text(
+                temperamentTag(names),
+                style: muted?.copyWith(color: theme.colorScheme.primary),
+              ),
           ]),
         ),
       ),
@@ -973,7 +984,7 @@ class _CentsBar extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: Text(l10n.flat, style: label)),
-                Text(l10n.centsTitle, style: label),
+                Text(showsTag('cents') ? temperamentTag(AudioScope.of(context).settings.noteNames(Localizations.localeOf(context))) : l10n.centsTitle, style: showsTag('cents') ? label?.copyWith(color: Theme.of(context).colorScheme.primary) : label),
                 Expanded(
                   child: Text(
                     l10n.sharp,

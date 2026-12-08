@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'temperament_tag.dart';
+
 import '../app/style.dart';
 import 'flip_detector.dart';
 import 'section_float.dart';
@@ -274,12 +276,16 @@ class DialLayout extends StatelessWidget {
       232.0,
       area.height - 3 * rowExtent - 2 * _rowGap - _bottomGap,
     );
+    // PROTOTYPE: with the temperament tag in the corner, the dial keeps
+    // clear of its row, on every tab alike.
+    final reserve = previewFixSmall && showsTag('top') ? 48.0 : 0.0;
     final size = math.max(
       200.0,
-      math.min(math.min(area.width - 32, _maxSize), room - 32),
+      math.min(math.min(area.width - 32, _maxSize), room - 32 - reserve),
     );
     final margin = math.max(0.0, (room - size) / 2);
-    return (size: size, top: margin, gap: margin);
+    final top = math.max(margin, reserve + math.max(0.0, (room - reserve - size) / 2));
+    return (size: size, top: top, gap: math.max(0.0, room - size - top));
   }
 
   /// The size of the dial in landscape, in an area of [area]: nearly the
