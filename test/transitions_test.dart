@@ -200,6 +200,118 @@ void main() {
     });
   });
 
+  // Each test below catches a slip that once passed every test (the
+  // mutation check of 28/11 and 8/12): the line it guards is named.
+  group('Harmony hand-overs, stricter:', () {
+    late _GatedPiano piano;
+    late MetronomeController metronome;
+    late DroneController drone;
+
+    setUp(() async {
+      piano = _GatedPiano();
+      metronome = MetronomeController(SilentClickOutput());
+      drone = DroneController(
+        SilentToneOutput(),
+        piano: piano,
+        clock: metronome,
+      );
+      drone
+        ..setVoicing(DroneVoicing.progression)
+        ..setProgression(Progression.oneSixFourFive);
+      await drone.start();
+      await settle();
+    });
+
+    tearDown(() async {
+      piano.open();
+      await drone.stop();
+      drone.dispose();
+      metronome.dispose();
+    });
+
+    test('the countdown runs down while the new loop is mixed', () async {
+      piano.close();
+      drone.setProgression(Progression.blues);
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      final left = drone.waitLeft!;
+      expect(left, lessThan(const Duration(milliseconds: 750)));
+      expect(left, greaterThan(const Duration(milliseconds: 400)));
+    });
+
+    test('a hand-over asked for and then stopped does not come back with '
+        'the next start', () async {
+      // A tempo change holds the piano; a new progression waits behind it.
+      piano.close();
+      metronome.setBpm(100);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      drone.setProgression(Progression.blues);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      final stopped = drone.stop();
+      piano.open();
+      await stopped;
+      await settle();
+      await drone.start();
+      await settle();
+      expect(piano.handOver, isFalse);
+      expect(piano.startAt, Duration.zero);
+      expect(drone.beatsLeft, isNull);
+    });
+
+    test('a change on the bar line with nothing to hand over from simply '
+        'starts', () async {
+      piano.noHandOver = true;
+      final handOvers = piano.handOvers;
+      drone.setProgression(Progression.blues);
+      await settle();
+      expect(piano.handOvers, handOvers);
+      expect(piano.handOver, isFalse);
+      expect(piano.startAt, Duration.zero);
+      expect(drone.showsWait, isFalse);
+    });
+
+    test('a change after the new loop is scheduled is a hand-over of its '
+        'own', () async {
+      drone.setProgression(Progression.blues);
+      await settle();
+      expect(piano.handOvers, 1);
+      drone.setStyle(DroneStyle.walking);
+      await settle();
+      expect(piano.handOvers, 2);
+      expect(piano.handOver, isTrue);
+    });
+
+    test('a new time signature starts the piano from the top', () async {
+      metronome.setBpm(90);
+      await settle();
+      final plays = piano.plays;
+      metronome.setSignature(TimeSignature.threeFour);
+      await settle();
+      expect(piano.plays, plays + 1);
+      expect(piano.startAt, Duration.zero);
+    });
+
+    test('started again, the piano starts from the top', () async {
+      metronome.setBpm(90);
+      await settle();
+      expect(piano.startAt, isNull);
+      await drone.stop();
+      await drone.start();
+      await settle();
+      expect(piano.startAt, Duration.zero);
+    });
+
+    test('a new chord on the beat in Chord mode', () async {
+      drone.setVoicing(DroneVoicing.chord);
+      await settle();
+      drone.setStyle(DroneStyle.arpeggio);
+      await settle();
+      drone.setChord(ChordQuality.minor);
+      await settle();
+      expect(piano.onTheBeat, isTrue);
+      expect(piano.startAt, isNull);
+    });
+  });
+
   group('the tempo follows the finger, the sound its rest', () {
     late SilentClickOutput click;
     late MetronomeController metronome;
@@ -263,6 +375,13 @@ void main() {
 class _GatedPiano extends SilentPianoOutput {
   Completer<void>? _gate;
   bool failNext = false;
+
+  /// Says there is nothing heard to hand over from (see beginHandOver).
+  bool noHandOver = false;
+
+  @override
+  Duration? beginHandOver({required Duration lead}) =>
+      noHandOver ? null : super.beginHandOver(lead: lead);
 
   void close() => _gate ??= Completer<void>();
 
