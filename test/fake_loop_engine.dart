@@ -42,8 +42,16 @@ class FakeLoopEngine implements LoopEngine {
   @override
   Duration getLength(AudioSource source) => _lengths[source]!;
 
+  /// As SoLoud's does (SoLoud.disposeSource): every voice of the sound
+  /// stops with it, there and then, even one still to come in. A sound
+  /// disposed too early is heard cut on a phone, and so it is here.
   @override
-  Future<void> disposeSource(AudioSource source) async => disposed.add(source);
+  Future<void> disposeSource(AudioSource source) async {
+    disposed.add(source);
+    for (final voice in voices.values) {
+      if (identical(voice.source, source)) voice.stopAt(now);
+    }
+  }
 
   @override
   Duration getEngineTime() => now;
@@ -69,6 +77,7 @@ class FakeLoopEngine implements LoopEngine {
       volume: volume,
       startsAt: paused ? null : now,
       at: now,
+      source: source,
     )..loopingStartAt = loopingStartAt,
   );
 
@@ -86,6 +95,7 @@ class FakeLoopEngine implements LoopEngine {
       volume: volume,
       startsAt: atTime,
       at: now,
+      source: source,
     ),
   );
 
@@ -179,12 +189,16 @@ class FakeVoice {
     required double volume,
     required this.startsAt,
     required Duration at,
+    this.source,
   }) : _from = volume,
        _to = volume,
        _fadeFrom = at;
 
   /// The name the sound was loaded under ('piano-loop.wav', 'tail.wav').
   final String name;
+
+  /// The sound it plays: disposing of it stops the voice.
+  final AudioSource? source;
   final Duration length;
   final bool looping;
 
