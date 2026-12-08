@@ -1,0 +1,23 @@
+name: Accessibility barrier
+description: Something you cannot use with a screen reader, large text, without colour, or another assistive technology.
+labels: [accessibility]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What gets in your way
+      description: What you tried to do and what stopped you.
+    validations:
+      required: true
+  - type: input
+    id: tech
+    attributes:
+      label: Assistive technology
+      description: For example TalkBack, VoiceOver, largest text size, Remove animations, Switch Access.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone or browser, and version of Low End
+      description: The version is in Settings › About.

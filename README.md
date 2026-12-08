@@ -62,7 +62,7 @@ With the screen off or the app in the background the metronome and the harmony k
 - **Light**: a handful of packages ([flutter_soloud](https://pub.dev/packages/flutter_soloud) for sound, [record](https://pub.dev/packages/record) for the microphone, [audio_service](https://pub.dev/packages/audio_service) for playing with the screen off, [just_audio](https://pub.dev/packages/just_audio) for your own tracks in the Player, plus `audio_session`, `shared_preferences`, `wakelock_plus`, `url_launcher`, `intl`, `clock` and `material_ui`, Flutter's Material widgets as a package), and the audio codecs the app doesn't need are left out of the Android build.
 - **LLM first**: everything on screen is also an action an assistant can call, with a JSON answer, through `lowend://action/...` links. See [docs/llm.md](docs/llm.md).
 - **Fast to open**: nothing heavy runs at launch. The audio engine starts only the first time a sound plays and the microphone only after the first frame is drawn (`test/startup_test.dart` checks this), and an ebony launch screen with the ivory lion dissolves into the app in 180 ms, without a minimum wait or blocked input (immediate with reduced motion). Android, web and store icons share the same mark; see [brand and startup](docs/icona-avvio.md).
-- **Accessible**: built to follow WCAG 2.1 level AA. Every control has a screen-reader label, the tuner announces the note and whether it is flat, sharp or in tune, colours keep a 3:1 contrast or better and are never the only cue, text can be enlarged, and the strobe stops turning and shows a still marker when the phone asks for fewer animations. `test/accessibility_test.dart` checks this automatically.
+- **Accessible**: built to follow WCAG 2.1 level AA ([ACCESSIBILITY.md](ACCESSIBILITY.md)). Every control has a screen-reader label, the tuner announces the note and whether it is flat, sharp or in tune, colours keep a 3:1 contrast or better and are never the only cue, text can be enlarged, and the strobe stops turning and shows a still marker when the phone asks for fewer animations. `test/accessibility_test.dart` checks this automatically.
 
 ## Thanks
 
@@ -151,4 +151,6 @@ What the app does is written once, with a code for each behaviour (`RF-ARM-07`, 
 | [PRIVACY.md](PRIVACY.md) | Privacy policy: no data collected |
 | [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | The app's licence and those of everything it uses |
 | [store/README.md](store/README.md) | Google Play listing and checklist |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to help |
+| [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | How to help, and how to behave here |
+| [ACCESSIBILITY.md](ACCESSIBILITY.md) | Accessibility: what is done, known limits, how to report a barrier |
+| [SECURITY.md](SECURITY.md) | How to report a security problem privately |

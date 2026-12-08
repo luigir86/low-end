@@ -2,9 +2,11 @@
 
 Thanks for helping! Low End is a small, free app for musicians. Bug reports, translations and code are all welcome.
 
+Please follow the [code of conduct](CODE_OF_CONDUCT.md). Security problems go privately, as [SECURITY.md](SECURITY.md) explains.
+
 ## Reporting a problem or an idea
 
-Open an issue at https://github.com/luigir86/low-end/issues. For tuner problems, say which phone you use, which instrument and note, and whether you used the phone's microphone or an external one.
+Open an issue at https://github.com/luigir86/low-end/issues/new/choose: there are short forms for a problem, an idea and an accessibility barrier. For tuner problems, say which phone you use, which instrument and note, and whether you used the phone's microphone or an external one.
 
 ## Changing the code
 
@@ -32,11 +34,11 @@ After changing the palette, run `flutter test tool/make_icons_test.dart` **befor
 
 ## Accessibility
 
-Every screen must work with TalkBack/VoiceOver, with the largest text size and without relying on colour alone. `test/accessibility_test.dart` checks touch targets, labels and contrast: add new screens to it.
+Every screen must work with TalkBack/VoiceOver, with the largest text size and without relying on colour alone. What the app promises, and its known limits, are in [ACCESSIBILITY.md](ACCESSIBILITY.md). `test/accessibility_test.dart` checks touch targets, labels and contrast: add new screens to it.
 
 ## Translations
 
-Texts live in `lib/l10n/app_en.arb` (English, the reference), `app_it.arb` (Italian), `app_es.arb` (Spanish) and `app_fr.arb` (French): a new text goes in all four. To add a language, copy `app_en.arb` to `app_<code>.arb`, translate the values and run `flutter gen-l10n`; add the language to `supportedLanguages` in `lib/app/settings.dart` and to the `language` enum of `settings_set` in `lib/actions/app_actions.dart`, and if it names notes its own way, add a value to `NoteNames` in `lib/audio/pitch.dart` (see [docs/architecture.md](docs/architecture.md)).
+Texts live in `lib/l10n/app_en.arb` (English, the reference), `app_it.arb` (Italian), `app_es.arb` (Spanish), `app_fr.arb` (French), `app_de.arb` (German) and `app_pt.arb` (Portuguese): a new text goes in all six. To add a language, copy `app_en.arb` to `app_<code>.arb`, translate the values and run `flutter gen-l10n`; add the language to `supportedLanguages` in `lib/app/settings.dart` and to the `language` enum of `settings_set` in `lib/actions/app_actions.dart`, and if it names notes its own way, add a value to `NoteNames` in `lib/audio/pitch.dart` (see [docs/architecture.md](docs/architecture.md)).
 
 ## Licence
 
