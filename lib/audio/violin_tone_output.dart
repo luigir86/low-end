@@ -42,6 +42,9 @@ class ViolinToneOutput implements ToneOutput {
   static const leftAsset = 'assets/violin/a4_left.flac';
   static const rightAsset = 'assets/violin/a4_right.flac';
 
+  /// The name the recording has in the engine.
+  static const sourceName = 'violin-a4.wav';
+
   static const _fade = Duration(milliseconds: 80);
 
   /// How long a new reference takes to be reached while the A sounds: a
@@ -94,7 +97,7 @@ class ViolinToneOutput implements ToneOutput {
     final engine = _engineReady()..ignore();
     final wav = await _recording();
     await engine;
-    return _soloud.loadMem('violin-a4.wav', wav);
+    return _soloud.loadMem(sourceName, wav);
   })();
 
   @override

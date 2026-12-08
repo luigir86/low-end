@@ -15,6 +15,7 @@ import 'package:flutter_soloud/flutter_soloud.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:low_end/audio/audio_scope.dart';
+import 'package:low_end/audio/violin_tone_output.dart';
 import 'package:low_end/features/player/player_controller.dart';
 import 'package:low_end/features/player/player_dial.dart';
 import 'package:low_end/features/player/player_panel.dart';
@@ -94,15 +95,18 @@ void main() {
     expect(scope.tuner.status, TunerStatus.listening);
 
     // Tuning fork: the violin's recording is read, decoded by the engine and
-    // sounds, a voice more in the engine; the microphone stops meanwhile.
-    final voices = SoLoud.instance.getVoiceCount();
+    // sounds in it; the microphone stops meanwhile.
+    bool violinSounding() => SoLoud.instance.activeSounds.any(
+      (sound) =>
+          sound.soundPath == ViolinToneOutput.sourceName &&
+          sound.handles.isNotEmpty,
+    );
+    expect(violinSounding(), isFalse);
     await tester.tap(find.byKey(const Key('tuningFork')));
     await _until(
       tester,
       'the violin sounding',
-      () =>
-          !scope.referenceTone.isPlaying ||
-          SoLoud.instance.getVoiceCount() > voices,
+      () => !scope.referenceTone.isPlaying || violinSounding(),
       timeout: const Duration(seconds: 30),
     );
     await _wait(tester, const Duration(seconds: 2));
@@ -111,7 +115,7 @@ void main() {
       isTrue,
       reason: 'the violin could not play',
     );
-    expect(SoLoud.instance.getVoiceCount(), greaterThan(voices));
+    expect(violinSounding(), isTrue);
     expect(scope.tuner.isListening, isFalse);
     await tester.tap(find.byKey(const Key('tuningFork')));
     await _until(
