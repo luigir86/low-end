@@ -10,7 +10,6 @@ import '../../app/settings.dart';
 import '../../app/theme.dart';
 import '../../audio/audio_scope.dart';
 import '../../audio/pitch.dart';
-import '../../widgets/temperament_tag.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/dial.dart';
@@ -633,12 +632,6 @@ class _DialCenterState extends State<_DialCenter> {
               ),
             ),
           Text(l10n.droneHint, textAlign: TextAlign.center, style: muted),
-          if (showsTag('hub'))
-            Text(
-              temperamentTag(names),
-              textAlign: TextAlign.center,
-              style: muted?.copyWith(color: theme.colorScheme.primary),
-            ),
         ],
       );
     }
@@ -753,11 +746,6 @@ class _DialCenterState extends State<_DialCenter> {
                 l10n.frequencyHz(decimalText(l10n, drone.frequency)),
                 style: muted,
               ),
-            if (showsTag('hub') && !inProgression)
-              Text(
-                temperamentTag(names),
-                style: muted?.copyWith(color: theme.colorScheme.primary),
-              ),
             if (inProgression) ...[
               // Which progression: "Blues in Fa". A progression named by its
               // numerals shows only the key ("Do minore"): the numerals are
@@ -772,14 +760,6 @@ class _DialCenterState extends State<_DialCenter> {
                 numerals: [for (final s in drone.progression.steps) s.numeral],
                 current: drone.step,
               ),
-              if (showsTag('hub'))
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    temperamentTag(names),
-                    style: muted?.copyWith(color: theme.colorScheme.primary),
-                  ),
-                ),
             ],
           ],
         ),

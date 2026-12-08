@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../audio/pitch.dart';
-import '../audio/temperament.dart';
 import '../features/harmony/drone_controller.dart';
 import '../features/metronome/metronome_controller.dart';
 import '../features/metronome/subdivision.dart';
@@ -304,19 +303,6 @@ class AppSettings extends ChangeNotifier {
     if (transposition == _transposition) return;
     _transposition = transposition;
     _save(_prefs?.setString(_transpositionKey, transposition.name));
-    notifyListeners();
-  }
-
-  // PROTOTYPE: the temperament and the note it starts from.
-  Temperament get temperament => previewTemperament;
-  int get temperamentStart => previewStart;
-  void setTemperament(Temperament t) {
-    previewTemperament = t;
-    notifyListeners();
-  }
-
-  void setTemperamentStart(int pc) {
-    previewStart = pc;
     notifyListeners();
   }
 

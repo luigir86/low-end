@@ -9,7 +9,6 @@ import '../../audio/loop_transport.dart';
 import '../../audio/piano_output.dart';
 import '../../audio/piano_sound.dart';
 import '../../audio/pitch.dart';
-import '../../audio/temperament.dart';
 import '../../audio/sound_clock.dart';
 import '../../audio/sound_section.dart';
 import '../../audio/tone_output.dart';
@@ -442,7 +441,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   int get rootPitchClass => currentChord?.root ?? _note.pitchClass;
 
   /// Frequency of the root sounding, in Hz.
-  double get frequency => Note(rootPitchClass, rootOctave).frequency(a4: _a4) * math.pow(2, previewCents(rootPitchClass) / 1200);
+  double get frequency => Note(rootPitchClass, rootOctave).frequency(a4: _a4);
 
   /// The pitch classes of the other notes of the chord sounding.
   Set<int> get chordTones {

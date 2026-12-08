@@ -1,6 +1,5 @@
 import '../../audio/pitch.dart';
 import 'tuner_tuning.dart';
-import '../../audio/temperament.dart';
 
 /// What the tuner shows for one detected frequency.
 class TunerReading {
@@ -36,7 +35,7 @@ class TunerReading {
       frequency,
       played,
       target,
-      target.centsOf(frequency, a4: a4) - previewCents(target.pitchClass),
+      target.centsOf(frequency, a4: a4),
       tolerance,
       !tuning.isChromatic,
       tuning.numberOf(target),

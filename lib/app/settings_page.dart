@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../audio/audio_scope.dart';
 import '../audio/pitch.dart';
-import '../audio/temperament.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/reference_pitch_row.dart';
@@ -184,51 +183,6 @@ class SettingsPage extends StatelessWidget {
                       onSelected: settings.setReferencePitch,
                     ),
                   ),
-                  // PROTOTYPE: the temperament, right under the reference A,
-                  // for the same two sections.
-                  _MenuTile(
-                    title: const Text('Temperamento'),
-                    subtitle: const Text(
-                      "Come sono accordate le dodici note, per l'accordatore e l'armonia.",
-                    ),
-                    field: _MenuField<Temperament>(
-                      key: const Key('temperamentMenu'),
-                      label: 'Temperamento',
-                      width: _MenuField.wide,
-                      selected: settings.temperament,
-                      choices: [
-                        for (final t in Temperament.values)
-                          Choice(
-                            value: t,
-                            title: t.title,
-                            subtitle: t.isEqual
-                                ? 'Di oggi: tutte le tonalità uguali'
-                                : t.hint,
-                          ),
-                      ],
-                      onSelected: settings.setTemperament,
-                    ),
-                  ),
-                  if (!settings.temperament.isEqual)
-                    _MenuTile(
-                      title: const Text('Nota di partenza'),
-                      subtitle: const Text(
-                        'Le tonalità vicine a questa nota suonano più dolci: di solito la tonalità del brano.',
-                      ),
-                      field: _MenuField<int>(
-                        key: const Key('temperamentStartMenu'),
-                        label: 'Nota di partenza',
-                        selected: settings.temperamentStart,
-                        choices: [
-                          for (final pc in [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5])
-                            Choice(
-                              value: pc,
-                              title: Note(pc, 4).name(names, flat: const {3, 8, 10}.contains(pc)),
-                            ),
-                        ],
-                        onSelected: settings.setTemperamentStart,
-                      ),
-                    ),
                   _MenuTile(
                     title: Text(l10n.inTuneZoneTitle),
                     subtitle: Text(l10n.inTuneZoneSubtitle),

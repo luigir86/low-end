@@ -9,7 +9,6 @@ import 'click_sound.dart';
 import 'freeverb.dart';
 import 'in_steps.dart';
 import 'walking_bass.dart';
-import 'temperament.dart';
 
 /// How the piano plays a chord or a progression, one bar after another.
 enum PianoStyle {
@@ -698,7 +697,7 @@ abstract final class PianoSound {
     // Source samples per output sample: the pitch change, the recording's
     // own tuning put right, and the difference of the two sample rates.
     final step =
-        math.pow(2, (stroke.midi - root) / 12) * math.pow(2, previewCents(stroke.midi) / 1200) *
+        math.pow(2, (stroke.midi - root) / 12) *
         math.pow(2, -(samples.cents[root] ?? 0) / 1200) *
         a4 /
         440 *
@@ -796,7 +795,7 @@ abstract final class PianoSound {
     final take = takes[index];
     final cents = BassSamples.tuning[root]?[stroke.layer]?[index] ?? 0;
     final step =
-        math.pow(2, (stroke.midi - root) / 12) * math.pow(2, previewCents(stroke.midi) / 1200) *
+        math.pow(2, (stroke.midi - root) / 12) *
         math.pow(2, -cents / 1200) *
         a4 /
         440 *
