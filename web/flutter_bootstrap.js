@@ -260,26 +260,31 @@ window.lowEndLoadAudioEngine = function () {
 // Everything comes from this site, nothing from Google's servers: the
 // drawing engine (CanvasKit) included, and Flutter's own service worker,
 // deprecated, is left out for ours (sw.js, made by tool/web_offline.dart).
-// Safari (and Firefox) in WebAssembly, as a trial: opened once with
-// ?motore=wasm, the browser keeps taking the app compiled to WebAssembly
-// with Skwasm, as Chrome does, until it is opened with ?motore=js. Flutter
-// 3.50 runs it from Safari 26.2; an older browser falls back to JavaScript
-// by itself. Without the trial nothing changes (docs/web.md).
-const wasmTrial = (function () {
+// Safari in WebAssembly: Safari (every browser on the iPhone) takes the
+// app compiled to WebAssembly with Skwasm, as Chrome does; Flutter 3.50
+// runs it from Safari 26.2, and an older Safari falls back to JavaScript by
+// itself. Opened once with ?motore=js, the browser keeps the JavaScript
+// build until it is opened with ?motore=wasm, which also lets Firefox try
+// WebAssembly (docs/web.md).
+const engineChoice = (function () {
   try {
     const asked = new URLSearchParams(location.search).get('motore');
-    if (asked === 'wasm') localStorage.setItem('lowEndEngine', 'wasm');
-    if (asked === 'js') localStorage.removeItem('lowEndEngine');
-    return localStorage.getItem('lowEndEngine') === 'wasm';
+    if (asked === 'wasm' || asked === 'js') {
+      localStorage.setItem('lowEndEngine', asked);
+    }
+    return localStorage.getItem('lowEndEngine');
   } catch (_) {
-    return false;
+    return null;
   }
 })();
 
 _flutter.loader.load({
   config: {
     canvasKitBaseUrl: 'canvaskit/',
-    ...(wasmTrial ? { wasmAllowList: { webkit: true, gecko: true } } : {}),
+    wasmAllowList: {
+      webkit: engineChoice !== 'js',
+      gecko: engineChoice === 'wasm',
+    },
   },
   onEntrypointLoaded: async function (engineInitializer) {
     const appRunner = await engineInitializer.initializeEngine();
@@ -312,8 +317,8 @@ function keepOffline() {
   fetch('sw.js', { method: 'HEAD' })
     .then(function (response) {
       if (!response.ok) return;
-      // The worker keeps the build this browser takes (see wasmTrial).
-      navigator.serviceWorker.register(wasmTrial ? 'sw.js?motore=wasm' : 'sw.js');
+      // The worker keeps the build this browser took (see engineChoice).
+      navigator.serviceWorker.register(tookWasmOutsideChrome() ? 'sw.js?motore=wasm' : 'sw.js');
       keepFiles();
       return navigator.serviceWorker.ready.then(function (registration) {
         setTimeout(function () {
@@ -322,6 +327,16 @@ function keepOffline() {
       });
     })
     .catch(function () {});
+}
+
+// Whether the loader gave this page the WebAssembly build in a browser that
+// is not Chrome (Safari, Firefox): the JavaScript build comes in a script
+// tag, the WebAssembly one does not. Asked of the page, not of the browser's
+// version, so that an older Safari that fell back to JavaScript keeps the
+// JavaScript build for when there is no network.
+function tookWasmOutsideChrome() {
+  if (/Chrome\//.test(navigator.userAgent)) return false;
+  return !document.querySelector('script[src*="main.dart.js"]');
 }
 
 // An app on the Home Screen asks the browser to keep its files even when

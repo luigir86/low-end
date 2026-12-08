@@ -5,6 +5,13 @@
 // does from the second opening on: under its service worker, cross-origin
 // isolated.
 //
+// Safari takes the app in WebAssembly with Skwasm (web/flutter_bootstrap.js),
+// but WebKitGTK cannot hand Skwasm its canvas (DataCloneError on the
+// OffscreenCanvas), so these tests run the JavaScript build, the one an
+// older Safari takes, and one test checks that Safari's engine is offered the
+// WebAssembly build. How Skwasm draws in Safari only an iPhone tells
+// (docs/web.md, check 10).
+//
 // Usage (docs/web.md, "Tests in Safari's engine"):
 //   flutter build web --wasm --release --no-web-resources-cdn --base-href /low-end/
 //   dart run tool/web_offline.dart build/web
@@ -69,8 +76,10 @@ afterEach(async (t) => {
 /// With [firstOpening] the test goes on as soon as the app is on screen,
 /// before its service worker is in; [storage] is put in the page's
 /// localStorage first (iphoneMic: 'no' for a player who refuses the
-/// microphone, see iphone.js).
+/// microphone, see iphone.js). In WebKit the page takes the JavaScript build
+/// unless [storage] says otherwise (see the top of this file).
 async function openApp({ firstOpening = false, storage = {} } = {}) {
+  if (iphone) storage = { lowEndEngine: 'js', ...storage };
   browser = iphone
     ? await WebKit.start({ features: ['+RequiresUserGestureForAudioPlayback', '+RequiresUserGestureForMediaPlayback', ...(process.env.LOW_END_WEB_FEATURES ?? '').split(',').filter(Boolean)] })
     : await Chrome.start();
@@ -167,6 +176,21 @@ test('opens without errors, its sound set as music', async () => {
   const notes = await probe();
   assert.deepEqual(notes.errors, []);
   assert.ok(await sessionIs('playback'));
+});
+
+test('Safari is offered the WebAssembly build, and keeps it offline', async () => {
+  if (!iphone) return;
+  await openApp({ storage: { lowEndEngine: '' } });
+  const took = await browser.run(() => ({
+    script: !!document.querySelector('script[src*="main.dart.js"]'),
+    files: performance.getEntriesByType('resource').map((e) => e.name.split('/').pop()),
+  }));
+  assert.equal(took.script, false, 'no JavaScript build');
+  assert.ok(took.files.includes('main.dart.wasm'), took.files.join(' '));
+  assert.ok(took.files.includes('skwasm_heavy.wasm'), took.files.join(' '));
+  const worker = await waitFor('the service worker', () => browser.run(() =>
+    navigator.serviceWorker.getRegistration().then((r) => r?.active?.scriptURL ?? null)));
+  assert.match(worker, /sw\.js\?motore=wasm$/);
 });
 
 test('Harmony sounds after a touch', async () => {

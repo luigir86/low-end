@@ -89,8 +89,9 @@ bool _isSound(String path) =>
 /// The builds the worker picks from, as Flutter's loader does. Chrome, Edge
 /// and Samsung Internet take the app compiled to WebAssembly and Skwasm, the
 /// drawing engine that draws on its own thread: smoother, since the page's
-/// thread is left to the app. Safari (every browser on the iPhone) and
-/// Firefox take the app in JavaScript and the full CanvasKit, as before.
+/// thread is left to the app. Safari (every browser on the iPhone) takes
+/// WebAssembly too, with the heavier Skwasm; Safari before 26.2 and Firefox
+/// take the app in JavaScript and the full CanvasKit.
 /// A Chrome too old for WebAssembly's garbage collector (before 119) falls
 /// back to the JavaScript build, which the worker then keeps when asked.
 const _engines = {
@@ -100,10 +101,10 @@ const _engines = {
     'canvaskit/skwasm.js',
     'canvaskit/skwasm.wasm',
   ],
-  // Safari and Firefox in WebAssembly, only on trial (?motore=wasm, see
+  // Safari in WebAssembly (and Firefox with ?motore=wasm, see
   // web/flutter_bootstrap.js): they lack Chrome's codecs and line breaker,
   // so Flutter's loader takes the heavier Skwasm that brings its own.
-  'wasm-trial': [
+  'wasm-heavy': [
     'main.dart.mjs',
     'main.dart.wasm',
     'canvaskit/skwasm_heavy.js',
@@ -144,13 +145,14 @@ const FILES = ${const JsonEncoder.withIndent('  ').convert(files)};
 const SOUND_FILES = ${const JsonEncoder.withIndent('  ').convert(sounds)};
 
 // The app and drawing engine this browser takes, as Flutter chooses them:
-// WebAssembly and Skwasm in Chrome, Edge and Samsung Internet, JavaScript
-// and the full CanvasKit in Safari (also on the iPhone) and Firefox; on
-// trial (sw.js?motore=wasm) WebAssembly and the heavier Skwasm there too.
+// WebAssembly and Skwasm in Chrome, Edge and Samsung Internet; WebAssembly
+// and the heavier Skwasm where the page took them outside Chrome
+// (sw.js?motore=wasm: Safari from 26.2, Firefox on request); otherwise
+// JavaScript and the full CanvasKit (an older Safari, Firefox).
 const ENGINE = /Chrome\\//.test(self.navigator.userAgent)
   ? ${jsonEncode(_engines['chromium'])}
   : new URL(self.location.href).searchParams.get('motore') === 'wasm'
-    ? ${jsonEncode(_engines['wasm-trial'])}
+    ? ${jsonEncode(_engines['wasm-heavy'])}
     : ${jsonEncode(_engines['full'])};
 
 self.addEventListener('install', (event) => {
