@@ -11,6 +11,7 @@
 // the app installs (.github/workflows/ci.yml); on a phone, allow it once in
 // the app.
 
+import 'package:flutter_soloud/flutter_soloud.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:low_end/audio/audio_scope.dart';
@@ -91,6 +92,33 @@ void main() {
           scope.tuner.status == TunerStatus.failed,
     );
     expect(scope.tuner.status, TunerStatus.listening);
+
+    // Tuning fork: the violin's recording is read, decoded by the engine and
+    // sounds, a voice more in the engine; the microphone stops meanwhile.
+    final voices = SoLoud.instance.getVoiceCount();
+    await tester.tap(find.byKey(const Key('tuningFork')));
+    await _until(
+      tester,
+      'the violin sounding',
+      () =>
+          !scope.referenceTone.isPlaying ||
+          SoLoud.instance.getVoiceCount() > voices,
+      timeout: const Duration(seconds: 30),
+    );
+    await _wait(tester, const Duration(seconds: 2));
+    expect(
+      scope.referenceTone.isPlaying,
+      isTrue,
+      reason: 'the violin could not play',
+    );
+    expect(SoLoud.instance.getVoiceCount(), greaterThan(voices));
+    expect(scope.tuner.isListening, isFalse);
+    await tester.tap(find.byKey(const Key('tuningFork')));
+    await _until(
+      tester,
+      'the violin stopped',
+      () => !scope.referenceTone.isPlaying,
+    );
 
     // Player: a take recorded with REC opens and plays.
     await _open(tester, 'Player');

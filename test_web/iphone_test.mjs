@@ -226,6 +226,24 @@ test('the tuner gets the microphone and reads a note', async () => {
   assert.deepEqual((await probe()).errors, []);
 });
 
+test('the tuning fork sounds the violin\'s A after a touch', async () => {
+  await openApp();
+  await goTo('Tuner');
+  // The violin's recording is read and decoded (by the browser, else by the
+  // engine) only now: then it sounds, and goes on sounding. Before the touch
+  // the tuner is silent, so the sound heard is the violin's.
+  const silent = (await probe()).sound;
+  await sleep(1000);
+  assert.equal((await probe()).sound, silent, 'a sound before the fork');
+  await soundAfter(() => tap(/^Tuning fork, /, { role: 'switch' }));
+  await sleep(2000);
+  const sounding = (await probe()).sound;
+  await sleep(1000);
+  assert.ok((await probe()).sound > sounding, 'the violin went silent');
+  assert.ok(await sessionIs('playback'), 'the fork plays as music');
+  assert.deepEqual((await probe()).errors, []);
+});
+
 test('the Player records a take with REC and plays it', async () => {
   await openApp();
   await goTo('Player');
