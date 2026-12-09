@@ -14,7 +14,6 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/cross_fade_paint.dart';
 import '../../widgets/dial.dart';
-import '../../widgets/hub_pulse.dart';
 import '../../widgets/row_controls.dart';
 import '../../widgets/style_icons.dart';
 import '../metronome/tempo_dialog.dart';
@@ -263,30 +262,22 @@ class _FifthsDial extends StatelessWidget {
                       : l10n.playSound(
                           spell(drone.note.pitchClass, drone.keyLetter, names),
                         ),
-                  child: HubPulse(
-                    child: Material(
-                      type: MaterialType.transparency,
-                      child: Builder(
-                        builder: (context) => InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            HubPulse.fire(context);
-                            drone.toggle();
-                          },
-                          child: Center(
-                            child: SizedBox.square(
-                              dimension: dial.hub * math.sqrt2,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: SizedBox(
-                                  width: dial.hub * math.sqrt2,
-                                  child: _DialCenter(
-                                    drone: drone,
-                                    names: names,
-                                  ),
-                                ),
-                              ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        drone.toggle();
+                      },
+                      child: Center(
+                        child: SizedBox.square(
+                          dimension: dial.hub * math.sqrt2,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: SizedBox(
+                              width: dial.hub * math.sqrt2,
+                              child: _DialCenter(drone: drone, names: names),
                             ),
                           ),
                         ),

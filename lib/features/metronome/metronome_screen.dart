@@ -11,7 +11,6 @@ import '../../audio/audio_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/dial.dart';
-import '../../widgets/hub_pulse.dart';
 import '../../widgets/row_controls.dart';
 import '../../widgets/step_button.dart';
 import 'metronome_controller.dart';
@@ -262,29 +261,22 @@ class _BeatRingState extends State<_BeatRing>
                       '${tempoMark(metronome.signature, metronome.bpm)}',
                   onTap: toggle,
                   excludeSemantics: true,
-                  child: HubPulse(
-                    child: ClipOval(
-                      child: Material(
-                        type: MaterialType.transparency,
-                        child: Builder(
-                          builder: (context) => InkWell(
-                            customBorder: const CircleBorder(),
-                            onTap: () {
-                              HubPulse.fire(context);
-                              toggle();
-                            },
-                            child: Center(
-                              child: SizedBox.square(
-                                dimension: geometry.hubSize,
-                                child: ValueListenableBuilder<int>(
-                                  valueListenable: _hubFrame,
-                                  builder: (context, _, _) => FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: _Hub(
-                                      metronome: metronome,
-                                      playing: playing,
-                                    ),
-                                  ),
+                  child: ClipOval(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: toggle,
+                        child: Center(
+                          child: SizedBox.square(
+                            dimension: geometry.hubSize,
+                            child: ValueListenableBuilder<int>(
+                              valueListenable: _hubFrame,
+                              builder: (context, _, _) => FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: _Hub(
+                                  metronome: metronome,
+                                  playing: playing,
                                 ),
                               ),
                             ),
