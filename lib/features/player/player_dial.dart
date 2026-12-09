@@ -11,6 +11,7 @@ import '../../app/style.dart';
 import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/dial.dart';
+import '../../widgets/hub_pulse.dart';
 import 'clock_text.dart';
 import 'flag_drag.dart';
 import 'flag_painter.dart';
@@ -564,34 +565,39 @@ class _Hub extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          key: PlayerDial.hubKey,
-          customBorder: const CircleBorder(),
-          // Tapping before the track is ready is ignored: the chooser is
-          // for an empty Player only.
-          onTap: status == PlayerStatus.opening
-              ? null
-              : () {
-                  HapticFeedback.lightImpact();
-                  if (status == PlayerStatus.empty) {
-                    // First thing asked: a web page opens its chooser only
-                    // inside the touch.
-                    player.pick();
-                  } else {
-                    player.toggle();
-                  }
-                },
-          child: LayoutBuilder(
-            builder: (context, box) => Center(
-              child: FractionallySizedBox(
-                widthFactor: 0.5 / DialGeometry.hubFraction,
-                heightFactor: 0.5 / DialGeometry.hubFraction,
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: content(box.biggest.shortestSide),
+      child: HubPulse(
+        child: Material(
+          type: MaterialType.transparency,
+          child: Builder(
+            builder: (context) => InkWell(
+              key: PlayerDial.hubKey,
+              customBorder: const CircleBorder(),
+              // Tapping before the track is ready is ignored: the chooser is
+              // for an empty Player only.
+              onTap: status == PlayerStatus.opening
+                  ? null
+                  : () {
+                      HapticFeedback.lightImpact();
+                      if (status == PlayerStatus.empty) {
+                        // First thing asked: a web page opens its chooser only
+                        // inside the touch.
+                        player.pick();
+                      } else {
+                        HubPulse.fire(context);
+                        player.toggle();
+                      }
+                    },
+              child: LayoutBuilder(
+                builder: (context, box) => Center(
+                  child: FractionallySizedBox(
+                    widthFactor: 0.5 / DialGeometry.hubFraction,
+                    heightFactor: 0.5 / DialGeometry.hubFraction,
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: content(box.biggest.shortestSide),
+                      ),
+                    ),
                   ),
                 ),
               ),

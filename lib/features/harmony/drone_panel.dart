@@ -12,7 +12,9 @@ import '../../audio/audio_scope.dart';
 import '../../audio/pitch.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/choice_menu.dart';
+import '../../widgets/cross_fade_paint.dart';
 import '../../widgets/dial.dart';
+import '../../widgets/hub_pulse.dart';
 import '../../widgets/row_controls.dart';
 import '../../widgets/style_icons.dart';
 import '../metronome/tempo_dialog.dart';
@@ -184,7 +186,7 @@ class _FifthsDial extends StatelessWidget {
         return Stack(
           children: [
             Positioned.fill(
-              child: CustomPaint(
+              child: CrossFadePaint(
                 painter: _FifthsPainter(
                   order: order,
                   playing: playing,
@@ -249,22 +251,30 @@ class _FifthsDial extends StatelessWidget {
                       : l10n.playSound(
                           spell(drone.note.pitchClass, drone.keyLetter, names),
                         ),
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        drone.toggle();
-                      },
-                      child: Center(
-                        child: SizedBox.square(
-                          dimension: dial.hub * math.sqrt2,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: SizedBox(
-                              width: dial.hub * math.sqrt2,
-                              child: _DialCenter(drone: drone, names: names),
+                  child: HubPulse(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Builder(
+                        builder: (context) => InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            HubPulse.fire(context);
+                            drone.toggle();
+                          },
+                          child: Center(
+                            child: SizedBox.square(
+                              dimension: dial.hub * math.sqrt2,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: SizedBox(
+                                  width: dial.hub * math.sqrt2,
+                                  child: _DialCenter(
+                                    drone: drone,
+                                    names: names,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -722,30 +732,44 @@ class _DialCenterState extends State<_DialCenter> {
             // octave, so a number would say nothing (and the walking bass
             // and the piano sound in other octaves). A note alone shows its
             // hertz.
-            if (chord == null)
-              Text(rootName, style: noteStyle, textAlign: TextAlign.center)
-            else
-              // A chord is written once, big, as on a lead sheet: "Sol⁷",
-              // not the root and then the chord again in small letters.
-              _ChordSign(
-                note: rootName,
-                suffix: chordSuffix(chord.quality),
-                spoken: chordSymbol(chord, rootName, names),
-                style: noteStyle,
+            // A new chord comes in softly, as the ring lights it.
+            _SoftChange(
+              id: chord != null ? chordSign(chord, rootName) : rootName,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (chord == null)
+                    Text(
+                      rootName,
+                      style: noteStyle,
+                      textAlign: TextAlign.center,
+                    )
+                  else
+                    // A chord is written once, big, as on a lead sheet:
+                    // "Sol⁷", not the root and then the chord again in
+                    // small letters.
+                    _ChordSign(
+                      note: rootName,
+                      suffix: chordSuffix(chord.quality),
+                      spoken: chordSymbol(chord, rootName, names),
+                      style: noteStyle,
+                    ),
+                  // The chord written out: Si Re Fa♯. Its root's frequency
+                  // would mislead, so the hertz are only for a note alone.
+                  if (chord != null)
+                    Text(
+                      _chordNotes(chord, drone.rootLetter, names).join(' '),
+                      textAlign: TextAlign.center,
+                      style: muted,
+                    )
+                  else
+                    Text(
+                      l10n.frequencyHz(decimalText(l10n, drone.frequency)),
+                      style: muted,
+                    ),
+                ],
               ),
-            // The chord written out: Si Re Fa♯. Its root's frequency would
-            // mislead, so the hertz are only for a note alone.
-            if (chord != null)
-              Text(
-                _chordNotes(chord, drone.rootLetter, names).join(' '),
-                textAlign: TextAlign.center,
-                style: muted,
-              )
-            else
-              Text(
-                l10n.frequencyHz(decimalText(l10n, drone.frequency)),
-                style: muted,
-              ),
+            ),
             if (inProgression) ...[
               // Which progression: "Blues in Fa". A progression named by its
               // numerals shows only the key ("Do minore"): the numerals are
@@ -764,6 +788,46 @@ class _DialCenterState extends State<_DialCenter> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// What the hub says about the chord, changing softly: the new one rises
+/// from a little smaller as the old one fades, in the time the ring takes
+/// to light it. With "remove animations" on, it simply changes.
+class _SoftChange extends StatelessWidget {
+  const _SoftChange({required this.id, required this.child});
+
+  /// What changes it: the chord as written.
+  final String id;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return AnimatedSwitcher(
+      duration: CrossFadePaint.duration,
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      // The screen reader hears only the chord coming in.
+      layoutBuilder: (current, previous) => Stack(
+        alignment: Alignment.center,
+        children: [
+          for (final p in previous) ExcludeSemantics(child: p),
+          ?current,
+        ],
+      ),
+      // Heard at once, even while it is still faint: the screen reader
+      // must not keep saying the chord before.
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        alwaysIncludeSemantics: true,
+        child: ScaleTransition(
+          scale: Tween(begin: 0.94, end: 1.0).animate(animation),
+          child: child,
+        ),
+      ),
+      child: KeyedSubtree(key: ValueKey(id), child: child),
     );
   }
 }
