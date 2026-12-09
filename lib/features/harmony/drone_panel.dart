@@ -84,6 +84,11 @@ class DronePanel extends StatelessWidget {
             ],
           ),
           lower: _ChordMenu(drone: drone),
+          dialOverlay: _RespellTabs(
+            drone: drone,
+            names: names,
+            order: circleOrder(scope.settings.circleLayout),
+          ),
         );
       },
     );
@@ -113,46 +118,29 @@ class _FifthsDial extends StatelessWidget {
         : drone.showsKey
         ? drone.note.pitchClass
         : drone.rootPitchClass;
-    // The Roman numerals of the progression by the note the chords stand
-    // on: those notes are lit.
+    // The notes the chords of a progression stand on are lit; their Roman
+    // numerals are in the hub and in the key sheet, not on the ring.
     final degrees = drone.degreeLabels;
-    // On the circle, the seven degrees of the key, always the same: the
-    // map of the key. Which of them the progression uses is what lights up.
-    final scaleDegrees = drone.scaleDegrees;
-    // With a progression, those notes are lit and the rest of the key a
-    // little less; the chord sounding is outlined, its other notes tinted
-    // towards sand. Without one, the rest of the chord is sand.
-    final tonic = drone.showsKey ? drone.note.pitchClass : null;
-    final keyNotes = drone.keyNotes;
-    final others = drone.isPlaying ? drone.chordTones : const <int>{};
-    final chord = drone.showsKey ? const <int>{} : others;
-    final tinted = drone.showsKey ? others : const <int>{};
-    // Everything sounding has an ivory edge, the root too: an edge means
-    // heard now.
-    final outlined = playing == null ? const <int>{} : {playing, ...others};
+    // The rest of the chord sounding, in sand; everything sounding has an
+    // ivory edge, the root too: an edge means heard now.
+    final chord = drone.isPlaying ? drone.chordTones : const <int>{};
+    final outlined = playing == null ? const <int>{} : {playing, ...chord};
     // The notes that recede into the disc, still there to be touched: with
-    // a progression, all but its roots and the chord sounding (the rest of
-    // the key a step lighter); otherwise, while it sounds, all but those
-    // sounding, so that a lit note always means one heard.
+    // a progression, all but its roots and the chord sounding; otherwise,
+    // while it sounds, all but those sounding, so that a lit note always
+    // means one heard.
     final receding = <int>{
       for (var pc = 0; pc < 12; pc++)
-        if (drone.showsKey
-            ? !degrees.containsKey(pc) && pc != playing && !tinted.contains(pc)
-            : playing != null && pc != playing && !chord.contains(pc))
+        if (pc != playing &&
+            !chord.contains(pc) &&
+            (drone.showsKey ? !degrees.containsKey(pc) : playing != null))
           pc,
     };
-    // In Chord mode, what each note sounding is in the chord: 3, 5, ♭7.
-    final sounding = drone.isPlaying ? drone.currentChord : null;
-    final intervals = drone.showsKey || sounding == null
-        ? const <int, String>{}
-        : {
-            for (final (i, name) in sounding.quality.intervals.indexed)
-              (sounding.root + sounding.quality.semitones[i]) % 12: name,
-          };
     // A note in the key is written as the key writes it (C♭ in G♭ major);
     // one out of the key but in the chord sounding, as the chord writes it
-    // in the hub (D♯ in B7, G♭ in A♭7); the others as chosen, and a hold on
+    // in the hub (D♯ in B7, G♭ in A♭7); the others as chosen: the tab of
     // C♯ or F♯ writes them the other way.
+    final sounding = drone.isPlaying ? drone.currentChord : null;
     final chordSpelling = sounding == null
         ? const <int, String>{}
         : {
@@ -173,9 +161,10 @@ class _FifthsDial extends StatelessWidget {
           : chordSpelling[pc] ?? Note(pc, drone.octave).name(names, flat: flat);
     }
 
-    bool canRespell(int pc) =>
-        DroneController.respellable.contains(pc) &&
-        (drone.keyLetterOf(pc) == null || pc == tonic);
+    final tabs = {
+      for (final pc in order)
+        if (canRespell(drone, pc)) pc,
+    };
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = constraints.biggest;
@@ -193,11 +182,10 @@ class _FifthsDial extends StatelessWidget {
                   order: order,
                   playing: playing,
                   chord: chord,
-                  tinted: tinted,
-                  inKey: keyNotes,
                   outlined: outlined,
                   receding: receding,
                   chosen: chosen,
+                  tabs: tabs,
                   colors: theme.colorScheme,
                   disc: LowEndColors.of(context).disc,
                   activeFill: LowEndColors.of(context).activeFill,
@@ -212,39 +200,19 @@ class _FifthsDial extends StatelessWidget {
                   height: key,
                 ),
                 child: _NoteKey(
-                  // From the key's centre outwards, one radius long: the
-                  // name and its role keep fixed places along it.
-                  outward:
-                      Offset(
-                        math.sin(i * math.pi / 6),
-                        -math.cos(i * math.pi / 6),
-                      ) *
-                      dial.radius,
                   name: nameOf(order[i], flat: drone.spelledFlat(order[i])),
                   playing: playing == order[i],
                   chosen: chosen == order[i],
-                  // Tinted or sand, it takes dark ink.
-                  inChord:
-                      chord.contains(order[i]) || tinted.contains(order[i]),
-                  degree: scaleDegrees[order[i]],
-                  interval: intervals[order[i]],
-                  // Touching the numeral says what the degree is, with the
-                  // chords of the progression on that note marked.
-                  onDegreeTap: (_) =>
-                      showKeySheet(context, numeral: degrees[order[i]]),
-                  receding: receding.contains(order[i]),
+                  // Sand, it takes dark ink.
+                  inChord: chord.contains(order[i]),
                   onTap: () {
                     HapticFeedback.lightImpact();
                     drone.tapNote(order[i]);
                   },
-                  // C♯ or D♭, F♯ or G♭: the other name is written small
-                  // under it, and holding the key switches to it, with the
-                  // chords of its key.
-                  respelling: canRespell(order[i])
-                      ? Note(
-                          order[i],
-                          drone.octave,
-                        ).name(names, flat: !drone.spelledFlat(order[i]))
+                  // C♯ or D♭, F♯ or G♭: holding the key switches to the
+                  // other name, as its tab does (_RespellTabs).
+                  respelling: tabs.contains(order[i])
+                      ? respellingOf(drone, names, order[i])
                       : null,
                   onLongPress: () => drone.toggleSpelling(order[i]),
                 ),
@@ -294,40 +262,110 @@ class _FifthsDial extends StatelessWidget {
   }
 }
 
-/// The colours of the ring's segments, shared with the legend.
+/// Whether [pc] may be written the other way now: C♯/D♭ or F♯/G♭, unless
+/// the key shown writes it one way (C♯ in A major), but always the key's
+/// own tonic.
+bool canRespell(DroneController drone, int pc) =>
+    DroneController.respellable.contains(pc) &&
+    (drone.keyLetterOf(pc) == null || pc == drone.note.pitchClass);
+
+/// The other name of [pc]: D♭ when it is written C♯, and back.
+String respellingOf(DroneController drone, NoteNames names, int pc) =>
+    Note(pc, drone.octave).name(names, flat: !drone.spelledFlat(pc));
+
+/// The touch areas of the tabs that stick out of the ring under C♯ and F♯
+/// (the card behind, painted by [_FifthsPainter]): touching one writes the
+/// note the other way, D♭ or G♭, and plays nothing. Laid over the dial by
+/// [DialLayout.dialOverlay], [DialLayout.overlayBleed] taller above and
+/// below, since the tabs stick out of the dial's square.
+class _RespellTabs extends StatelessWidget {
+  const _RespellTabs({
+    required this.drone,
+    required this.names,
+    required this.order,
+  });
+
+  final DroneController drone;
+  final NoteNames names;
+  final List<int> order;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        if (width < 120) return const SizedBox.shrink();
+        // The dial's own square, in the middle of this taller box.
+        final dial = DialGeometry(Size.square(width));
+        final top = (constraints.maxHeight - width) / 2;
+        return Stack(
+          children: [
+            for (var i = 0; i < 12; i++)
+              if (canRespell(drone, order[i]))
+                Positioned.fromRect(
+                  rect: Rect.fromCenter(
+                    center:
+                        dial.center.translate(0, top) +
+                        Offset(
+                              math.sin(i * math.pi / 6),
+                              -math.cos(i * math.pi / 6),
+                            ) *
+                            (dial.ringOuter + RingShades.tab / 2),
+                    width: 48,
+                    height: 48,
+                  ),
+                  child: Semantics(
+                    button: true,
+                    label: l10n.writeAs(respellingOf(drone, names, order[i])),
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      key: ValueKey('respell-${order[i]}'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        drone.toggleSpelling(order[i]);
+                      },
+                    ),
+                  ),
+                ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// The colours of the ring's segments, shared with the legend: bronze for
+/// the root sounding, sand for the rest of its chord, and two neutrals.
 abstract final class RingShades {
   /// A note that recedes into the disc.
   static Color receded(ColorScheme colors, Color disc) =>
       Color.lerp(disc, colors.surface, 0.6)!;
 
-  /// A note of the key that no chord of the progression stands on: a step
-  /// lighter than the notes out of the key.
-  static Color inKey(ColorScheme colors, Color disc) =>
-      Color.lerp(receded(colors, disc), colors.outlineVariant, 0.7)!;
-
-  /// A note of the chord sounding in a progression, other than its root:
-  /// most of the way to sand, light enough for dark ink (4.9:1).
-  static Color chordTone(ColorScheme colors) =>
-      Color.lerp(colors.outlineVariant, colors.secondary, 0.75)!;
+  /// The tab of the card behind C♯ and F♯: between the disc and a key.
+  static Color tabFill(ColorScheme colors, Color disc) =>
+      Color.lerp(disc, colors.outlineVariant, 0.55)!;
 
   /// The width of the ivory edge of the notes sounding.
   static const edge = 3.0;
+
+  /// How far the tab sticks out of the ring, in dp.
+  static const tab = 22.0;
 }
 
 /// The ring of twelve segments: the root playing lit, the rest of a chord
-/// in a second colour, all of it edged in ivory. The Roman numerals of a
-/// progression are written on the keys themselves ([_NoteKey]), not
-/// painted here.
+/// in a second colour, all of it edged in ivory; under C♯ and F♯, the tab
+/// of the card with their other name.
 class _FifthsPainter extends CustomPainter {
   _FifthsPainter({
     required this.order,
     required this.playing,
     required this.chord,
-    required this.tinted,
-    required this.inKey,
     required this.outlined,
     required this.receding,
     required this.chosen,
+    required this.tabs,
     required this.colors,
     required this.disc,
     required this.activeFill,
@@ -335,13 +373,9 @@ class _FifthsPainter extends CustomPainter {
 
   final List<int> order;
   final int? playing;
+
+  /// The other notes of the chord sounding, in sand.
   final Set<int> chord;
-
-  /// The other notes of the chord sounding in a progression, tinted.
-  final Set<int> tinted;
-
-  /// The key's notes, a step lighter when they recede.
-  final Set<int> inKey;
 
   /// The notes sounding, edged in ivory.
   final Set<int> outlined;
@@ -351,6 +385,10 @@ class _FifthsPainter extends CustomPainter {
 
   /// The note outlined while nothing sounds, or null.
   final int? chosen;
+
+  /// The notes with a tab sticking out: C♯ and F♯, when they may be written
+  /// the other way.
+  final Set<int> tabs;
   final ColorScheme colors;
   final Color disc;
   final Color activeFill;
@@ -361,25 +399,31 @@ class _FifthsPainter extends CustomPainter {
     const step = math.pi / 6;
     for (var i = 0; i < 12; i++) {
       final pc = order[i];
-      final lit = playing == pc;
-      final inChord = chord.contains(pc);
-      final recedes = receding.contains(pc);
       final start = i * step - step / 2 + DialGeometry.gap / 2;
       const sweep = step - DialGeometry.gap;
+      if (tabs.contains(pc)) {
+        // Narrower than the key and under it, so it reads as a card
+        // behind; it sticks out past the circle, where it is touched.
+        dial.paintSegment(
+          canvas,
+          startAngle: start + sweep * 0.18,
+          sweep: sweep * 0.64,
+          inner: dial.ringOuter - 6,
+          outer: dial.ringOuter + RingShades.tab,
+          color: RingShades.tabFill(colors, disc),
+          border: colors.outline,
+        );
+      }
       dial.paintSegment(
         canvas,
         startAngle: start,
         sweep: sweep,
-        color: lit
+        color: playing == pc
             ? activeFill
-            : inChord
+            : chord.contains(pc)
             ? colors.secondary
-            : tinted.contains(pc)
-            ? RingShades.chordTone(colors)
-            : recedes
-            ? inKey.contains(pc)
-                  ? RingShades.inKey(colors, disc)
-                  : RingShades.receded(colors, disc)
+            : receding.contains(pc)
+            ? RingShades.receded(colors, disc)
             : colors.outlineVariant,
         border: colors.outline,
       );
@@ -417,28 +461,23 @@ class _FifthsPainter extends CustomPainter {
       old.playing != playing ||
       old.chosen != chosen ||
       !setEquals(old.chord, chord) ||
-      !setEquals(old.tinted, tinted) ||
-      !setEquals(old.inKey, inKey) ||
       !setEquals(old.outlined, outlined) ||
       !setEquals(old.receding, receding) ||
+      !setEquals(old.tabs, tabs) ||
       old.colors != colors ||
       old.disc != disc ||
       old.activeFill != activeFill;
 }
 
-/// The touch area and label of one segment; the segment itself is painted
-/// by [_FifthsPainter].
+/// The touch area and name of one segment; the segment itself is painted
+/// by [_FifthsPainter]. One name only, in one of two inks: dark on bronze
+/// and sand, ivory on the rest; bold for the root sounding.
 class _NoteKey extends StatelessWidget {
   const _NoteKey({
-    required this.outward,
     required this.name,
     required this.playing,
     required this.chosen,
     required this.inChord,
-    required this.degree,
-    required this.interval,
-    required this.onDegreeTap,
-    required this.receding,
     required this.onTap,
     required this.respelling,
     required this.onLongPress,
@@ -450,40 +489,13 @@ class _NoteKey extends StatelessWidget {
   /// Outlined while nothing sounds: what a touch on the hub plays.
   final bool chosen;
 
-  /// The note recedes: out of the key shown, or not sounding while others
-  /// do.
-  final bool receding;
-
   /// Sounding as part of the chord built on the note playing.
   final bool inChord;
   final VoidCallback onTap;
 
-  /// The degree of the key on this note ("V", "viiø"), or null.
-  final String? degree;
-
-  /// In Chord mode, what the note is in the chord sounding ("♭7"), or null.
-  final String? interval;
-
-  /// Called with the numeral when it is touched, rather than the note.
-  final void Function(String numeral) onDegreeTap;
-
   /// The other way to write the note (D♭ for C♯), or null if there is none.
   final String? respelling;
   final VoidCallback onLongPress;
-
-  /// From the key's centre outwards, as long as the dial's radius.
-  final Offset outward;
-
-  /// Where the name sits, as a fraction of the radius: always there, in the
-  /// outer part of the segment, so the names never move.
-  static const nameAt = 0.865;
-
-  /// Where the role sits (numeral, interval, or the other spelling): always
-  /// there, in the inner part of the segment.
-  static const roleAt = 0.715;
-
-  /// Where the key's centre is (the middle of the ring).
-  static const centreAt = (0.64 + 0.97) / 2;
 
   @override
   Widget build(BuildContext context) {
@@ -491,55 +503,6 @@ class _NoteKey extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final respelling = this.respelling;
-    final ink = playing
-        ? LowEndColors.of(context).onActiveFill
-        : inChord
-        ? colors.onSecondary
-        : null;
-    // Each label in a fixed slot along the radius, as tall as an eighth of
-    // the radius; large text shrinks to fit the slot rather than move.
-    final slot = outward.distance * 0.135;
-    // Where the radius runs sideways (3 and 9 o'clock) the role sits beside
-    // the name, so it gets less width: "vi·VI" shrinks rather than touch it.
-    final sideways = outward.dx.abs() > outward.dy.abs();
-    Widget at(double f, Widget child, {double? width}) => Positioned.fill(
-      child: Transform.translate(
-        offset: outward * (f - centreAt),
-        child: Center(
-          child: SizedBox(
-            height: slot,
-            width: width,
-            child: FittedBox(fit: BoxFit.scaleDown, child: child),
-          ),
-        ),
-      ),
-    );
-    final role = switch ((degree, interval)) {
-      (final degree?, _) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => onDegreeTap(degree),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Text(
-            degree,
-            style: theme.textTheme.titleSmall?.copyWith(
-              height: 1,
-              color: ink ?? colors.onSurface,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      ),
-      (_, final interval?) => Text(
-        interval,
-        style: theme.textTheme.titleSmall?.copyWith(
-          height: 1,
-          color: ink ?? colors.onSurface,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      _ => null,
-    };
     return Semantics(
       button: true,
       selected: playing || chosen,
@@ -549,85 +512,33 @@ class _NoteKey extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         type: MaterialType.transparency,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fill(
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onTap,
-                onLongPress: respelling == null
-                    ? null
-                    : () {
-                        HapticFeedback.selectionClick();
-                        onLongPress();
-                      },
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          onLongPress: respelling == null
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  onLongPress();
+                },
+          child: Center(
+            child: FittedBox(
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                child: Text(
+                  name,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: playing
+                        ? LowEndColors.of(context).onActiveFill
+                        : inChord
+                        ? colors.onSecondary
+                        : colors.onSurface,
+                    fontWeight: playing ? FontWeight.w700 : FontWeight.w400,
+                  ),
+                ),
               ),
             ),
-            // A note written two ways and with no role keeps both names
-            // together in the middle, F♯ over G♭, read the right way up.
-            if (role == null && respelling != null)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: Center(
-                    child: FittedBox(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            name,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color:
-                                  ink ??
-                                  (receding
-                                      ? colors.onSurfaceVariant
-                                      : colors.onSurface),
-                              fontWeight: playing || chosen
-                                  ? FontWeight.w700
-                                  : FontWeight.w400,
-                            ),
-                          ),
-                          Text(
-                            respelling,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: ink ?? colors.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              )
-            else
-              at(
-                nameAt,
-                IgnorePointer(
-                  child: Text(
-                    name,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      height: 1,
-                      color:
-                          ink ??
-                          (receding
-                              ? colors.onSurfaceVariant
-                              : colors.onSurface),
-                      // Bold for the root, and for the note outlined when
-                      // stopped, so it stands out by more than colour alone.
-                      fontWeight: playing || chosen
-                          ? FontWeight.w700
-                          : FontWeight.w400,
-                    ),
-                  ),
-                ),
-              ),
-            if (role != null)
-              at(
-                roleAt,
-                role,
-                width: sideways ? outward.distance * 0.17 : null,
-              ),
-          ],
+          ),
         ),
       ),
     );
@@ -814,7 +725,15 @@ class _DialCenterState extends State<_DialCenter> {
                     ),
                   // The chord written out: Si Re Fa♯. Its root's frequency
                   // would mislead, so the hertz are only for a note alone.
-                  if (chord != null)
+                  if (chord != null && !inProgression)
+                    // In Chord mode each note with its role in the chord
+                    // under it: Do Mi Sol Si♭ over 1 3 5 ♭7.
+                    _ChordTones(
+                      notes: _chordNotes(chord, drone.rootLetter, names),
+                      roles: ['1', ...chord.quality.intervals],
+                      style: muted,
+                    )
+                  else if (chord != null)
                     Text(
                       _chordNotes(chord, drone.rootLetter, names).join(' '),
                       textAlign: TextAlign.center,
@@ -845,6 +764,47 @@ class _DialCenterState extends State<_DialCenter> {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The notes of a chord with their roles under them, in columns: Do Mi Sol
+/// Si♭ over 1 3 5 ♭7. The screen reader hears the notes only, as before:
+/// the chord sign already says what they are.
+class _ChordTones extends StatelessWidget {
+  const _ChordTones({
+    required this.notes,
+    required this.roles,
+    required this.style,
+  });
+
+  final List<String> notes;
+  final List<String> roles;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: notes.join(' '),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (i, note) in notes.indexed)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Column(
+                children: [
+                  Text(note, style: style),
+                  Text(
+                    roles[i],
+                    style: style?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -647,22 +647,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'Notas sobre las que se apoyan los acordes de la progresión';
 
   @override
-  String get legendInKey => 'Otras notas de la tonalidad';
-
-  @override
-  String get legendOutOfKey => 'Notas fuera de la tonalidad, atenuadas';
+  String get legendOutOfKey => 'Las demás notas, atenuadas';
 
   @override
   String get legendEdge =>
       'El borde claro marca todas las notas que suenan ahora.';
 
   @override
-  String get legendNumerals =>
-      'En el círculo, los números romanos son los siete grados de la tonalidad, siempre los mismos (I ii iii IV V vi viiø en mayor); se iluminan las notas sobre las que se apoyan los acordes de la progresión. En el centro lees lo que suena en cada compás: un VI en mayúscula dice que el acorde sobre el sexto grado es mayor. Toca un número en el círculo para leerlo aquí.';
+  String get legendIntervals =>
+      'En el modo Acorde, en el centro, bajo cada nota del acorde está su papel: 1 la fundamental, 3 la tercera, 5 la quinta, ♭7 la séptima menor.';
 
   @override
-  String get legendIntervals =>
-      'En el modo Acorde, bajo el nombre está el papel de la nota en el acorde: 3 la tercera, 5 la quinta, ♭7 la séptima menor.';
+  String get legendTab =>
+      'Dos notas se escriben con sostenido o con bemol: bajo ellas sobresale una pestaña del círculo. Tócala para escribirlas de la otra forma; no hace sonar nada.';
 
   @override
   String get legendBars =>

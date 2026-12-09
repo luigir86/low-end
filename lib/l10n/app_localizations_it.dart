@@ -646,22 +646,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'Note su cui poggiano gli accordi della progressione';
 
   @override
-  String get legendInKey => 'Altre note della tonalità';
-
-  @override
-  String get legendOutOfKey => 'Note fuori tonalità, sbiadite';
+  String get legendOutOfKey => 'Le altre note, sbiadite';
 
   @override
   String get legendEdge =>
       'Il bordo chiaro segna tutte le note che suonano adesso.';
 
   @override
-  String get legendNumerals =>
-      'Sul cerchio i numeri romani sono i sette gradi della tonalità, sempre gli stessi (I ii iii IV V vi viiø in maggiore); si accendono le note su cui poggiano gli accordi della progressione. Al centro leggi cosa suona ogni battuta: un VI maiuscolo dice che l\'accordo sul sesto grado è maggiore. Tocca un numero sul cerchio per leggerlo qui.';
+  String get legendIntervals =>
+      'Nel modo Accordo, al centro, sotto ogni nota dell\'accordo c\'è il suo ruolo: 1 la fondamentale, 3 la terza, 5 la quinta, ♭7 la settima minore.';
 
   @override
-  String get legendIntervals =>
-      'Nel modo Accordo, sotto il nome c\'è il ruolo della nota nell\'accordo: 3 la terza, 5 la quinta, ♭7 la settima minore.';
+  String get legendTab =>
+      'Due note si scrivono con il diesis o con il bemolle: sotto di loro sporge una linguetta dal cerchio. Toccala per scriverle nell\'altro modo; non fa suonare niente.';
 
   @override
   String get legendBars =>

@@ -143,21 +143,15 @@ void main() {
         }
       });
       test('the Harmony ring keeps its names readable', () {
-        // Dark ink on the chord's tinted notes, muted ivory on the key's
-        // notes and on those that recede, ivory on the giro's notes.
+        // Two inks only: dark on the chord's sand, ivory on the notes
+        // that recede and on the giro's notes.
+        expect(contrast(c.onSecondary, c.secondary), greaterThanOrEqualTo(4.5));
         expect(
-          contrast(c.onSecondary, RingShades.chordTone(c)),
+          contrast(c.onSurface, RingShades.receded(c, e.disc)),
           greaterThanOrEqualTo(4.5),
         );
-        for (final shade in [
-          RingShades.inKey(c, e.disc),
-          RingShades.receded(c, e.disc),
-        ]) {
-          expect(
-            contrast(c.onSurfaceVariant, shade),
-            greaterThanOrEqualTo(4.5),
-          );
-        }
+        // The tab under C♯ and F♯ keeps its edge against the disc.
+        expect(contrast(c.outline, e.disc), greaterThanOrEqualTo(3));
         expect(
           contrast(c.onSurface, c.outlineVariant),
           greaterThanOrEqualTo(4.5),

@@ -1219,16 +1219,10 @@ abstract class AppLocalizations {
   /// **'Notes the chords of the progression stand on'**
   String get legendDegrees;
 
-  /// No description provided for @legendInKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Other notes of the key'**
-  String get legendInKey;
-
   /// No description provided for @legendOutOfKey.
   ///
   /// In en, this message translates to:
-  /// **'Notes outside the key, faded'**
+  /// **'The other notes, faded'**
   String get legendOutOfKey;
 
   /// No description provided for @legendEdge.
@@ -1237,17 +1231,17 @@ abstract class AppLocalizations {
   /// **'The light edge marks every note sounding now.'**
   String get legendEdge;
 
-  /// No description provided for @legendNumerals.
-  ///
-  /// In en, this message translates to:
-  /// **'On the circle, the Roman numerals are the seven degrees of the key, always the same (I ii iii IV V vi viiø in a major key); the notes the chords of the progression stand on are lit. In the middle you read what each bar plays: a capital VI says the chord on the sixth degree is major. Tap a numeral on the circle to read it here.'**
-  String get legendNumerals;
-
   /// No description provided for @legendIntervals.
   ///
   /// In en, this message translates to:
-  /// **'In Chord mode, under the name is the note\'s role in the chord: 3 the third, 5 the fifth, ♭7 the minor seventh.'**
+  /// **'In Chord mode, in the middle, each note of the chord has its role under it: 1 the root, 3 the third, 5 the fifth, ♭7 the minor seventh.'**
   String get legendIntervals;
+
+  /// In the Harmony legend: the tab that sticks out of the circle under C♯ and F♯ (or D♭ and G♭) and switches how they are written.
+  ///
+  /// In en, this message translates to:
+  /// **'Two notes can be written with a sharp or a flat: a tab sticks out of the circle under them. Touch it to write them the other way; it plays nothing.'**
+  String get legendTab;
 
   /// No description provided for @legendBars.
   ///

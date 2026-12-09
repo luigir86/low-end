@@ -105,14 +105,16 @@ void main() {
       ..setChord(ChordQuality.major);
     await scope.drone.start();
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('A C♯ E'), findsOneWidget);
+    expect(_chordLine('A C♯ E'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
     // The root's frequency would mislead about a chord.
     expect(find.textContaining('Hz'), findsNothing);
 
     // A change of voicing waits for the bar line (RF-ARM-15), here at once.
     scope.drone.setVoicing(DroneVoicing.root);
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('A C♯ E'), findsNothing);
+    expect(_chordLine('A C♯ E'), findsNothing);
+    expect(find.text('3'), findsNothing);
     expect(find.text('220.0 Hz'), findsOneWidget);
     await scope.drone.stop();
     await tester.pump(const Duration(milliseconds: 200));
@@ -206,3 +208,8 @@ class _HeldPianoOutput extends SilentPianoOutput {
     );
   }
 }
+
+/// The notes of the chord in the hub, read as one line by a screen reader.
+Finder _chordLine(String notes) => find.byWidgetPredicate(
+  (w) => w is Semantics && w.properties.label == notes,
+);
