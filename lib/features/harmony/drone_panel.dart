@@ -456,10 +456,6 @@ abstract final class RingShades {
   static Color receded(ColorScheme colors, Color disc) =>
       Color.lerp(disc, colors.surface, 0.6)!;
 
-  /// The card behind C♯ and F♯: between the disc and a key.
-  static Color tabFill(ColorScheme colors, Color disc) =>
-      Color.lerp(disc, colors.outlineVariant, 0.55)!;
-
   /// The back of a dog-eared corner, a little lighter than its front.
   static Color foldBack(ColorScheme colors, Color front) =>
       Color.lerp(front, colors.onSurface, 0.28)!;
@@ -558,7 +554,8 @@ class _FifthsPainter extends CustomPainter {
           : receding.contains(pc)
           ? RingShades.receded(colors, disc)
           : colors.outlineVariant;
-      final back = RingShades.tabFill(colors, disc);
+      // The card behind is the same card as the one in front: same colour.
+      final back = fill;
       if (motion.swapping == pc && motion.swap.value < 1) {
         _paintSwap(canvas, dial, angle, sweep, fill, back);
         continue;
@@ -773,7 +770,7 @@ class _FifthsPainter extends CustomPainter {
         peek + (pull - peek) * p,
         back,
         name: comes,
-        ink: colors.onSurface,
+        ink: ink,
       );
       _card(canvas, dial, angle, sweep, 0, fill, name: goes, ink: ink);
     } else {
@@ -786,7 +783,7 @@ class _FifthsPainter extends CustomPainter {
         peek * p,
         Color.lerp(fill, back, p)!,
         name: goes,
-        ink: p < 0.5 ? ink : colors.onSurface,
+        ink: ink,
       );
       _card(
         canvas,
@@ -796,7 +793,7 @@ class _FifthsPainter extends CustomPainter {
         pull * (1 - p),
         Color.lerp(back, fill, p)!,
         name: comes,
-        ink: p < 0.5 ? colors.onSurface : ink,
+        ink: ink,
       );
     }
   }
