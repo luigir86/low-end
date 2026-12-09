@@ -16,7 +16,6 @@ import '../../audio/pitch.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/dial.dart';
-import '../../widgets/hub_pulse.dart';
 import '../../widgets/reference_pitch_row.dart';
 import '../../widgets/row_controls.dart';
 import '../../widgets/section_icons.dart';
@@ -487,45 +486,40 @@ class _StrobeDiscState extends State<_StrobeDisc>
     label: widget.listening
         ? AppLocalizations.of(context).stopListening
         : AppLocalizations.of(context).startListening,
-    child: HubPulse(
-      child: Material(
-        type: MaterialType.transparency,
-        child: Builder(
-          builder: (context) => InkWell(
-            key: const Key('tunerHub'),
-            customBorder: const CircleBorder(),
-            onTap: () {
-              HapticFeedback.lightImpact();
-              HubPulse.fire(context);
-              widget.onToggle();
-            },
-            child: LayoutBuilder(
-              builder: (context, hub) {
-                // The block of the note keeps its middle and its width; it only
-                // stops above the fork, which large text would otherwise reach
-                // (the block then shrinks to fit, as it does for long words).
-                final size = hub.maxWidth * 0.5 / DialGeometry.hubFraction;
-                final aboveFork =
-                    2 * (hub.maxHeight / 2 * forkAlign - _forkIcon / 2 - 2);
-                return Center(
-                  child: SizedBox(
-                    width: size,
-                    height: math.min(size, aboveFork),
-                    child: _NoteDisplay(
-                      reading: r,
-                      held: widget.held,
-                      tolerance: widget.tolerance,
-                      listening: widget.listening,
-                      soundPlaying: widget.soundPlaying,
-                      names: widget.names,
-                      numbering: widget.numbering,
-                      transposition: widget.transposition,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        key: const Key('tunerHub'),
+        customBorder: const CircleBorder(),
+        onTap: () {
+          HapticFeedback.lightImpact();
+          widget.onToggle();
+        },
+        child: LayoutBuilder(
+          builder: (context, hub) {
+            // The block of the note keeps its middle and its width; it only
+            // stops above the fork, which large text would otherwise reach
+            // (the block then shrinks to fit, as it does for long words).
+            final size = hub.maxWidth * 0.5 / DialGeometry.hubFraction;
+            final aboveFork =
+                2 * (hub.maxHeight / 2 * forkAlign - _forkIcon / 2 - 2);
+            return Center(
+              child: SizedBox(
+                width: size,
+                height: math.min(size, aboveFork),
+                child: _NoteDisplay(
+                  reading: r,
+                  held: widget.held,
+                  tolerance: widget.tolerance,
+                  listening: widget.listening,
+                  soundPlaying: widget.soundPlaying,
+                  names: widget.names,
+                  numbering: widget.numbering,
+                  transposition: widget.transposition,
+                ),
+              ),
+            );
+          },
         ),
       ),
     ),

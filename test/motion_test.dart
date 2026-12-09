@@ -2,12 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/app/brand.dart';
 import 'package:low_end/app/theme.dart';
 import 'package:low_end/widgets/cross_fade_paint.dart';
-import 'package:low_end/widgets/hub_pulse.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The small movements: the ring left by a touch on a hub, and the ring of
-/// Harmony fading to the next chord. Both are still with "remove
-/// animations" on, and draw no frames when nothing changes.
+/// The ring of Harmony fading to the next chord: still with "remove
+/// animations" on, and no frames when nothing changes. (The ring a touch on
+/// a hub sent outwards was taken out again on 9 December 2026, after a try
+/// on the phone: too evident, it confused.)
 void main() {
   Widget app(Widget child, {bool still = false}) => Theme(
     data: LowEndTheme.forPalette(LowEndBrand.palette),
@@ -19,38 +19,6 @@ void main() {
       ),
     ),
   );
-
-  Widget hub() => HubPulse(
-    child: Builder(
-      builder: (context) => GestureDetector(
-        key: const Key('hub'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => HubPulse.fire(context),
-        child: const SizedBox.expand(),
-      ),
-    ),
-  );
-
-  testWidgets('a touch on the hub sends one ring, then nothing moves', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app(hub()));
-    expect(tester.hasRunningAnimations, isFalse);
-    await tester.tap(find.byKey(const Key('hub')));
-    await tester.pump();
-    expect(tester.hasRunningAnimations, isTrue);
-    await tester.pumpAndSettle();
-    expect(tester.hasRunningAnimations, isFalse);
-  });
-
-  testWidgets('with "remove animations" on, the touch sends no ring', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app(hub(), still: true));
-    await tester.tap(find.byKey(const Key('hub')));
-    await tester.pump();
-    expect(tester.hasRunningAnimations, isFalse);
-  });
 
   testWidgets('a new picture fades in once, an unchanged one does not', (
     tester,
