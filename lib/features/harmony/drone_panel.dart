@@ -115,6 +115,22 @@ class _FifthsDial extends StatelessWidget {
     // The Roman numerals of the progression, written under the notes the
     // chords stand on, and not moving: you read II, then go to V.
     final degrees = drone.degreeLabels;
+    // The seven degrees of the key, written on its notes whatever the
+    // progression plays, so the circle reads as the map of the key: in a
+    // major key I ii iii IV V vi viiø, in a minor one i iiø ♭III iv V ♭VI
+    // ♭VII (the V major, as minor keys play it). The hub tells what the
+    // progression does with them (VI for the A7 of the circle of fifths).
+    final scaleDegrees = <int, String>{
+      if (drone.showsKey)
+        for (final (i, step)
+            in (drone.keyIsMinor
+                    ? const [0, 2, 3, 5, 7, 8, 10]
+                    : const [0, 2, 4, 5, 7, 9, 11])
+                .indexed)
+          (drone.note.pitchClass + step) % 12: (drone.keyIsMinor
+              ? const ["i", "iiø", "♭III", "iv", "V", "♭VI", "♭VII"]
+              : const ["I", "ii", "iii", "IV", "V", "vi", "viiø"])[i],
+    };
     // With a progression, those notes are lit and the rest of the key a
     // little less; the chord sounding is outlined, its other notes tinted
     // towards sand. Without one, the rest of the chord is sand.
@@ -222,7 +238,7 @@ class _FifthsDial extends StatelessWidget {
                   // Tinted or sand, it takes dark ink.
                   inChord:
                       chord.contains(order[i]) || tinted.contains(order[i]),
-                  degree: degrees[order[i]],
+                  degree: scaleDegrees[order[i]],
                   interval: intervals[order[i]],
                   // Touching the numeral says what the degree is.
                   onDegreeTap: (numeral) =>
