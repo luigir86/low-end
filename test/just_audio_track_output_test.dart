@@ -149,6 +149,33 @@ class _ExoLikePlayer extends _BrowserLikePlayer {
   }
 }
 
+/// Safari on the iPhone with an MP3 it cannot measure: the load ends only
+/// when the player is let go (the browser then drops the address).
+class _SilentPlatform extends _BrowserLikePlatform {
+  final _loads = <String, Completer<LoadResponse>>{};
+
+  @override
+  _BrowserLikePlayer _newPlayer(String id) => _SilentPlayer(id, _loads);
+
+  @override
+  Future<DisposePlayerResponse> disposePlayer(
+    DisposePlayerRequest request,
+  ) async {
+    _loads.remove(request.id)?.completeError(PlatformException(code: 'abort'));
+    return super.disposePlayer(request);
+  }
+}
+
+class _SilentPlayer extends _BrowserLikePlayer {
+  _SilentPlayer(super.id, this._loads);
+
+  final Map<String, Completer<LoadResponse>> _loads;
+
+  @override
+  Future<LoadResponse> load(LoadRequest request) =>
+      (_loads[id] = Completer<LoadResponse>()).future;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -178,6 +205,24 @@ void main() {
     addTearDown(output.close);
     await output.open(track(27));
     expect(await output.open(track(363)), const Duration(seconds: 27));
+  });
+
+  test('a browser that never tells the length gives up', () async {
+    JustAudioPlatform.instance = _SilentPlatform();
+    final output = JustAudioTrackOutput(
+      openTimeout: const Duration(milliseconds: 50),
+    );
+    addTearDown(output.close);
+    await expectLater(
+      output.open(track(27)),
+      throwsA(
+        isA<TrackOpenException>().having(
+          (e) => e.problem,
+          'problem',
+          TrackProblem.unreadable,
+        ),
+      ),
+    );
   });
 
   group('on Android', () {
