@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:web/web.dart' as web;
 
 import '../features/player/track_tags.dart';
+import 'mp3_length_frame.dart';
 import 'recorded_track.dart';
 import 'track_files.dart';
 import 'track_output.dart';
@@ -107,9 +108,13 @@ class WebTrackFiles implements TrackFiles {
         _finish(done, null);
         return;
       }
-      final uri = web.URL.createObjectURL(file);
-      _files[uri] = file;
-      _finish(done, TrackRef(uri: uri, name: file.name, size: file.size));
+      unawaited(
+        _playable(file).then((blob) {
+          final uri = web.URL.createObjectURL(blob);
+          _files[uri] = file;
+          _finish(done, TrackRef(uri: uri, name: file.name, size: file.size));
+        }),
+      );
     }).toJS;
     input.addEventListener(
       'cancel',
@@ -118,6 +123,31 @@ class WebTrackFiles implements TrackFiles {
     input.click();
     return done.future;
   }
+
+  /// What the audio element is given: the file itself, or, for an MP3 with
+  /// no frame that tells its length, the file with one (mp3_length_frame.dart):
+  /// Safari on the iPhone would never tell the length of it. A longer MP3
+  /// than [_lengthFrameMaxBytes] is given as it is: it is read whole here.
+  static Future<web.Blob> _playable(web.File file) async {
+    final mp3 =
+        file.type == 'audio/mpeg' || file.name.toLowerCase().endsWith('.mp3');
+    if (!mp3 || file.size > _lengthFrameMaxBytes) return file;
+    try {
+      final data = await file.arrayBuffer().toDart;
+      final made = mp3LengthFrame(data.toDart.asUint8List());
+      if (made == null) return file;
+      return web.Blob(
+        [made.frame.toJS, file.slice(made.audioStart)].toJS,
+        web.BlobPropertyBag(type: 'audio/mpeg'),
+      );
+    } on Object catch (error) {
+      debugPrint('The length of an MP3 could not be added: $error');
+      return file;
+    }
+  }
+
+  /// About two hours at 160 kbit/s.
+  static const _lengthFrameMaxBytes = 150 * 1000 * 1000;
 
   void _finish(Completer<TrackRef?> done, TrackRef? track) {
     if (!done.isCompleted) done.complete(track);

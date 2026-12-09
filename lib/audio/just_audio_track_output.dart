@@ -19,6 +19,7 @@ class JustAudioTrackOutput implements TrackOutput {
   JustAudioTrackOutput({
     this.useClipLoop = !kIsWeb,
     this.freshPlayerPerTrack = kIsWeb,
+    this.openTimeout = kIsWeb ? const Duration(seconds: 15) : null,
   });
 
   final bool useClipLoop;
@@ -29,6 +30,12 @@ class JustAudioTrackOutput implements TrackOutput {
   /// of just_audio's list, which never changes: without this a second track
   /// would get the length and the sound of the first.
   final bool freshPlayerPerTrack;
+
+  /// How long [open] waits for the player to tell the length of a track.
+  /// A browser may never answer (Safari on the iPhone, for an MP3 it could
+  /// not measure): after [openTimeout] the track is unreadable, and the
+  /// Player says so instead of waiting for ever.
+  final Duration? openTimeout;
 
   /// True once a track has been given to the player.
   var _hasTrack = false;
@@ -121,16 +128,25 @@ class JustAudioTrackOutput implements TrackOutput {
       }
       if (freshPlayerPerTrack && _hasTrack) await player.stop();
       _hasTrack = true;
-      duration =
-          await _load(player, track, at, indexSeeking: true) ??
-          // An MP3 with no Xing or VBRI frame and no length in its ID3 tag
-          // (often one of constant bitrate): the index learns its length
-          // only at the end of the file. Without the index, ExoPlayer
-          // reckons it from the bitrate, exact for a constant one.
-          await _load(player, track, at, indexSeeking: false);
+      final loading = _lengthOf(player, track, at);
+      final timeout = openTimeout;
+      duration = timeout == null
+          ? await loading
+          : await loading.timeout(
+              timeout,
+              onTimeout: () {
+                unawaited(player.stop());
+                throw TrackOpenException(
+                  TrackProblem.unreadable,
+                  'the player did not tell the length',
+                );
+              },
+            );
     } on PlayerInterruptedException {
       // Another open began before this one ended: the controller drops the
       // late answer.
+      rethrow;
+    } on TrackOpenException {
       rethrow;
     } on PlayerException catch (error) {
       throw TrackOpenException(_problemOf(error), error);
@@ -143,6 +159,19 @@ class JustAudioTrackOutput implements TrackOutput {
     if (_speed != 1.0) await player.setSpeed(_speed);
     return duration;
   }
+
+  /// The length of [track] once [player] has it, or null if not known.
+  static Future<Duration?> _lengthOf(
+    AudioPlayer player,
+    TrackRef track,
+    Duration at,
+  ) async =>
+      await _load(player, track, at, indexSeeking: true) ??
+      // An MP3 with no Xing or VBRI frame and no length in its ID3 tag
+      // (often one of constant bitrate): the index learns its length
+      // only at the end of the file. Without the index, ExoPlayer
+      // reckons it from the bitrate, exact for a constant one.
+      await _load(player, track, at, indexSeeking: false);
 
   /// Gives [track] to [player]; its length, or null if the player does not
   /// know it. With [indexSeeking] an MP3 of variable bitrate seeks to the
