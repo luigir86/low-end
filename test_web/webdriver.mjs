@@ -1,7 +1,10 @@
 // A small W3C WebDriver client for WebKitWebDriver, which drives WebKitGTK's
 // MiniBrowser: Safari's engine on Linux.
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
 import { createServer } from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -120,6 +123,35 @@ export class WebKit {
   }
 }
 
+/// A WAV file of a held A at 440 Hz, two seconds, mono 16-bit: Chrome
+/// loops it as the microphone. Written once, in the system's temporary
+/// folder.
+function heldA() {
+  const file = path.join(os.tmpdir(), 'low-end-held-a-440.wav');
+  if (fs.existsSync(file)) return file;
+  const rate = 48000;
+  const samples = rate * 2;
+  const wav = Buffer.alloc(44 + samples * 2);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(36 + samples * 2, 4);
+  wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20); // PCM
+  wav.writeUInt16LE(1, 22); // mono
+  wav.writeUInt32LE(rate, 24);
+  wav.writeUInt32LE(rate * 2, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(samples * 2, 40);
+  // A whole number of periods (880 in 2 s), so the loop does not click.
+  for (let i = 0; i < samples; i++) {
+    wav.writeInt16LE(Math.round(16000 * Math.sin((2 * Math.PI * 440 * i) / rate)), 44 + i * 2);
+  }
+  fs.writeFileSync(file, wav);
+  return file;
+}
+
 /// The same, for Chrome through ChromeDriver: the browser of the Android
 /// phones that open the web app. Sound only after a touch, as on a phone;
 /// the microphone allowed without asking, a fake one that plays a tone.
@@ -143,6 +175,10 @@ export class Chrome extends WebKit {
         '--autoplay-policy=user-gesture-required',
         '--use-fake-ui-for-media-stream',
         '--use-fake-device-for-media-stream',
+        // Chrome's own fake microphone only beeps, too short for the tuner
+        // to settle on a note: the tuner tests then failed now and then.
+        // A held A (440 Hz, looped) is a note it always reads.
+        `--use-file-for-fake-audio-capture=${heldA()}`,
       ],
     };
     if (process.env.CHROME) options.binary = process.env.CHROME;
