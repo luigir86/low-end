@@ -144,12 +144,15 @@ class _BeatRingState extends State<_BeatRing>
       _hubFrame.value++;
     }
     // A bar of one beat has a single segment: it flashes on the beat and
-    // fades, so that the beat is seen.
+    // fades, so that the beat is seen. Any other lit beat gives a small
+    // push outwards on its click, and settles (not with animations off).
     final since = metronome.sinceBeat;
     final flashing =
-        metronome.beatsPerBar == 1 &&
         since != null &&
-        since < _RingPainter.flashTime(metronome);
+        (metronome.beatsPerBar == 1
+            ? since < _RingPainter.flashTime(metronome)
+            : !MediaQuery.disableAnimationsOf(context) &&
+                  since < _RingPainter.pushTime(metronome));
     if (flashing && beat == _lastBeat) _ringFrame.value++;
     // Between two beats nothing moves: no frames until just before the
     // next one, which saves the battery (and, in a browser, redrawing the
@@ -239,6 +242,7 @@ class _BeatRingState extends State<_BeatRing>
                         frame: _ringFrame,
                         colors: theme.colorScheme,
                         beats: LowEndColors.of(context),
+                        still: MediaQuery.disableAnimationsOf(context),
                       ),
                     ),
                   ),
@@ -306,7 +310,11 @@ class _RingPainter extends CustomPainter {
     required ValueNotifier<int> frame,
     required this.colors,
     required this.beats,
+    required this.still,
   }) : super(repaint: frame);
+
+  /// Animations are off: the lit beat gives no push.
+  final bool still;
 
   final MetronomeController metronome;
 
@@ -322,6 +330,14 @@ class _RingPainter extends CustomPainter {
   /// How fast the single segment of a one-beat bar fades.
   static double _decay(MetronomeController metronome) =>
       math.min(0.12, metronome.pulseLength.inMicroseconds / 3e6);
+
+  /// After this long the push of a lit beat is gone: no more frames.
+  static Duration pushTime(MetronomeController metronome) =>
+      Duration(microseconds: (_decay(metronome) * 3e6).round());
+
+  /// How far a lit beat pushes outwards on its click, over the band's
+  /// width; it settles back as the flash of a one-beat bar fades.
+  static const push = 0.07;
 
   /// After this long the flash is invisible: no more frames.
   static Duration flashTime(MetronomeController metronome) =>
@@ -372,13 +388,21 @@ class _RingPainter extends CustomPainter {
         // than the "one", as the chord's notes are than its root.
         color = colors.secondary;
       }
-      // The lit "one" is also wider, into the ring's margins: it stands out
-      // by its shape as well as by its colour.
-      final one = b == 0 && b == beat && count > 1 && !metronome.isSilent(0);
+      // Every lit beat is wider, into the ring's margins: it stands out by
+      // its shape as well as by its colour (the "one" alone until 9
+      // December 2026). On its click it pushes a little further out and
+      // settles.
+      final lit = b == beat && count > 1 && !metronome.isSilent(b);
+      var pushed = 0.0;
+      if (lit && !still) {
+        final since = metronome.sinceBeat ?? Duration.zero;
+        pushed =
+            push * math.exp(-since.inMicroseconds / 1e6 / _decay(metronome));
+      }
       dial.paintSegment(
         canvas,
-        inner: geometry.beatInner + geometry.beatWidth * (one ? 0.12 : 0.22),
-        outer: geometry.beatOuter - geometry.beatWidth * (one ? 0.0 : 0.08),
+        inner: geometry.beatInner + geometry.beatWidth * (lit ? 0.12 : 0.22),
+        outer: geometry.beatOuter + geometry.beatWidth * (lit ? pushed : -0.08),
         startAngle: b * slice + start,
         sweep: slice - start - end,
         color: color,
@@ -392,7 +416,8 @@ class _RingPainter extends CustomPainter {
       old.metronome != metronome ||
       old.signature != signature ||
       old.colors != colors ||
-      old.beats != beats;
+      old.beats != beats ||
+      old.still != still;
 }
 
 /// What the hub shows: the tempo, or, while the click waits for the piano's

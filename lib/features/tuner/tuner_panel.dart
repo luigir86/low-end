@@ -290,8 +290,10 @@ Color _centsColor(ThemeData theme, double cents, double tolerance) {
 /// Two rings of segments turn anticlockwise when the note is flat and
 /// clockwise when it is sharp, faster the further off it is, and stand still
 /// when it is spot on. The inner ring turns twice as fast, so it shows even
-/// a cent or two. With animations turned off in the phone settings, a still
-/// marker on the rim shows the cents instead.
+/// a cent or two. In tune, two sage rails light round the ring: the strobe
+/// has "caught" the note (they do not move, so they stay with animations
+/// off). With animations turned off in the phone settings, a still marker
+/// on the rim shows the cents instead.
 class _StrobeDisc extends StatefulWidget {
   const _StrobeDisc({
     required this.reading,
@@ -341,11 +343,13 @@ class _StrobeDisc extends StatefulWidget {
 
 class _StrobeDiscState extends State<_StrobeDisc>
     with SingleTickerProviderStateMixin {
-  /// Segments per second for each cent off, on the outer ring.
-  static const _speed = 0.5;
+  /// Segments per second for each cent off, on the outer ring: two cents
+  /// off already turn clearly (9 December 2026, more than twice the 0.5 of
+  /// before, which looked still near the note).
+  static const _speed = 1.2;
 
   /// Fastest turn, in segments per second: beyond this the eye loses track.
-  static const _maxSpeed = 6.0;
+  static const _maxSpeed = 8.0;
 
   late final Ticker _ticker = createTicker(_tick);
   final _phase = ValueNotifier<double>(0);
@@ -423,6 +427,9 @@ class _StrobeDiscState extends State<_StrobeDisc>
                   hub: theme.colorScheme.surface,
                   // A still marker for players who turned animations off.
                   stillCents: _animate ? null : r?.cents,
+                  locked: !idle && r.cents.abs() <= widget.tolerance
+                      ? colors.inTune
+                      : null,
                   scale: theme.colorScheme.outline,
                   edge: theme.colorScheme.outline,
                 ),
@@ -589,7 +596,11 @@ class _DiscPainter extends CustomPainter {
     required this.stillCents,
     required this.scale,
     required this.edge,
+    this.locked,
   }) : super(repaint: phase);
+
+  /// In tune: the colour of the two rails lit round the ring.
+  final Color? locked;
 
   final ValueNotifier<double> phase;
   final Color segments;
@@ -601,7 +612,13 @@ class _DiscPainter extends CustomPainter {
   final Color scale;
   final Color edge;
 
-  static const _count = 32;
+  /// Fewer and wider than the 32 thin ones of before (9 December 2026): the
+  /// turning reads from further away.
+  static const _count = 20;
+
+  /// How far the rails sit from the ring, and how thick they are.
+  static const _railGap = 3.0;
+  static const _railWidth = 4.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -617,8 +634,8 @@ class _DiscPainter extends CustomPainter {
         dial.paintSegment(
           canvas,
           startAngle: i * step + turn,
-          // Narrower than the gaps between them: a lighter ring.
-          sweep: step * 0.4,
+          // As wide as the gaps between them.
+          sweep: step * 0.5,
           color: band == 0 ? segments : innerSegments,
           inner: band == 0 ? split + bandGap / 2 : dial.ringInner,
           outer: band == 0 ? dial.ringOuter : split - bandGap / 2,
@@ -627,6 +644,15 @@ class _DiscPainter extends CustomPainter {
       }
     }
 
+    if (locked case final rail?) {
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _railWidth
+        ..color = rail;
+      canvas
+        ..drawCircle(dial.center, dial.ringOuter + _railGap, paint)
+        ..drawCircle(dial.center, dial.ringInner - _railGap, paint);
+    }
     // A fixed reference at 12 o'clock across both bands: the segments stand
     // still against it when in tune.
     final top = dial.center.dx;
@@ -689,7 +715,8 @@ class _DiscPainter extends CustomPainter {
       old.hub != hub ||
       old.stillCents != stillCents ||
       old.scale != scale ||
-      old.edge != edge;
+      old.edge != edge ||
+      old.locked != locked;
 }
 
 class _NoteDisplay extends StatelessWidget {
