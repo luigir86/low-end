@@ -207,7 +207,7 @@ void main() {
   });
 
   testWidgets(
-    'the tab under C♯ sticks out of the circle and writes it D♭, silently',
+    'the card under C♯ peeks out of the circle and writes it D♭, silently',
     (tester) async {
       final scope = await _launch(tester, portrait: true);
       await tester.tap(
@@ -229,7 +229,30 @@ void main() {
       final dial = tester.getRect(find.byKey(DialLayout.dialKey));
       expect(tester.getCenter(fSharp).dy, greaterThan(dial.bottom));
       await tester.tap(fSharp);
+      // The cards trade places: meanwhile the painter writes both names,
+      // the key's own name is hidden.
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        tester
+            .widget<Opacity>(
+              find
+                  .ancestor(of: find.text('G♭'), matching: find.byType(Opacity))
+                  .first,
+            )
+            .opacity,
+        0,
+      );
       await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<Opacity>(
+              find
+                  .ancestor(of: find.text('G♭'), matching: find.byType(Opacity))
+                  .first,
+            )
+            .opacity,
+        1,
+      );
       expect(drone.spelledFlat(6), isTrue);
       expect(find.text('G♭'), findsOneWidget);
       expect(find.text('D♭'), findsNothing);
@@ -246,6 +269,37 @@ void main() {
       expect(drone.spelledFlat(1), isFalse);
     },
   );
+
+  testWidgets('with a progression the tonic is said to be the tonic, and '
+      'follows the key', (tester) async {
+    final handle = tester.ensureSemantics();
+    final scope = await _launch(tester, portrait: true);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.tooltip('Harmony'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    scope.drone
+      ..setVoicing(DroneVoicing.progression)
+      ..setProgression(Progression.oneSixFourFive)
+      ..setPitchClass(0);
+    await tester.pumpAndSettle();
+    String? valueOf(String note) =>
+        tester.getSemantics(find.bySemanticsLabel('Play $note')).value;
+    expect(valueOf('C'), 'Tonic');
+    expect(valueOf('G'), isEmpty);
+    scope.drone.setPitchClass(7);
+    await tester.pumpAndSettle();
+    expect(valueOf('G'), 'Tonic');
+    expect(valueOf('C'), isEmpty);
+    // In Chord mode there is no key, so no tonic.
+    scope.drone.setVoicing(DroneVoicing.chord);
+    await tester.pumpAndSettle();
+    expect(valueOf('G'), isEmpty);
+    handle.dispose();
+  });
 
   test('chord qualities name their notes as intervals', () {
     expect(ChordQuality.major.intervals, ['3', '5']);

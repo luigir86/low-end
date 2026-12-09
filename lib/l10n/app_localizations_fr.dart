@@ -632,6 +632,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get degreeName7Minor => 'Sous-tonique';
 
   @override
+  String get tonic => 'Tonique';
+
+  @override
   String get legendTitle => 'Légende';
 
   @override
@@ -644,8 +647,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get legendChord => 'Autres notes de l’accord qui sonne';
 
   @override
-  String get legendDegrees =>
-      'Notes sur lesquelles reposent les accords de la progression';
+  String get legendDegrees => 'Notes de la tonalité';
+
+  @override
+  String get legendTonic =>
+      'Le coin corné marque la tonique, la note de base de la tonalité.';
 
   @override
   String get legendOutOfKey => 'Les autres notes, estompées';
@@ -660,7 +666,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legendTab =>
-      'Deux notes s’écrivent avec un dièse ou un bémol : sous elles, un onglet dépasse du cercle. Touchez-le pour les écrire autrement ; il ne joue rien.';
+      'Deux notes s’écrivent avec un dièse ou un bémol : sous elles, une seconde carte dépasse du cercle. Touchez-la pour la mettre devant et écrire la note autrement ; elle ne joue rien.';
 
   @override
   String get legendBars =>

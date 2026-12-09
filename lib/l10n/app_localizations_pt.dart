@@ -630,6 +630,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get degreeName7Minor => 'Subtônica';
 
   @override
+  String get tonic => 'Tônica';
+
+  @override
   String get legendTitle => 'Legenda';
 
   @override
@@ -642,8 +645,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get legendChord => 'Outras notas do acorde que soa';
 
   @override
-  String get legendDegrees =>
-      'Notas sobre as quais se apoiam os acordes da progressão';
+  String get legendDegrees => 'Notas da tonalidade';
+
+  @override
+  String get legendTonic =>
+      'O canto dobrado marca a tônica, a nota de casa da tonalidade.';
 
   @override
   String get legendOutOfKey => 'As demais notas, esmaecidas';
@@ -657,7 +663,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legendTab =>
-      'Duas notas se escrevem com sustenido ou com bemol: embaixo delas sai uma aba do círculo. Toque nela para escrevê-las do outro jeito; ela não toca nada.';
+      'Duas notas se escrevem com sustenido ou com bemol: embaixo delas aparece uma segunda carta saindo do círculo. Toque nela para trazê-la para a frente e escrever a nota do outro jeito; ela não toca nada.';
 
   @override
   String get legendBars =>

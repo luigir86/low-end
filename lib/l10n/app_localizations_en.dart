@@ -628,6 +628,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get degreeName7Minor => 'Subtonic';
 
   @override
+  String get tonic => 'Tonic';
+
+  @override
   String get legendTitle => 'Legend';
 
   @override
@@ -640,7 +643,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legendChord => 'Other notes of the sounding chord';
 
   @override
-  String get legendDegrees => 'Notes the chords of the progression stand on';
+  String get legendDegrees => 'Notes of the key';
+
+  @override
+  String get legendTonic =>
+      'The folded corner marks the tonic, the home note of the key.';
 
   @override
   String get legendOutOfKey => 'The other notes, faded';
@@ -654,7 +661,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legendTab =>
-      'Two notes can be written with a sharp or a flat: a tab sticks out of the circle under them. Touch it to write them the other way; it plays nothing.';
+      'Two notes can be written with a sharp or a flat: under them a second card peeks out of the circle. Touch it to bring it to the front and write the note the other way; it plays nothing.';
 
   @override
   String get legendBars =>
