@@ -72,7 +72,7 @@ Safari takes the app in WebAssembly with Skwasm, but WebKitGTK cannot hand Skwas
 
 What it cannot check: the iPhone's speaker and silent switch, a real call or lock screen ("interrupted"), the Home Screen app, the file chooser itself, the share window and where the file ends up. Those stay in *Trying it on an iPhone* below.
 
-The same tests run in Chrome too, the browser of Android phones (`LOW_END_WEB_BROWSER=chrome`, through ChromeDriver; the CI job runs both): there the iPhone's audio session is left out, as Android has none, and Chrome's own rule that sound waits for a touch is on.
+The same tests run in Chrome too, the browser of Android phones (`LOW_END_WEB_BROWSER=chrome`, through ChromeDriver; the CI job runs both): there the iPhone's audio session is left out, as Android has none, and Chrome's own rule that sound waits for a touch is on. Chrome's microphone is a held A (440 Hz) from a WAV file the tests write (`--use-file-for-fake-audio-capture`): its own fake microphone only beeps, too briefly for the tuner to settle on a note, and the tuner tests failed in Chrome now and then because of it (fixed on 9/12/2026).
 
 To run it (Ubuntu or WSL; Node 20 or later):
 
