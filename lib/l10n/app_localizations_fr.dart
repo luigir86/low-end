@@ -659,7 +659,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legendNumerals =>
-      'Sous le nom, les chiffres romains indiquent le degré de la tonalité sur lequel repose chaque accord de la progression. Touchez-en un sur le cercle pour le lire ici.';
+      'Sur le cercle, les chiffres romains sont les sept degrés de la tonalité, toujours les mêmes (I ii iii IV V vi viiø en majeur) ; les notes sur lesquelles reposent les accords de la progression s\'allument. Au centre, vous lisez ce que joue chaque mesure : un VI en majuscules indique que l\'accord sur le sixième degré est majeur. Touchez un chiffre sur le cercle pour le lire ici.';
 
   @override
   String get legendIntervals =>

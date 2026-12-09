@@ -114,9 +114,12 @@ class _FifthsDial extends StatelessWidget {
         : drone.showsKey
         ? drone.note.pitchClass
         : drone.rootPitchClass;
-    // The Roman numerals of the progression, written under the notes the
-    // chords stand on, and not moving: you read II, then go to V.
+    // The Roman numerals of the progression by the note the chords stand
+    // on: those notes are lit.
     final degrees = drone.degreeLabels;
+    // On the circle, the seven degrees of the key, always the same: the
+    // map of the key. Which of them the progression uses is what lights up.
+    final scaleDegrees = drone.scaleDegrees;
     // With a progression, those notes are lit and the rest of the key a
     // little less; the chord sounding is outlined, its other notes tinted
     // towards sand. Without one, the rest of the chord is sand.
@@ -210,17 +213,26 @@ class _FifthsDial extends StatelessWidget {
                   height: key,
                 ),
                 child: _NoteKey(
+                  // From the key's centre outwards, one radius long: the
+                  // name and its role keep fixed places along it.
+                  outward:
+                      Offset(
+                        math.sin(i * math.pi / 6),
+                        -math.cos(i * math.pi / 6),
+                      ) *
+                      dial.radius,
                   name: nameOf(order[i], flat: drone.spelledFlat(order[i])),
                   playing: playing == order[i],
                   chosen: chosen == order[i],
                   // Tinted or sand, it takes dark ink.
                   inChord:
                       chord.contains(order[i]) || tinted.contains(order[i]),
-                  degree: degrees[order[i]],
+                  degree: scaleDegrees[order[i]],
                   interval: intervals[order[i]],
-                  // Touching the numeral says what the degree is.
-                  onDegreeTap: (numeral) =>
-                      showKeySheet(context, numeral: numeral),
+                  // Touching the numeral says what the degree is, with the
+                  // chords of the progression on that note marked.
+                  onDegreeTap: (_) =>
+                      showKeySheet(context, numeral: degrees[order[i]]),
                   receding: receding.contains(order[i]),
                   onTap: () {
                     HapticFeedback.lightImpact();
@@ -427,6 +439,7 @@ class _FifthsPainter extends CustomPainter {
 /// by [_FifthsPainter].
 class _NoteKey extends StatelessWidget {
   const _NoteKey({
+    required this.outward,
     required this.name,
     required this.playing,
     required this.chosen,
@@ -454,7 +467,7 @@ class _NoteKey extends StatelessWidget {
   final bool inChord;
   final VoidCallback onTap;
 
-  /// The Roman numeral of the progression on this note ("V"), or null.
+  /// The degree of the key on this note ("V", "viiø"), or null.
   final String? degree;
 
   /// In Chord mode, what the note is in the chord sounding ("♭7"), or null.
@@ -467,12 +480,75 @@ class _NoteKey extends StatelessWidget {
   final String? respelling;
   final VoidCallback onLongPress;
 
+  /// From the key's centre outwards, as long as the dial's radius.
+  final Offset outward;
+
+  /// Where the name sits, as a fraction of the radius: always there, in the
+  /// outer part of the segment, so the names never move.
+  static const nameAt = 0.865;
+
+  /// Where the role sits (numeral, interval, or the other spelling): always
+  /// there, in the inner part of the segment.
+  static const roleAt = 0.715;
+
+  /// Where the key's centre is (the middle of the ring).
+  static const centreAt = (0.64 + 0.97) / 2;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final respelling = this.respelling;
+    final ink = playing
+        ? LowEndColors.of(context).onActiveFill
+        : inChord
+        ? colors.onSecondary
+        : null;
+    // Each label in a fixed slot along the radius, as tall as an eighth of
+    // the radius; large text shrinks to fit the slot rather than move.
+    final slot = outward.distance * 0.135;
+    // Where the radius runs sideways (3 and 9 o'clock) the role sits beside
+    // the name, so it gets less width: "vi·VI" shrinks rather than touch it.
+    final sideways = outward.dx.abs() > outward.dy.abs();
+    Widget at(double f, Widget child, {double? width}) => Positioned.fill(
+      child: Transform.translate(
+        offset: outward * (f - centreAt),
+        child: Center(
+          child: SizedBox(
+            height: slot,
+            width: width,
+            child: FittedBox(fit: BoxFit.scaleDown, child: child),
+          ),
+        ),
+      ),
+    );
+    final role = switch ((degree, interval)) {
+      (final degree?, _) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onDegreeTap(degree),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Text(
+            degree,
+            style: theme.textTheme.titleSmall?.copyWith(
+              height: 1,
+              color: ink ?? colors.onSurface,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
+      (_, final interval?) => Text(
+        interval,
+        style: theme.textTheme.titleSmall?.copyWith(
+          height: 1,
+          color: ink ?? colors.onSurface,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      _ => null,
+    };
     return Semantics(
       button: true,
       selected: playing || chosen,
@@ -482,94 +558,85 @@ class _NoteKey extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          onLongPress: respelling == null
-              ? null
-              : () {
-                  HapticFeedback.selectionClick();
-                  onLongPress();
-                },
-          child: Center(
-            child: FittedBox(
-              child: Padding(
-                padding: const EdgeInsets.all(2),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      name,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: playing
-                            ? LowEndColors.of(context).onActiveFill
-                            : inChord
-                            ? colors.onSecondary
-                            : receding
-                            ? colors.onSurfaceVariant
-                            : colors.onSurface,
-                        // Bold for the root, and for the note outlined
-                        // when stopped, so it stands out by more than
-                        // colour alone.
-                        fontWeight: playing || chosen
-                            ? FontWeight.w700
-                            : FontWeight.w400,
-                      ),
-                    ),
-                    // The role, right under the name and as one with it:
-                    // the degree in the key (touch it to read it), or the
-                    // interval in the chord. Then no second spelling.
-                    if (degree case final degree?)
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => onDegreeTap(degree),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          child: Text(
-                            // "vi · VI" would be wider than the key.
-                            degree.replaceAll(' · ', '·'),
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              height: 1,
-                              color: playing
-                                  ? LowEndColors.of(context).onActiveFill
-                                  : inChord
-                                  ? colors.onSecondary
-                                  : colors.onSurface,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      )
-                    else if (interval case final interval?)
-                      Text(
-                        interval,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          height: 1,
-                          color: playing
-                              ? LowEndColors.of(context).onActiveFill
-                              : inChord
-                              ? colors.onSecondary
-                              : colors.onSurface,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      )
-                    // The other way to write it, small: F♯ over G♭.
-                    else if (respelling != null)
-                      Text(
-                        respelling,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: playing
-                              ? LowEndColors.of(context).onActiveFill
-                              : inChord
-                              ? colors.onSecondary
-                              : colors.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
-                ),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: onTap,
+                onLongPress: respelling == null
+                    ? null
+                    : () {
+                        HapticFeedback.selectionClick();
+                        onLongPress();
+                      },
               ),
             ),
-          ),
+            // A note written two ways and with no role keeps both names
+            // together in the middle, F♯ over G♭, read the right way up.
+            if (role == null && respelling != null)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Center(
+                    child: FittedBox(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            name,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color:
+                                  ink ??
+                                  (receding
+                                      ? colors.onSurfaceVariant
+                                      : colors.onSurface),
+                              fontWeight: playing || chosen
+                                  ? FontWeight.w700
+                                  : FontWeight.w400,
+                            ),
+                          ),
+                          Text(
+                            respelling,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: ink ?? colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            else
+              at(
+                nameAt,
+                IgnorePointer(
+                  child: Text(
+                    name,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      height: 1,
+                      color:
+                          ink ??
+                          (receding
+                              ? colors.onSurfaceVariant
+                              : colors.onSurface),
+                      // Bold for the root, and for the note outlined when
+                      // stopped, so it stands out by more than colour alone.
+                      fontWeight: playing || chosen
+                          ? FontWeight.w700
+                          : FontWeight.w400,
+                    ),
+                  ),
+                ),
+              ),
+            if (role != null)
+              at(
+                roleAt,
+                role,
+                width: sideways ? outward.distance * 0.17 : null,
+              ),
+          ],
         ),
       ),
     );

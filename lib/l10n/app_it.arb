@@ -189,7 +189,7 @@
   "legendInKey": "Altre note della tonalità",
   "legendOutOfKey": "Note fuori tonalità, sbiadite",
   "legendEdge": "Il bordo chiaro segna tutte le note che suonano adesso.",
-  "legendNumerals": "Sotto il nome, i numeri romani dicono il grado della tonalità su cui poggia ogni accordo della progressione. Tocca un numero sul cerchio per leggerlo qui.",
+  "legendNumerals": "Sul cerchio i numeri romani sono i sette gradi della tonalità, sempre gli stessi (I ii iii IV V vi viiø in maggiore); si accendono le note su cui poggiano gli accordi della progressione. Al centro leggi cosa suona ogni battuta: un VI maiuscolo dice che l'accordo sul sesto grado è maggiore. Tocca un numero sul cerchio per leggerlo qui.",
   "legendIntervals": "Nel modo Accordo, sotto il nome c'è il ruolo della nota nell'accordo: 3 la terza, 5 la quinta, ♭7 la settima minore.",
   "legendBars": "Al centro, i numeri romani sono le battute della progressione, a righe di quattro come su uno spartito: quello in grassetto è la battuta che suona.",
   "songsTitle": "Brani d'esempio",

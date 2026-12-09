@@ -656,7 +656,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legendNumerals =>
-      'Sob o nome, os números romanos indicam o grau da tonalidade sobre o qual se apoia cada acorde da progressão. Toque em um no círculo para lê-lo aqui.';
+      'No círculo, os números romanos são os sete graus da tonalidade, sempre os mesmos (I ii iii IV V vi viiø em maior); acendem-se as notas sobre as quais se apoiam os acordes da progressão. No centro você lê o que toca em cada compasso: um VI maiúsculo diz que o acorde sobre o sexto grau é maior. Toque em um número no círculo para lê-lo aqui.';
 
   @override
   String get legendIntervals =>
