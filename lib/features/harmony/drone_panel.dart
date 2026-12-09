@@ -226,8 +226,8 @@ class _FifthsDial extends StatelessWidget {
                   // Tinted or sand, it takes dark ink.
                   inChord:
                       chord.contains(order[i]) || tinted.contains(order[i]),
-                  degree: scaleDegrees[order[i]],
-                  interval: intervals[order[i]],
+                  degree: null,
+                  interval: null,
                   // Touching the numeral says what the degree is, with the
                   // chords of the progression on that note marked.
                   onDegreeTap: (_) =>
@@ -566,7 +566,7 @@ class _NoteKey extends StatelessWidget {
             ),
             // A note written two ways and with no role keeps both names
             // together in the middle, F♯ over G♭, read the right way up.
-            if (role == null && respelling != null)
+            if (role == null)
               Positioned.fill(
                 child: IgnorePointer(
                   child: Center(
@@ -587,12 +587,13 @@ class _NoteKey extends StatelessWidget {
                                   : FontWeight.w400,
                             ),
                           ),
-                          Text(
-                            respelling,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: ink ?? colors.onSurfaceVariant,
+                          if (respelling != null)
+                            Text(
+                              respelling,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: ink ?? colors.onSurfaceVariant,
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),
@@ -814,7 +815,34 @@ class _DialCenterState extends State<_DialCenter> {
                     ),
                   // The chord written out: Si Re Fa♯. Its root's frequency
                   // would mislead, so the hertz are only for a note alone.
-                  if (chord != null)
+                  if (chord != null && !inProgression)
+                    // In Chord mode each note with its role under it:
+                    // Do Mi Sol Si♭ over 1 3 5 ♭7.
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final (i, note) in _chordNotes(
+                          chord,
+                          drone.rootLetter,
+                          names,
+                        ).indexed)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Column(
+                              children: [
+                                Text(note, style: muted),
+                                Text(
+                                  i == 0 ? '1' : chord.quality.intervals[i - 1],
+                                  style: muted?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    )
+                  else if (chord != null)
                     Text(
                       _chordNotes(chord, drone.rootLetter, names).join(' '),
                       textAlign: TextAlign.center,
