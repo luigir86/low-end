@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.7.8+26` (name `1.7.8`, versionCode `26`),
+- [ ] `pubspec.yaml`: `version: 1.7.9+27` (name `1.7.9`, versionCode `27`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -55,7 +55,13 @@ marks anything that cannot be confirmed from the code.
       colours with the numeral under the note name and intervals in Chord
       mode, 95% in the Player's speed list, a chord chosen while the note
       alone plays no longer strikes the note again, flutter_soloud 5.5.2)
-      prepared on 2026-12-07 for the internal test. Release notes in
+      uploaded as an internal draft on 2026-12-08.
+      1.7.9+27 (everything in 1.7.8, plus the Harmony circle with note names
+      only, intervals in the middle in Chord mode, four colours and a tab
+      for C♯ and F♯; a soft chord change, a bigger tuner strobe with sage
+      rails when in tune, a lit metronome beat that pushes outwards;
+      stricter Harmony tests) prepared on 2026-12-09 for the internal test,
+      in place of 1.7.8+26. Release notes in
       `store/listing/<locale>/release_notes.txt` are written for people
       coming from 1.7.7.
       The number after `+`
