@@ -30,6 +30,12 @@ const circleOfFifths = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
 /// The same twelve notes in semitones, C at the top: the order of the frets.
 const chromaticCircle = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
+/// PREVIEW ONLY: A today, B fewer colours, C B without the second spelling.
+String debugColours = 'A';
+
+/// PREVIEW ONLY: the card behind, as a fraction of the radius.
+double debugStrip = 0.085;
+
 /// The notes round the dial, clockwise from the top, as the player chose.
 List<int> circleOrder(CircleLayout layout) => switch (layout) {
   CircleLayout.fifths => circleOfFifths,
@@ -190,6 +196,12 @@ class _FifthsDial extends StatelessWidget {
             Positioned.fill(
               child: CrossFadePaint(
                 painter: _FifthsPainter(
+                  backCards: debugColours == 'D'
+                      ? {
+                          for (final pc in order)
+                            if (canRespell(pc)) pc,
+                        }
+                      : const {},
                   order: order,
                   playing: playing,
                   chord: chord,
@@ -320,6 +332,7 @@ abstract final class RingShades {
 /// painted here.
 class _FifthsPainter extends CustomPainter {
   _FifthsPainter({
+    this.backCards = const {},
     required this.order,
     required this.playing,
     required this.chord,
@@ -354,6 +367,7 @@ class _FifthsPainter extends CustomPainter {
   final ColorScheme colors;
   final Color disc;
   final Color activeFill;
+  final Set<int> backCards;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -366,7 +380,21 @@ class _FifthsPainter extends CustomPainter {
       final recedes = receding.contains(pc);
       final start = i * step - step / 2 + DialGeometry.gap / 2;
       const sweep = step - DialGeometry.gap;
+      final back = backCards.contains(pc);
+      final strip = dial.radius * debugStrip;
+      final front = back ? dial.ringOuter - strip : dial.ringOuter;
+      if (back) {
+        dial.paintSegment(
+          canvas,
+          startAngle: start,
+          sweep: sweep,
+          inner: front - 6,
+          color: Color.lerp(disc, colors.outlineVariant, 0.55)!,
+          border: colors.outline,
+        );
+      }
       dial.paintSegment(
+        outer: front,
         canvas,
         startAngle: start,
         sweep: sweep,
@@ -375,9 +403,11 @@ class _FifthsPainter extends CustomPainter {
             : inChord
             ? colors.secondary
             : tinted.contains(pc)
-            ? RingShades.chordTone(colors)
+            ? (debugColours == 'A'
+                  ? RingShades.chordTone(colors)
+                  : colors.secondary)
             : recedes
-            ? inKey.contains(pc)
+            ? inKey.contains(pc) && debugColours == 'A'
                   ? RingShades.inKey(colors, disc)
                   : RingShades.receded(colors, disc)
             : colors.outlineVariant,
@@ -393,7 +423,7 @@ class _FifthsPainter extends CustomPainter {
           color: colors.onSurface,
           stroke: w,
           inner: dial.ringInner + w / 2,
-          outer: dial.ringOuter - w / 2,
+          outer: front - w / 2,
         );
       }
       if (pc == chosen) {
@@ -405,7 +435,7 @@ class _FifthsPainter extends CustomPainter {
           color: activeFill,
           stroke: 3.5,
           inner: dial.ringInner + 2,
-          outer: dial.ringOuter - 2,
+          outer: front - 2,
         );
       }
     }
@@ -566,7 +596,48 @@ class _NoteKey extends StatelessWidget {
             ),
             // A note written two ways and with no role keeps both names
             // together in the middle, F♯ over G♭, read the right way up.
-            if (role == null)
+            if (role == null && respelling != null && debugColours == 'D') ...[
+              at(
+                (0.64 + 0.97 - debugStrip) / 2,
+                IgnorePointer(
+                  child: Text(
+                    name,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      height: 1,
+                      color: ink ?? colors.onSurface,
+                      fontWeight: playing ? FontWeight.w700 : FontWeight.w400,
+                    ),
+                  ),
+                ),
+              ),
+              // The card behind: touching it brings it in front.
+              Positioned.fill(
+                child: Transform.translate(
+                  offset: outward * (0.97 - debugStrip / 2 - centreAt),
+                  child: Center(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onLongPress,
+                      child: SizedBox(
+                        width: 44,
+                        height: outward.distance * debugStrip,
+                        child: Center(
+                          child: FittedBox(
+                            child: Text(
+                              respelling,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                height: 1,
+                                color: colors.onSurface,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ] else if (role == null)
               Positioned.fill(
                 child: IgnorePointer(
                   child: Center(
@@ -579,19 +650,24 @@ class _NoteKey extends StatelessWidget {
                             style: theme.textTheme.titleMedium?.copyWith(
                               color:
                                   ink ??
-                                  (receding
+                                  (receding && debugColours == 'A'
                                       ? colors.onSurfaceVariant
                                       : colors.onSurface),
-                              fontWeight: playing || chosen
+                              fontWeight:
+                                  playing || (chosen && debugColours == 'A')
                                   ? FontWeight.w700
                                   : FontWeight.w400,
                             ),
                           ),
-                          if (respelling != null)
+                          if (respelling != null && debugColours != 'C')
                             Text(
                               respelling,
                               style: theme.textTheme.labelMedium?.copyWith(
-                                color: ink ?? colors.onSurfaceVariant,
+                                color:
+                                    ink ??
+                                    (debugColours == 'A'
+                                        ? colors.onSurfaceVariant
+                                        : colors.onSurface),
                               ),
                             ),
                         ],
