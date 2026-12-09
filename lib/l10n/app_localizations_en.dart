@@ -653,7 +653,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legendNumerals =>
-      'Under the name, the Roman numerals give the degree of the key each chord of the progression stands on. Tap one on the circle to read it here.';
+      'On the circle, the Roman numerals are the seven degrees of the key, always the same (I ii iii IV V vi viiø in a major key); the notes the chords of the progression stand on are lit. In the middle you read what each bar plays: a capital VI says the chord on the sixth degree is major. Tap a numeral on the circle to read it here.';
 
   @override
   String get legendIntervals =>

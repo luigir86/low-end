@@ -657,7 +657,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legendNumerals =>
-      'Sotto il nome, i numeri romani dicono il grado della tonalità su cui poggia ogni accordo della progressione. Tocca un numero sul cerchio per leggerlo qui.';
+      'Sul cerchio i numeri romani sono i sette gradi della tonalità, sempre gli stessi (I ii iii IV V vi viiø in maggiore); si accendono le note su cui poggiano gli accordi della progressione. Al centro leggi cosa suona ogni battuta: un VI maiuscolo dice che l\'accordo sul sesto grado è maggiore. Tocca un numero sul cerchio per leggerlo qui.';
 
   @override
   String get legendIntervals =>

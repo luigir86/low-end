@@ -189,7 +189,7 @@
   "legendInKey": "Otras notas de la tonalidad",
   "legendOutOfKey": "Notas fuera de la tonalidad, atenuadas",
   "legendEdge": "El borde claro marca todas las notas que suenan ahora.",
-  "legendNumerals": "Bajo el nombre, los números romanos indican el grado de la tonalidad sobre el que se apoya cada acorde de la progresión. Toca uno en el círculo para leerlo aquí.",
+  "legendNumerals": "En el círculo, los números romanos son los siete grados de la tonalidad, siempre los mismos (I ii iii IV V vi viiø en mayor); se iluminan las notas sobre las que se apoyan los acordes de la progresión. En el centro lees lo que suena en cada compás: un VI en mayúscula dice que el acorde sobre el sexto grado es mayor. Toca un número en el círculo para leerlo aquí.",
   "legendIntervals": "En el modo Acorde, bajo el nombre está el papel de la nota en el acorde: 3 la tercera, 5 la quinta, ♭7 la séptima menor.",
   "legendBars": "En el centro, los números romanos son los compases de la progresión, en filas de cuatro como en una partitura: el que está en negrita es el compás que suena.",
   "songsTitle": "Temas de ejemplo",

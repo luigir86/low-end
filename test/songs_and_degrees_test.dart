@@ -177,7 +177,7 @@ void main() {
   });
 
   testWidgets(
-    'the circle of fifths writes vi for Am7 and VI for A7, on the same note',
+    'the circle writes vi on A in C; the sheet marks both Am7 (vi) and A7 (VI)',
     (tester) async {
       final scope = await _launch(tester, portrait: true);
       await tester.tap(
@@ -192,8 +192,9 @@ void main() {
         ..setProgression(Progression.circleOfFifths)
         ..setVoicing(DroneVoicing.progression);
       await tester.pumpAndSettle();
-      // Written tight under La, to fit the key.
-      await tester.tap(find.text('vi·VI'));
+      // The degree of the scale, not the two chords of the progression.
+      expect(find.text('vi·VI'), findsNothing);
+      await tester.tap(find.text('vi'));
       await tester.pumpAndSettle();
       expect(find.text('A−7'), findsOneWidget);
       expect(find.text('A7'), findsOneWidget);
@@ -251,7 +252,8 @@ void main() {
       await tester.pumpAndSettle();
       await drone.tapNote(0);
       await tester.pump(const Duration(milliseconds: 500));
-      for (final n in ['I', 'vi', 'IV', 'V']) {
+      // All seven degrees of the key, not only those the progression uses.
+      for (final n in ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'viiø']) {
         expect(find.text(n), findsOneWidget, reason: n);
       }
       expect(find.text('5'), findsNothing);

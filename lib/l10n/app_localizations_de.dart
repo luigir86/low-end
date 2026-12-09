@@ -660,7 +660,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legendNumerals =>
-      'Unter dem Namen nennen die römischen Ziffern die Stufe der Tonart, auf der jeder Akkord der Akkordfolge steht. Tippe eine auf dem Kreis an, um sie hier zu lesen.';
+      'Auf dem Kreis sind die römischen Ziffern die sieben Stufen der Tonart, immer dieselben (I ii iii IV V vi viiø in Dur); es leuchten die Töne, auf denen die Akkorde der Akkordfolge stehen. In der Mitte liest du, was jeder Takt spielt: ein großes VI heißt, dass der Akkord auf der sechsten Stufe Dur ist. Tippe eine Ziffer auf dem Kreis an, um sie hier zu lesen.';
 
   @override
   String get legendIntervals =>

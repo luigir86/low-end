@@ -189,7 +189,7 @@
   "legendInKey": "Autres notes de la tonalité",
   "legendOutOfKey": "Notes hors de la tonalité, estompées",
   "legendEdge": "Le bord clair marque toutes les notes qui sonnent maintenant.",
-  "legendNumerals": "Sous le nom, les chiffres romains indiquent le degré de la tonalité sur lequel repose chaque accord de la progression. Touchez-en un sur le cercle pour le lire ici.",
+  "legendNumerals": "Sur le cercle, les chiffres romains sont les sept degrés de la tonalité, toujours les mêmes (I ii iii IV V vi viiø en majeur) ; les notes sur lesquelles reposent les accords de la progression s'allument. Au centre, vous lisez ce que joue chaque mesure : un VI en majuscules indique que l'accord sur le sixième degré est majeur. Touchez un chiffre sur le cercle pour le lire ici.",
   "legendIntervals": "En mode Accord, sous le nom figure le rôle de la note dans l’accord : 3 la tierce, 5 la quinte, ♭7 la septième mineure.",
   "legendBars": "Au centre, les chiffres romains sont les mesures de la progression, par lignes de quatre comme sur une grille : celui en gras est la mesure qui sonne.",
   "songsTitle": "Morceaux d’exemple",
