@@ -114,6 +114,8 @@ class WebTrackFiles implements TrackFiles {
     input.style.cssText =
         'position:fixed;left:-1000px;top:0;width:1px;height:1px;opacity:0';
     web.document.body?.append(input);
+    // A tear-off of an interop member does not compile for the web.
+    // ignore: unnecessary_lambdas
     done.future.whenComplete(() => input.remove()).ignore();
     var changed = false;
     input.onchange = ((web.Event _) {
