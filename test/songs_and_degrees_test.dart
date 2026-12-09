@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/app/home_shell.dart';
 import 'package:low_end/app/low_end_app.dart';
@@ -6,9 +8,11 @@ import 'package:low_end/audio/audio_scope.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/features/harmony/drone_controller.dart';
+import 'package:low_end/features/harmony/drone_key_sheets.dart';
 import 'package:low_end/features/harmony/harmony.dart';
 import 'package:low_end/features/harmony/harmony_names.dart'
     show progressionSong;
+import 'package:low_end/widgets/dial.dart';
 import 'package:low_end/widgets/style_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -168,7 +172,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ii–V–I in A major'), findsOneWidget);
 
-    await tester.tap(find.text('ii'));
+    // No numerals on the circle: they are in the hub and in the sheet.
+    expect(find.text('ii'), findsNothing);
+    unawaited(showKeySheet(tester.element(find.byType(HomeShell))));
     await tester.pumpAndSettle();
     expect(find.text('Key: A major'), findsOneWidget);
     expect(find.text('Supertonic'), findsOneWidget);
@@ -176,8 +182,32 @@ void main() {
     expect(find.text('Legend'), findsOneWidget);
   });
 
+  testWidgets('the key sheet has vi for Am7 and VI for A7, on the same note', (
+    tester,
+  ) async {
+    final scope = await _launch(tester, portrait: true);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.tooltip('Harmony'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    scope.drone
+      ..setPitchClass(0)
+      ..setProgression(Progression.circleOfFifths)
+      ..setVoicing(DroneVoicing.progression);
+    await tester.pumpAndSettle();
+    unawaited(showKeySheet(tester.element(find.byType(HomeShell))));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('degree-vi')), findsOneWidget);
+    expect(find.byKey(const ValueKey('degree-VI')), findsOneWidget);
+    expect(find.text('A−7'), findsOneWidget);
+    expect(find.text('A7'), findsOneWidget);
+  });
+
   testWidgets(
-    'the circle writes vi on A in C; the sheet marks both Am7 (vi) and A7 (VI)',
+    'the tab under C♯ sticks out of the circle and writes it D♭, silently',
     (tester) async {
       final scope = await _launch(tester, portrait: true);
       await tester.tap(
@@ -187,24 +217,33 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      scope.drone
-        ..setPitchClass(0)
-        ..setProgression(Progression.circleOfFifths)
-        ..setVoicing(DroneVoicing.progression);
+      final drone = scope.drone
+        ..setChord(ChordQuality.major)
+        ..setVoicing(DroneVoicing.chord);
       await tester.pumpAndSettle();
-      // The degree of the scale, not the two chords of the progression.
-      expect(find.text('vi·VI'), findsNothing);
-      await tester.tap(find.text('vi'));
+      final tab = find.byKey(const ValueKey('respell-1'));
+      expect(tab, findsOneWidget);
+      // F♯ sits at six o'clock on the circle of fifths: the middle of its
+      // tab is below the dial's square, and is still touched there.
+      final fSharp = find.byKey(const ValueKey('respell-6'));
+      final dial = tester.getRect(find.byKey(DialLayout.dialKey));
+      expect(tester.getCenter(fSharp).dy, greaterThan(dial.bottom));
+      await tester.tap(fSharp);
       await tester.pumpAndSettle();
-      expect(find.text('A−7'), findsOneWidget);
-      expect(find.text('A7'), findsOneWidget);
-      // Touching the note marks both rows.
-      for (final key in ['degree-vi', 'degree-VI']) {
-        expect(
-          tester.widget<ListTile>(find.byKey(ValueKey(key))).selected,
-          isTrue,
-        );
-      }
+      expect(drone.spelledFlat(6), isTrue);
+      expect(find.text('G♭'), findsOneWidget);
+      expect(find.text('D♭'), findsNothing);
+      await tester.tap(tab);
+      await tester.pumpAndSettle();
+      expect(drone.spelledFlat(1), isTrue);
+      expect(drone.isPlaying, isFalse);
+      expect(find.text('D♭'), findsOneWidget);
+      expect(find.text('C♯'), findsNothing);
+      // The screen reader hears what it does: write it C♯ again.
+      expect(find.bySemanticsLabel(RegExp('C♯')), findsWidgets);
+      await tester.tap(tab);
+      await tester.pumpAndSettle();
+      expect(drone.spelledFlat(1), isFalse);
     },
   );
 
@@ -220,47 +259,47 @@ void main() {
     expect(ChordQuality.sus4.intervals, ['4', '5']);
   });
 
-  testWidgets(
-    'in Chord mode the notes sounding say what they are in the chord, '
-    'in a progression the circle keeps only the Roman numerals',
-    (tester) async {
-      final scope = await _launch(tester, portrait: true);
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.tooltip('Harmony'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final drone = scope.drone
-        ..setPitchClass(0)
-        ..setChord(ChordQuality.dominant)
-        ..setVoicing(DroneVoicing.chord);
-      await tester.pumpAndSettle();
-      // Stopped: no intervals.
-      expect(find.text('♭7'), findsNothing);
-      await drone.tapNote(0);
-      await tester.pump(const Duration(milliseconds: 500));
-      for (final i in ['3', '5', '♭7']) {
-        expect(find.text(i), findsOneWidget, reason: i);
-      }
-      await drone.stop();
-      await tester.pumpAndSettle();
-      drone
-        ..setProgression(Progression.oneSixFourFive)
-        ..setVoicing(DroneVoicing.progression);
-      await tester.pumpAndSettle();
-      await drone.tapNote(0);
-      await tester.pump(const Duration(milliseconds: 500));
-      // All seven degrees of the key, not only those the progression uses.
-      for (final n in ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'viiø']) {
-        expect(find.text(n), findsOneWidget, reason: n);
-      }
-      expect(find.text('5'), findsNothing);
-      await drone.stop();
-      await tester.pumpAndSettle();
-    },
-  );
+  testWidgets('in Chord mode the hub writes each note with its role under it; '
+      'the circle has names only, in Chord mode and in a progression', (
+    tester,
+  ) async {
+    final scope = await _launch(tester, portrait: true);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.tooltip('Harmony'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final drone = scope.drone
+      ..setPitchClass(0)
+      ..setChord(ChordQuality.dominant)
+      ..setVoicing(DroneVoicing.chord);
+    await tester.pumpAndSettle();
+    // Stopped: no intervals.
+    expect(find.text('♭7'), findsNothing);
+    await drone.tapNote(0);
+    await tester.pump(const Duration(milliseconds: 500));
+    // In the hub, under C E G B♭: 1 3 5 ♭7, once each.
+    for (final i in ['1', '3', '5', '♭7']) {
+      expect(find.text(i), findsOneWidget, reason: i);
+    }
+    await drone.stop();
+    await tester.pumpAndSettle();
+    drone
+      ..setProgression(Progression.oneSixFourFive)
+      ..setVoicing(DroneVoicing.progression);
+    await tester.pumpAndSettle();
+    await drone.tapNote(0);
+    await tester.pump(const Duration(milliseconds: 500));
+    // No numeral on the circle: the progression is read in the hub.
+    for (final n in ['I', 'ii', 'IV', 'V', 'vi', 'viiø']) {
+      expect(find.text(n), findsNothing, reason: n);
+    }
+    expect(find.text('5'), findsNothing);
+    await drone.stop();
+    await tester.pumpAndSettle();
+  });
 
   testWidgets(
     'a note out of the key is written on the circle as the chord sounding writes it',
@@ -278,7 +317,8 @@ void main() {
         ..setChord(ChordQuality.dominant);
       await scope.drone.tapNote(11); // B7: B D♯ F♯ A
       await tester.pump();
-      expect(find.text('D♯'), findsOneWidget);
+      // On the circle and in the hub, the same way.
+      expect(find.text('D♯'), findsNWidgets(2));
       expect(find.text('E♭'), findsNothing);
       await scope.drone.stop();
       await tester.pump();

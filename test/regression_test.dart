@@ -203,7 +203,7 @@ void main() {
       // The middle of the dial says Listen; the line over the scale is for
       // screen readers only.
       expect(find.text('Tuner paused: tap Listen'), findsNothing);
-      expect(find.bySemanticsLabel('Tuner paused: tap Listen'), findsOneWidget);
+      expect(_chordLine('Tuner paused: tap Listen'), findsOneWidget);
 
       scope.navigation.open(AppSection.drone);
       await _settle(tester);
@@ -312,17 +312,20 @@ void main() {
       await _settle(tester);
       expect(scope.drone.voicing, DroneVoicing.chord);
       // Written as on a lead sheet, the root once: "La", "La−", "La7",
-      // with the notes of the chord under it.
-      expect(find.text('La Do♯ Mi'), findsOneWidget);
+      // with the notes of the chord under it, each over its interval.
+      expect(_chordLine('La Do♯ Mi'), findsOneWidget);
+      expect(find.text('3'), findsOneWidget);
       expect(find.text('La maggiore'), findsNothing);
       scope.drone.setChord(ChordQuality.minor);
       await _settle(tester);
       expect(find.text('−'), findsOneWidget);
-      expect(find.text('La Do Mi'), findsOneWidget);
+      expect(_chordLine('La Do Mi'), findsOneWidget);
+      expect(find.text('♭3'), findsOneWidget);
       scope.drone.setChord(ChordQuality.dominant);
       await _settle(tester);
       expect(find.text('7'), findsOneWidget);
-      expect(find.text('La Do♯ Mi Sol'), findsOneWidget);
+      expect(_chordLine('La Do♯ Mi Sol'), findsOneWidget);
+      expect(find.text('♭7'), findsOneWidget);
 
       // To a progression and back: the chord is still the one chosen.
       await tester.tap(find.byKey(const Key('voicingMenu')));
@@ -364,13 +367,14 @@ void main() {
         ink('A'),
         LowEndColors.of(tester.element(find.byType(HomeShell))).onActiveFill,
       );
-      expect(ink('E'), colors.onSurfaceVariant);
+      // Receding is in the fill: the ink stays ivory, one of two inks.
+      expect(ink('E'), colors.onSurface);
 
       // A major: its third and fifth sound too, the rest recedes.
       scope.drone.setVoicing(DroneVoicing.chord);
       await _settle(tester);
       expect(ink('E'), colors.onSecondary);
-      expect(ink('D'), colors.onSurfaceVariant);
+      expect(ink('D'), colors.onSurface);
 
       await scope.drone.stop();
       await _settle(tester);
@@ -441,3 +445,8 @@ void main() {
     expect(manifest, contains('android:allowBackup="false"'));
   });
 }
+
+/// The notes of the chord in the hub, read as one line by a screen reader.
+Finder _chordLine(String notes) => find.byWidgetPredicate(
+  (w) => w is Semantics && w.properties.label == notes,
+);

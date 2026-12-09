@@ -63,7 +63,8 @@ void main() {
     await tester.pump();
     expect(drone.isPlaying, isFalse);
     expect(_selected(tester), ['Play G']);
-    expect(_weight(tester, 'G'), FontWeight.w700);
+    // Bold is kept for the root that sounds; the chosen one is outlined.
+    expect(_weight(tester, 'G'), FontWeight.w400);
     expect(_weight(tester, 'D'), FontWeight.w400);
     handle.dispose();
   });

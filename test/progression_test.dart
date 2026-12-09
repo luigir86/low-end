@@ -63,17 +63,6 @@ void main() {
     expect(drone.chordTones, {5, 9, 0}); // F, A and C
     // The numerals stay on their notes while it plays.
     expect(drone.degreeLabels, {2: 'ii', 7: 'V', 0: 'I', 9: 'VI'});
-    // The circle writes the degrees of the key, the same whatever plays:
-    // vi on A, though the progression plays A7 there.
-    expect(drone.scaleDegrees, {
-      0: 'I',
-      2: 'ii',
-      4: 'iii',
-      5: 'IV',
-      7: 'V',
-      9: 'vi',
-      11: 'viiø',
-    });
     // Every chord is made ready at the start.
     expect(output.prepared, hasLength(4));
 
@@ -100,35 +89,18 @@ void main() {
     await drone.stop();
   });
 
-  test('in a minor key the circle writes i iiø ♭III iv V ♭VI ♭VII, the V '
-      'major as the minor progressions play it', () {
+  test('a minor key on G♯/A♭ is G♯ minor; the major one stays A♭', () {
     drone
       ..setVoicing(DroneVoicing.progression)
       ..setProgression(Progression.minorBlues)
-      ..setPitchClass(0);
-    expect(drone.scaleDegrees, {
-      0: 'i',
-      2: 'iiø',
-      3: '♭III',
-      5: 'iv',
-      7: 'V',
-      8: '♭VI',
-      10: '♭VII',
-    });
-    // Every numeral of a minor progression is the one the circle writes.
-    for (final p in Progression.values.where((p) => p.minor)) {
-      drone.setProgression(p);
-      for (final s in p.steps) {
-        final pc = s.offset % 12;
-        expect(
-          drone.scaleDegrees[pc]?.replaceAll('ø', ''),
-          s.numeral,
-          reason: '${p.name} ${s.numeral}',
-        );
-      }
-    }
+      ..setPitchClass(8);
+    expect(drone.keyLetter, 4); // G: G♯ minor, five sharps
+    expect(drone.keyLetterOf(3), 1); // D: its V is D♯7, not E♭7
+    drone.setProgression(Progression.blues);
+    expect(drone.keyLetter, 5); // A: A♭ major, four flats
+    // Outside a progression the note keeps its usual name.
     drone.setVoicing(DroneVoicing.chord);
-    expect(drone.scaleDegrees, isEmpty);
+    expect(drone.keyLetter, 5);
   });
 
   test('on the piano, a bar timer late by more than a bar shows the chord '

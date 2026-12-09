@@ -128,9 +128,19 @@ class DialLayout extends StatelessWidget {
     this.header = const SizedBox.shrink(),
     required this.upper,
     required this.lower,
+    this.dialOverlay,
   });
 
   final Widget dial;
+
+  /// Touch areas laid over the dial that may stick out of its square, above
+  /// and below: Harmony's tabs under C♯ and F♯. It gets the dial's width
+  /// and [overlayBleed] more height on each side, the dial's square in the
+  /// middle; only what it puts there takes touches.
+  final Widget? dialOverlay;
+
+  /// How far [dialOverlay] reaches above and below the dial's square.
+  static const overlayBleed = 48.0;
 
   /// The first row under the dial: the tuner's cents scale (or its messages).
   /// The metronome and Harmony leave it empty.
@@ -210,6 +220,40 @@ class DialLayout extends StatelessWidget {
   /// Room kept above the rows for the settings button, in the corner.
   static const _cornerRoom = 56.0;
 
+  /// [child] with [overlay] over the dial, whose square is [size] wide and
+  /// starts [top] from the top of [child], centred across. In a [Stack]
+  /// around the whole of [child], so that the overlay can take touches past
+  /// the dial's square.
+  static Widget _withOverlay(
+    Widget? overlay, {
+    required double top,
+    required double size,
+    required Widget child,
+  }) {
+    if (overlay == null) return child;
+    return Stack(
+      // The child keeps the constraints it had without the overlay.
+      fit: StackFit.passthrough,
+      clipBehavior: Clip.none,
+      children: [
+        child,
+        Positioned(
+          top: top - overlayBleed,
+          left: 0,
+          right: 0,
+          height: size + 2 * overlayBleed,
+          child: Center(
+            child: SizedBox(
+              width: size,
+              height: size + 2 * overlayBleed,
+              child: overlay,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (isLandscape(context)) return _landscape();
@@ -220,28 +264,34 @@ class DialLayout extends StatelessWidget {
           rowExtent: _rowExtent(context),
         );
         final float = SectionFloat.of(context);
+        final overlay = dialOverlay;
         Widget scroll = SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: ConstrainedBox(
             // The dial and the rows sit in the same place on every tab, and
             // the screen scrolls when they do not fit (very large text).
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                SizedBox(height: m.top),
-                SizedBox.square(
-                  key: dialKey,
-                  dimension: m.size,
-                  child: SectionFloat.ring(context, dial),
-                ),
-                SizedBox(height: m.gap),
-                for (final (i, row) in [header, upper, lower].indexed) ...[
-                  if (i > 0) const SizedBox(height: _rowGap),
-                  _row(context, i, row, Axis.horizontal),
+            child: _withOverlay(
+              overlay,
+              top: m.top,
+              size: m.size,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  SizedBox(height: m.top),
+                  SizedBox.square(
+                    key: dialKey,
+                    dimension: m.size,
+                    child: SectionFloat.ring(context, dial),
+                  ),
+                  SizedBox(height: m.gap),
+                  for (final (i, row) in [header, upper, lower].indexed) ...[
+                    if (i > 0) const SizedBox(height: _rowGap),
+                    _row(context, i, row, Axis.horizontal),
+                  ],
+                  const SizedBox(height: _bottomGap),
                 ],
-                const SizedBox(height: _bottomGap),
-              ],
+              ),
             ),
           ),
         );
@@ -326,11 +376,19 @@ class DialLayout extends StatelessWidget {
             children: [
               const SizedBox(width: 16),
               FlipDetector(
-                child: Center(
-                  child: SizedBox.square(
-                    key: dialKey,
-                    dimension: size,
-                    child: SectionFloat.ring(context, dial),
+                child: SizedBox(
+                  width: size,
+                  child: _withOverlay(
+                    dialOverlay,
+                    top: (height - size) / 2,
+                    size: size,
+                    child: Center(
+                      child: SizedBox.square(
+                        key: dialKey,
+                        dimension: size,
+                        child: SectionFloat.ring(context, dial),
+                      ),
+                    ),
                   ),
                 ),
               ),

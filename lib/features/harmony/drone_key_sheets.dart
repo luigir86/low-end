@@ -13,9 +13,9 @@ import 'drone_panel.dart';
 import 'harmony.dart';
 import 'harmony_names.dart';
 
-/// Tells what a Roman numeral on the circle stands for, and what the colours
-/// and dots mean. With [numeral] (the one touched) its row is marked.
-Future<void> showKeySheet(BuildContext context, {String? numeral}) {
+/// Tells what each Roman numeral of the progression stands for, and what
+/// the colours of the circle mean. Opened from the style menu's legend.
+Future<void> showKeySheet(BuildContext context) {
   final scope = AudioScope.of(context);
   return showModalBottomSheet<void>(
     context: context,
@@ -28,7 +28,6 @@ Future<void> showKeySheet(BuildContext context, {String? numeral}) {
           builder: (context, _) => _KeySheet(
             drone: scope.drone,
             names: scope.settings.noteNames(Localizations.localeOf(context)),
-            numeral: numeral,
           ),
         ),
       ),
@@ -37,15 +36,10 @@ Future<void> showKeySheet(BuildContext context, {String? numeral}) {
 }
 
 class _KeySheet extends StatelessWidget {
-  const _KeySheet({
-    required this.drone,
-    required this.names,
-    required this.numeral,
-  });
+  const _KeySheet({required this.drone, required this.names});
 
   final DroneController drone;
   final NoteNames names;
-  final String? numeral;
 
   @override
   Widget build(BuildContext context) {
@@ -103,8 +97,6 @@ class _KeySheet extends StatelessWidget {
             ListTile(
               // Each chord has its own numeral: vi for Am7, VI for A7.
               key: ValueKey('degree-${s.numeral}'),
-              // A note with two numerals ("vi · VI") marks both rows.
-              selected: numeral?.split(' · ').contains(s.numeral) ?? false,
               leading: SizedBox(
                 width: 40,
                 child: Text(
@@ -142,21 +134,16 @@ class _KeySheet extends StatelessWidget {
           l10n.legendRoot,
           border: colors.onSurface,
         ),
-        swatch(
-          showsKey ? RingShades.chordTone(colors) : colors.secondary,
-          l10n.legendChord,
-          border: colors.onSurface,
-        ),
+        swatch(colors.secondary, l10n.legendChord, border: colors.onSurface),
         swatch(
           colors.outlineVariant,
           l10n.legendDegrees,
           border: colors.outline,
         ),
-        swatch(RingShades.inKey(colors, disc), l10n.legendInKey),
         swatch(RingShades.receded(colors, disc), l10n.legendOutOfKey),
         note(l10n.legendEdge),
-        note(l10n.legendNumerals),
         note(l10n.legendIntervals),
+        note(l10n.legendTab),
         note(l10n.legendBars),
         const SizedBox(height: 16),
       ],

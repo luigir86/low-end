@@ -348,7 +348,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// The Roman numerals of the progression by the pitch class of the root
   /// they stand on ("ii" on E in D, or "vi · VI" where two chords share a
   /// root); empty outside a progression. The notes they stand on are lit on
-  /// the circle, which writes the degrees of the scale ([scaleDegrees]).
+  /// the circle; the numerals themselves are in the hub and the key sheet.
   Map<int, String> get degreeLabels {
     if (_voicing != DroneVoicing.progression) return const {};
     final labels = <int, List<String>>{};
@@ -359,25 +359,6 @@ class DroneController extends ChangeNotifier implements SoundSection {
     }
     return {for (final e in labels.entries) e.key: e.value.join(' · ')};
   }
-
-  /// The seven degrees of the key by the pitch class of their note, the
-  /// same whatever the progression plays, so the circle reads as the map of
-  /// the key: I ii iii IV V vi viiø in a major key, i iiø ♭III iv V ♭VI ♭VII
-  /// in a minor one (the V major, as minor keys play it). Empty outside a
-  /// progression. The hub says what the progression does with them: VI for
-  /// the A7 of the circle of fifths in C, on the note marked vi.
-  Map<int, String> get scaleDegrees => showsKey
-      ? {
-          for (final (i, step)
-              in (keyIsMinor ? _minorScale : _majorScale).indexed)
-            (_note.pitchClass + step) % 12: (keyIsMinor
-                ? _minorDegrees
-                : _majorDegrees)[i],
-        }
-      : const {};
-
-  static const _majorDegrees = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'viiø'];
-  static const _minorDegrees = ['i', 'iiø', '♭III', 'iv', 'V', '♭VI', '♭VII'];
 
   DroneChord? _chordAt(int step) => switch (_voicing) {
     DroneVoicing.root => null,
@@ -398,8 +379,11 @@ class DroneController extends ChangeNotifier implements SoundSection {
 
   /// The letter (0 = C … 6 = B) the key is written with: C♯ or D♭, F♯ or
   /// G♭ as chosen (see [toggleSpelling]), the usual one for the others.
-  int get keyLetter =>
-      letterOf(_note.pitchClass, flat: spelledFlat(_note.pitchClass));
+  /// A minor key on G♯/A♭ is G♯ minor (five sharps), as everyone writes
+  /// it, not A♭ minor (seven flats); A♭ major stays A♭ (four flats).
+  int get keyLetter => showsKey && keyIsMinor && _note.pitchClass == 8
+      ? letterOf(7)
+      : letterOf(_note.pitchClass, flat: spelledFlat(_note.pitchClass));
 
   /// The letter of the chord root at [step], counted up the scale from the
   /// key, so that each chord of a progression is spelled as in its key: in

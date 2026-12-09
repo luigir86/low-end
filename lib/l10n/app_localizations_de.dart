@@ -649,22 +649,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Töne, auf denen die Akkorde der Akkordfolge stehen';
 
   @override
-  String get legendInKey => 'Weitere Töne der Tonart';
-
-  @override
-  String get legendOutOfKey => 'Töne außerhalb der Tonart, blass';
+  String get legendOutOfKey => 'Die übrigen Töne, blass';
 
   @override
   String get legendEdge =>
       'Der helle Rand markiert alle Töne, die gerade klingen.';
 
   @override
-  String get legendNumerals =>
-      'Auf dem Kreis sind die römischen Ziffern die sieben Stufen der Tonart, immer dieselben (I ii iii IV V vi viiø in Dur); es leuchten die Töne, auf denen die Akkorde der Akkordfolge stehen. In der Mitte liest du, was jeder Takt spielt: ein großes VI heißt, dass der Akkord auf der sechsten Stufe Dur ist. Tippe eine Ziffer auf dem Kreis an, um sie hier zu lesen.';
+  String get legendIntervals =>
+      'Im Modus Akkord steht in der Mitte unter jedem Ton des Akkords seine Rolle: 1 der Grundton, 3 die Terz, 5 die Quinte, ♭7 die kleine Septime.';
 
   @override
-  String get legendIntervals =>
-      'Im Modus Akkord steht unter dem Namen die Rolle des Tons im Akkord: 3 die Terz, 5 die Quinte, ♭7 die kleine Septime.';
+  String get legendTab =>
+      'Zwei Töne lassen sich mit Kreuz oder mit b schreiben: unter ihnen ragt eine Lasche aus dem Kreis. Tippe sie an, um sie anders zu schreiben; sie spielt nichts.';
 
   @override
   String get legendBars =>
