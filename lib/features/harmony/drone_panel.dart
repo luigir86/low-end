@@ -36,6 +36,9 @@ String debugColours = 'A';
 /// PREVIEW ONLY: the card behind, as a fraction of the radius.
 double debugStrip = 0.085;
 
+/// PREVIEW ONLY: how far the tab sticks out of the circle, in dp.
+double debugTab = 22;
+
 /// The notes round the dial, clockwise from the top, as the player chose.
 List<int> circleOrder(CircleLayout layout) => switch (layout) {
   CircleLayout.fifths => circleOfFifths,
@@ -381,14 +384,15 @@ class _FifthsPainter extends CustomPainter {
       final start = i * step - step / 2 + DialGeometry.gap / 2;
       const sweep = step - DialGeometry.gap;
       final back = backCards.contains(pc);
-      final strip = dial.radius * debugStrip;
-      final front = back ? dial.ringOuter - strip : dial.ringOuter;
+      final front = dial.ringOuter;
       if (back) {
+        // The card behind, peeking out past the circle as a tab.
         dial.paintSegment(
           canvas,
-          startAngle: start,
-          sweep: sweep,
+          startAngle: start + sweep * 0.18,
+          sweep: sweep * 0.64,
           inner: front - 6,
+          outer: front + debugTab,
           color: Color.lerp(disc, colors.outlineVariant, 0.55)!,
           border: colors.outline,
         );
@@ -597,42 +601,30 @@ class _NoteKey extends StatelessWidget {
             // A note written two ways and with no role keeps both names
             // together in the middle, F♯ over G♭, read the right way up.
             if (role == null && respelling != null && debugColours == 'D') ...[
-              at(
-                (0.64 + 0.97 - debugStrip) / 2,
-                IgnorePointer(
-                  child: Text(
-                    name,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      height: 1,
-                      color: ink ?? colors.onSurface,
-                      fontWeight: playing ? FontWeight.w700 : FontWeight.w400,
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Center(
+                    child: Text(
+                      name,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: ink ?? colors.onSurface,
+                        fontWeight: playing ? FontWeight.w700 : FontWeight.w400,
+                      ),
                     ),
                   ),
                 ),
               ),
-              // The card behind: touching it brings it in front.
+              // The tab of the card behind: touching it swaps the two names.
               Positioned.fill(
                 child: Transform.translate(
-                  offset: outward * (0.97 - debugStrip / 2 - centreAt),
+                  offset:
+                      outward * (0.97 - centreAt) +
+                      outward / outward.distance * (debugTab / 2),
                   child: Center(
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: onLongPress,
-                      child: SizedBox(
-                        width: 44,
-                        height: outward.distance * debugStrip,
-                        child: Center(
-                          child: FittedBox(
-                            child: Text(
-                              respelling,
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                height: 1,
-                                color: colors.onSurface,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                      child: const SizedBox(width: 48, height: 48),
                     ),
                   ),
                 ),
