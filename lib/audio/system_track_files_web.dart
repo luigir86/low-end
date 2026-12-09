@@ -16,6 +16,13 @@ import 'web_peaks_limits.dart';
 @JS('lowEndPeaks')
 external JSFunction? get _peaksFunction;
 
+@JS('lowEndNote')
+external JSFunction? get _noteFunction;
+
+/// A line in the on-screen diagnosis (?diagnosi=1, web/flutter_bootstrap.js),
+/// when it is on.
+void _note(String text) => _noteFunction?.callAsFunction(null, text.toJS);
+
 /// See system_track_files.dart.
 TrackFiles systemTrackFiles() => WebTrackFiles();
 
@@ -102,8 +109,21 @@ class WebTrackFiles implements TrackFiles {
     final input = web.HTMLInputElement()
       ..type = 'file'
       ..accept = _accept;
+    // In the page until the choice: Safari on the iPhone may otherwise let
+    // go of a chooser that nothing holds, and never say what was chosen.
+    input.style.cssText =
+        'position:fixed;left:-1000px;top:0;width:1px;height:1px;opacity:0';
+    web.document.body?.append(input);
+    done.future.whenComplete(() => input.remove()).ignore();
+    var changed = false;
     input.onchange = ((web.Event _) {
+      changed = true;
       final file = input.files?.item(0);
+      _note(
+        file == null
+            ? 'chooser: no file'
+            : 'chooser: ${file.size} bytes, "${file.type}"',
+      );
       if (file == null) {
         _finish(done, null);
         return;
@@ -112,14 +132,23 @@ class WebTrackFiles implements TrackFiles {
         _playable(file).then((blob) {
           final uri = web.URL.createObjectURL(blob);
           _files[uri] = file;
+          _note('chooser: track ready, ${blob.size} bytes');
           _finish(done, TrackRef(uri: uri, name: file.name, size: file.size));
         }),
       );
     }).toJS;
+    // A file still in iCloud is fetched after the chooser closes: a cancel
+    // followed by the file is waited for a moment.
     input.addEventListener(
       'cancel',
-      ((web.Event _) => _finish(done, null)).toJS,
+      ((web.Event _) {
+        _note('chooser: cancel');
+        Timer(const Duration(seconds: 2), () {
+          if (!changed) _finish(done, null);
+        });
+      }).toJS,
     );
+    _note('chooser: open');
     input.click();
     return done.future;
   }
@@ -133,7 +162,10 @@ class WebTrackFiles implements TrackFiles {
         file.type == 'audio/mpeg' || file.name.toLowerCase().endsWith('.mp3');
     if (!mp3 || file.size > _lengthFrameMaxBytes) return file;
     try {
-      final data = await file.arrayBuffer().toDart;
+      // A file that cannot be read in time is given as it is.
+      final data = await file.arrayBuffer().toDart.timeout(
+        const Duration(seconds: 10),
+      );
       final made = mp3LengthFrame(data.toDart.asUint8List());
       if (made == null) return file;
       return web.Blob(
@@ -142,6 +174,7 @@ class WebTrackFiles implements TrackFiles {
       );
     } on Object catch (error) {
       debugPrint('The length of an MP3 could not be added: $error');
+      _note('chooser: MP3 not read: $error');
       return file;
     }
   }
