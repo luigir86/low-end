@@ -440,6 +440,9 @@ abstract final class RingShades {
 
   /// The radius of the dot on the tonic, as the playing dot of the tab bar.
   static const tonicDot = 2.5;
+
+  /// How far the dot on the tonic sits in from the outer edge, in dp.
+  static const tonicDotInset = 7.0;
 }
 
 /// What moves on the ring while [_FifthsPainter] paints it.
@@ -536,10 +539,10 @@ class _FifthsPainter extends CustomPainter {
       }
       _front(canvas, dial, pc, angle - sweep / 2, sweep, fill);
       if (pc == tonic) {
-        // On the segment's axis, between the name and the inner edge; in
-        // the dark ink on bronze and sand, as the name.
+        // On the segment's axis, near the outer edge, away from the name,
+        // as an hour mark on a clock; in the dark ink on bronze and sand.
         canvas.drawCircle(
-          _at(dial, angle, dial.ringInner + dial.ringWidth * 0.2),
+          _at(dial, angle, dial.ringOuter - RingShades.tonicDotInset),
           RingShades.tonicDot,
           Paint()
             ..color = fill == activeFill
