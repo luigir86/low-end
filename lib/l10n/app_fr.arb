@@ -187,7 +187,7 @@
   "legendRoot": "Note qui sonne (la fondamentale)",
   "legendChord": "Autres notes de l’accord qui sonne",
   "legendDegrees": "Notes de la tonalité",
-  "legendTonic": "Le coin corné marque la tonique, la note de base de la tonalité.",
+  "legendTonic": "Le petit point bronze marque la tonique, la note de base de la tonalité.",
   "legendOutOfKey": "Les autres notes, estompées",
   "legendEdge": "Le bord clair marque toutes les notes qui sonnent maintenant.",
   "legendIntervals": "En mode Accord, au centre, chaque note de l’accord a son rôle en dessous : 1 la fondamentale, 3 la tierce, 5 la quinte, ♭7 la septième mineure.",

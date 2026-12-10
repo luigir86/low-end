@@ -650,7 +650,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legendTonic =>
-      'La esquina doblada marca la tónica, la nota de casa de la tonalidad.';
+      'El puntito bronce marca la tónica, la nota de casa de la tonalidad.';
 
   @override
   String get legendOutOfKey => 'Las demás notas, atenuadas';

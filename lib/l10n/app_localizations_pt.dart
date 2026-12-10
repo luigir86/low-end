@@ -649,7 +649,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legendTonic =>
-      'O canto dobrado marca a tônica, a nota de casa da tonalidade.';
+      'O pontinho bronze marca a tônica, a nota de casa da tonalidade.';
 
   @override
   String get legendOutOfKey => 'As demais notas, esmaecidas';

@@ -1189,7 +1189,7 @@ abstract class AppLocalizations {
   /// **'Subtonic'**
   String get degreeName7Minor;
 
-  /// Said by screen readers on the key's tonic in the Harmony circle (marked by a folded corner).
+  /// Said by screen readers on the key's tonic in the Harmony circle (marked by a small bronze dot).
   ///
   /// In en, this message translates to:
   /// **'Tonic'**
@@ -1228,7 +1228,7 @@ abstract class AppLocalizations {
   /// No description provided for @legendTonic.
   ///
   /// In en, this message translates to:
-  /// **'The folded corner marks the tonic, the home note of the key.'**
+  /// **'The small bronze dot marks the tonic, the home note of the key.'**
   String get legendTonic;
 
   /// No description provided for @legendOutOfKey.

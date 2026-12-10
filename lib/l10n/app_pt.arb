@@ -187,7 +187,7 @@
   "legendRoot": "Nota que soa (a fundamental)",
   "legendChord": "Outras notas do acorde que soa",
   "legendDegrees": "Notas da tonalidade",
-  "legendTonic": "O canto dobrado marca a tônica, a nota de casa da tonalidade.",
+  "legendTonic": "O pontinho bronze marca a tônica, a nota de casa da tonalidade.",
   "legendOutOfKey": "As demais notas, esmaecidas",
   "legendEdge": "A borda clara marca todas as notas que soam agora.",
   "legendIntervals": "No modo Acorde, no centro, cada nota do acorde tem seu papel embaixo: 1 a fundamental, 3 a terça, 5 a quinta, ♭7 a sétima menor.",

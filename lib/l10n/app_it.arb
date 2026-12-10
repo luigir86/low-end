@@ -187,7 +187,7 @@
   "legendRoot": "Nota che suona (la fondamentale)",
   "legendChord": "Altre note dell'accordo che suona",
   "legendDegrees": "Note della tonalità",
-  "legendTonic": "L'angolo piegato segna la tonica, la nota di casa della tonalità.",
+  "legendTonic": "Il puntino bronzo segna la tonica, la nota di casa della tonalità.",
   "legendOutOfKey": "Le altre note, sbiadite",
   "legendEdge": "Il bordo chiaro segna tutte le note che suonano adesso.",
   "legendIntervals": "Nel modo Accordo, al centro, sotto ogni nota dell'accordo c'è il suo ruolo: 1 la fondamentale, 3 la terza, 5 la quinta, ♭7 la settima minore.",

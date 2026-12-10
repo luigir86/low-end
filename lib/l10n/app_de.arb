@@ -187,7 +187,7 @@
   "legendRoot": "Klingender Ton (der Grundton)",
   "legendChord": "Weitere Töne des klingenden Akkords",
   "legendDegrees": "Töne der Tonart",
-  "legendTonic": "Die umgeknickte Ecke zeigt die Tonika, den Grundton der Tonart.",
+  "legendTonic": "Der kleine bronzene Punkt zeigt die Tonika, den Grundton der Tonart.",
   "legendOutOfKey": "Die übrigen Töne, blass",
   "legendEdge": "Der helle Rand markiert alle Töne, die gerade klingen.",
   "legendIntervals": "Im Modus Akkord steht in der Mitte unter jedem Ton des Akkords seine Rolle: 1 der Grundton, 3 die Terz, 5 die Quinte, ♭7 die kleine Septime.",
