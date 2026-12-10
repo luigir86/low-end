@@ -95,7 +95,7 @@ class DronePanel extends StatelessWidget {
   }
 }
 
-class _FifthsDial extends StatelessWidget {
+class _FifthsDial extends StatefulWidget {
   const _FifthsDial({
     required this.drone,
     required this.names,
@@ -107,33 +107,131 @@ class _FifthsDial extends StatelessWidget {
   final List<int> order;
 
   @override
+  State<_FifthsDial> createState() => _FifthsDialState();
+}
+
+/// The ring's two movements, read by [_FifthsPainter] as it paints: the
+/// dog-ear folding on the tonic of a progression (and unfolding on the one
+/// before), and the two cards of C♯/D♭ or F♯/G♭ trading places.
+class _FifthsDialState extends State<_FifthsDial>
+    with TickerProviderStateMixin
+    implements RingMotion {
+  @override
+  late final AnimationController fold = AnimationController(
+    vsync: this,
+    duration: RingMotion.foldTime,
+    value: 1,
+  );
+  @override
+  late final AnimationController swap =
+      AnimationController(vsync: this, duration: RingMotion.swapTime, value: 1)
+        ..addStatusListener((status) {
+          if (status == AnimationStatus.completed && mounted) {
+            setState(() => swapping = null);
+          }
+        });
+
+  @override
+  int? tonic;
+  @override
+  int? oldTonic;
+  @override
+  int? swapping;
+  @override
+  (String, String) swapNames = ('', '');
+
+  /// How each of C♯ and F♯ was written, to see it change.
+  Map<int, bool> _flat = const {};
+
+  DroneController get drone => widget.drone;
+
+  int? _tonicOf() => drone.showsKey ? drone.note.pitchClass : null;
+
+  Map<int, bool> _flats() => {
+    for (final pc in DroneController.respellable) pc: drone.spelledFlat(pc),
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    tonic = _tonicOf();
+    _flat = _flats();
+    drone.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(_FifthsDial old) {
+    super.didUpdateWidget(old);
+    if (old.drone != drone) {
+      old.drone.removeListener(_changed);
+      drone.addListener(_changed);
+    }
+  }
+
+  @override
+  void dispose() {
+    drone.removeListener(_changed);
+    fold.dispose();
+    swap.dispose();
+    super.dispose();
+  }
+
+  void _changed() {
+    if (!mounted) return;
+    final still = MediaQuery.disableAnimationsOf(context);
+    final now = _tonicOf();
+    if (now != tonic) {
+      oldTonic = tonic;
+      tonic = now;
+      if (still) {
+        fold.value = 1;
+      } else {
+        fold.forward(from: 0);
+      }
+    }
+    final flats = _flats();
+    for (final pc in flats.keys) {
+      if (flats[pc] != _flat[pc] && !still) {
+        swapping = pc;
+        swap.forward(from: 0);
+      }
+    }
+    _flat = flats;
+    setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final drone = widget.drone;
+    final names = widget.names;
+    final order = widget.order;
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final playing = drone.isPlaying ? drone.rootPitchClass : null;
-    // Stopped, the note a touch on the hub will play (the key's tonic in a
-    // progression) keeps a bronze outline, so the ring says what comes.
-    final chosen = drone.isPlaying
+    // Stopped, the note a touch on the hub will play: the chord's root has
+    // a bronze outline; a progression's tonic has its dog-ear already.
+    final selected = drone.isPlaying
         ? null
         : drone.showsKey
         ? drone.note.pitchClass
         : drone.rootPitchClass;
-    // The notes the chords of a progression stand on are lit; their Roman
-    // numerals are in the hub and in the key sheet, not on the ring.
-    final degrees = drone.degreeLabels;
+    final chosen = drone.showsKey ? null : selected;
+    // With a progression the seven notes of the key are lit, its tonic
+    // dog-eared; the chords it plays are in the hub, in Roman numerals.
+    final keyNotes = drone.keyNotes;
     // The rest of the chord sounding, in sand; everything sounding has an
     // ivory edge, the root too: an edge means heard now.
     final chord = drone.isPlaying ? drone.chordTones : const <int>{};
     final outlined = playing == null ? const <int>{} : {playing, ...chord};
     // The notes that recede into the disc, still there to be touched: with
-    // a progression, all but its roots and the chord sounding; otherwise,
+    // a progression, all but the key's notes and the chord sounding; otherwise,
     // while it sounds, all but those sounding, so that a lit note always
     // means one heard.
     final receding = <int>{
       for (var pc = 0; pc < 12; pc++)
         if (pc != playing &&
             !chord.contains(pc) &&
-            (drone.showsKey ? !degrees.containsKey(pc) : playing != null))
+            (drone.showsKey ? !keyNotes.contains(pc) : playing != null))
           pc,
     };
     // A note in the key is written as the key writes it (C♭ in G♭ major);
@@ -165,6 +263,14 @@ class _FifthsDial extends StatelessWidget {
       for (final pc in order)
         if (canRespell(drone, pc)) pc,
     };
+    final swapping = this.swapping;
+    if (swapping != null) {
+      // The name coming to the front, and the one going behind.
+      swapNames = (
+        nameOf(swapping, flat: drone.spelledFlat(swapping)),
+        respellingOf(drone, names, swapping),
+      );
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = constraints.biggest;
@@ -178,7 +284,12 @@ class _FifthsDial extends StatelessWidget {
           children: [
             Positioned.fill(
               child: CrossFadePaint(
+                repaint: Listenable.merge([fold, swap]),
                 painter: _FifthsPainter(
+                  motion: this,
+                  nameStyle: theme.textTheme.titleMedium!,
+                  textScaler: MediaQuery.textScalerOf(context),
+                  onActiveFill: LowEndColors.of(context).onActiveFill,
                   order: order,
                   playing: playing,
                   chord: chord,
@@ -202,7 +313,9 @@ class _FifthsDial extends StatelessWidget {
                 child: _NoteKey(
                   name: nameOf(order[i], flat: drone.spelledFlat(order[i])),
                   playing: playing == order[i],
-                  chosen: chosen == order[i],
+                  chosen: selected == order[i],
+                  tonic: tonic == order[i],
+                  hidden: swapping == order[i],
                   // Sand, it takes dark ink.
                   inChord: chord.contains(order[i]),
                   onTap: () {
@@ -273,9 +386,9 @@ bool canRespell(DroneController drone, int pc) =>
 String respellingOf(DroneController drone, NoteNames names, int pc) =>
     Note(pc, drone.octave).name(names, flat: !drone.spelledFlat(pc));
 
-/// The touch areas of the tabs that stick out of the ring under C♯ and F♯
-/// (the card behind, painted by [_FifthsPainter]): touching one writes the
-/// note the other way, D♭ or G♭, and plays nothing. Laid over the dial by
+/// The touch areas of the cards that peek out of the ring under C♯ and F♯
+/// (painted by [_FifthsPainter]): touching one brings it to the front, so
+/// the note is written the other way, D♭ or G♭, and plays nothing. Laid over the dial by
 /// [DialLayout.dialOverlay], [DialLayout.overlayBleed] taller above and
 /// below, since the tabs stick out of the dial's square.
 class _RespellTabs extends StatelessWidget {
@@ -311,7 +424,7 @@ class _RespellTabs extends StatelessWidget {
                               math.sin(i * math.pi / 6),
                               -math.cos(i * math.pi / 6),
                             ) *
-                            (dial.ringOuter + RingShades.tab / 2),
+                            (dial.ringOuter + RingShades.card - 4),
                     width: 48,
                     height: 48,
                   ),
@@ -343,15 +456,40 @@ abstract final class RingShades {
   static Color receded(ColorScheme colors, Color disc) =>
       Color.lerp(disc, colors.surface, 0.6)!;
 
-  /// The tab of the card behind C♯ and F♯: between the disc and a key.
-  static Color tabFill(ColorScheme colors, Color disc) =>
-      Color.lerp(disc, colors.outlineVariant, 0.55)!;
+  /// The back of a dog-eared corner, a little lighter than its front.
+  static Color foldBack(ColorScheme colors, Color front) =>
+      Color.lerp(front, colors.onSurface, 0.28)!;
 
   /// The width of the ivory edge of the notes sounding.
   static const edge = 3.0;
 
-  /// How far the tab sticks out of the ring, in dp.
-  static const tab = 22.0;
+  /// How far the card behind sticks out of the ring, in dp.
+  static const card = 18.0;
+
+  /// How wide the card behind is, against the one in front.
+  static const cardWidth = 0.92;
+
+  /// The side of the dog-ear on the tonic, against the ring's width.
+  static const ear = 0.3;
+}
+
+/// What moves on the ring while [_FifthsPainter] paints it.
+abstract interface class RingMotion {
+  /// How long the dog-ear takes to fold, and the cards to trade places.
+  static const foldTime = Duration(milliseconds: 260);
+  static const swapTime = Duration(milliseconds: 280);
+
+  /// 0 flat, 1 folded on [tonic]; [oldTonic] unfolds meanwhile.
+  Animation<double> get fold;
+  int? get tonic;
+  int? get oldTonic;
+
+  /// 0 to 1 while the cards of [swapping] trade places.
+  Animation<double> get swap;
+  int? get swapping;
+
+  /// The name coming to the front, and the one going behind.
+  (String, String) get swapNames;
 }
 
 /// The ring of twelve segments: the root playing lit, the rest of a chord
@@ -359,6 +497,10 @@ abstract final class RingShades {
 /// of the card with their other name.
 class _FifthsPainter extends CustomPainter {
   _FifthsPainter({
+    required this.motion,
+    required this.nameStyle,
+    required this.textScaler,
+    required this.onActiveFill,
     required this.order,
     required this.playing,
     required this.chord,
@@ -369,8 +511,12 @@ class _FifthsPainter extends CustomPainter {
     required this.colors,
     required this.disc,
     required this.activeFill,
-  });
+  }) : super(repaint: Listenable.merge([motion.fold, motion.swap]));
 
+  final RingMotion motion;
+  final TextStyle nameStyle;
+  final TextScaler textScaler;
+  final Color onActiveFill;
   final List<int> order;
   final int? playing;
 
@@ -397,61 +543,258 @@ class _FifthsPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final dial = DialGeometry(size);
     const step = math.pi / 6;
+    const sweep = step - DialGeometry.gap;
     for (var i = 0; i < 12; i++) {
       final pc = order[i];
-      final start = i * step - step / 2 + DialGeometry.gap / 2;
-      const sweep = step - DialGeometry.gap;
+      final angle = i * step;
+      final fill = playing == pc
+          ? activeFill
+          : chord.contains(pc)
+          ? colors.secondary
+          : receding.contains(pc)
+          ? RingShades.receded(colors, disc)
+          : colors.outlineVariant;
+      // The card behind is the same card as the one in front: same colour.
+      final back = fill;
+      if (motion.swapping == pc && motion.swap.value < 1) {
+        _paintSwap(canvas, dial, angle, sweep, fill, back);
+        continue;
+      }
       if (tabs.contains(pc)) {
-        // Narrower than the key and under it, so it reads as a card
-        // behind; it sticks out past the circle, where it is touched.
-        dial.paintSegment(
+        // The card behind: a little narrower, peeking out past the circle.
+        _card(
           canvas,
-          startAngle: start + sweep * 0.18,
-          sweep: sweep * 0.64,
-          inner: dial.ringOuter - 6,
-          outer: dial.ringOuter + RingShades.tab,
-          color: RingShades.tabFill(colors, disc),
-          border: colors.outline,
+          dial,
+          angle,
+          sweep * RingShades.cardWidth,
+          RingShades.card,
+          back,
         );
       }
+      final ear = pc == motion.tonic
+          ? motion.fold.value
+          : pc == motion.oldTonic
+          ? 1 - motion.fold.value
+          : 0.0;
+      if (ear <= 0) {
+        _front(canvas, dial, pc, angle - sweep / 2, sweep, fill);
+      } else {
+        _dogEar(
+          canvas,
+          dial,
+          pc,
+          angle - sweep / 2,
+          sweep,
+          fill,
+          Curves.easeInOut.transform(ear),
+        );
+      }
+    }
+  }
+
+  /// The segment of [pc] with its edges: ivory while it sounds, bronze
+  /// round the chord chosen while nothing sounds.
+  void _front(
+    Canvas canvas,
+    DialGeometry dial,
+    int pc,
+    double start,
+    double sweep,
+    Color fill,
+  ) {
+    dial.paintSegment(
+      canvas,
+      startAngle: start,
+      sweep: sweep,
+      color: fill,
+      border: colors.outline,
+    );
+    if (outlined.contains(pc)) {
+      // Inside the edge, so the gap to the neighbours stays.
+      const w = RingShades.edge;
       dial.paintSegment(
         canvas,
         startAngle: start,
         sweep: sweep,
-        color: playing == pc
-            ? activeFill
-            : chord.contains(pc)
-            ? colors.secondary
-            : receding.contains(pc)
-            ? RingShades.receded(colors, disc)
-            : colors.outlineVariant,
-        border: colors.outline,
+        color: colors.onSurface,
+        stroke: w,
+        inner: dial.ringInner + w / 2,
+        outer: dial.ringOuter - w / 2,
       );
-      if (outlined.contains(pc)) {
-        // Inside the edge, so the gap to the neighbours stays.
-        const w = RingShades.edge;
-        dial.paintSegment(
-          canvas,
-          startAngle: start,
-          sweep: sweep,
-          color: colors.onSurface,
-          stroke: w,
-          inner: dial.ringInner + w / 2,
-          outer: dial.ringOuter - w / 2,
-        );
-      }
-      if (pc == chosen) {
-        // Inside the edge, so the gap to the neighbours stays.
-        dial.paintSegment(
-          canvas,
-          startAngle: start,
-          sweep: sweep,
-          color: activeFill,
-          stroke: 3.5,
-          inner: dial.ringInner + 2,
-          outer: dial.ringOuter - 2,
-        );
-      }
+    }
+    if (pc == chosen) {
+      dial.paintSegment(
+        canvas,
+        startAngle: start,
+        sweep: sweep,
+        color: activeFill,
+        stroke: 3.5,
+        inner: dial.ringInner + 2,
+        outer: dial.ringOuter - 2,
+      );
+    }
+  }
+
+  Offset _at(DialGeometry dial, double angle, double r) =>
+      dial.center + Offset(math.sin(angle), -math.cos(angle)) * r;
+
+  /// The segment of [pc] with its outer clockwise corner folded over by
+  /// [t] (0 flat, 1 folded down), as a page's corner in a book.
+  void _dogEar(
+    Canvas canvas,
+    DialGeometry dial,
+    int pc,
+    double start,
+    double sweep,
+    Color fill,
+    double t,
+  ) {
+    final side = dial.ringWidth * RingShades.ear;
+    final end = start + sweep;
+    final rOut = dial.ringOuter;
+    final a = end - side / rOut;
+    final pA = _at(dial, a, rOut);
+    final pB = _at(dial, end, rOut - side);
+    final pC = _at(dial, end, rOut);
+    // The fold line, A to B, and the foot on it of the corner C.
+    final ab = pB - pA;
+    final k =
+        ((pC - pA).dx * ab.dx + (pC - pA).dy * ab.dy) / ab.distanceSquared;
+    final foot = pA + ab * k;
+    // Cut off past the fold line, edge and all: a triangle on it, reaching
+    // well beyond the corner.
+    final along = ab / ab.distance * 4;
+    final a2 = pA - along, b2 = pB + along, far = foot + (pC - foot) * 3;
+    final corner = Path()
+      ..moveTo(a2.dx, a2.dy)
+      ..lineTo(far.dx, far.dy)
+      ..lineTo(b2.dx, b2.dy)
+      ..close();
+    canvas.save();
+    canvas.clipPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(Rect.fromCircle(center: dial.center, radius: dial.radius * 2))
+        ..addPath(corner, Offset.zero),
+    );
+    _front(canvas, dial, pc, start, sweep, fill);
+    canvas.restore();
+    // The corner turns over the fold line, A to B.
+    final tip = foot + (pC - foot) * math.cos(math.pi * t);
+    final flap = Path()
+      ..moveTo(pA.dx, pA.dy)
+      ..lineTo(tip.dx, tip.dy)
+      ..lineTo(pB.dx, pB.dy)
+      ..close();
+    canvas.drawPath(
+      flap,
+      Paint()..color = t < 0.5 ? fill : RingShades.foldBack(colors, fill),
+    );
+    canvas.drawPath(
+      flap,
+      Paint()
+        ..color = colors.outline
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = DialGeometry.edgeWidth
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  /// A card [width] radians wide centred on [angle], moved [out] dp out of
+  /// the ring along its middle, with [name] on it when given.
+  void _card(
+    Canvas canvas,
+    DialGeometry dial,
+    double angle,
+    double width,
+    double out,
+    Color fill, {
+    String? name,
+    Color? ink,
+  }) {
+    canvas.save();
+    final shift = Offset(math.sin(angle), -math.cos(angle)) * out;
+    canvas.translate(shift.dx, shift.dy);
+    dial.paintSegment(
+      canvas,
+      startAngle: angle - width / 2,
+      sweep: width,
+      color: fill,
+      border: colors.outline,
+    );
+    if (name != null) {
+      final text = TextPainter(
+        text: TextSpan(
+          text: name,
+          style: nameStyle.copyWith(color: ink),
+        ),
+        textDirection: TextDirection.ltr,
+        textScaler: textScaler,
+      )..layout();
+      text.paint(
+        canvas,
+        dial.ringPoint(angle) - Offset(text.width / 2, text.height / 2),
+      );
+      text.dispose();
+    }
+    canvas.restore();
+  }
+
+  /// The two cards of C♯/D♭ or F♯/G♭ trading places: the one behind is
+  /// pulled out, laid on top and pushed in; the other slides behind.
+  void _paintSwap(
+    Canvas canvas,
+    DialGeometry dial,
+    double angle,
+    double sweep,
+    Color fill,
+    Color back,
+  ) {
+    final t = motion.swap.value;
+    final (comes, goes) = motion.swapNames;
+    final pull = dial.ringWidth * 0.8;
+    const peek = RingShades.card;
+    final narrow = sweep * RingShades.cardWidth;
+    final ink = fill == activeFill
+        ? onActiveFill
+        : fill == colors.secondary
+        ? colors.onSecondary
+        : colors.onSurface;
+    if (t < 0.5) {
+      final p = Curves.easeInOut.transform(t * 2);
+      _card(
+        canvas,
+        dial,
+        angle,
+        narrow,
+        peek + (pull - peek) * p,
+        back,
+        name: comes,
+        ink: ink,
+      );
+      _card(canvas, dial, angle, sweep, 0, fill, name: goes, ink: ink);
+    } else {
+      final p = Curves.easeInOut.transform(t * 2 - 1);
+      _card(
+        canvas,
+        dial,
+        angle,
+        sweep + (narrow - sweep) * p,
+        peek * p,
+        Color.lerp(fill, back, p)!,
+        name: goes,
+        ink: ink,
+      );
+      _card(
+        canvas,
+        dial,
+        angle,
+        narrow + (sweep - narrow) * p,
+        pull * (1 - p),
+        Color.lerp(back, fill, p)!,
+        name: comes,
+        ink: ink,
+      );
     }
   }
 
@@ -466,7 +809,10 @@ class _FifthsPainter extends CustomPainter {
       !setEquals(old.tabs, tabs) ||
       old.colors != colors ||
       old.disc != disc ||
-      old.activeFill != activeFill;
+      old.activeFill != activeFill ||
+      old.onActiveFill != onActiveFill ||
+      old.nameStyle != nameStyle ||
+      old.textScaler != textScaler;
 }
 
 /// The touch area and name of one segment; the segment itself is painted
@@ -477,6 +823,8 @@ class _NoteKey extends StatelessWidget {
     required this.name,
     required this.playing,
     required this.chosen,
+    this.tonic = false,
+    this.hidden = false,
     required this.inChord,
     required this.onTap,
     required this.respelling,
@@ -488,6 +836,12 @@ class _NoteKey extends StatelessWidget {
 
   /// Outlined while nothing sounds: what a touch on the hub plays.
   final bool chosen;
+
+  /// The key's tonic, dog-eared on the ring.
+  final bool tonic;
+
+  /// While its cards trade places, the painter writes the names.
+  final bool hidden;
 
   /// Sounding as part of the chord built on the note playing.
   final bool inChord;
@@ -508,6 +862,7 @@ class _NoteKey extends StatelessWidget {
       selected: playing || chosen,
       // Says what a touch will do, not just the note name.
       label: playing ? l10n.stopSound(name) : l10n.playSound(name),
+      value: tonic ? l10n.tonic : null,
       onLongPressHint: respelling == null ? null : l10n.writeAs(respelling),
       excludeSemantics: true,
       child: Material(
@@ -525,15 +880,18 @@ class _NoteKey extends StatelessWidget {
             child: FittedBox(
               child: Padding(
                 padding: const EdgeInsets.all(2),
-                child: Text(
-                  name,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: playing
-                        ? LowEndColors.of(context).onActiveFill
-                        : inChord
-                        ? colors.onSecondary
-                        : colors.onSurface,
-                    fontWeight: playing ? FontWeight.w700 : FontWeight.w400,
+                child: Opacity(
+                  opacity: hidden ? 0 : 1,
+                  child: Text(
+                    name,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: playing
+                          ? LowEndColors.of(context).onActiveFill
+                          : inChord
+                          ? colors.onSecondary
+                          : colors.onSurface,
+                      fontWeight: playing ? FontWeight.w700 : FontWeight.w400,
+                    ),
                   ),
                 ),
               ),

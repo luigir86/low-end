@@ -633,6 +633,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get degreeName7Minor => 'Subtonika';
 
   @override
+  String get tonic => 'Tonika';
+
+  @override
   String get legendTitle => 'Legende';
 
   @override
@@ -645,8 +648,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get legendChord => 'Weitere Töne des klingenden Akkords';
 
   @override
-  String get legendDegrees =>
-      'Töne, auf denen die Akkorde der Akkordfolge stehen';
+  String get legendDegrees => 'Töne der Tonart';
+
+  @override
+  String get legendTonic =>
+      'Die umgeknickte Ecke zeigt die Tonika, den Grundton der Tonart.';
 
   @override
   String get legendOutOfKey => 'Die übrigen Töne, blass';
@@ -661,7 +667,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legendTab =>
-      'Zwei Töne lassen sich mit Kreuz oder mit b schreiben: unter ihnen ragt eine Lasche aus dem Kreis. Tippe sie an, um sie anders zu schreiben; sie spielt nichts.';
+      'Zwei Töne lassen sich mit Kreuz oder mit b schreiben: unter ihnen schaut eine zweite Karte aus dem Kreis. Tippe sie an, um sie nach vorn zu holen und den Ton anders zu schreiben; sie spielt nichts.';
 
   @override
   String get legendBars =>

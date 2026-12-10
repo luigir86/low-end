@@ -5,9 +5,13 @@ import 'package:material_ui/material_ui.dart';
 /// ring lights up, it does not snap. Still, and with "remove animations"
 /// on, it is a plain [CustomPaint]: no extra layer, no frames.
 class CrossFadePaint extends StatefulWidget {
-  const CrossFadePaint({super.key, required this.painter});
+  const CrossFadePaint({super.key, required this.painter, this.repaint});
 
   final CustomPainter painter;
+
+  /// What else makes [painter] paint again (its own movements), also while
+  /// it fades in.
+  final Listenable? repaint;
 
   /// As long as the chord in the hub takes to change.
   static const duration = Duration(milliseconds: 160);
@@ -52,13 +56,23 @@ class _CrossFadePaintState extends State<CrossFadePaint>
     return CustomPaint(
       painter: previous == null
           ? widget.painter
-          : _CrossFade(previous, widget.painter, _controller),
+          : _CrossFade(
+              previous,
+              widget.painter,
+              _controller,
+              repaint: widget.repaint,
+            ),
     );
   }
 }
 
 class _CrossFade extends CustomPainter {
-  _CrossFade(this.from, this.to, this.progress) : super(repaint: progress);
+  _CrossFade(this.from, this.to, this.progress, {Listenable? repaint})
+    : super(
+        repaint: repaint == null
+            ? progress
+            : Listenable.merge([progress, repaint]),
+      );
 
   final CustomPainter from;
   final CustomPainter to;

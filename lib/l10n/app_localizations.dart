@@ -1189,6 +1189,12 @@ abstract class AppLocalizations {
   /// **'Subtonic'**
   String get degreeName7Minor;
 
+  /// Said by screen readers on the key's tonic in the Harmony circle (marked by a folded corner).
+  ///
+  /// In en, this message translates to:
+  /// **'Tonic'**
+  String get tonic;
+
   /// No description provided for @legendTitle.
   ///
   /// In en, this message translates to:
@@ -1216,8 +1222,14 @@ abstract class AppLocalizations {
   /// No description provided for @legendDegrees.
   ///
   /// In en, this message translates to:
-  /// **'Notes the chords of the progression stand on'**
+  /// **'Notes of the key'**
   String get legendDegrees;
+
+  /// No description provided for @legendTonic.
+  ///
+  /// In en, this message translates to:
+  /// **'The folded corner marks the tonic, the home note of the key.'**
+  String get legendTonic;
 
   /// No description provided for @legendOutOfKey.
   ///
@@ -1237,10 +1249,10 @@ abstract class AppLocalizations {
   /// **'In Chord mode, in the middle, each note of the chord has its role under it: 1 the root, 3 the third, 5 the fifth, ♭7 the minor seventh.'**
   String get legendIntervals;
 
-  /// In the Harmony legend: the tab that sticks out of the circle under C♯ and F♯ (or D♭ and G♭) and switches how they are written.
+  /// In the Harmony legend: the second card that peeks out of the circle under C♯ and F♯ (or D♭ and G♭); touching it swaps how they are written.
   ///
   /// In en, this message translates to:
-  /// **'Two notes can be written with a sharp or a flat: a tab sticks out of the circle under them. Touch it to write them the other way; it plays nothing.'**
+  /// **'Two notes can be written with a sharp or a flat: under them a second card peeks out of the circle. Touch it to bring it to the front and write the note the other way; it plays nothing.'**
   String get legendTab;
 
   /// No description provided for @legendBars.
