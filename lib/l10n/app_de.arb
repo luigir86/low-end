@@ -102,7 +102,7 @@
   "settingsTitle": "Einstellungen",
   "settingsGeneral": "Allgemein",
   "languageLabel": "Sprache",
-  "languageSystem": "Wie das Telefon",
+  "languageSystem": "Systemsprache",
   "noteNamesLabel": "Notennamen",
   "noteNamesAuto": "Wie die Sprache",
   "noteNamesSolfege": "Do Re Mi",
@@ -235,5 +235,10 @@
   "playerMarkEnd": "Ende hier setzen",
   "playerStartAt": "Start {time}",
   "playerEndAt": "Ende {time}",
-  "guidePlayerLoop": "Tippe im Player beim Abspielen auf „Start setzen“ und „Ende setzen“. Ziehe A und B am Kreis entlang, um sie zu verschieben; auf der Wellenform darunter zum Feinjustieren."
+  "guidePlayerLoop": "Tippe im Player beim Abspielen auf „Start setzen“ und „Ende setzen“. Ziehe A und B am Kreis entlang, um sie zu verschieben; auf der Wellenform darunter zum Feinjustieren.",
+  "installButton": "App installieren",
+  "installHomeScreenSteps": "1. Tippe auf Teilen (unter iOS 26 im Menü •••).\n2. Wähle Zum Home-Bildschirm (falls du es nicht siehst, scrolle oder tippe auf Mehr anzeigen).\n3. Tippe auf Hinzufügen. Low End öffnet sich über sein Symbol im Vollbild, wie eine App.",
+  "installDockSteps": "1. Wähle in der Menüleiste Ablage › Zum Dock hinzufügen.\n2. Klicke auf Hinzufügen. Low End öffnet sich aus dem Dock in einem eigenen Fenster, wie eine App.",
+  "installBrowserMenuSteps": "1. Öffne das Browsermenü ⋮.\n2. Wähle Installieren oder Zum Startbildschirm hinzufügen.\nLow End öffnet sich über sein Symbol, wie eine App.",
+  "installSeparateNote": "Die installierte App hat eigene Einstellungen: Sprache und Kammerton beginnen wieder bei den Grundwerten, und sie fragt erneut nach dem Mikrofon."
 }

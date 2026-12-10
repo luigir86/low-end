@@ -361,7 +361,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get languageLabel => 'Idioma';
 
   @override
-  String get languageSystem => 'Igual ao celular';
+  String get languageSystem => 'Idioma do sistema';
 
   @override
   String get noteNamesLabel => 'Nomes das notas';
@@ -814,4 +814,23 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get guidePlayerLoop =>
       'No Player, toque em Marcar início e Marcar fim enquanto ouve. Arraste A e B pelo círculo para movê-los; na forma de onda abaixo para ajustes finos.';
+
+  @override
+  String get installButton => 'Instalar o app';
+
+  @override
+  String get installHomeScreenSteps =>
+      '1. Toque em Compartilhar (no iOS 26 fica no menu •••).\n2. Escolha Adicionar à Tela de Início (se não aparecer, role ou toque em Ver Mais).\n3. Toque em Adicionar. O Low End abre pelo ícone, em tela cheia, como um app.';
+
+  @override
+  String get installDockSteps =>
+      '1. Na barra de menus, escolha Arquivo › Adicionar ao Dock.\n2. Clique em Adicionar. O Low End abre pelo Dock em uma janela própria, como um app.';
+
+  @override
+  String get installBrowserMenuSteps =>
+      '1. Abra o menu ⋮ do navegador.\n2. Escolha Instalar, ou Adicionar à tela inicial.\nO Low End abre pelo ícone, como um app.';
+
+  @override
+  String get installSeparateNote =>
+      'O app instalado tem configurações próprias: o idioma e o Lá voltam ao padrão, e ele pede o microfone de novo.';
 }

@@ -359,7 +359,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageLabel => 'Language';
 
   @override
-  String get languageSystem => 'Same as the phone';
+  String get languageSystem => 'System language';
 
   @override
   String get noteNamesLabel => 'Note names';
@@ -812,4 +812,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get guidePlayerLoop =>
       'In the Player, tap Mark start and Mark end while listening. Drag A and B around the circle to move them; on the waveform below for fine adjustments.';
+
+  @override
+  String get installButton => 'Install the app';
+
+  @override
+  String get installHomeScreenSteps =>
+      '1. Tap Share (on iOS 26 it is in the ••• menu).\n2. Choose Add to Home Screen (if you do not see it, scroll down or tap View More).\n3. Tap Add. Low End opens from its icon, full screen, like an app.';
+
+  @override
+  String get installDockSteps =>
+      '1. In the menu bar, choose File › Add to Dock.\n2. Click Add. Low End opens from the Dock in its own window, like an app.';
+
+  @override
+  String get installBrowserMenuSteps =>
+      '1. Open the browser menu ⋮.\n2. Choose Install, or Add to Home screen.\nLow End opens from its icon, like an app.';
+
+  @override
+  String get installSeparateNote =>
+      'The installed app keeps its own settings: language and A start again from the defaults, and it asks for the microphone again.';
 }

@@ -121,7 +121,7 @@ void main() {
     await tester.tap(find.byKey(const Key('languageMenu')));
     await tester.pumpAndSettle();
     // The menu's line, not the field's.
-    await tester.tap(find.text('Same as the phone').last);
+    await tester.tap(find.text('System language').last);
     await tester.pumpAndSettle();
     expect(settings.languageCode, isNull);
     expect(find.text('Impostazioni'), findsWidgets);

@@ -362,7 +362,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get languageLabel => 'Sprache';
 
   @override
-  String get languageSystem => 'Wie das Telefon';
+  String get languageSystem => 'Systemsprache';
 
   @override
   String get noteNamesLabel => 'Notennamen';
@@ -818,4 +818,23 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get guidePlayerLoop =>
       'Tippe im Player beim Abspielen auf „Start setzen“ und „Ende setzen“. Ziehe A und B am Kreis entlang, um sie zu verschieben; auf der Wellenform darunter zum Feinjustieren.';
+
+  @override
+  String get installButton => 'App installieren';
+
+  @override
+  String get installHomeScreenSteps =>
+      '1. Tippe auf Teilen (unter iOS 26 im Menü •••).\n2. Wähle Zum Home-Bildschirm (falls du es nicht siehst, scrolle oder tippe auf Mehr anzeigen).\n3. Tippe auf Hinzufügen. Low End öffnet sich über sein Symbol im Vollbild, wie eine App.';
+
+  @override
+  String get installDockSteps =>
+      '1. Wähle in der Menüleiste Ablage › Zum Dock hinzufügen.\n2. Klicke auf Hinzufügen. Low End öffnet sich aus dem Dock in einem eigenen Fenster, wie eine App.';
+
+  @override
+  String get installBrowserMenuSteps =>
+      '1. Öffne das Browsermenü ⋮.\n2. Wähle Installieren oder Zum Startbildschirm hinzufügen.\nLow End öffnet sich über sein Symbol, wie eine App.';
+
+  @override
+  String get installSeparateNote =>
+      'Die installierte App hat eigene Einstellungen: Sprache und Kammerton beginnen wieder bei den Grundwerten, und sie fragt erneut nach dem Mikrofon.';
 }

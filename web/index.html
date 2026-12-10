@@ -63,6 +63,24 @@
       if (name) document.querySelector('#loading img').src = 'brand-mark-' + name + '.png';
     })();
   </script>
+  <script>
+    // "Install the app" (lib/app/install_app_web.dart): Chrome, Edge and
+    // Samsung Internet offer their install window only through this event,
+    // which may come before Flutter starts, so it is kept here. Without
+    // preventDefault, Chrome on Android also shows its own banner at the
+    // bottom, over the controls.
+    window.lowEndInstall = { event: null, installed: false };
+    window.addEventListener('beforeinstallprompt', function (event) {
+      event.preventDefault();
+      window.lowEndInstall.event = event;
+      window.dispatchEvent(new Event('lowendinstallchange'));
+    });
+    window.addEventListener('appinstalled', function () {
+      window.lowEndInstall.event = null;
+      window.lowEndInstall.installed = true;
+      window.dispatchEvent(new Event('lowendinstallchange'));
+    });
+  </script>
   <noscript>Low End needs JavaScript.</noscript>
   <script src="flutter_bootstrap.js" async></script>
 </body>

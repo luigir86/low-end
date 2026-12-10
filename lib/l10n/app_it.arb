@@ -102,7 +102,7 @@
   "settingsTitle": "Impostazioni",
   "settingsGeneral": "Generale",
   "languageLabel": "Lingua",
-  "languageSystem": "Come il telefono",
+  "languageSystem": "Lingua del sistema",
   "noteNamesLabel": "Nomi delle note",
   "noteNamesAuto": "Come la lingua",
   "noteNamesSolfege": "Do Re Mi",
@@ -235,5 +235,10 @@
   "playerMarkEnd": "Segna la fine qui",
   "playerStartAt": "Inizio {time}",
   "playerEndAt": "Fine {time}",
-  "guidePlayerLoop": "In Ascolto tocca Segna inizio e Segna fine mentre ascolti. Trascina A e B lungo il cerchio per spostarli; sulla forma d'onda sotto per rifinire."
+  "guidePlayerLoop": "In Ascolto tocca Segna inizio e Segna fine mentre ascolti. Trascina A e B lungo il cerchio per spostarli; sulla forma d'onda sotto per rifinire.",
+  "installButton": "Installa l'app",
+  "installHomeScreenSteps": "1. Tocca Condividi (su iOS 26 è nel menu •••).\n2. Scegli Aggiungi alla schermata Home (se non la vedi, scorri o tocca Mostra altro).\n3. Tocca Aggiungi. Low End si apre dalla sua icona, a schermo intero, come un'app.",
+  "installDockSteps": "1. Nella barra dei menu scegli File › Aggiungi al Dock.\n2. Fai clic su Aggiungi. Low End si apre dal Dock in una finestra sua, come un'app.",
+  "installBrowserMenuSteps": "1. Apri il menu ⋮ del browser.\n2. Scegli Installa, oppure Aggiungi a schermata Home.\nLow End si apre dalla sua icona, come un'app.",
+  "installSeparateNote": "L'app installata ha impostazioni sue: lingua e La ripartono da quelle iniziali, e chiede di nuovo il microfono."
 }

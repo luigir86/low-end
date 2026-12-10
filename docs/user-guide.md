@@ -74,7 +74,7 @@ The gear at the top opens the settings, in groups:
 
 | Group | Setting | Choices |
 | --- | --- | --- |
-| General | Language | Same as the phone, English, Italian, Spanish, French, German, Portuguese |
+| General | Language | System language, English, Italian, Spanish, French, German, Portuguese |
 | General | Note names | Follow the language, Do Re Mi, C D E, German C D E … H (H is B natural, B is B♭; chords in German words: C-Dur, a-Moll) |
 | General | Keep the screen on | While something plays or the tuner listens (on by default) |
 | General | Lock gestures | Turns off the swipes between sections |
@@ -86,7 +86,7 @@ The gear at the top opens the settings, in groups:
 
 At the bottom, **Gestures and tips** shows the one-page guide again.
 
-**About**, at the bottom of the settings, holds *Gestures and tips* and *Version and licenses*: the latter shows the license, the source-code link (opened in the browser) and, under *View licenses*, the licenses of everything the app is built with, fonts and piano sounds included. Under it, the **Low End** section has two buttons: *Rate* opens the app's page on Google Play to give stars and write a review (not in the web app); *Share* prepares a message with the Google Play link for Android and the web app link for iPhone and iPad, to send on WhatsApp or any other app (if the browser cannot share, the message is copied). Last, **Thanks** is for the Power Flower Orchestra of Fossano, who inspired this app and put it to the test; its button opens their Instagram page in the phone's browser.
+**About**, at the bottom of the settings, holds *Gestures and tips* and *Version and licenses*: the latter shows the license, the source-code link (opened in the browser) and, under *View licenses*, the licenses of everything the app is built with, fonts and piano sounds included. Under it, the **Low End** section has two buttons: *Rate* opens the app's page on Google Play to give stars and write a review (not in the web app); *Share* prepares a message with the Google Play link for Android and the web app link for iPhone and iPad, to send on WhatsApp or any other app (if the browser cannot share, the message is copied). In the web app open in a browser, a third button, *Install the app* (also the icon at the top left of every section), puts Low End on the Home Screen, the desktop or the Dock: in Chrome and Edge it opens the browser's install window, on iPhone, iPad and Mac it shows the few steps to do it. Last, **Thanks** is for the Power Flower Orchestra of Fossano, who inspired this app and put it to the test; its button opens their Instagram page in the phone's browser.
 
 ## Playing with the screen off
 
