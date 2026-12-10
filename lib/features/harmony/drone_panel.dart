@@ -110,18 +110,11 @@ class _FifthsDial extends StatefulWidget {
   State<_FifthsDial> createState() => _FifthsDialState();
 }
 
-/// The ring's two movements, read by [_FifthsPainter] as it paints: the
-/// dog-ear folding on the tonic of a progression (and unfolding on the one
-/// before), and the two cards of C♯/D♭ or F♯/G♭ trading places.
+/// The ring's movement, read by [_FifthsPainter] as it paints: the two
+/// cards of C♯/D♭ or F♯/G♭ trading places.
 class _FifthsDialState extends State<_FifthsDial>
     with TickerProviderStateMixin
     implements RingMotion {
-  @override
-  late final AnimationController fold = AnimationController(
-    vsync: this,
-    duration: RingMotion.foldTime,
-    value: 1,
-  );
   @override
   late final AnimationController swap =
       AnimationController(vsync: this, duration: RingMotion.swapTime, value: 1)
@@ -132,10 +125,6 @@ class _FifthsDialState extends State<_FifthsDial>
         });
 
   @override
-  int? tonic;
-  @override
-  int? oldTonic;
-  @override
   int? swapping;
   @override
   (String, String) swapNames = ('', '');
@@ -145,8 +134,6 @@ class _FifthsDialState extends State<_FifthsDial>
 
   DroneController get drone => widget.drone;
 
-  int? _tonicOf() => drone.showsKey ? drone.note.pitchClass : null;
-
   Map<int, bool> _flats() => {
     for (final pc in DroneController.respellable) pc: drone.spelledFlat(pc),
   };
@@ -154,7 +141,6 @@ class _FifthsDialState extends State<_FifthsDial>
   @override
   void initState() {
     super.initState();
-    tonic = _tonicOf();
     _flat = _flats();
     drone.addListener(_changed);
   }
@@ -171,7 +157,6 @@ class _FifthsDialState extends State<_FifthsDial>
   @override
   void dispose() {
     drone.removeListener(_changed);
-    fold.dispose();
     swap.dispose();
     super.dispose();
   }
@@ -179,16 +164,6 @@ class _FifthsDialState extends State<_FifthsDial>
   void _changed() {
     if (!mounted) return;
     final still = MediaQuery.disableAnimationsOf(context);
-    final now = _tonicOf();
-    if (now != tonic) {
-      oldTonic = tonic;
-      tonic = now;
-      if (still) {
-        fold.value = 1;
-      } else {
-        fold.forward(from: 0);
-      }
-    }
     final flats = _flats();
     for (final pc in flats.keys) {
       if (flats[pc] != _flat[pc] && !still) {
@@ -209,7 +184,7 @@ class _FifthsDialState extends State<_FifthsDial>
     final l10n = AppLocalizations.of(context);
     final playing = drone.isPlaying ? drone.rootPitchClass : null;
     // Stopped, the note a touch on the hub will play: the chord's root has
-    // a bronze outline; a progression's tonic has its dog-ear already.
+    // a bronze outline; a progression's tonic has its bronze dot already.
     final selected = drone.isPlaying
         ? null
         : drone.showsKey
@@ -217,12 +192,13 @@ class _FifthsDialState extends State<_FifthsDial>
         : drone.rootPitchClass;
     final chosen = drone.showsKey ? null : selected;
     // With a progression the seven notes of the key are lit, its tonic
-    // dog-eared; the chords it plays are in the hub, in Roman numerals.
+    // marked by a small bronze dot; the chords it plays are in the hub, in
+    // Roman numerals.
     final keyNotes = drone.keyNotes;
-    // The rest of the chord sounding, in sand; everything sounding has an
-    // ivory edge, the root too: an edge means heard now.
+    final tonic = drone.showsKey ? drone.note.pitchClass : null;
+    // The rest of the chord sounding, in sand: bronze and sand are for the
+    // notes heard now, no other segment takes them.
     final chord = drone.isPlaying ? drone.chordTones : const <int>{};
-    final outlined = playing == null ? const <int>{} : {playing, ...chord};
     // The notes that recede into the disc, still there to be touched: with
     // a progression, all but the key's notes and the chord sounding; otherwise,
     // while it sounds, all but those sounding, so that a lit note always
@@ -284,16 +260,16 @@ class _FifthsDialState extends State<_FifthsDial>
           children: [
             Positioned.fill(
               child: CrossFadePaint(
-                repaint: Listenable.merge([fold, swap]),
+                repaint: swap,
                 painter: _FifthsPainter(
                   motion: this,
+                  tonic: tonic,
                   nameStyle: theme.textTheme.titleMedium!,
                   textScaler: MediaQuery.textScalerOf(context),
                   onActiveFill: LowEndColors.of(context).onActiveFill,
                   order: order,
                   playing: playing,
                   chord: chord,
-                  outlined: outlined,
                   receding: receding,
                   chosen: chosen,
                   tabs: tabs,
@@ -456,33 +432,20 @@ abstract final class RingShades {
   static Color receded(ColorScheme colors, Color disc) =>
       Color.lerp(disc, colors.surface, 0.6)!;
 
-  /// The back of a dog-eared corner, a little lighter than its front.
-  static Color foldBack(ColorScheme colors, Color front) =>
-      Color.lerp(front, colors.onSurface, 0.28)!;
-
-  /// The width of the ivory edge of the notes sounding.
-  static const edge = 3.0;
-
   /// How far the card behind sticks out of the ring, in dp.
   static const card = 18.0;
 
   /// How wide the card behind is, against the one in front.
   static const cardWidth = 0.92;
 
-  /// The side of the dog-ear on the tonic, against the ring's width.
-  static const ear = 0.3;
+  /// The radius of the dot on the tonic, as the playing dot of the tab bar.
+  static const tonicDot = 2.5;
 }
 
 /// What moves on the ring while [_FifthsPainter] paints it.
 abstract interface class RingMotion {
-  /// How long the dog-ear takes to fold, and the cards to trade places.
-  static const foldTime = Duration(milliseconds: 260);
+  /// How long the cards take to trade places.
   static const swapTime = Duration(milliseconds: 280);
-
-  /// 0 flat, 1 folded on [tonic]; [oldTonic] unfolds meanwhile.
-  Animation<double> get fold;
-  int? get tonic;
-  int? get oldTonic;
 
   /// 0 to 1 while the cards of [swapping] trade places.
   Animation<double> get swap;
@@ -498,22 +461,25 @@ abstract interface class RingMotion {
 class _FifthsPainter extends CustomPainter {
   _FifthsPainter({
     required this.motion,
+    required this.tonic,
     required this.nameStyle,
     required this.textScaler,
     required this.onActiveFill,
     required this.order,
     required this.playing,
     required this.chord,
-    required this.outlined,
     required this.receding,
     required this.chosen,
     required this.tabs,
     required this.colors,
     required this.disc,
     required this.activeFill,
-  }) : super(repaint: Listenable.merge([motion.fold, motion.swap]));
+  }) : super(repaint: motion.swap);
 
   final RingMotion motion;
+
+  /// The key's tonic in a progression, marked by a small bronze dot.
+  final int? tonic;
   final TextStyle nameStyle;
   final TextScaler textScaler;
   final Color onActiveFill;
@@ -522,9 +488,6 @@ class _FifthsPainter extends CustomPainter {
 
   /// The other notes of the chord sounding, in sand.
   final Set<int> chord;
-
-  /// The notes sounding, edged in ivory.
-  final Set<int> outlined;
 
   /// The notes that recede into the disc (still there to be touched).
   final Set<int> receding;
@@ -571,22 +534,19 @@ class _FifthsPainter extends CustomPainter {
           back,
         );
       }
-      final ear = pc == motion.tonic
-          ? motion.fold.value
-          : pc == motion.oldTonic
-          ? 1 - motion.fold.value
-          : 0.0;
-      if (ear <= 0) {
-        _front(canvas, dial, pc, angle - sweep / 2, sweep, fill);
-      } else {
-        _dogEar(
-          canvas,
-          dial,
-          pc,
-          angle - sweep / 2,
-          sweep,
-          fill,
-          Curves.easeInOut.transform(ear),
+      _front(canvas, dial, pc, angle - sweep / 2, sweep, fill);
+      if (pc == tonic) {
+        // On the segment's axis, between the name and the inner edge; in
+        // the dark ink on bronze and sand, as the name.
+        canvas.drawCircle(
+          _at(dial, angle, dial.ringInner + dial.ringWidth * 0.2),
+          RingShades.tonicDot,
+          Paint()
+            ..color = fill == activeFill
+                ? onActiveFill
+                : fill == colors.secondary
+                ? colors.onSecondary
+                : activeFill,
         );
       }
     }
@@ -609,19 +569,6 @@ class _FifthsPainter extends CustomPainter {
       color: fill,
       border: colors.outline,
     );
-    if (outlined.contains(pc)) {
-      // Inside the edge, so the gap to the neighbours stays.
-      const w = RingShades.edge;
-      dial.paintSegment(
-        canvas,
-        startAngle: start,
-        sweep: sweep,
-        color: colors.onSurface,
-        stroke: w,
-        inner: dial.ringInner + w / 2,
-        outer: dial.ringOuter - w / 2,
-      );
-    }
     if (pc == chosen) {
       dial.paintSegment(
         canvas,
@@ -637,68 +584,6 @@ class _FifthsPainter extends CustomPainter {
 
   Offset _at(DialGeometry dial, double angle, double r) =>
       dial.center + Offset(math.sin(angle), -math.cos(angle)) * r;
-
-  /// The segment of [pc] with its outer clockwise corner folded over by
-  /// [t] (0 flat, 1 folded down), as a page's corner in a book.
-  void _dogEar(
-    Canvas canvas,
-    DialGeometry dial,
-    int pc,
-    double start,
-    double sweep,
-    Color fill,
-    double t,
-  ) {
-    final side = dial.ringWidth * RingShades.ear;
-    final end = start + sweep;
-    final rOut = dial.ringOuter;
-    final a = end - side / rOut;
-    final pA = _at(dial, a, rOut);
-    final pB = _at(dial, end, rOut - side);
-    final pC = _at(dial, end, rOut);
-    // The fold line, A to B, and the foot on it of the corner C.
-    final ab = pB - pA;
-    final k =
-        ((pC - pA).dx * ab.dx + (pC - pA).dy * ab.dy) / ab.distanceSquared;
-    final foot = pA + ab * k;
-    // Cut off past the fold line, edge and all: a triangle on it, reaching
-    // well beyond the corner.
-    final along = ab / ab.distance * 4;
-    final a2 = pA - along, b2 = pB + along, far = foot + (pC - foot) * 3;
-    final corner = Path()
-      ..moveTo(a2.dx, a2.dy)
-      ..lineTo(far.dx, far.dy)
-      ..lineTo(b2.dx, b2.dy)
-      ..close();
-    canvas.save();
-    canvas.clipPath(
-      Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(Rect.fromCircle(center: dial.center, radius: dial.radius * 2))
-        ..addPath(corner, Offset.zero),
-    );
-    _front(canvas, dial, pc, start, sweep, fill);
-    canvas.restore();
-    // The corner turns over the fold line, A to B.
-    final tip = foot + (pC - foot) * math.cos(math.pi * t);
-    final flap = Path()
-      ..moveTo(pA.dx, pA.dy)
-      ..lineTo(tip.dx, tip.dy)
-      ..lineTo(pB.dx, pB.dy)
-      ..close();
-    canvas.drawPath(
-      flap,
-      Paint()..color = t < 0.5 ? fill : RingShades.foldBack(colors, fill),
-    );
-    canvas.drawPath(
-      flap,
-      Paint()
-        ..color = colors.outline
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = DialGeometry.edgeWidth
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
 
   /// A card [width] radians wide centred on [angle], moved [out] dp out of
   /// the ring along its middle, with [name] on it when given.
@@ -803,8 +688,8 @@ class _FifthsPainter extends CustomPainter {
       !listEquals(old.order, order) ||
       old.playing != playing ||
       old.chosen != chosen ||
+      old.tonic != tonic ||
       !setEquals(old.chord, chord) ||
-      !setEquals(old.outlined, outlined) ||
       !setEquals(old.receding, receding) ||
       !setEquals(old.tabs, tabs) ||
       old.colors != colors ||
@@ -837,7 +722,7 @@ class _NoteKey extends StatelessWidget {
   /// Outlined while nothing sounds: what a touch on the hub plays.
   final bool chosen;
 
-  /// The key's tonic, dog-eared on the ring.
+  /// The key's tonic, marked by a bronze dot on the ring.
   final bool tonic;
 
   /// While its cards trade places, the painter writes the names.

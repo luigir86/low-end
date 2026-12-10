@@ -649,14 +649,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legendTonic =>
-      'L\'angolo piegato segna la tonica, la nota di casa della tonalità.';
+      'Il puntino bronzo segna la tonica, la nota di casa della tonalità.';
 
   @override
   String get legendOutOfKey => 'Le altre note, sbiadite';
-
-  @override
-  String get legendEdge =>
-      'Il bordo chiaro segna tutte le note che suonano adesso.';
 
   @override
   String get legendIntervals =>

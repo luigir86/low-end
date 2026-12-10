@@ -652,14 +652,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legendTonic =>
-      'Die umgeknickte Ecke zeigt die Tonika, den Grundton der Tonart.';
+      'Der kleine bronzene Punkt zeigt die Tonika, den Grundton der Tonart.';
 
   @override
   String get legendOutOfKey => 'Die übrigen Töne, blass';
-
-  @override
-  String get legendEdge =>
-      'Der helle Rand markiert alle Töne, die gerade klingen.';
 
   @override
   String get legendIntervals =>

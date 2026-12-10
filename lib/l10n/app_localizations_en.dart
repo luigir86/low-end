@@ -647,13 +647,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legendTonic =>
-      'The folded corner marks the tonic, the home note of the key.';
+      'The small bronze dot marks the tonic, the home note of the key.';
 
   @override
   String get legendOutOfKey => 'The other notes, faded';
-
-  @override
-  String get legendEdge => 'The light edge marks every note sounding now.';
 
   @override
   String get legendIntervals =>

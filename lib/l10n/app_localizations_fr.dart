@@ -651,14 +651,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legendTonic =>
-      'Le coin corné marque la tonique, la note de base de la tonalité.';
+      'Le petit point bronze marque la tonique, la note de base de la tonalité.';
 
   @override
   String get legendOutOfKey => 'Les autres notes, estompées';
-
-  @override
-  String get legendEdge =>
-      'Le bord clair marque toutes les notes qui sonnent maintenant.';
 
   @override
   String get legendIntervals =>

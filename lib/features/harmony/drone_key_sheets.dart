@@ -142,7 +142,6 @@ class _KeySheet extends StatelessWidget {
         ),
         swatch(RingShades.receded(colors, disc), l10n.legendOutOfKey),
         note(l10n.legendTonic),
-        note(l10n.legendEdge),
         note(l10n.legendIntervals),
         note(l10n.legendTab),
         note(l10n.legendBars),
