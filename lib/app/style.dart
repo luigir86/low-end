@@ -53,6 +53,10 @@ abstract final class LowEndType {
 
 /// Shapes and sizes of the controls.
 abstract final class LowEndShape {
+  /// Corner radius of the outlined fields (the drop-down menus): Material
+  /// 3's medium shape, soft like the pill buttons (10 December 2026).
+  static const fieldRadius = 12.0;
+
   /// Corner radius of buttons, cards and menus.
   static const radius = 16.0;
 

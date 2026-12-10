@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/style.dart';
 import '../app/theme.dart';
 
 /// The pieces of the row of controls under a dial, shared by the metronome,
@@ -86,15 +87,22 @@ class LabeledField extends StatelessWidget {
       child: Opacity(
         opacity: onTap == null ? 0.38 : 1,
         child: InkWell(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(LowEndShape.fieldRadius),
           onTap: onTap,
           child: InputDecorator(
             decoration: InputDecoration(
               labelText: showLabel ? label : null,
               floatingLabelBehavior: FloatingLabelBehavior.always,
-              border: const OutlineInputBorder(),
+              border: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(
+                  Radius.circular(LowEndShape.fieldRadius),
+                ),
+              ),
               enabledBorder: accent
                   ? OutlineInputBorder(
+                      borderRadius: const BorderRadius.all(
+                        Radius.circular(LowEndShape.fieldRadius),
+                      ),
                       borderSide: BorderSide(
                         color: LowEndColors.of(context).activeFill,
                       ),

@@ -32,7 +32,7 @@ class DialGeometry {
   double get hub => radius * hubFraction;
 
   /// The gap left between neighbouring segments, in radians.
-  static const gap = 0.05;
+  static const gap = 0.06;
 
   /// Paints the background disc and the hub.
   void paintBase(Canvas canvas, {required Color disc, required Color hub}) {
@@ -70,20 +70,7 @@ class DialGeometry {
         ..addOval(Rect.fromCircle(center: center, radius: rOut))
         ..addOval(Rect.fromCircle(center: center, radius: rIn));
     } else {
-      path = Path()
-        ..arcTo(
-          Rect.fromCircle(center: center, radius: rOut),
-          start,
-          sweep,
-          true,
-        )
-        ..arcTo(
-          Rect.fromCircle(center: center, radius: rIn),
-          start + sweep,
-          -sweep,
-          false,
-        )
-        ..close();
+      path = roundedSegment(start, sweep, rIn, rOut);
     }
     final paint = Paint()..color = color;
     // With a [stroke] width, only the outline.
@@ -104,6 +91,60 @@ class DialGeometry {
           ..strokeJoin = StrokeJoin.round,
       );
     }
+  }
+
+  /// The corner radius of every segment, at most, as a fraction of the
+  /// ring's thickness and in dp; and as a fraction of the segment's shorter
+  /// side, so that a small block of the strobe stays a block. Soft, but
+  /// still a slice of the ring (10 December 2026).
+  static const cornerFraction = 0.10;
+  static const cornerMax = 6.0;
+  static const cornerOfSide = 0.2;
+
+  /// The corners towards the centre, as a fraction of the outer ones:
+  /// smaller, so that the inner edge reads as one circle.
+  static const innerCorner = 0.7;
+
+  /// A ring segment with rounded corners, from angle [a0] (0 is the right,
+  /// as for [Canvas]) across [sweep], between radii [rIn] and [rOut].
+  @visibleForTesting
+  Path roundedSegment(double a0, double sweep, double rIn, double rOut) {
+    final a1 = a0 + sweep;
+    final side = math.min(rOut - rIn, rIn * sweep);
+    final cOut = math.min(
+      math.min((rOut - rIn) * cornerFraction, cornerMax),
+      side * cornerOfSide,
+    );
+    final cIn = cOut * innerCorner;
+    Offset at(double r, double a) =>
+        center + Offset(math.cos(a), math.sin(a)) * r;
+    final dOut = cOut / rOut, dIn = cIn / rIn;
+    final first = at(rOut, a0 + dOut);
+    final path = Path()..moveTo(first.dx, first.dy);
+    // Each corner is a curve that touches both edges, with its control
+    // point on the sharp corner it replaces.
+    void corner(Offset via, Offset to) =>
+        path.quadraticBezierTo(via.dx, via.dy, to.dx, to.dy);
+    void line(Offset to) => path.lineTo(to.dx, to.dy);
+    path.arcTo(
+      Rect.fromCircle(center: center, radius: rOut),
+      a0 + dOut,
+      sweep - 2 * dOut,
+      false,
+    );
+    corner(at(rOut, a1), at(rOut - cOut, a1));
+    line(at(rIn + cIn, a1));
+    corner(at(rIn, a1), at(rIn, a1 - dIn));
+    path.arcTo(
+      Rect.fromCircle(center: center, radius: rIn),
+      a1 - dIn,
+      -(sweep - 2 * dIn),
+      false,
+    );
+    corner(at(rIn, a0), at(rIn + cIn, a0));
+    line(at(rOut - cOut, a0));
+    corner(at(rOut, a0), first);
+    return path..close();
   }
 
   /// Where the middle of a segment centred on [angle] sits (0 is the top,
