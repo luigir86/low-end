@@ -194,7 +194,11 @@ class _FirstRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strip = player.status == PlayerStatus.ready && player.problem == null;
+    // The strip is always in its place, as every row of the other tabs:
+    // off, like the buttons under it, until a track is open. Only a file
+    // error takes its room.
+    final ready = player.status == PlayerStatus.ready;
+    final strip = player.problem == null;
     return AnimatedSwitcher(
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
@@ -202,7 +206,21 @@ class _FirstRow extends StatelessWidget {
       switchInCurve: Easing.standard,
       switchOutCurve: Easing.standard,
       child: strip
-          ? PassageStrip(key: const ValueKey('strip'), player: player)
+          ? IgnorePointer(
+              key: const ValueKey('strip'),
+              ignoring: !ready,
+              child: ExcludeSemantics(
+                excluding: !ready,
+                child: AnimatedOpacity(
+                  opacity: ready ? 1 : 0.38,
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : Durations.medium2,
+                  curve: Easing.standard,
+                  child: PassageStrip(player: player),
+                ),
+              ),
+            )
           : _MessageRow(key: const ValueKey('message'), player: player),
     );
   }
