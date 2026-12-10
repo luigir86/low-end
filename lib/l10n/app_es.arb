@@ -189,7 +189,6 @@
   "legendDegrees": "Notas de la tonalidad",
   "legendTonic": "El puntito bronce marca la tónica, la nota de casa de la tonalidad.",
   "legendOutOfKey": "Las demás notas, atenuadas",
-  "legendEdge": "El borde claro marca todas las notas que suenan ahora.",
   "legendIntervals": "En el modo Acorde, en el centro, bajo cada nota del acorde está su papel: 1 la fundamental, 3 la tercera, 5 la quinta, ♭7 la séptima menor.",
   "legendTab": "Dos notas se escriben con sostenido o con bemol: bajo ellas asoma del círculo una segunda carta. Tócala para ponerla delante y escribir la nota de la otra forma; no hace sonar nada.",
   "legendBars": "En el centro, los números romanos son los compases de la progresión, en filas de cuatro como en una partitura: el que está en negrita es el compás que suena.",

@@ -658,10 +658,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get legendOutOfKey => 'Die übrigen Töne, blass';
 
   @override
-  String get legendEdge =>
-      'Der helle Rand markiert alle Töne, die gerade klingen.';
-
-  @override
   String get legendIntervals =>
       'Im Modus Akkord steht in der Mitte unter jedem Ton des Akkords seine Rolle: 1 der Grundton, 3 die Terz, 5 die Quinte, ♭7 die kleine Septime.';
 

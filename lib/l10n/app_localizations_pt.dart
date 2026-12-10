@@ -655,9 +655,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get legendOutOfKey => 'As demais notas, esmaecidas';
 
   @override
-  String get legendEdge => 'A borda clara marca todas as notas que soam agora.';
-
-  @override
   String get legendIntervals =>
       'No modo Acorde, no centro, cada nota do acorde tem seu papel embaixo: 1 a fundamental, 3 a terça, 5 a quinta, ♭7 a sétima menor.';
 

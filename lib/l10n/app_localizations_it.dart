@@ -655,10 +655,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get legendOutOfKey => 'Le altre note, sbiadite';
 
   @override
-  String get legendEdge =>
-      'Il bordo chiaro segna tutte le note che suonano adesso.';
-
-  @override
   String get legendIntervals =>
       'Nel modo Accordo, al centro, sotto ogni nota dell\'accordo c\'è il suo ruolo: 1 la fondamentale, 3 la terza, 5 la quinta, ♭7 la settima minore.';
 

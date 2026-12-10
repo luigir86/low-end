@@ -653,9 +653,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legendOutOfKey => 'The other notes, faded';
 
   @override
-  String get legendEdge => 'The light edge marks every note sounding now.';
-
-  @override
   String get legendIntervals =>
       'In Chord mode, in the middle, each note of the chord has its role under it: 1 the root, 3 the third, 5 the fifth, ♭7 the minor seventh.';
 

@@ -1237,12 +1237,6 @@ abstract class AppLocalizations {
   /// **'The other notes, faded'**
   String get legendOutOfKey;
 
-  /// No description provided for @legendEdge.
-  ///
-  /// In en, this message translates to:
-  /// **'The light edge marks every note sounding now.'**
-  String get legendEdge;
-
   /// No description provided for @legendIntervals.
   ///
   /// In en, this message translates to:

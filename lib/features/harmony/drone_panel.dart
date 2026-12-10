@@ -196,10 +196,9 @@ class _FifthsDialState extends State<_FifthsDial>
     // Roman numerals.
     final keyNotes = drone.keyNotes;
     final tonic = drone.showsKey ? drone.note.pitchClass : null;
-    // The rest of the chord sounding, in sand; everything sounding has an
-    // ivory edge, the root too: an edge means heard now.
+    // The rest of the chord sounding, in sand: bronze and sand are for the
+    // notes heard now, no other segment takes them.
     final chord = drone.isPlaying ? drone.chordTones : const <int>{};
-    final outlined = playing == null ? const <int>{} : {playing, ...chord};
     // The notes that recede into the disc, still there to be touched: with
     // a progression, all but the key's notes and the chord sounding; otherwise,
     // while it sounds, all but those sounding, so that a lit note always
@@ -271,7 +270,6 @@ class _FifthsDialState extends State<_FifthsDial>
                   order: order,
                   playing: playing,
                   chord: chord,
-                  outlined: outlined,
                   receding: receding,
                   chosen: chosen,
                   tabs: tabs,
@@ -434,9 +432,6 @@ abstract final class RingShades {
   static Color receded(ColorScheme colors, Color disc) =>
       Color.lerp(disc, colors.surface, 0.6)!;
 
-  /// The width of the ivory edge of the notes sounding.
-  static const edge = 3.0;
-
   /// How far the card behind sticks out of the ring, in dp.
   static const card = 18.0;
 
@@ -473,7 +468,6 @@ class _FifthsPainter extends CustomPainter {
     required this.order,
     required this.playing,
     required this.chord,
-    required this.outlined,
     required this.receding,
     required this.chosen,
     required this.tabs,
@@ -494,9 +488,6 @@ class _FifthsPainter extends CustomPainter {
 
   /// The other notes of the chord sounding, in sand.
   final Set<int> chord;
-
-  /// The notes sounding, edged in ivory.
-  final Set<int> outlined;
 
   /// The notes that recede into the disc (still there to be touched).
   final Set<int> receding;
@@ -545,12 +536,17 @@ class _FifthsPainter extends CustomPainter {
       }
       _front(canvas, dial, pc, angle - sweep / 2, sweep, fill);
       if (pc == tonic) {
-        // On the segment's axis, between the name and the inner edge; dark
-        // on the bronze of the root sounding.
+        // On the segment's axis, between the name and the inner edge; in
+        // the dark ink on bronze and sand, as the name.
         canvas.drawCircle(
           _at(dial, angle, dial.ringInner + dial.ringWidth * 0.2),
           RingShades.tonicDot,
-          Paint()..color = fill == activeFill ? onActiveFill : activeFill,
+          Paint()
+            ..color = fill == activeFill
+                ? onActiveFill
+                : fill == colors.secondary
+                ? colors.onSecondary
+                : activeFill,
         );
       }
     }
@@ -573,19 +569,6 @@ class _FifthsPainter extends CustomPainter {
       color: fill,
       border: colors.outline,
     );
-    if (outlined.contains(pc)) {
-      // Inside the edge, so the gap to the neighbours stays.
-      const w = RingShades.edge;
-      dial.paintSegment(
-        canvas,
-        startAngle: start,
-        sweep: sweep,
-        color: colors.onSurface,
-        stroke: w,
-        inner: dial.ringInner + w / 2,
-        outer: dial.ringOuter - w / 2,
-      );
-    }
     if (pc == chosen) {
       dial.paintSegment(
         canvas,
@@ -707,7 +690,6 @@ class _FifthsPainter extends CustomPainter {
       old.chosen != chosen ||
       old.tonic != tonic ||
       !setEquals(old.chord, chord) ||
-      !setEquals(old.outlined, outlined) ||
       !setEquals(old.receding, receding) ||
       !setEquals(old.tabs, tabs) ||
       old.colors != colors ||
