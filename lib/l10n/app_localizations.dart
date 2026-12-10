@@ -718,7 +718,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageSystem.
   ///
   /// In en, this message translates to:
-  /// **'Same as the phone'**
+  /// **'System language'**
   String get languageSystem;
 
   /// No description provided for @noteNamesLabel.
@@ -1518,6 +1518,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In the Player, tap Mark start and Mark end while listening. Drag A and B around the circle to move them; on the waveform below for fine adjustments.'**
   String get guidePlayerLoop;
+
+  /// Button and top-left icon, only in the web app open in a browser tab: puts Low End on the Home Screen, the desktop or the Dock.
+  ///
+  /// In en, this message translates to:
+  /// **'Install the app'**
+  String get installButton;
+
+  /// Guide shown on iPhone and iPad, where no page can install itself. Use the exact names of Safari's menu items in this language.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Tap Share (on iOS 26 it is in the ••• menu).\n2. Choose Add to Home Screen (if you do not see it, scroll down or tap View More).\n3. Tap Add. Low End opens from its icon, full screen, like an app.'**
+  String get installHomeScreenSteps;
+
+  /// Guide shown in Safari on a Mac. Use the exact names of Safari's menu items in this language.
+  ///
+  /// In en, this message translates to:
+  /// **'1. In the menu bar, choose File › Add to Dock.\n2. Click Add. Low End opens from the Dock in its own window, like an app.'**
+  String get installDockSteps;
+
+  /// Guide shown in Firefox on Android.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Open the browser menu ⋮.\n2. Choose Install, or Add to Home screen.\nLow End opens from its icon, like an app.'**
+  String get installBrowserMenuSteps;
+
+  /// Under the iPhone and Mac guides: Apple keeps the installed web app's data apart from Safari's.
+  ///
+  /// In en, this message translates to:
+  /// **'The installed app keeps its own settings: language and A start again from the defaults, and it asks for the microphone again.'**
+  String get installSeparateNote;
 }
 
 class _AppLocalizationsDelegate

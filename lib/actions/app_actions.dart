@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../app/about.dart' as about;
 import '../app/app_navigation.dart';
+import '../app/install_app.dart';
 import '../app/settings.dart';
 import '../audio/pitch.dart';
 import '../audio/recorded_track.dart';
@@ -87,6 +88,8 @@ class AppActions {
     required this.settings,
     this.openLink = about.openLink,
     this.shareApp,
+    this.install,
+    this.showInstall,
   });
 
   final DroneController drone;
@@ -110,6 +113,14 @@ class AppActions {
   /// app's language (the "Share" button of the settings); null where there
   /// is none (some tests).
   final Future<void> Function()? shareApp;
+
+  /// Whether and how the web app can be installed from where it runs; null
+  /// where there is nothing to install (some tests).
+  final AppInstall? install;
+
+  /// Opens "Install the app" as a window: the steps, or a button for the
+  /// browser's own install window, which opens only from a touch.
+  final Future<void> Function()? showInstall;
 
   static const _note = {
     'type': 'string',
@@ -138,7 +149,10 @@ class AppActions {
           'recording: idle, starting, recording or finishing); and the '
           'settings (reference A, language, note and octave names, the '
           "tuner's instrument, in-tune zone and transposition, the circle, "
-          'screen on, locked gestures). '
+          'screen on, locked gestures); and install: how the web app can be '
+          'installed from where it runs (none in the Android app, in the '
+          'web app already installed and in browsers that cannot; browser, '
+          'homeScreen, dock or browserMenu otherwise, see install_app). '
           '"playing" is true as soon as a start is asked, also while the '
           "sound waits for the other one's next bar line. Notes are always "
           'written with letters and octave (Bb4), whatever the note names '
@@ -546,6 +560,19 @@ class AppActions {
           'the people it goes to, or closes the sheet; nothing is sent '
           'without them. Where the browser cannot share, the message is '
           'copied instead and a notice says so.',
+    ),
+    const AppAction(
+      name: 'install_app',
+      description:
+          'Web app in a browser tab only: opens a window to put Low End on '
+          'the Home Screen, the desktop or the Dock, as the install icon at '
+          'the top left and the "Install the app" button in the settings '
+          'do. In Chrome, Edge and Samsung Internet the window has a button '
+          "that opens the browser's own install window (a browser opens it "
+          'only from a touch, so the person presses it); on iPhone, iPad, '
+          'Safari on a Mac and Firefox on Android it shows the steps. '
+          'Answers with an error in the Android app, in the web app already '
+          'installed, and in browsers that cannot install it.',
     ),
   ];
 
@@ -961,6 +988,15 @@ class AppActions {
           );
         }
         await openLink(about.playStoreUrl);
+      case 'install_app':
+        final show = showInstall;
+        if (show == null || install?.offered != true) {
+          throw ActionError(
+            'Nothing to install here: this is the Android app, the web app '
+            'already installed, or a browser that cannot install it.',
+          );
+        }
+        await show();
       case 'share_app':
         final share = shareApp;
         if (share == null) throw ActionError('Sharing is not available here.');
@@ -1135,6 +1171,7 @@ class AppActions {
         : Transposition.c;
     return {
       'section': navigation.section.name,
+      'install': install?.way.name ?? InstallWay.none.name,
       'settings': {
         'reference_pitch_hz': settings.a4,
         'language': settings.languageCode ?? 'system',

@@ -15,6 +15,7 @@ import '../widgets/section_float.dart';
 import '../widgets/section_icons.dart';
 import 'app_navigation.dart';
 import 'guide.dart';
+import 'install_button.dart';
 import 'notice.dart';
 import 'settings_page.dart';
 import 'style.dart';
@@ -377,6 +378,39 @@ class _HomeShellState extends State<HomeShell> {
                         )
                       : pages,
                 ),
+              ),
+              // "Install the app", only in a browser tab of the web app
+              // that can install it: a phone with an arrow, or a screen on
+              // a computer. Top left; beside the settings in landscape,
+              // where the tabs are on the left.
+              ListenableBuilder(
+                listenable: AudioScope.of(context).install,
+                builder: (context, _) {
+                  final install = AudioScope.of(context).install;
+                  if (!install.offered) return const SizedBox.shrink();
+                  return PositionedDirectional(
+                    top: 0,
+                    start: landscape ? null : 0,
+                    end: landscape ? kMinInteractiveDimension : null,
+                    child: SafeArea(
+                      bottom: false,
+                      child: IconButton(
+                        key: const Key('installApp'),
+                        style: IconButton.styleFrom(
+                          foregroundColor: Theme.of(context)
+                              .colorScheme
+                              .onSurface,
+                          minimumSize: const Size.square(
+                            kMinInteractiveDimension,
+                          ),
+                        ),
+                        icon: Icon(installIcon(install)),
+                        tooltip: l10n.installButton,
+                        onPressed: () => installLowEndFrom(context, install),
+                      ),
+                    ),
+                  );
+                },
               ),
               PositionedDirectional(
                 top: 0,

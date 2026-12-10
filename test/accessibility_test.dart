@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:low_end/app/install_app.dart';
 import 'package:low_end/app/low_end_app.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
@@ -160,6 +161,29 @@ void main() {
     );
   }
 
+  testWidgets('"Install the app" and its guide meet the guidelines', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      LowEndApp(
+        toneOutput: SilentToneOutput(),
+        micInput: FakeMicInput(),
+        install: AppInstall(platform: _IPhoneTab()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+    await tester.tap(find.byKey(const Key('installApp')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('installGuide')), findsOneWidget);
+    await expectAccessible(tester);
+    handle.dispose();
+  });
+
   testWidgets('screen readers hear the note and whether it is in tune', (
     tester,
   ) async {
@@ -221,3 +245,18 @@ Float64List _sine(double hz, int length, {int chunk = 0, int rate = 16000}) =>
       for (var i = chunk * length; i < (chunk + 1) * length; i++)
         0.3 * math.sin(2 * math.pi * hz * i / rate),
     ]);
+
+/// Safari on an iPhone, in a tab: the guide to the Home Screen.
+class _IPhoneTab implements InstallPlatform {
+  @override
+  InstallWay get way => InstallWay.homeScreen;
+
+  @override
+  bool get onPhone => true;
+
+  @override
+  Future<bool> openBrowserWindow() async => false;
+
+  @override
+  void listen(VoidCallback changed) {}
+}

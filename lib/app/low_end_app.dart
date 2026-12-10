@@ -33,6 +33,8 @@ import '../l10n/app_localizations.dart';
 import 'app_navigation.dart';
 import 'background_audio.dart';
 import 'home_shell.dart';
+import 'install_app.dart';
+import 'install_button.dart';
 import 'notice.dart';
 import 'playback_rules.dart';
 import 'screen_awake.dart';
@@ -61,6 +63,7 @@ class LowEndApp extends StatefulWidget {
     this.takeRecorder,
     this.receivedTracks,
     this.referenceToneOutput,
+    this.install,
   });
 
   /// Audio output for the drone; defaults to the device's speakers.
@@ -111,6 +114,10 @@ class LowEndApp extends StatefulWidget {
   /// the system's by default, none when a test gives its own tone or click
   /// output.
   final Stream<TrackRef>? receivedTracks;
+
+  /// "Install the app" (web app in a browser tab); the browser's by
+  /// default, nothing to install in the Android app and the tests.
+  final AppInstall? install;
 
   @override
   State<LowEndApp> createState() => _LowEndAppState();
@@ -196,6 +203,10 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   /// Shows the notice that the sound paused for the tuner.
   final _notices = GlobalKey<NoticeHostState>();
   late final _settings = widget.settings ?? AppSettings();
+  late final _install = widget.install ?? AppInstall();
+
+  /// For the windows that actions open (install_app).
+  final _navigatorKey = GlobalKey<NavigatorState>();
   late final _actions = AppActions(
     drone: _drone,
     metronome: _metronome,
@@ -208,6 +219,13 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     shareApp: () async {
       final l10n = _notificationTexts();
       if (await shareLowEnd(l10n)) _notices.currentState?.show(l10n.linkCopied);
+    },
+    install: _install,
+    showInstall: () async {
+      final context = _navigatorKey.currentState?.overlay?.context;
+      if (context == null) return;
+      // The answer does not wait for the window to close.
+      unawaited(installLowEndFrom(context, _install, guideFirst: true));
     },
   );
 
@@ -617,6 +635,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _player.dispose();
     _navigation.dispose();
     if (widget.settings == null) _settings.dispose();
+    if (widget.install == null) _install.dispose();
     super.dispose();
   }
 
@@ -632,6 +651,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
       navigation: _navigation,
       actions: _actions,
       settings: _settings,
+      install: _install,
       child: ListenableBuilder(
         listenable: _settings,
         builder: (context, _) => _app(),
@@ -640,6 +660,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   }
 
   Widget _app() => MaterialApp(
+    navigatorKey: _navigatorKey,
     // Notices go at the top, over every page (see NoticeHost).
     builder: (context, child) => NoticeHost(key: _notices, child: child!),
     // Null follows the phone's language.

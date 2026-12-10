@@ -74,7 +74,7 @@ L'ingranaggio in alto apre le impostazioni, divise in gruppi:
 
 | Gruppo | Impostazione | Scelte |
 | --- | --- | --- |
-| Generale | Lingua | Come il telefono, inglese, italiano, spagnolo, francese, tedesco, portoghese |
+| Generale | Lingua | Lingua del sistema, inglese, italiano, spagnolo, francese, tedesco, portoghese |
 | Generale | Nomi delle note | Come la lingua (Do Re Mi in italiano, spagnolo, francese e portoghese, tedeschi in tedesco, C D E altrimenti), Do Re Mi, C D E, tedeschi C D E … H (H è il Si, B il Si♭). Con C D E gli accordi si scrivono in inglese (C major), con i nomi tedeschi in tedesco (C-Dur, a-Moll), con Do Re Mi nella lingua dell'app (Do maggiore, Do mayor, Do majeur, Dó maior) |
 | Generale | Tieni lo schermo acceso | Mentre suona o l'accordatore ascolta (attivo di default) |
 | Generale | Blocca i gesti | Disattiva gli scorrimenti tra le sezioni |
@@ -86,7 +86,7 @@ L'ingranaggio in alto apre le impostazioni, divise in gruppi:
 
 In fondo, **Gesti e consigli** mostra di nuovo la guida, su una pagina.
 
-**Informazioni**, in fondo alle impostazioni, riunisce *Gesti e consigli* e *Versione e licenze*: quest'ultima mostra la licenza, il link al codice sorgente (aperto nel browser) e, sotto *Visualizza licenze*, le licenze di tutto ciò con cui l'app è costruita, font e suoni del pianoforte compresi. Sotto, la sezione **Low End** ha due pulsanti: *Recensisci* apre la pagina dell'app su Google Play per dare le stelle e scrivere una recensione (non nella web app); *Condividi* prepara un messaggio con il link di Google Play per Android e quello della web app per iPhone e iPad, da mandare su WhatsApp o un'altra app (se il browser non sa condividere, il messaggio si copia). Per ultimi, i **Ringraziamenti** vanno alla Power Flower Orchestra di Fossano, che ha ispirato e provato quest'app; il suo pulsante apre la loro pagina Instagram nel browser del telefono.
+**Informazioni**, in fondo alle impostazioni, riunisce *Gesti e consigli* e *Versione e licenze*: quest'ultima mostra la licenza, il link al codice sorgente (aperto nel browser) e, sotto *Visualizza licenze*, le licenze di tutto ciò con cui l'app è costruita, font e suoni del pianoforte compresi. Sotto, la sezione **Low End** ha due pulsanti: *Recensisci* apre la pagina dell'app su Google Play per dare le stelle e scrivere una recensione (non nella web app); *Condividi* prepara un messaggio con il link di Google Play per Android e quello della web app per iPhone e iPad, da mandare su WhatsApp o un'altra app (se il browser non sa condividere, il messaggio si copia). Nella web app aperta nel browser c'è un terzo pulsante, *Installa l'app* (anche l'icona in alto a sinistra in ogni sezione), che mette Low End nella schermata Home, sul desktop o nel Dock: in Chrome ed Edge apre la finestra di installazione del browser, su iPhone, iPad e Mac mostra i pochi passi per farlo. Per ultimi, i **Ringraziamenti** vanno alla Power Flower Orchestra di Fossano, che ha ispirato e provato quest'app; il suo pulsante apre la loro pagina Instagram nel browser del telefono.
 
 ## Suonare con lo schermo spento
 

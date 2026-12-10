@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../actions/app_actions.dart';
 import '../app/app_navigation.dart';
+import '../app/install_app.dart';
 import '../app/settings.dart';
 import '../features/harmony/drone_controller.dart';
 import '../features/metronome/metronome_controller.dart';
@@ -26,6 +27,7 @@ class AudioScope extends InheritedWidget {
     required this.navigation,
     required this.actions,
     required this.settings,
+    required this.install,
     required super.child,
   });
 
@@ -43,6 +45,9 @@ class AudioScope extends InheritedWidget {
   final AppActions actions;
   final AppSettings settings;
 
+  /// "Install the app", in a browser tab of the web app.
+  final AppInstall install;
+
   static AudioScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AudioScope>();
     assert(scope != null, 'No AudioScope above this widget');
@@ -59,5 +64,6 @@ class AudioScope extends InheritedWidget {
       recording != oldWidget.recording ||
       navigation != oldWidget.navigation ||
       actions != oldWidget.actions ||
-      settings != oldWidget.settings;
+      settings != oldWidget.settings ||
+      install != oldWidget.install;
 }

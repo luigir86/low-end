@@ -13,6 +13,7 @@ import '../widgets/row_controls.dart';
 import '../widgets/section_group.dart';
 import 'about.dart';
 import 'guide.dart';
+import 'install_button.dart';
 import 'settings.dart';
 import 'share_app.dart';
 import 'theme.dart';
@@ -321,6 +322,24 @@ class SettingsPage extends StatelessWidget {
                           onPressed: () => shareLowEndFrom(context),
                           icon: const Icon(Icons.share_outlined),
                           label: Text(l10n.shareButton),
+                        ),
+                        // Only in a browser tab of the web app that can
+                        // install it (10 December 2026).
+                        ListenableBuilder(
+                          listenable: AudioScope.of(context).install,
+                          builder: (context, _) {
+                            final install = AudioScope.of(context).install;
+                            if (!install.offered) {
+                              return const SizedBox.shrink();
+                            }
+                            return OutlinedButton.icon(
+                              key: const Key('installAppButton'),
+                              onPressed: () =>
+                                  installLowEndFrom(context, install),
+                              icon: Icon(installIcon(install)),
+                              label: Text(l10n.installButton),
+                            );
+                          },
                         ),
                       ],
                     ),
