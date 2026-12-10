@@ -354,6 +354,8 @@ abstract final class LowEndTheme {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
     );
+    // Buttons are pills, at the same height as before (10 December 2026).
+    const pill = StadiumBorder();
     return ThemeData(
       // Edwin (SIL OFL), the text font of MuseScore, bundled in assets/fonts;
       // it has the ♭ and ♯. The ♩, which it lacks, comes from Noto Music.
@@ -465,7 +467,7 @@ abstract final class LowEndTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          shape: shape,
+          shape: pill,
           backgroundColor: colors.filledSteps ? colors.activeFill : null,
           foregroundColor: colors.filledSteps ? colors.onActiveFill : null,
         ),
@@ -475,7 +477,7 @@ abstract final class LowEndTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style:
             OutlinedButton.styleFrom(
-              shape: shape,
+              shape: pill,
               foregroundColor: scheme.onSurface,
               disabledForegroundColor: scheme.onSurface.withValues(alpha: 0.38),
             ).copyWith(

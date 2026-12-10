@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/notice.dart';
+import '../../app/style.dart';
 import '../../audio/recorded_track.dart';
 import '../../audio/system_track_files.dart';
 import '../../audio/track_output.dart';
@@ -101,7 +102,11 @@ class _RecordingRowState extends State<RecordingRow>
                 decoration: InputDecoration(
                   labelText: strings.takeRecording,
                   floatingLabelBehavior: FloatingLabelBehavior.always,
-                  border: const OutlineInputBorder(),
+                  border: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(LowEndShape.fieldRadius),
+                    ),
+                  ),
                   contentPadding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
                 ),
                 child: Row(

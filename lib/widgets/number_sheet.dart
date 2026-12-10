@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/style.dart';
 import 'choice_menu.dart';
 
 /// The one sheet for typing a number, opened by the pencil of a row: the
@@ -124,7 +125,11 @@ class _NumberSheetState extends State<_NumberSheet> {
                   LengthLimitingTextInputFormatter(3),
                 ],
                 decoration: InputDecoration(
-                  border: const OutlineInputBorder(),
+                  border: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(LowEndShape.fieldRadius),
+                    ),
+                  ),
                   suffixText: widget.unit,
                   helperText: '${widget.min}–${widget.max}',
                 ),

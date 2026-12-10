@@ -48,6 +48,15 @@ Restano uguali in ogni tema: i colori del verdetto dell'accordatore (salvia
 `#A9BC8B`, miele `#DEC27A`, terracotta `#E8735F` come il REC), il testo avorio, Edwin,
 forme, misure e disposizione.
 
+## Forme morbide (10 dicembre 2026)
+
+Tutta l'app ha la stessa morbidezza, senza spigoli vivi:
+
+- **Cerchi**: ogni settore (battiti del metronomo, note di Armonia, blocchi dello strobo dell'accordatore) ha gli angoli arrotondati. Il raggio è il 10% dello spessore dell'anello, al massimo 6 dp e al massimo un quinto del lato più corto del settore; gli angoli verso il centro sono il 70% di quelli esterni, perché il bordo interno si legga come un cerchio. Lo spazio tra i settori è 0,06 rad (prima 0,05). `DialGeometry.roundedSegment` in `lib/widgets/dial.dart`.
+- **Pulsanti**: a pillola (`StadiumBorder`), alti come prima.
+- **Campi a tendina**: raggio 12 dp (la forma media di Material 3), `LowEndShape.fieldRadius`.
+- Niente pulsanti che cambiano forma alla pressione e niente animazioni a molla (stile Material 3 Expressive valutato e scartato: troppo giocoso per uno strumento).
+
 ## Contrasti (Ebony & Bronze)
 
 La ghiera del metronomo ha l'avorio caldo dei pulsanti +/− (`stepFill`,
