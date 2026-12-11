@@ -199,6 +199,11 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// The bar of the progression the loop starts from, 0 for the first (see
   /// [startBar]).
   int _startBar = 0;
+
+  /// The bar of the progression the loop playing now starts from: the
+  /// [startBar] chosen, or, after a change of style, the bar it came in on
+  /// (the progression goes on where it was).
+  int _from = 0;
   Timer? _barTimer;
 
   /// Whether the app has asked for the piano to be ready (see
@@ -304,7 +309,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
       ..clear()
       ..addAll(setup.flats.where(respellable.contains));
     _step = 0;
-    _startBar = 0;
+    _startBar = _from = 0;
     _fromTheTop = true;
     _notify();
   }
@@ -346,7 +351,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// The bar of the progression playing now, 0 for the first: counted in
   /// the progression as written, whatever bar the loop started from.
   int get step => _voicing == DroneVoicing.progression
-      ? (_step + _startBar) % _progression.steps.length
+      ? (_step + _from) % _progression.steps.length
       : _step;
 
   /// The bar a progression starts from, 0 for the first (RF-ARM-20): the
@@ -358,8 +363,8 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// The progression's chords as the loop plays them, from [startBar].
   List<ProgressionStep> get _steps {
     final steps = _progression.steps;
-    if (_startBar == 0) return steps;
-    return [...steps.sublist(_startBar), ...steps.sublist(0, _startBar)];
+    if (_from == 0) return steps;
+    return [...steps.sublist(_from), ...steps.sublist(0, _from)];
   }
 
   /// The chord of [bar] of the progression as written (0 for the first),
@@ -380,7 +385,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     }
     if (bar == _startBar) return;
     _update(
-      () => _startBar = bar,
+      () => _startBar = _from = bar,
       restart: true,
       atBarLine: _voicing == DroneVoicing.progression,
     );
@@ -401,7 +406,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     final leaving = step;
     _update(
       () {
-        _startBar = bar;
+        _startBar = _from = bar;
         // The same loop again, from its top: not "what already plays".
         _barAgain = true;
       },
@@ -587,6 +592,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _playing = true;
     _audioFailed = false;
     _step = 0;
+    _from = _startBar;
     _fromTheTop = true;
     _endHandOver();
     // The chords move on once the first one is heard (see [_soundStarts]).
@@ -740,17 +746,45 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _update(
       () {
         _progression = progression;
-        _startBar = 0;
+        _startBar = _from = 0;
       },
       restart: true,
       atBarLine: _voicing == DroneVoicing.progression,
     );
   }
 
+  /// A new style. While a progression plays, it comes in on the next bar
+  /// line, on the bar that follows: the progression goes on where it was
+  /// (the blues on its seventh bar), not from the top. The bar chosen to
+  /// start from ([startBar]) stays.
   void setStyle(DroneStyle style) {
     if (style == _style) return;
-    _update(() => _style = style, restart: true, atBarLine: true);
+    final keep =
+        _playing &&
+        _voicing == DroneVoicing.progression &&
+        _patterned &&
+        _soundStarted &&
+        _batching == 0;
+    final heard = leavingBar ?? step;
+    final pending = _handingOver;
+    _update(
+      () {
+        _style = style;
+        // Going to another bar already: it still goes there.
+        _keepPlace = keep && !pending;
+      },
+      restart: true,
+      atBarLine: true,
+    );
+    if (keep && (_handingOver || _handOverWanted)) {
+      _leaving = heard;
+      _notify();
+    }
   }
+
+  /// Set by [setStyle]: the loop that comes in carries on the progression
+  /// from the bar it comes in on (see [_handOver]).
+  var _keepPlace = false;
 
   void setReferencePitch(double a4) {
     if (a4 == _a4) return;
@@ -771,8 +805,11 @@ class DroneController extends ChangeNotifier implements SoundSection {
     bool atBarLine = false,
   }) {
     _leaving = null;
+    _keepPlace = false;
     change();
     if (restart) _step = 0;
+    // Started again: from the bar chosen, unless a new style carries on.
+    if (restart && !_keepPlace) _from = _startBar;
     if (atBarLine && _playing && _patterned && _soundStarted) {
       _handOverWanted = true;
     } else if (onTheBeat) {
@@ -815,7 +852,17 @@ class DroneController extends ChangeNotifier implements SoundSection {
     if (!_handingOver) {
       final clock = _clock;
       final beat = clock.barLength ~/ clock.signature.beats;
+      final at = _loopClock.position;
       final wait = _piano?.beginHandOver(lead: beat);
+      if (wait != null && _keepPlace && at != null) {
+        // The bar the old loop would be on when the new one comes in: the
+        // new loop starts from it.
+        final bars =
+            ((at + wait).inMicroseconds / clock.barLength.inMicroseconds)
+                .round();
+        _from = (bars + _from) % _progression.steps.length;
+      }
+      _keepPlace = false;
       if (wait != null) {
         _handingOver = true;
         _handOverWait = wait;
@@ -1019,14 +1066,14 @@ class DroneController extends ChangeNotifier implements SoundSection {
     final len = _steps.length;
     return [
       if (_voicing == DroneVoicing.progression)
-        for (var i = 0; i < len; i++) notes(_chordAt((i - _startBar) % len))
+        for (var i = 0; i < len; i++) notes(_chordAt((i - _from) % len))
       else
         notes(_chordAt(0)),
     ];
   }
 
   /// The bar of [_pianoChords] the piano's loop starts from (RF-ARM-20).
-  int get _phase => _voicing == DroneVoicing.progression ? _startBar : 0;
+  int get _phase => _voicing == DroneVoicing.progression ? _from : 0;
 
   /// Brings the sound in line with [isPlaying] and the current settings.
   ///
