@@ -813,6 +813,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
             bpm: _clock.soundingBpm * signature.pulsesPerBeat,
             signature: signature,
             a4: _a4,
+            phase: _phase,
           ),
         ])
         .then((_) {
@@ -935,13 +936,20 @@ class DroneController extends ChangeNotifier implements SoundSection {
       return [bass + c.root, ...upper];
     }
 
+    // In the order written, from the first bar: the loop is mixed as the
+    // progression goes (the walking bass closes it on its own last bar) and
+    // heard from [startBar] (see [_phase]).
+    final len = _steps.length;
     return [
       if (_voicing == DroneVoicing.progression)
-        for (var i = 0; i < _steps.length; i++) notes(_chordAt(i))
+        for (var i = 0; i < len; i++) notes(_chordAt((i - _startBar) % len))
       else
         notes(_chordAt(0)),
     ];
   }
+
+  /// The bar of [_pianoChords] the piano's loop starts from (RF-ARM-20).
+  int get _phase => _voicing == DroneVoicing.progression ? _startBar : 0;
 
   /// Brings the sound in line with [isPlaying] and the current settings.
   ///
@@ -964,7 +972,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// What the piano's loop is mixed from: two loops with the same are the
   /// same sound.
   String _loopKey(List<PianoChord> chords, int bpm, TimeSignature signature) =>
-      '$chords ${_pianoStyle.name} $bpm ${signature.numerator}/'
+      '$chords $_phase ${_pianoStyle.name} $bpm ${signature.numerator}/'
       '${signature.denominator} ${signature.groups} $_a4';
 
   /// The loop the piano plays now (see [_loopKey]), or null when it plays
@@ -1068,6 +1076,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
         bpm: bpm * signature.pulsesPerBeat,
         signature: signature,
         a4: _a4,
+        phase: _phase,
         volume: _volume,
         startAt: fromTheTop ? Duration.zero : null,
         onTheBeat: onTheBeat,

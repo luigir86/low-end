@@ -671,7 +671,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the bronze one is the bar playing. Tap a bar to start from it; the arrows show the others.';
+      'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the bronze one is the bar playing. Tap a bar to start from it, the bronze one to stop; the arrows show the others.';
 
   @override
   String get songsTitle => 'Example songs';

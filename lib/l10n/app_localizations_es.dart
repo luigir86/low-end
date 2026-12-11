@@ -674,7 +674,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Bajo el círculo, los acordes de la progresión de cuatro en cuatro compases, como en una partitura, cada uno con su número romano: el de bronce es el compás que suena. Toca un compás para empezar desde él; las flechas muestran los demás.';
+      'Bajo el círculo, los acordes de la progresión de cuatro en cuatro compases, como en una partitura, cada uno con su número romano: el de bronce es el compás que suena. Toca un compás para empezar desde él, el de bronce para parar; las flechas muestran los demás.';
 
   @override
   String get songsTitle => 'Temas de ejemplo';

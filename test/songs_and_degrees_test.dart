@@ -175,7 +175,8 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('touching a bar starts the progression from it', (tester) async {
+  testWidgets('touching a bar starts the progression from it, touching the '
+      'bar playing stops it (RF-ARM-20)', (tester) async {
     final scope = await _launch(tester, portrait: true);
     final semantics = tester.ensureSemantics();
     await tester.tap(
@@ -195,29 +196,43 @@ void main() {
       tester.getSemantics(find.byKey(ChordRow.barKey(0))).value,
       'Starts here',
     );
+    Tristate lit(int bar) => tester
+        .getSemantics(find.byKey(ChordRow.barKey(bar)))
+        .flagsCollection
+        .isSelected;
     await tester.tap(find.tooltip('Later bars'));
     await tester.pump();
+    // Stopped, a touch on bar 5 starts the blues there: B♭7 sounds, and
+    // its line stays on screen.
     await tester.tap(find.byKey(ChordRow.barKey(4)));
-    await tester.pumpAndSettle();
-    expect(drone.startBar, 4);
-    expect(
-      tester.getSemantics(find.byKey(ChordRow.barKey(4))).value,
-      'Starts here',
-    );
-    // Started: bar 5 sounds, B♭7, and its line stays on screen.
-    await drone.tapNote(5);
     await tester.pump(const Duration(milliseconds: 500));
+    expect(drone.isPlaying, isTrue);
+    expect(drone.startBar, 4);
     expect(drone.step, 4);
     expect(drone.currentChord?.root, 10);
-    expect(
-      tester
-          .getSemantics(find.byKey(ChordRow.barKey(4)))
-          .flagsCollection
-          .isSelected,
-      Tristate.isTrue,
-    );
+    expect(lit(4), Tristate.isTrue);
+    // Playing, a touch on another bar moves the music there.
+    await tester.tap(find.byKey(ChordRow.barKey(6)));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(drone.isPlaying, isTrue);
+    expect(drone.startBar, 6);
+    // A touch on the bar playing stops it, and the next touch starts again
+    // from the bar touched.
+    final playing = drone.step;
+    expect(playing, inInclusiveRange(4, 7));
+    await tester.tap(find.byKey(ChordRow.barKey(playing)));
+    await tester.pumpAndSettle();
+    expect(drone.isPlaying, isFalse);
+    await tester.tap(find.byKey(ChordRow.barKey(playing)));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(drone.isPlaying, isTrue);
+    expect(drone.step, playing);
     await drone.stop();
     await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.byKey(ChordRow.barKey(playing))).value,
+      'Starts here',
+    );
     // Another progression starts from its first bar again.
     drone.setProgression(Progression.minorBlues);
     expect(drone.startBar, 0);

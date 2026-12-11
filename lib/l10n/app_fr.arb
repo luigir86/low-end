@@ -194,7 +194,7 @@
   "legendOutOfKey": "Les autres notes, estompées",
   "legendIntervals": "En mode Accord, au centre, chaque note de l’accord a son rôle en dessous : 1 la fondamentale, 3 la tierce, 5 la quinte, ♭7 la septième mineure.",
   "legendTab": "Deux notes s’écrivent avec un dièse ou un bémol : sous elles, une seconde carte dépasse du cercle. Touchez-la pour la mettre devant et écrire la note autrement ; elle ne joue rien.",
-  "legendBars": "Sous le cercle, les accords de la progression quatre mesures à la fois, comme sur une grille, chacun avec son chiffre romain : celui en bronze est la mesure qui sonne. Touchez une mesure pour commencer à partir d'elle ; les flèches montrent les autres.",
+  "legendBars": "Sous le cercle, les accords de la progression quatre mesures à la fois, comme sur une grille, chacun avec son chiffre romain : celui en bronze est la mesure qui sonne. Touchez une mesure pour commencer à partir d'elle, celle en bronze pour arrêter ; les flèches montrent les autres.",
   "songsTitle": "Morceaux d’exemple",
   "songsSubtitle": "Règle la tonalité, la progression, le tempo et le style d’un seul geste",
   "tunerHeld": "Dernière note gardée",

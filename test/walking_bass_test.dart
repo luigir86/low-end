@@ -218,6 +218,34 @@ void main() {
       }
     });
 
+    test('started from any bar, it plays what the progression plays there '
+        '(RF-ARM-20): the fills close its own phrases', () {
+      // The II–V–I: | D−7 | G7 | CΔ7 | CΔ7 |, the fill under its last bar.
+      final twoFiveOne = _chords(Progression.twoFiveOne);
+      const bpm = 240;
+      Float64List loop(int phase) => PianoSound.loop(
+        samples: samples,
+        chords: twoFiveOne,
+        style: PianoStyle.walking,
+        bpm: bpm,
+        signature: four,
+        phase: phase,
+      );
+      final top = loop(0);
+      final bar = top.length ~/ twoFiveOne.length;
+      for (var phase = 1; phase < twoFiveOne.length; phase++) {
+        final from = loop(phase);
+        expect(from.length, top.length);
+        // The loop heard from bar [phase]: the first one turned round.
+        var worst = 0.0;
+        for (var i = 0; i < from.length; i++) {
+          final d = (from[i] - top[(i + phase * bar) % top.length]).abs();
+          if (d > worst) worst = d;
+        }
+        expect(worst, lessThan(1e-4), reason: 'from bar ${phase + 1}');
+      }
+    });
+
     test('a single chord is walked over four bars', () {
       expect(
         PianoSound.barsOf(
@@ -286,6 +314,26 @@ void main() {
       expect(piano.preparedBass, isTrue);
       await drone.tapNote(0);
       expect(piano.style, PianoStyle.walking);
+      drone.dispose();
+    });
+
+    test('a progression started from a later bar is mixed as written, and '
+        'heard from that bar (RF-ARM-20)', () async {
+      final piano = SilentPianoOutput();
+      final drone = DroneController(SilentToneOutput(), piano: piano);
+      drone.setVoicing(DroneVoicing.progression);
+      drone.setStyle(DroneStyle.walking);
+      drone.setProgression(Progression.blues);
+      await drone.tapNote(5);
+      final fromTheTop = piano.chords;
+      expect(piano.phase, 0);
+      drone.setStartBar(4);
+      await Future<void>.delayed(Duration.zero);
+      await drone.stop();
+      await drone.tapNote(5);
+      expect(piano.chords, fromTheTop);
+      expect(piano.phase, 4);
+      expect(drone.step, 4);
       drone.dispose();
     });
 
