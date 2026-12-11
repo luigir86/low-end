@@ -597,6 +597,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get chordRowStart => 'Se empieza aquí';
+
+  @override
+  String get chordRowEarlier => 'Compases anteriores';
+
+  @override
+  String get chordRowLater => 'Compases siguientes';
+
+  @override
   String keyLine(String progression, String key) {
     return '$progression en $key';
   }
@@ -665,7 +674,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'En el centro, los números romanos son los compases de la progresión, en filas de cuatro como en una partitura: el que está en negrita es el compás que suena.';
+      'Bajo el círculo, los acordes de la progresión de cuatro en cuatro compases, como en una partitura, cada uno con su número romano: el de bronce es el compás que suena. Toca un compás para empezar desde él; las flechas muestran los demás.';
 
   @override
   String get songsTitle => 'Temas de ejemplo';

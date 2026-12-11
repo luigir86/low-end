@@ -596,6 +596,15 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get chordRowStart => 'Si parte da qui';
+
+  @override
+  String get chordRowEarlier => 'Battute precedenti';
+
+  @override
+  String get chordRowLater => 'Battute successive';
+
+  @override
   String keyLine(String progression, String key) {
     return '$progression in $key';
   }
@@ -664,7 +673,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Al centro, i numeri romani sono le battute della progressione, a righe di quattro come su uno spartito: quello in grassetto è la battuta che suona.';
+      'Sotto il cerchio, gli accordi della progressione a quattro battute per volta, come su uno spartito, ognuno con il suo numero romano: quello in bronzo è la battuta che suona. Tocca una battuta per partire da lì; le frecce mostrano le altre.';
 
   @override
   String get songsTitle => 'Brani d\'esempio';

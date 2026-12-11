@@ -17,6 +17,7 @@ import '../../widgets/dial.dart';
 import '../../widgets/row_controls.dart';
 import '../../widgets/style_icons.dart';
 import '../metronome/tempo_dialog.dart';
+import 'chord_row.dart';
 import 'drone_controller.dart';
 import 'drone_key_sheets.dart';
 import 'harmony.dart';
@@ -83,6 +84,8 @@ class DronePanel extends StatelessWidget {
                 ),
             ],
           ),
+          // The bars of the progression, where the Player has its strip.
+          header: ChordRow(drone: drone, names: names),
           lower: _ChordMenu(drone: drone),
           dialOverlay: _RespellTabs(
             drone: drone,
@@ -996,16 +999,11 @@ class _DialCenterState extends State<_DialCenter> {
             if (inProgression) ...[
               // Which progression: "Blues in Fa". A progression named by its
               // numerals shows only the key ("Do minore"): the numerals are
-              // in the bars just below.
+              // in the bars under the circle (see [ChordRow]).
               Text(
                 hubKeyLine(l10n, drone, names),
                 textAlign: TextAlign.center,
                 style: muted,
-              ),
-              const SizedBox(height: 6),
-              _BarGrid(
-                numerals: [for (final s in drone.progression.steps) s.numeral],
-                current: drone.step,
               ),
             ],
           ],
@@ -1100,56 +1098,6 @@ class _SoftChange extends StatelessWidget {
 /// sheet is written (twelve-bar blues as three phrases of four), the bar
 /// playing in the ink of the text and bold: where you are, and what comes.
 /// Every row in the same muted ink, so that only the bar playing stands out.
-class _BarGrid extends StatelessWidget {
-  const _BarGrid({required this.numerals, required this.current});
-
-  static const perRow = 4;
-
-  final List<String> numerals;
-  final int current;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    final playing = muted?.copyWith(
-      color: theme.colorScheme.onSurface,
-      fontWeight: FontWeight.w700,
-    );
-    final rows = <Widget>[];
-    for (var from = 0; from < numerals.length; from += perRow) {
-      final to = math.min(from + perRow, numerals.length);
-      rows.add(
-        Text.rich(
-          TextSpan(
-            children: [
-              for (var i = from; i < to; i++) ...[
-                if (i > from) const TextSpan(text: '–'),
-                TextSpan(
-                  text: numerals[i],
-                  style: i == current ? playing : null,
-                ),
-              ],
-            ],
-          ),
-          textAlign: TextAlign.center,
-          style: muted,
-        ),
-      );
-    }
-    // Heard as "Bar 6 of 12": the numerals read aloud letter by letter
-    // would say nothing, and the chord is already said above.
-    return Semantics(
-      label: l10n.barOfBars(current + 1, numerals.length),
-      excludeSemantics: true,
-      child: Column(mainAxisSize: MainAxisSize.min, children: rows),
-    );
-  }
-}
-
 /// A chord in the hub, as a lead sheet writes it: the root in the size of
 /// every dial's value, what kind of chord raised beside it in the size of a
 /// headline ("Re−7", "Mi♭Δ7"). Read aloud in words: "Re minore 7" would be

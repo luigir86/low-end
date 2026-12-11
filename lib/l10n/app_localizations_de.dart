@@ -599,6 +599,15 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get chordRowStart => 'Hier geht es los';
+
+  @override
+  String get chordRowEarlier => 'Vorherige Takte';
+
+  @override
+  String get chordRowLater => 'Nächste Takte';
+
+  @override
   String keyLine(String progression, String key) {
     return '$progression in $key';
   }
@@ -667,7 +676,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'In der Mitte stehen die Takte der Akkordfolge als römische Ziffern, in Viererreihen wie auf einem Leadsheet: Der fett gedruckte ist der klingende Takt.';
+      'Unter dem Kreis stehen die Akkorde der Folge, vier Takte auf einmal wie auf einem Leadsheet, jeder mit seiner römischen Ziffer: Der bronzene ist der klingende Takt. Tippe auf einen Takt, um dort zu beginnen; die Pfeile zeigen die anderen.';
 
   @override
   String get songsTitle => 'Beispielstücke';

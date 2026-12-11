@@ -195,6 +195,10 @@ class DroneController extends ChangeNotifier implements SoundSection {
   Progression _progression = Progression.values.first;
   DroneStyle _style = DroneStyle.beat;
   int _step = 0;
+
+  /// The bar of the progression the loop starts from, 0 for the first (see
+  /// [startBar]).
+  int _startBar = 0;
   Timer? _barTimer;
 
   /// Whether the app has asked for the piano to be ready (see
@@ -300,6 +304,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
       ..clear()
       ..addAll(setup.flats.where(respellable.contains));
     _step = 0;
+    _startBar = 0;
     _fromTheTop = true;
     _notify();
   }
@@ -338,8 +343,49 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _update(() => _continuous = continuous, restart: true);
   }
 
-  /// The chord of the progression playing now, 0 for the first.
-  int get step => _step;
+  /// The bar of the progression playing now, 0 for the first: counted in
+  /// the progression as written, whatever bar the loop started from.
+  int get step => _voicing == DroneVoicing.progression
+      ? (_step + _startBar) % _progression.steps.length
+      : _step;
+
+  /// The bar a progression starts from, 0 for the first (RF-ARM-20): the
+  /// loop plays from it to the end and round again, as a musician who
+  /// starts a blues from its second line. Back to the first bar with
+  /// another progression.
+  int get startBar => _startBar;
+
+  /// The progression's chords as the loop plays them, from [startBar].
+  List<ProgressionStep> get _steps {
+    final steps = _progression.steps;
+    if (_startBar == 0) return steps;
+    return [...steps.sublist(_startBar), ...steps.sublist(0, _startBar)];
+  }
+
+  /// The chord of [bar] of the progression as written (0 for the first),
+  /// in the key touched, as it sounds (see [currentChord]).
+  DroneChord barChord(int bar) => (
+    root: (_note.pitchClass + _progression.steps[bar].offset) % 12,
+    quality: _heldTone(_progression.steps[bar].quality),
+  );
+
+  /// The letter (0 = C … 6 = B) [bar] of the progression is spelled with.
+  int barLetter(int bar) => (keyLetter + _progression.steps[bar].degree) % 7;
+
+  /// Starts the progression from [bar] (0 for the first). While it plays,
+  /// the loop goes there on the next bar line, as for a new progression.
+  void setStartBar(int bar) {
+    if (bar < 0 || bar >= _progression.steps.length) {
+      throw RangeError.range(bar, 0, _progression.steps.length - 1, 'bar');
+    }
+    if (bar == _startBar) return;
+    _update(
+      () => _startBar = bar,
+      restart: true,
+      atBarLine: _voicing == DroneVoicing.progression,
+    );
+  }
+
   double get a4 => _a4;
 
   /// The chord sounding (or that would sound), or null for the note alone.
@@ -364,8 +410,8 @@ class DroneController extends ChangeNotifier implements SoundSection {
     DroneVoicing.root => null,
     DroneVoicing.chord => (root: _note.pitchClass, quality: _chord),
     DroneVoicing.progression => (
-      root: (_note.pitchClass + _progression.steps[step].offset) % 12,
-      quality: _heldTone(_progression.steps[step].quality),
+      root: (_note.pitchClass + _steps[step].offset) % 12,
+      quality: _heldTone(_steps[step].quality),
     ),
   };
 
@@ -389,7 +435,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// key, so that each chord of a progression is spelled as in its key: in
   /// C♯ minor, II–V–I is D♯ø G♯7 C♯m, not E♭ø A♭7 C♯m.
   int letterAt(int step) => _voicing == DroneVoicing.progression
-      ? (keyLetter + _progression.steps[step].degree) % 7
+      ? (keyLetter + _steps[step].degree) % 7
       : keyLetter;
 
   /// The letter of the root sounding now.
@@ -625,7 +671,10 @@ class DroneController extends ChangeNotifier implements SoundSection {
   void setProgression(Progression progression) {
     if (progression == _progression) return;
     _update(
-      () => _progression = progression,
+      () {
+        _progression = progression;
+        _startBar = 0;
+      },
       restart: true,
       atBarLine: _voicing == DroneVoicing.progression,
     );
@@ -733,8 +782,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   void _prepareProgression() {
     if (_voicing != DroneVoicing.progression || _patterned) return;
     final chords = [
-      for (var i = 0; i < _progression.steps.length; i++)
-        _frequenciesOf(_chordAt(i)),
+      for (var i = 0; i < _steps.length; i++) _frequenciesOf(_chordAt(i)),
     ];
     _output
         .prepare([for (final f in chords) (f, _gainsFor(f.length))])
@@ -889,7 +937,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
 
     return [
       if (_voicing == DroneVoicing.progression)
-        for (var i = 0; i < _progression.steps.length; i++) notes(_chordAt(i))
+        for (var i = 0; i < _steps.length; i++) notes(_chordAt(i))
       else
         notes(_chordAt(0)),
     ];

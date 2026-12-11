@@ -140,7 +140,7 @@ class AppActions {
           'last note heard with its cents off, and whether its tuning fork '
           'sounds); the Harmony section, called '
           'drone (playing, note, voicing, chord, progression, style, held tone, '
-          'current step of a progression); the metronome (playing, '
+          'current step of a progression and the bar it starts from); the metronome (playing, '
           'tempo, time signature, subdivision, click on 2 and 4); the '
           'Player (the track open with its name and length in seconds, '
           'playing, position in seconds, and the problem if the last file '
@@ -677,6 +677,18 @@ class AppActions {
           'letters for minor chords (i, ii, iv, vi), capitals for major and '
           'dominant ones.',
     },
+    'start_bar': {
+      'type': 'integer',
+      'minimum': 1,
+      'maximum': 12,
+      'description':
+          'The bar the progression starts from, 1 for the first, at most its '
+          'length (4, 8 or 12): it plays from there to the end and round '
+          'again, as touching that bar in the row of chords under the '
+          'circle does (a blues from its second line: 5). While it plays, it '
+          'goes there on the next bar line. A new progression or song starts '
+          'from bar 1 again; given with one, it is applied after it.',
+    },
     'style': {
       'type': 'string',
       'enum': ['held', 'beat', 'arpeggio', 'walking', 'tone'],
@@ -1118,6 +1130,25 @@ class AppActions {
     }
     final heldTone = heldToneArg ?? (styleArg == null ? null : tone);
     final flat = _bool(args, 'flat');
+    int? startBar;
+    if (args['start_bar'] case final Object v) {
+      final bar = _number(v, 'start_bar');
+      final length =
+          (progression ??
+                  exampleSongs
+                      .where((s) => s.title == args['song'])
+                      .firstOrNull
+                      ?.progression ??
+                  drone.progression)
+              .steps
+              .length;
+      if (bar != bar.roundToDouble() || bar < 1 || bar > length) {
+        throw ActionError(
+          '"start_bar" must be a whole number from 1 to $length.',
+        );
+      }
+      startBar = bar.toInt() - 1;
+    }
     final song = switch (args['song']) {
       null => null,
       final Object title =>
@@ -1136,6 +1167,7 @@ class AppActions {
       if (voicing != null) drone.setVoicing(voicing);
       if (chord != null) drone.setChord(chord);
       if (progression != null) drone.setProgression(progression);
+      if (startBar != null) drone.setStartBar(startBar);
       if (style != null) drone.setStyle(style);
       if (heldTone != null) drone.setContinuous(heldTone);
       final key = drone.note.pitchClass;
@@ -1214,6 +1246,7 @@ class AppActions {
         'progression_step': drone.voicing == DroneVoicing.progression
             ? drone.step
             : null,
+        'start_bar': drone.startBar + 1,
         'audio_failed': drone.audioFailed,
       },
       'player': {

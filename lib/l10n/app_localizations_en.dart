@@ -594,6 +594,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get chordRowStart => 'Starts here';
+
+  @override
+  String get chordRowEarlier => 'Earlier bars';
+
+  @override
+  String get chordRowLater => 'Later bars';
+
+  @override
   String keyLine(String progression, String key) {
     return '$progression in $key';
   }
@@ -662,7 +671,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'In the middle, the Roman numerals are the bars of the progression, in rows of four as on a lead sheet: the bold one is the bar now playing.';
+      'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the bronze one is the bar playing. Tap a bar to start from it; the arrows show the others.';
 
   @override
   String get songsTitle => 'Example songs';

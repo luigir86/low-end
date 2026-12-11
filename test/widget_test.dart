@@ -45,6 +45,12 @@ void _portrait(WidgetTester tester) {
 }
 
 /// A tab's name on the rail, the same word as the tab on screen.
+/// A note on the Harmony circle: the row of chords under it has names too.
+Finder _onDial(String name) => find.descendant(
+  of: find.byKey(DialLayout.dialKey),
+  matching: find.text(name),
+);
+
 Finder _railTab(String name) => find.descendant(
   of: find.byKey(const Key('tabRail')),
   matching: find.text(name),
@@ -259,7 +265,7 @@ void main() {
 
     await tester.tap(_harmonyTab);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('A'));
+    await tester.tap(_onDial('A'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
@@ -566,7 +572,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(_harmonyTab);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('D'));
+    await tester.tap(_onDial('D'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(tone.frequencies, isNotEmpty);
 
@@ -629,7 +635,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     // Italian app, but letter names as chosen; the drone follows 442 Hz.
-    await tester.tap(find.text('A'));
+    await tester.tap(_onDial('A'));
     await tester.pump();
     expect(output.frequencies.single, closeTo(221, 0.01));
     expect(find.text('Solo la nota'), findsWidgets);
