@@ -398,6 +398,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     if (bar < 0 || bar >= _progression.steps.length) {
       throw RangeError.range(bar, 0, _progression.steps.length - 1, 'bar');
     }
+    final leaving = step;
     _update(
       () {
         _startBar = bar;
@@ -407,6 +408,42 @@ class DroneController extends ChangeNotifier implements SoundSection {
       restart: true,
       atBarLine: true,
     );
+    if (_handingOver || _handOverWanted) {
+      _leaving = leaving;
+      _notify();
+    }
+  }
+
+  /// The bar still heard while the progression waits for its bar line to
+  /// go to another one (see [goToBar]); null otherwise.
+  int? get leavingBar =>
+      _leaving != null && _playing && (_handOverWanted || waitLeft != null)
+      ? _leaving
+      : null;
+  int? _leaving;
+
+  /// The chord heard now: as [currentChord], but while the progression
+  /// waits to go to another bar, the chord of the bar still playing
+  /// ([leavingBar]); [currentChord] is then the one coming.
+  DroneChord? get heardChord {
+    final leaving = leavingBar;
+    return leaving == null ? currentChord : barChord(leaving);
+  }
+
+  /// The letter the root of [heardChord] is spelled with.
+  int get heardRootLetter {
+    final leaving = leavingBar;
+    return leaving == null ? rootLetter : barLetter(leaving);
+  }
+
+  /// The root of [heardChord].
+  int get heardRoot => heardChord?.root ?? _note.pitchClass;
+
+  /// The other notes of [heardChord].
+  Set<int> get heardTones {
+    final c = heardChord;
+    if (c == null) return const {};
+    return {for (final s in c.quality.semitones) (c.root + s) % 12};
   }
 
   /// Set by [goToBar]: the next loop starts again even if it is the one
@@ -731,6 +768,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     bool onTheBeat = false,
     bool atBarLine = false,
   }) {
+    _leaving = null;
     change();
     if (restart) _step = 0;
     if (atBarLine && _playing && _patterned && _soundStarted) {
