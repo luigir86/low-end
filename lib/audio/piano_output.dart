@@ -344,7 +344,7 @@ class SoLoudPianoOutput implements PianoOutput {
   static String _keyOf(PianoLoop loop) =>
       '${loop.chords} ${loop.style.name} ${loop.bpm} '
       '${loop.signature.numerator}/${loop.signature.denominator} '
-      '${loop.signature.groups} ${loop.a4}';
+      '${loop.signature.groups} ${loop.a4} ${loop.phase}';
 
   /// Lets the recordings go a while after the piano stops: started again
   /// soon, it need not read them again.

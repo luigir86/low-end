@@ -69,6 +69,42 @@ void main() {
   final samples = _tones();
   const cMajor = [60, 64, 67];
 
+  test('a loop mixed ahead from the first bar is not played for another '
+      'bar (RF-ARM-20)', () async {
+    final mixer = _FakeMixer();
+    final piano = SoLoudPianoOutput(
+      transport: LoopTransport(engine: FakeLoopEngine()),
+      mixer: mixer,
+      engineReady: () async {},
+    );
+    const chords = [
+      cMajor,
+      [57, 60, 64],
+      [53, 57, 60],
+      [55, 59, 62],
+    ];
+    await piano.prerender(
+      chords: chords,
+      style: PianoStyle.walking,
+      bpm: 120,
+      signature: TimeSignature.fourFour,
+      a4: 440,
+    );
+    expect(mixer.phases, [0]);
+    await piano.play(
+      chords: chords,
+      style: PianoStyle.walking,
+      bpm: 120,
+      signature: TimeSignature.fourFour,
+      a4: 440,
+      phase: 1,
+      volume: 0.8,
+      startAt: Duration.zero,
+    );
+    expect(mixer.phases, [0, 1]);
+    await piano.stop();
+  });
+
   // testWidgets for its fake clock: half a minute goes by at once.
   testWidgets('started again while the last stop lets go, the recordings '
       'are kept while it plays', (tester) async {
@@ -1038,6 +1074,9 @@ class _Clock extends ChangeNotifier implements BarClock {
 /// "made".
 class _FakeMixer implements PianoMixer {
   var cleared = 0;
+
+  /// The bar each loop mixed starts from, in order.
+  final phases = <int>[];
   Completer<void>? _tails;
 
   void holdTails() => _tails = Completer<void>();
@@ -1055,7 +1094,10 @@ class _FakeMixer implements PianoMixer {
     PianoLoop loop, {
     SlicedWork? work,
     Duration slice = const Duration(milliseconds: 6),
-  }) async => (wav: fakeWav(const Duration(seconds: 2)), scale: 1.0);
+  }) async {
+    phases.add(loop.phase);
+    return (wav: fakeWav(const Duration(seconds: 2)), scale: 1.0);
+  }
 
   @override
   Future<Uint8List> tail(
