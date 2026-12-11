@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.8.0+29` (name `1.8.0`, versionCode `29`),
+- [ ] `pubspec.yaml`: `version: 1.8.1+30` (name `1.8.1`, versionCode `30`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -76,7 +76,14 @@ marks anything that cannot be confirmed from the code.
       the last bar of a line; a new style carries on the progression from the
       next bar; Roman numerals leave the middle of the circle) prepared on
       2026-12-11 for the internal test and production: called 1.8 because the
-      chord row is the new way to read and play a progression. Release notes in
+      chord row is the new way to read and play a progression. Uploaded as an
+      internal draft on 2026-12-11, never promoted.
+      1.8.1+30 (everything in 1.8.0, plus: a new style or another bar is not
+      let down before the bar line, style and continuous tone carry the
+      progression on at the bar line, the same loudness for every style, no
+      bar number on the chord row's first line, a web forced-reload fix;
+      Flutter 3.50.3, Gradle 9.9.4, transitive packages updated) prepared on
+      2026-12-11 for the internal test and production. Release notes in
       `store/listing/<locale>/release_notes.txt` are written for people
       coming from 1.7.7.
       The number after `+`
@@ -152,6 +159,7 @@ marks anything that cannot be confirmed from the code.
       only with the production release. Regenerated a third time on 2026-12-11
       for 1.8.0+29 (1_harmony, 2_progressions: the chord row); the full
       descriptions name the chord row instead of the numerals in the middle.
+      Regenerated again for 1.8.1+30 (1_harmony without the bar number).
 - [ ] Privacy policy URL: Play needs a public URL. `PRIVACY.md` is in the
       repository; TO VERIFY that the repository (or a published page) is
       public and that the URL is entered in Play Console.
