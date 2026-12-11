@@ -21,6 +21,7 @@ import 'package:low_end/features/harmony/harmony.dart';
 import 'package:low_end/features/metronome/metronome_screen.dart';
 import 'package:low_end/features/tuner/tuner_controller.dart';
 import 'package:low_end/features/tuner/tuner_panel.dart';
+import 'package:low_end/widgets/dial.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'material_ui_finders.dart';
@@ -108,6 +109,12 @@ Future<AudioScope> _pumpApp(
 
 /// The strobe moves for ever, so pumpAndSettle would
 /// never return.
+/// A note on the Harmony circle: the row of chords under it has names too.
+Finder _onDial(String name) => find.descendant(
+  of: find.byKey(DialLayout.dialKey),
+  matching: find.text(name),
+);
+
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 8; i++) {
     await tester.pump(const Duration(milliseconds: 50));
@@ -300,7 +307,7 @@ void main() {
       expect(find.text('Tonica'), findsNothing);
       expect(find.byKey(const Key('chordMenu')).hitTestable(), findsOneWidget);
       expect(find.text('Solo la nota'), findsOneWidget);
-      await tester.tap(find.text('La'));
+      await tester.tap(_onDial('La'));
       await _settle(tester);
       // The name alone: Harmony's octave never changes; the hertz say it.
       expect(find.text('La3'), findsNothing);
@@ -361,7 +368,7 @@ void main() {
 
       // Silent: every note is an invitation to touch it.
       expect(ink('E'), colors.onSurface);
-      await tester.tap(find.text('A'));
+      await tester.tap(_onDial('A'));
       await _settle(tester);
       expect(
         ink('A'),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/app/home_shell.dart';
@@ -7,6 +8,7 @@ import 'package:low_end/app/settings.dart';
 import 'package:low_end/audio/audio_scope.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
+import 'package:low_end/features/harmony/chord_row.dart';
 import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/drone_key_sheets.dart';
 import 'package:low_end/features/harmony/harmony.dart';
@@ -104,8 +106,8 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('a progression is written bar by bar in rows of four, the '
-      'bar playing in bold', (tester) async {
+  testWidgets('the chords of a progression are under the circle, four bars '
+      'at a time, the bar playing in bronze', (tester) async {
     final scope = await _launch(tester, portrait: true);
     final semantics = tester.ensureSemantics();
     await tester.tap(
@@ -115,42 +117,110 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    scope.drone
+    final drone = scope.drone
       ..setVoicing(DroneVoicing.progression)
       ..setProgression(Progression.blues);
-    await scope.drone.tapNote(5);
-    await tester.pump(const Duration(milliseconds: 500));
-    // Which progression, and the twelve bars as three rows of four.
-    expect(find.text('Blues in F'), findsOneWidget);
-    for (final row in ['I–I–I–I', 'IV–IV–I–I', 'V–IV–I–V']) {
-      expect(find.text(row, findRichText: true), findsOneWidget);
-    }
-    // The bar playing is the one in bold, and is said in words.
-    final bold = <String>[];
-    tester
-        .widget<RichText>(find.text('I–I–I–I', findRichText: true))
-        .text
-        .visitChildren((span) {
-          if (span is TextSpan && span.style?.fontWeight == FontWeight.w700) {
-            bold.add(span.text ?? '');
-          }
-          return true;
-        });
-    expect(bold, ['I']);
-    expect(
-      tester.getSemantics(find.text('I–I–I–I', findRichText: true)).label,
-      allOf(contains('Bar 1 of 12'), isNot(contains('I–I'))),
+    Finder inRow(String text) => find.descendant(
+      of: find.byKey(ChordRow.rowKey),
+      matching: find.text(text),
     );
-
-    // A progression named by its numerals says only its key: the numerals
-    // are written just below.
-    scope.drone.setProgression(Progression.twoFiveOne);
+    await drone.tapNote(5);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('ii–V–I–VI', findRichText: true), findsOneWidget);
+    // Which progression, in the hub; the numerals are no longer there.
+    expect(find.text('Blues in F'), findsOneWidget);
+    expect(find.text('I–I–I–I', findRichText: true), findsNothing);
+    // The first line: its bar number, F7 once and then the repeat sign,
+    // a numeral under each bar.
+    expect(inRow('1'), findsOneWidget);
+    expect(inRow('F7'), findsOneWidget);
+    expect(inRow(ChordRow.simile), findsNWidgets(3));
+    expect(inRow('I'), findsNWidgets(4));
+    // The bar playing is said in words, with its chord, and is selected.
+    final first = tester.getSemantics(find.byKey(ChordRow.barKey(0)));
+    expect(first.label, 'Bar 1 of 12, F7');
+    expect(first.flagsCollection.isSelected, Tristate.isTrue);
+    // The arrows show the next line, and the one before.
+    expect(
+      tester.widget<IconButton>(find.byType(IconButton).first).onPressed,
+      isNull,
+      reason: 'no line before the first',
+    );
+    await tester.tap(find.tooltip('Later bars'));
+    await tester.pump();
+    expect(inRow('5'), findsOneWidget);
+    expect(inRow('B♭7'), findsOneWidget);
+    await tester.tap(find.tooltip('Earlier bars'));
+    await tester.pump();
+    expect(inRow('1'), findsOneWidget);
+
+    // A progression of four bars: both arrows off.
+    drone.setProgression(Progression.twoFiveOne);
+    await tester.pump(const Duration(milliseconds: 500));
+    for (final b in tester.widgetList<IconButton>(
+      find.descendant(
+        of: find.byKey(ChordRow.rowKey),
+        matching: find.byType(IconButton),
+      ),
+    )) {
+      expect(b.onPressed, isNull);
+    }
+    for (final numeral in ['ii', 'V', 'I', 'VI']) {
+      expect(inRow(numeral), findsOneWidget, reason: numeral);
+    }
+    // A progression named by its numerals says only its key in the hub.
     expect(find.textContaining('ii–V–I in'), findsNothing);
     expect(find.text('F major'), findsOneWidget);
-    await scope.drone.stop();
+    await drone.stop();
     await tester.pumpAndSettle();
+    semantics.dispose();
+  });
+
+  testWidgets('touching a bar starts the progression from it', (tester) async {
+    final scope = await _launch(tester, portrait: true);
+    final semantics = tester.ensureSemantics();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.tooltip('Harmony'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final drone = scope.drone
+      ..setPitchClass(5)
+      ..setVoicing(DroneVoicing.progression)
+      ..setProgression(Progression.blues);
+    await tester.pumpAndSettle();
+    // Stopped: the first bar is where it starts.
+    expect(
+      tester.getSemantics(find.byKey(ChordRow.barKey(0))).value,
+      'Starts here',
+    );
+    await tester.tap(find.tooltip('Later bars'));
+    await tester.pump();
+    await tester.tap(find.byKey(ChordRow.barKey(4)));
+    await tester.pumpAndSettle();
+    expect(drone.startBar, 4);
+    expect(
+      tester.getSemantics(find.byKey(ChordRow.barKey(4))).value,
+      'Starts here',
+    );
+    // Started: bar 5 sounds, B♭7, and its line stays on screen.
+    await drone.tapNote(5);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(drone.step, 4);
+    expect(drone.currentChord?.root, 10);
+    expect(
+      tester
+          .getSemantics(find.byKey(ChordRow.barKey(4)))
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
+    );
+    await drone.stop();
+    await tester.pumpAndSettle();
+    // Another progression starts from its first bar again.
+    drone.setProgression(Progression.minorBlues);
+    expect(drone.startBar, 0);
     semantics.dispose();
   });
 
@@ -172,13 +242,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ii–V–I in A major'), findsOneWidget);
 
-    // No numerals on the circle: they are in the hub and in the sheet.
-    expect(find.text('ii'), findsNothing);
+    // No numerals on the circle: they are under it and in the sheet.
+    expect(
+      find.descendant(
+        of: find.byKey(DialLayout.dialKey),
+        matching: find.text('ii'),
+      ),
+      findsNothing,
+    );
     unawaited(showKeySheet(tester.element(find.byType(HomeShell))));
     await tester.pumpAndSettle();
     expect(find.text('Key: A major'), findsOneWidget);
     expect(find.text('Supertonic'), findsOneWidget);
-    expect(find.text('B−7'), findsOneWidget);
+    // In the sheet, and in the row under the circle.
+    expect(find.text('B−7'), findsNWidgets(2));
     expect(find.text('Legend'), findsOneWidget);
   });
 
@@ -336,7 +413,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     // In the hub, under C E G B♭: 1 3 5 ♭7, once each.
     for (final i in ['1', '3', '5', '♭7']) {
-      expect(find.text(i), findsOneWidget, reason: i);
+      expect(
+        find.descendant(
+          of: find.byKey(DialLayout.dialKey),
+          matching: find.text(i),
+        ),
+        findsOneWidget,
+        reason: i,
+      );
     }
     await drone.stop();
     await tester.pumpAndSettle();
@@ -346,11 +430,15 @@ void main() {
     await tester.pumpAndSettle();
     await drone.tapNote(0);
     await tester.pump(const Duration(milliseconds: 500));
-    // No numeral on the circle: the progression is read in the hub.
+    // No numeral on the circle: the progression is read under it.
+    Finder onDial(String text) => find.descendant(
+      of: find.byKey(DialLayout.dialKey),
+      matching: find.text(text),
+    );
     for (final n in ['I', 'ii', 'IV', 'V', 'vi', 'viiø']) {
-      expect(find.text(n), findsNothing, reason: n);
+      expect(onDial(n), findsNothing, reason: n);
     }
-    expect(find.text('5'), findsNothing);
+    expect(onDial('5'), findsNothing);
     await drone.stop();
     await tester.pumpAndSettle();
   });

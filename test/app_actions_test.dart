@@ -182,6 +182,38 @@ void main() {
     expect(output.frequencies, isEmpty);
   });
 
+  test('starts a progression from a bar of it (RF-ARM-20)', () async {
+    var result = await actions.call('drone_set', {
+      'voicing': 'progression',
+      'progression': 'blues',
+      'note': 'F',
+      'start_bar': 5,
+    });
+    expect(result['ok'], isTrue);
+    expect(((result['state']! as Map)['drone'] as Map)['start_bar'], 5);
+    expect(actions.drone.startBar, 4);
+    // Out of the progression: refused, nothing changed.
+    result = await actions.call('drone_set', {'start_bar': 13});
+    expect(result['ok'], isFalse);
+    result = await actions.call('drone_set', {'start_bar': 2.5});
+    expect(result['ok'], isFalse);
+    // A four-bar progression in the same call: checked against it.
+    result = await actions.call('drone_set', {
+      'progression': 'twoFiveOne',
+      'start_bar': 5,
+    });
+    expect(result['ok'], isFalse);
+    expect(actions.drone.progression, Progression.blues);
+    // A new progression starts from its first bar.
+    result = await actions.call('drone_set', {'progression': 'twoFiveOne'});
+    expect(((result['state']! as Map)['drone'] as Map)['start_bar'], 1);
+    result = await actions.call('drone_play', {'start_bar': 3});
+    final drone = (result['state']! as Map)['drone'] as Map;
+    expect(drone['start_bar'], 3);
+    expect(drone['progression_step'], 2);
+    await actions.call('drone_stop');
+  });
+
   test('sets the held tone of Harmony', () async {
     var result = await actions.call('drone_set', {'held_tone': true});
     expect(result['ok'], isTrue);

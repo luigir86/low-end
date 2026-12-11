@@ -598,6 +598,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get chordRowStart => 'On commence ici';
+
+  @override
+  String get chordRowEarlier => 'Mesures précédentes';
+
+  @override
+  String get chordRowLater => 'Mesures suivantes';
+
+  @override
   String keyLine(String progression, String key) {
     return '$progression en $key';
   }
@@ -666,7 +675,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Au centre, les chiffres romains sont les mesures de la progression, par lignes de quatre comme sur une grille : celui en gras est la mesure qui sonne.';
+      'Sous le cercle, les accords de la progression quatre mesures à la fois, comme sur une grille, chacun avec son chiffre romain : celui en bronze est la mesure qui sonne. Touchez une mesure pour commencer à partir d\'elle ; les flèches montrent les autres.';
 
   @override
   String get songsTitle => 'Morceaux d’exemple';

@@ -1129,6 +1129,24 @@ abstract class AppLocalizations {
   /// **'Bar {bar} of {count}'**
   String barOfBars(int bar, int count);
 
+  /// Read aloud on the bar of the Harmony chord row a stopped progression will start from.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts here'**
+  String get chordRowStart;
+
+  /// Tooltip of the left arrow of the Harmony chord row: shows the four bars before.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier bars'**
+  String get chordRowEarlier;
+
+  /// Tooltip of the right arrow of the Harmony chord row: shows the next four bars.
+  ///
+  /// In en, this message translates to:
+  /// **'Later bars'**
+  String get chordRowLater;
+
   /// The progression and its key: ii–V–I in A major.
   ///
   /// In en, this message translates to:
@@ -1252,7 +1270,7 @@ abstract class AppLocalizations {
   /// No description provided for @legendBars.
   ///
   /// In en, this message translates to:
-  /// **'In the middle, the Roman numerals are the bars of the progression, in rows of four as on a lead sheet: the bold one is the bar now playing.'**
+  /// **'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the bronze one is the bar playing. Tap a bar to start from it; the arrows show the others.'**
   String get legendBars;
 
   /// No description provided for @songsTitle.

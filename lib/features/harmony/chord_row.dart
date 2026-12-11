@@ -1,0 +1,236 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/style.dart';
+import '../../app/theme.dart';
+import '../../audio/pitch.dart';
+import '../../l10n/app_localizations.dart';
+import '../../widgets/dial.dart';
+import '../../widgets/row_controls.dart';
+import 'drone_controller.dart';
+import 'harmony_names.dart';
+
+/// The chords of the progression under the Harmony circle, four bars at a
+/// time as a lead sheet writes them (RF-ARM-20): in each bar the chord in
+/// the key touched, and under it, always in the same place, its Roman
+/// numeral. The bar playing is bronze, as its note on the circle; while
+/// nothing plays, the bar the progression will start from has a bronze
+/// edge, and touching another bar starts from it. A progression longer than
+/// four bars is shown a line at a time, with the number of its first bar in
+/// the corner, and the arrows show the other lines. In the place of the
+/// Player's passage strip; off, like the strip with no track, outside a
+/// progression.
+class ChordRow extends StatefulWidget {
+  const ChordRow({super.key, required this.drone, required this.names});
+
+  final DroneController drone;
+  final NoteNames names;
+
+  /// Bars in a line.
+  static const perLine = 4;
+
+  /// Marks the row, for tests.
+  static const rowKey = Key('chordRow');
+
+  /// The key of the cell of [bar] (0 for the first), for tests.
+  static Key barKey(int bar) => Key('chordRowBar$bar');
+
+  /// The box of each bar is drawn this much in from the top and bottom of
+  /// the row: as tall as the buttons and fields of the rows under it, as
+  /// the Player's strip.
+  static const inset =
+      (LowEndShape.controlRowHeight - 2 * 16 - rowLineHeight) / 2;
+
+  /// The repeat sign of a lead sheet: the same chord as the bar before.
+  static const simile = '\u{1D10E}';
+
+  @override
+  State<ChordRow> createState() => _ChordRowState();
+}
+
+class _ChordRowState extends State<ChordRow> {
+  /// The line the arrows moved to, or null to show the line playing (or,
+  /// while nothing plays, the line the progression starts from).
+  int? _browsed;
+
+  /// The line playing when the arrows were last touched: once the music
+  /// reaches another line, the row follows it again.
+  int? _playingWhenBrowsed;
+
+  DroneController get drone => widget.drone;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = LowEndColors.of(context);
+    final scheme = theme.colorScheme;
+    final steps = drone.progression.steps;
+    final active = drone.voicing == DroneVoicing.progression;
+    final playing = active && drone.isPlaying ? drone.step : null;
+    final lines = (steps.length + ChordRow.perLine - 1) ~/ ChordRow.perLine;
+    final home = (playing ?? drone.startBar) ~/ ChordRow.perLine;
+    if (_browsed != null &&
+        (!active || (playing != null && home != _playingWhenBrowsed))) {
+      _browsed = null;
+    }
+    final line = (_browsed ?? home).clamp(0, lines - 1);
+    final from = line * ChordRow.perLine;
+    final motion = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : Durations.short4;
+
+    void browse(int to) => setState(() {
+      _browsed = to;
+      _playingWhenBrowsed = playing == null ? null : home;
+    });
+
+    String name(int bar) {
+      final chord = drone.barChord(bar);
+      return chordSign(
+        chord,
+        spell(chord.root, drone.barLetter(bar), widget.names),
+      );
+    }
+
+    Widget cell(int bar) {
+      if (bar >= steps.length) return const SizedBox.shrink();
+      final lit = bar == playing;
+      final start = playing == null && active && bar == drone.startBar;
+      final chord = drone.barChord(bar);
+      final sign = name(bar);
+      // The same chord as the bar before, inside the line: the repeat sign,
+      // as on a lead sheet; the bar playing still shows its name.
+      final repeat = bar > from && !lit && name(bar - 1) == sign;
+      final ink = lit ? colors.onActiveFill : scheme.onSurface;
+      final soft = lit ? colors.onActiveFill : scheme.onSurfaceVariant;
+      final shape = RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(LowEndShape.fieldRadius),
+        side: BorderSide(
+          color: start ? colors.activeFill : scheme.outline,
+          width: start ? 2 * DialGeometry.edgeWidth : DialGeometry.edgeWidth,
+        ),
+      );
+      return Semantics(
+        key: ChordRow.barKey(bar),
+        button: active,
+        selected: lit,
+        value: start ? l10n.chordRowStart : null,
+        label:
+            '${l10n.barOfBars(bar + 1, steps.length)}, '
+            '${chordSymbol(chord, spell(chord.root, drone.barLetter(bar), widget.names), widget.names)}',
+        excludeSemantics: true,
+        child: AnimatedContainer(
+          duration: motion,
+          curve: Easing.standard,
+          decoration: ShapeDecoration(
+            color: lit ? colors.activeFill : scheme.outlineVariant,
+            shape: shape,
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            shape: shape.copyWith(side: BorderSide.none),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: active ? () => drone.setStartBar(bar) : null,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 12, 6, 2),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // The chord above, the numeral under it: each
+                            // always in its own place.
+                            Text(
+                              repeat ? ChordRow.simile : sign,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: repeat ? soft : ink,
+                                fontSize: repeat
+                                    ? 1.4 *
+                                          (theme
+                                                  .textTheme
+                                                  .titleMedium
+                                                  ?.fontSize ??
+                                              16)
+                                    : null,
+                                fontWeight: lit ? FontWeight.w700 : null,
+                                height: 1.2,
+                              ),
+                            ),
+                            Text(
+                              steps[bar].numeral,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: soft,
+                                height: 1.1,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  // The number of the line's first bar, as at the start of
+                  // each line of a score.
+                  if (bar == from)
+                    Positioned(
+                      left: 6,
+                      top: 1,
+                      child: Text(
+                        '${bar + 1}',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: soft,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: ChordRow.inset),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: l10n.chordRowEarlier,
+            onPressed: line > 0 ? () => browse(line - 1) : null,
+            icon: const Icon(Icons.chevron_left),
+          ),
+          for (var i = 0; i < ChordRow.perLine; i++) ...[
+            if (i > 0) const SizedBox(width: rowGap),
+            Expanded(child: cell(from + i)),
+          ],
+          IconButton(
+            tooltip: l10n.chordRowLater,
+            onPressed: line < lines - 1 ? () => browse(line + 1) : null,
+            icon: const Icon(Icons.chevron_right),
+          ),
+        ],
+      ),
+    );
+    // Off outside a progression, as the Player's strip with no track: in its
+    // place, showing the progression chosen, but out of reach.
+    return SizedBox(
+      key: ChordRow.rowKey,
+      height: LowEndShape.controlRowHeight,
+      child: IgnorePointer(
+        ignoring: !active,
+        child: ExcludeSemantics(
+          excluding: !active,
+          child: AnimatedOpacity(
+            opacity: active ? 1 : 0.38,
+            duration: motion,
+            curve: Easing.standard,
+            child: row,
+          ),
+        ),
+      ),
+    );
+  }
+}

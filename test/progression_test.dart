@@ -153,6 +153,60 @@ void main() {
     await drone.stop();
   });
 
+  testWidgets('a progression can start from any of its bars (RF-ARM-20)', (
+    tester,
+  ) async {
+    drone
+      ..setPitchClass(5) // F
+      ..setVoicing(DroneVoicing.progression)
+      ..setProgression(Progression.blues)
+      ..setStartBar(4); // Bar 5: B♭7.
+    expect(drone.startBar, 4);
+    expect(drone.step, 4);
+    // The chords of the bars are written as in the progression, whatever
+    // the bar it starts from.
+    expect(drone.barChord(0).root, 5); // F7
+    expect(drone.barChord(4).root, 10); // B♭7
+    await drone.tapNote(5);
+    await tester.pump();
+    expect(drone.step, 4);
+    expect(drone.currentChord?.root, 10); // B♭
+    expect(output.frequencies.first, closeTo(_hz(10), 1e-9));
+    // Every chord is made ready, once each.
+    expect(output.prepared, hasLength(12));
+    // On to the end of the twelve bars, and round to the first.
+    for (final (bar, root) in [(5, 10), (6, 5), (7, 5), (8, 0), (9, 10)]) {
+      await tester.pump(const Duration(seconds: 2));
+      expect(drone.step, bar);
+      expect(drone.currentChord?.root, root, reason: 'bar ${bar + 1}');
+    }
+    for (var i = 0; i < 2; i++) {
+      await tester.pump(const Duration(seconds: 2));
+    }
+    expect(drone.step, 11);
+    await tester.pump(const Duration(seconds: 2));
+    expect(drone.step, 0);
+    expect(drone.currentChord?.root, 5);
+    // Stopped and started again: from bar 5 again.
+    await drone.stop();
+    await drone.tapNote(5);
+    await tester.pump();
+    expect(drone.step, 4);
+    // While it plays, another bar: the loop goes there.
+    drone.setStartBar(8);
+    await tester.pump();
+    expect(drone.step, 8);
+    expect(drone.currentChord?.root, 0); // C7
+    // Only bars of the progression.
+    expect(() => drone.setStartBar(12), throwsRangeError);
+    expect(() => drone.setStartBar(-1), throwsRangeError);
+    // Another progression starts from its first bar.
+    drone.setProgression(Progression.twoFiveOne);
+    expect(drone.startBar, 0);
+    expect(drone.step, 0);
+    await drone.stop();
+  });
+
   test('the chord types sound their pure intervals', () async {
     drone.setVoicing(DroneVoicing.chord);
     await drone.start();

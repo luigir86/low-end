@@ -1,7 +1,7 @@
 [
   {
     "name": "get_state",
-    "description": "Returns what the app is doing now, without changing anything: the section on screen (metronome, drone, tuner, player); the tuner (status idle, starting, listening, permissionDenied or failed, the last note heard with its cents off, and whether its tuning fork sounds); the Harmony section, called drone (playing, note, voicing, chord, progression, style, held tone, current step of a progression); the metronome (playing, tempo, time signature, subdivision, click on 2 and 4); the Player (the track open with its name and length in seconds, playing, position in seconds, and the problem if the last file could not be opened: unreadable or missing; whether it is a recorded take and the name it is shared and saved with, and the recording: idle, starting, recording or finishing); and the settings (reference A, language, note and octave names, the tuner's instrument, in-tune zone and transposition, the circle, screen on, locked gestures); and install: how the web app can be installed from where it runs (none in the Android app, in the web app already installed and in browsers that cannot; browser, homeScreen, dock or browserMenu otherwise, see install_app). \"playing\" is true as soon as a start is asked, also while the sound waits for the other one's next bar line. Notes are always written with letters and octave (Bb4), whatever the note names setting. Loudness follows the phone's media volume.",
+    "description": "Returns what the app is doing now, without changing anything: the section on screen (metronome, drone, tuner, player); the tuner (status idle, starting, listening, permissionDenied or failed, the last note heard with its cents off, and whether its tuning fork sounds); the Harmony section, called drone (playing, note, voicing, chord, progression, style, held tone, current step of a progression and the bar it starts from); the metronome (playing, tempo, time signature, subdivision, click on 2 and 4); the Player (the track open with its name and length in seconds, playing, position in seconds, and the problem if the last file could not be opened: unreadable or missing; whether it is a recorded take and the name it is shared and saved with, and the recording: idle, starting, recording or finishing); and the settings (reference A, language, note and octave names, the tuner's instrument, in-tune zone and transposition, the circle, screen on, locked gestures); and install: how the web app can be installed from where it runs (none in the Android app, in the web app already installed and in browsers that cannot; browser, homeScreen, dock or browserMenu otherwise, see install_app). \"playing\" is true as soon as a start is asked, also while the sound waits for the other one's next bar line. Notes are always written with letters and octave (Bb4), whatever the note names setting. Loudness follows the phone's media volume.",
     "input_schema": {
       "type": "object",
       "properties": {},
@@ -114,6 +114,12 @@
             "circleOfFifths"
           ],
           "description": "The progression played when voicing is \"progression\", one chord a bar, each 4, 8 or 12 bars long, from the easiest: pop and rock (I-vi-IV-V, I-V-vi-IV or the Andalusian cadence, minor), blues (12-bar blues, minor blues) and jazz (ii-V-I as Dm7 G7 Cmaj7 A7, minor ii-V-i as Dm7b5 G7b9 Cm7 Cm7, I-VI-ii-V as Cmaj7 A7 Dm7 G7, the turnaround of I Got Rhythm, circle of fifths in 8 bars as in Autumn Leaves; the major ii-V-I and the circle end on a VI7 that turns the loop around, the minor ii-V-i rests on the i for two bars). I-vi-IV-V, the \"giro di Do\", is the one chosen first. Numerals are written as musicians write them: small letters for minor chords (i, ii, iv, vi), capitals for major and dominant ones."
+        },
+        "start_bar": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "The bar the progression starts from, 1 for the first, at most its length (4, 8 or 12): it plays from there to the end and round again, as touching that bar in the row of chords under the circle does (a blues from its second line: 5). While it plays, it goes there on the next bar line. A new progression or song starts from bar 1 again; given with one, it is applied after it."
         },
         "style": {
           "type": "string",
@@ -313,6 +319,12 @@
             "circleOfFifths"
           ],
           "description": "The progression played when voicing is \"progression\", one chord a bar, each 4, 8 or 12 bars long, from the easiest: pop and rock (I-vi-IV-V, I-V-vi-IV or the Andalusian cadence, minor), blues (12-bar blues, minor blues) and jazz (ii-V-I as Dm7 G7 Cmaj7 A7, minor ii-V-i as Dm7b5 G7b9 Cm7 Cm7, I-VI-ii-V as Cmaj7 A7 Dm7 G7, the turnaround of I Got Rhythm, circle of fifths in 8 bars as in Autumn Leaves; the major ii-V-I and the circle end on a VI7 that turns the loop around, the minor ii-V-i rests on the i for two bars). I-vi-IV-V, the \"giro di Do\", is the one chosen first. Numerals are written as musicians write them: small letters for minor chords (i, ii, iv, vi), capitals for major and dominant ones."
+        },
+        "start_bar": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "The bar the progression starts from, 1 for the first, at most its length (4, 8 or 12): it plays from there to the end and round again, as touching that bar in the row of chords under the circle does (a blues from its second line: 5). While it plays, it goes there on the next bar line. A new progression or song starts from bar 1 again; given with one, it is applied after it."
         },
         "style": {
           "type": "string",

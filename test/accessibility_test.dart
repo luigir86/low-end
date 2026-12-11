@@ -228,7 +228,12 @@ void main() {
     await tester.tap(_harmonyTab.first);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('A'));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(DialLayout.dialKey),
+        matching: find.text('A'),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 300));
     expect(tester.takeException(), isNull);
     await tester.tap(_metronomeTab);

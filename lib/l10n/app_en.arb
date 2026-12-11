@@ -417,6 +417,18 @@
       }
     }
   },
+  "chordRowStart": "Starts here",
+  "@chordRowStart": {
+    "description": "Read aloud on the bar of the Harmony chord row a stopped progression will start from."
+  },
+  "chordRowEarlier": "Earlier bars",
+  "@chordRowEarlier": {
+    "description": "Tooltip of the left arrow of the Harmony chord row: shows the four bars before."
+  },
+  "chordRowLater": "Later bars",
+  "@chordRowLater": {
+    "description": "Tooltip of the right arrow of the Harmony chord row: shows the next four bars."
+  },
   "keyLine": "{progression} in {key}",
   "@keyLine": {
     "description": "The progression and its key: ii–V–I in A major.",
@@ -457,7 +469,7 @@
   "legendIntervals": "In Chord mode, in the middle, each note of the chord has its role under it: 1 the root, 3 the third, 5 the fifth, ♭7 the minor seventh.",
   "legendTab": "Two notes can be written with a sharp or a flat: under them a second card peeks out of the circle. Touch it to bring it to the front and write the note the other way; it plays nothing.",
   "@legendTab": {"description": "In the Harmony legend: the second card that peeks out of the circle under C♯ and F♯ (or D♭ and G♭); touching it swaps how they are written."},
-  "legendBars": "In the middle, the Roman numerals are the bars of the progression, in rows of four as on a lead sheet: the bold one is the bar now playing.",
+  "legendBars": "Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the bronze one is the bar playing. Tap a bar to start from it; the arrows show the others.",
   "songsTitle": "Example songs",
   "songsSubtitle": "Sets the key, the progression, the tempo and the style in one tap",
   "tunerHeld": "Holding the last note",
