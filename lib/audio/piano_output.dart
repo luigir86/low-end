@@ -64,7 +64,7 @@ abstract class PianoOutput {
   /// the next bar line at least [lead] away (see BarLoopPlayer.beginHandOver):
   /// a [play] with `handOver` then starts there. Says how long until that
   /// bar line, or null when nothing plays.
-  Duration? beginHandOver({required Duration lead});
+  Duration? beginHandOver({required Duration lead, bool letDown = true});
 
   /// Calls off a hand-over under way: the loop playing goes on, back up to
   /// its level.
@@ -440,8 +440,8 @@ class SoLoudPianoOutput implements PianoOutput {
   }
 
   @override
-  Duration? beginHandOver({required Duration lead}) =>
-      _player.beginHandOver(lead: lead);
+  Duration? beginHandOver({required Duration lead, bool letDown = true}) =>
+      _player.beginHandOver(lead: lead, letDown: letDown);
 
   @override
   void cancelHandOver() => _player.cancelHandOver();
@@ -621,14 +621,18 @@ class SilentPianoOutput implements PianoOutput {
   /// How many times [beginHandOver] was asked for.
   var handOvers = 0;
 
+  /// Whether the last [beginHandOver] let the old loop down.
+  bool letDown = true;
+
   /// Whether the last [play] was a hand-over, and one the player waits for.
   bool handOver = false;
   bool patient = false;
 
   @override
-  Duration? beginHandOver({required Duration lead}) {
+  Duration? beginHandOver({required Duration lead, bool letDown = true}) {
     if (chords == null) return null;
     handOvers++;
+    this.letDown = letDown;
     return handOverIn ??= handOverWait;
   }
 

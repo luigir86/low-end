@@ -60,6 +60,11 @@ class BarLoopPlayer {
   /// from what level: how loud it is at a stop before the bar line.
   ({Duration at, double level})? _handOverFrom;
 
+  /// How far the hand-over under way lets the old loop down by its bar
+  /// line: [handOverLevel], or all the way up (1) for one that carries the
+  /// same music on (see [beginHandOver] with `letDown` false).
+  double _handOverDown = handOverLevel;
+
   /// The meeting this player opened on the transport (see [beginHandOver])
   /// and has not closed yet. Whoever opens a meeting closes it, however
   /// the hand-over ends: the new loop scheduled ([LoopTransport.meet]),
@@ -76,7 +81,7 @@ class BarLoopPlayer {
     Duration aimedAt,
     Duration time,
   ) {
-    final down = _volume * handOverLevel;
+    final down = _volume * _handOverDown;
     final span = aimedAt - from.at;
     if (span <= Duration.zero || time >= aimedAt) return down;
     final done = (time - from.at).inMicroseconds / span.inMicroseconds;
@@ -92,7 +97,7 @@ class BarLoopPlayer {
       if (!identical(_handle, handle) || _handOverAt != aimedAt) return;
       final rest = aimedAt - _soloud.getEngineTime();
       if (rest <= Duration.zero) return;
-      _soloud.fadeVolume(handle, _volume * handOverLevel, rest);
+      _soloud.fadeVolume(handle, _volume * _handOverDown, rest);
     });
   }
 
@@ -434,7 +439,7 @@ class BarLoopPlayer {
       );
       final t = tail?.playAt(
         startsAt,
-        handingOver ? _volume * handOverLevel : _volume,
+        handingOver ? _volume * _handOverDown : _volume,
       );
       if (t != null) _owned.add(t);
     }
@@ -570,8 +575,10 @@ class BarLoopPlayer {
   /// goes down to [handOverLevel] by the next bar line at least [lead]
   /// away, where [play] with `handOver` brings the new one in. Says how long
   /// until that bar line, or null when nothing plays (the new loop then
-  /// simply starts).
-  Duration? beginHandOver({required Duration lead}) {
+  /// simply starts). With [letDown] false the old loop plays on at its
+  /// level up to the bar line: the same music carried on, in another style
+  /// or from another bar, as a band changes feel without stopping.
+  Duration? beginHandOver({required Duration lead, bool letDown = true}) {
     final handle = _handle;
     if (handle == null || _bar <= Duration.zero) return null;
     if (!_soloud.getIsValidVoiceHandle(handle)) return null;
@@ -582,9 +589,10 @@ class BarLoopPlayer {
     final wait = _nextBarLine(handle, lead);
     _handOverAt = now + wait;
     _handOverFrom = (at: now, level: _volume);
+    _handOverDown = letDown ? handOverLevel : 1;
     _meeting = Object();
     transport.beginMeeting(now + wait);
-    _soloud.fadeVolume(handle, _volume * handOverLevel, wait);
+    if (letDown) _soloud.fadeVolume(handle, _volume * handOverLevel, wait);
     return wait;
   }
 
