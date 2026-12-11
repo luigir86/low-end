@@ -607,6 +607,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chordRowLater => 'Mesures suivantes';
 
   @override
+  String get chordRowThen => 'puis';
+
+  @override
   String keyLine(String progression, String key) {
     return '$progression en $key';
   }

@@ -606,6 +606,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chordRowLater => 'Compases siguientes';
 
   @override
+  String get chordRowThen => 'luego';
+
+  @override
   String keyLine(String progression, String key) {
     return '$progression en $key';
   }

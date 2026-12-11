@@ -144,12 +144,9 @@ void main() {
     final first = tester.getSemantics(find.byKey(ChordRow.barKey(0)));
     expect(first.label, 'Bar 1 of 12, F7');
     expect(first.flagsCollection.isSelected, Tristate.isTrue);
-    // The arrows show the next line, and the one before.
-    expect(
-      tester.widget<IconButton>(find.byType(IconButton).first).onPressed,
-      isNull,
-      reason: 'no line before the first',
-    );
+    // The arrows show the next line, and the one before; on the first line
+    // there is none before, and its arrow is hidden.
+    expect(find.tooltip('Earlier bars'), findsNothing);
     await tester.tap(find.tooltip('Later bars'));
     await tester.pump();
     expect(inRow('5'), findsOneWidget);
@@ -158,23 +155,88 @@ void main() {
     await tester.pump();
     expect(inRow('1'), findsOneWidget);
 
-    // A progression of four bars: both arrows off.
+    // A progression of four bars: no arrows, and no next chord, as all of
+    // it is in sight.
     drone.setProgression(Progression.twoFiveOne);
     await tester.pump(const Duration(milliseconds: 500));
-    for (final b in tester.widgetList<IconButton>(
+    expect(
       find.descendant(
         of: find.byKey(ChordRow.rowKey),
         matching: find.byType(IconButton),
       ),
-    )) {
-      expect(b.onPressed, isNull);
-    }
+      findsNothing,
+    );
+    expect(find.byKey(ChordRow.nextKey), findsNothing);
     for (final numeral in ['ii', 'V', 'I', 'VI']) {
       expect(inRow(numeral), findsOneWidget, reason: numeral);
     }
     // A progression named by its numerals says only its key in the hub.
     expect(find.textContaining('ii–V–I in'), findsNothing);
     expect(find.text('F major'), findsOneWidget);
+    await drone.stop();
+    await tester.pumpAndSettle();
+    semantics.dispose();
+  });
+
+  testWidgets('in the last bar of a line the chord the next line starts '
+      'with takes the place of the right arrow (RF-ARM-20)', (tester) async {
+    final scope = await _launch(tester, portrait: true);
+    final semantics = tester.ensureSemantics();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.tooltip('Harmony'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final drone = scope.drone
+      ..setPitchClass(5)
+      ..setVoicing(DroneVoicing.progression)
+      ..setProgression(Progression.blues);
+    await tester.pumpAndSettle();
+    Finder inRow(String text) => find.descendant(
+      of: find.byKey(ChordRow.rowKey),
+      matching: find.text(text),
+    );
+    Future<void> reach(int bar) async {
+      for (var i = 0; drone.step != bar; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(i, lessThan(3000), reason: 'bar ${bar + 1} never came');
+      }
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    await drone.tapNote(5);
+    await reach(2);
+    expect(find.byKey(ChordRow.nextKey), findsNothing);
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    // Bar 4, the last of the first line: "then B♭7" instead of the arrow.
+    await reach(3);
+    expect(find.byKey(ChordRow.nextKey), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    expect(inRow('then'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byKey(ChordRow.nextKey)).label,
+      contains('then B♭7'),
+    );
+    // Touching it shows the next line, as the arrow; the music stays.
+    await tester.tap(find.byKey(ChordRow.nextKey));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(drone.step, 3);
+    expect(inRow('5'), findsOneWidget);
+    expect(find.byKey(ChordRow.nextKey), findsNothing);
+    // The last line: no line after it, so no right arrow ...
+    await reach(8);
+    expect(inRow('9'), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    expect(find.tooltip('Earlier bars'), findsOneWidget);
+    // ... until its last bar, which says where the blues goes back to.
+    await reach(11);
+    expect(
+      tester.getSemantics(find.byKey(ChordRow.nextKey)).label,
+      contains('then F7'),
+    );
     await drone.stop();
     await tester.pumpAndSettle();
     semantics.dispose();
