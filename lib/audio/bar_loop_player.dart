@@ -345,19 +345,43 @@ class BarLoopPlayer {
     // The old loop let go where the new one takes over: a ringing piano
     // dies away as under a pianist's hands rather than being cut.
     _Tail? tail;
+    // The same music carried on (a new style, another bar): the bar line
+    // aimed at is kept whatever comes, the new loop starting there from the
+    // bar the old one reaches then, so the tail is not waited for past it.
+    final keepsBarLine = handingOver && _handOverDown == 1 && wait != null;
     // None for a voice replaced before it ever sounded.
     if (oldThen != null &&
         !carryOn &&
         tailFor != null &&
         oldThen + (wait ?? Duration.zero) > Duration.zero) {
       try {
-        tail = await _Tail.load(
+        final loading = _Tail.load(
           tailFor,
           oldThen + (wait ?? Duration.zero),
           _length,
           since,
           _soloud,
         );
+        if (keepsBarLine) {
+          final left =
+              waitedFrom +
+              wait -
+              _soloud.getEngineTime() -
+              _scheduleLead -
+              _tailMargin;
+          tail = await Future.any<_Tail?>([
+            loading,
+            Future<_Tail?>.delayed(
+              left > Duration.zero ? left : Duration.zero,
+              () => null,
+            ),
+          ]);
+          if (tail == null) {
+            loading.then((t) => t.dispose(), onError: (_) {});
+          }
+        } else {
+          tail = await loading;
+        }
       } catch (_) {
         // Without its tail the old loop is simply cut, as it used to be.
       }
@@ -478,7 +502,12 @@ class BarLoopPlayer {
       });
     } else if (old != null && startsAt != null) {
       // The old loop plays on until the new one comes in, and stops at that
-      // very sample, so that the two "ones" do not both sound.
+      // very sample, so that the two "ones" do not both sound. Without its
+      // tail, at its full level, it goes out in a breath rather than with a
+      // click.
+      if (tail == null && keepsBarLine) {
+        _soloud.fadeScheduled(old, startsAt - _cutFade, 0, _cutFade);
+      }
       _soloud.stopScheduled(old, startsAt);
       final level = _volume;
       _owned.add(
@@ -538,6 +567,13 @@ class BarLoopPlayer {
 
   /// The least time a start can be scheduled ahead on the engine's clock.
   static const _scheduleLead = Duration(milliseconds: 60);
+
+  /// How long before the least lead a tail still being made is given up,
+  /// when the bar line is kept (see [play]).
+  static const _tailMargin = Duration(milliseconds: 40);
+
+  /// How long the old loop takes to go out, cut at its level with no tail.
+  static const _cutFade = Duration(milliseconds: 8);
 
   /// Time until the next bar line at least [minimum] away: the other loop's
   /// when it plays (this one follows it), otherwise this loop's own, [old]
