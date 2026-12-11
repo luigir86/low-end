@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.7.10+28` (name `1.7.10`, versionCode `28`),
+- [ ] `pubspec.yaml`: `version: 1.8.0+29` (name `1.8.0`, versionCode `29`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -68,7 +68,15 @@ marks anything that cannot be confirmed from the code.
       across the app (rounded dial segments, pill buttons, rounder fields),
       material_ui 1.13.0; the Player's passage strip stays in place, off
       until a track is open) prepared on 2026-12-11 for the internal test,
-      the candidate for production after 1.7.7+25. Release notes in
+      the candidate for production after 1.7.7+25 until the chord row came;
+      uploaded as an internal draft on 2026-12-11, never promoted.
+      1.8.0+29 (everything in 1.7.10, plus the Harmony chord row under the
+      circle: four bars at a time with Roman numerals, the bar playing in
+      bronze, tap a bar to start from it, the lit one to stop, "then B♭7" in
+      the last bar of a line; a new style carries on the progression from the
+      next bar; Roman numerals leave the middle of the circle) prepared on
+      2026-12-11 for the internal test and production: called 1.8 because the
+      chord row is the new way to read and play a progression. Release notes in
       `store/listing/<locale>/release_notes.txt` are written for people
       coming from 1.7.7.
       The number after `+`
@@ -141,7 +149,9 @@ marks anything that cannot be confirmed from the code.
       reach Play only with a new Actions > Store listing run (validate, then
       managed, on the owner's go). Regenerated again on 2026-12-11 for 1.7.10+28
       (all five: seven notes lit and the tonic dot, soft shapes), sent to Play
-      only when 1.7.10 is promoted to production.
+      only with the production release. Regenerated a third time on 2026-12-11
+      for 1.8.0+29 (1_harmony, 2_progressions: the chord row); the full
+      descriptions name the chord row instead of the numerals in the middle.
 - [ ] Privacy policy URL: Play needs a public URL. `PRIVACY.md` is in the
       repository; TO VERIFY that the repository (or a published page) is
       public and that the URL is entered in Play Console.
