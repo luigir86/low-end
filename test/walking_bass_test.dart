@@ -393,6 +393,47 @@ void main() {
       });
     });
 
+    test('a new style comes in on the next bar of the progression, not on '
+        'its first; the bar chosen to start from stays', () {
+      fakeAsync((async) {
+        final piano = SilentPianoOutput();
+        final drone = DroneController(SilentToneOutput(), piano: piano);
+        drone
+          ..setVoicing(DroneVoicing.progression)
+          ..setStyle(DroneStyle.beat)
+          ..setProgression(Progression.blues)
+          ..setStartBar(1);
+        drone.start();
+        // Halfway through bar 6 (80 BPM in 4/4: three seconds a bar).
+        while (drone.step != 5) {
+          async.elapse(const Duration(milliseconds: 50));
+        }
+        async.elapse(const Duration(milliseconds: 1500));
+        // The loop's own bar line comes in a second and a half.
+        piano.handOverWait = const Duration(milliseconds: 1500);
+        drone.setStyle(DroneStyle.walking);
+        async.flushMicrotasks();
+        expect(piano.style, PianoStyle.walking);
+        expect(piano.handOver, isTrue);
+        // Bar 6 still heard, bar 7 coming, in the new style.
+        expect(drone.leavingBar, 5);
+        expect(drone.step, 6);
+        expect(piano.phase, 6);
+        expect(drone.startBar, 1);
+        async.elapse(const Duration(seconds: 2));
+        expect(drone.leavingBar, isNull);
+        expect(drone.step, 6);
+        // Stopped and started again: from the bar chosen.
+        drone.stop();
+        drone.start();
+        async.flushMicrotasks();
+        expect(drone.step, 1);
+        expect(piano.phase, 1);
+        drone.stop();
+        drone.dispose();
+      });
+    });
+
     group('example songs', () {
       ExampleSong song(String title) =>
           exampleSongs.singleWhere((s) => s.title == title);
