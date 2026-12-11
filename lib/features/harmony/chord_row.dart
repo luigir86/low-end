@@ -146,19 +146,20 @@ class _ChordRowState extends State<ChordRow> {
         playing != null &&
         lines > 1 &&
         _browsed == null &&
-        drone.leavingBar == null &&
+        !drone.goingToBar &&
         playing == from + ChordRow.perLine - 1;
 
     Widget cell(int bar) {
       if (bar >= steps.length) return const SizedBox.shrink();
       final lit = bar == playing;
-      // Stopped, the bar it starts from; going to another bar (touched, or
-      // the next one with a new style), the one it goes to on the bar line.
+      // Stopped, the bar it starts from; going to another bar touched, the
+      // one it goes to on the bar line. A new style carries on to the bar
+      // that follows: nothing to show but the bar heard.
       final start =
           active &&
           (playing == null
               ? bar == drone.startBar
-              : drone.leavingBar != null && bar == drone.step);
+              : drone.goingToBar && bar == drone.step);
       final chord = drone.barChord(bar);
       final sign = name(bar);
       // The same chord as the bar before, inside the line: the repeat sign,

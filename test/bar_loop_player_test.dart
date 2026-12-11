@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -196,6 +197,33 @@ void main() {
           .volumeAt(engine.now + next),
       closeTo(BarLoopPlayer.handOverLevel, 1e-9),
     );
+  });
+
+  test('a hand-over carrying the same music on keeps its bar line when the '
+      'tail is slow: the old loop goes out in a breath', () async {
+    await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+    engine.advance(bar * 2 - ms(300));
+    final old = only('piano-loop.wav');
+    final wait = piano.beginHandOver(lead: ms(100), letDown: false)!;
+    final line = engine.now + wait;
+    expect(line, bar * 2);
+    final never = Completer<Uint8List>();
+    await piano.play(
+      fakeWav(bar),
+      bar,
+      startAt: Duration.zero,
+      handOver: true,
+      tailFor: (_) => never.future,
+    );
+    expect(engine.voices.values.where((v) => v.name == 'tail.wav'), isEmpty);
+    final fresh = engine.voices.values.lastWhere(
+      (v) => v.name == 'piano-loop.wav',
+    );
+    // Not the bar line after: the new loop was made for this one.
+    expect(fresh.startsAt, line);
+    expect(old.stopsAt, line);
+    expect(old.volumeAt(line - ms(20)), closeTo(1, 1e-9));
+    expect(old.volumeAt(line), closeTo(0, 1e-9));
   });
 
   test('clicks asked to meet the piano change on its hand-over bar line, '

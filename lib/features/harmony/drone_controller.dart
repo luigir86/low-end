@@ -288,7 +288,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     chord: _chord,
     progression: _progression,
     style: _style,
-    continuous: _continuous,
+    continuous: continuous,
     flats: Set.unmodifiable(_flats),
   );
 
@@ -333,7 +333,12 @@ class DroneController extends ChangeNotifier implements SoundSection {
 
   /// Whether the player chose a continuous tone instead of the piano struck
   /// again and again.
-  bool get continuous => _continuous;
+  bool get continuous => _continuousAtBar ?? _continuous;
+
+  /// The tone or the piano chosen while a progression plays: it comes in
+  /// on the next bar line and carries the progression on from the bar
+  /// there, as a new style does (see [setContinuous]).
+  bool? _continuousAtBar;
 
   /// True when the sound is the piano, false when it is the sustained tone.
   bool get usesPiano => _piano != null && !_continuous;
@@ -342,9 +347,22 @@ class DroneController extends ChangeNotifier implements SoundSection {
   var _toneSounding = false;
 
   /// Chooses between the piano struck again and again, and a tone that
-  /// holds on.
+  /// holds on. While a progression plays, the choice comes in on the next
+  /// bar line and carries the progression on from the bar there, as a new
+  /// style does; at once while another change waits for its bar line.
   void setContinuous(bool continuous) {
-    if (continuous == _continuous) return;
+    if (continuous == this.continuous) return;
+    if (_playing &&
+        _voicing == DroneVoicing.progression &&
+        _piano != null &&
+        _soundStarted &&
+        !_handingOver &&
+        !_handOverWanted &&
+        _batching == 0) {
+      _continuousAtBar = continuous == _continuous ? null : continuous;
+      _notify();
+      return;
+    }
     _update(() => _continuous = continuous, restart: true);
   }
 
@@ -403,7 +421,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     if (bar < 0 || bar >= _progression.steps.length) {
       throw RangeError.range(bar, 0, _progression.steps.length - 1, 'bar');
     }
-    final leaving = step;
+    final leaving = _leavingNow();
     _update(
       () {
         _startBar = _from = bar;
@@ -414,20 +432,78 @@ class DroneController extends ChangeNotifier implements SoundSection {
       restart: true,
       atBarLine: true,
     );
-    if (_handingOver || _handOverWanted) {
-      _leaving = leaving;
-      _notify();
-    }
+    if (_handingOver || _handOverWanted) _leave(leaving, toBar: true);
   }
 
   /// The bar still heard while the progression waits for its bar line to
-  /// go to another one (see [goToBar]); null otherwise.
-  int? get leavingBar =>
-      _leaving != null && _playing && (_handOverWanted || waitLeft != null)
-      ? _leaving
-      : null;
-  int? _leaving;
+  /// go to another one (see [goToBar]) or to carry on in another style
+  /// (see [setStyle]); null otherwise. It moves on with the old loop when
+  /// the wait crosses a bar line of its own (a change asked for late in a
+  /// bar waits for the bar line after the next).
+  int? get leavingBar {
+    final leaving = _leaving;
+    if (leaving == null || !_playing) return null;
+    if (!_handOverWanted && waitLeft == null) return null;
+    final bar = _clock.barLength.inMicroseconds;
+    final crossed = bar <= 0
+        ? 0
+        : (leaving.into + leaving.clock.elapsed).inMicroseconds ~/ bar;
+    return (leaving.bar + crossed) % _progression.steps.length;
+  }
+
+  /// Whether the bar coming in after [leavingBar] is one the player went
+  /// to (see [goToBar]), to be shown as such; not for a new style, which
+  /// carries on to the bar that follows.
+  bool get goingToBar => _goingToBar && leavingBar != null;
+  var _goingToBar = false;
+
+  /// The bar heard when the wait began, how far into it, and the time since.
+  ({int bar, Duration into, Stopwatch clock})? _leaving;
   Timer? _landTimer;
+
+  /// Shows the old loop's bar going by while the wait lasts.
+  Timer? _crossTimer;
+
+  /// Where the progression is heard now, for [_leave]: the wait under way
+  /// keeps its own (a second change while the first waits).
+  ({int bar, Duration into, Stopwatch clock}) _leavingNow() {
+    final under = _leaving;
+    if (under != null && leavingBar != null) return under;
+    final at = _patterned ? _loopClock.position : null;
+    final bar = _clock.barLength.inMicroseconds;
+    return (
+      // Read from the loop as it is heard, as the bar timer does.
+      bar: at == null || bar <= 0
+          ? step
+          : (at.inMicroseconds ~/ bar + _from) % _progression.steps.length,
+      into: at == null || bar <= 0
+          ? Duration.zero
+          : Duration(microseconds: at.inMicroseconds % bar),
+      clock: wall.clock.stopwatch()..start(),
+    );
+  }
+
+  void _leave(
+    ({int bar, Duration into, Stopwatch clock}) leaving, {
+    required bool toBar,
+  }) {
+    _leaving = leaving;
+    _goingToBar = toBar;
+    _crossTimer?.cancel();
+    final bar = _clock.barLength;
+    if (bar > Duration.zero) {
+      final into =
+          (leaving.into + leaving.clock.elapsed).inMicroseconds %
+          bar.inMicroseconds;
+      void cross(Duration wait) => _crossTimer = Timer(wait, () {
+        if (_disposed || leavingBar == null) return;
+        _notify();
+        cross(bar);
+      });
+      cross(bar - Duration(microseconds: into));
+    }
+    _notify();
+  }
 
   /// The chord heard now: as [currentChord], but while the progression
   /// waits to go to another bar, the chord of the bar still playing
@@ -684,7 +760,11 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _generation++;
     _playing = false;
     _barAgain = false;
+    final tone = _continuousAtBar;
+    _continuousAtBar = null;
+    if (tone != null) _continuous = tone;
     _landTimer?.cancel();
+    _crossTimer?.cancel();
     _endHandOver();
     _slowTimer?.cancel();
     _barTimer?.cancel();
@@ -760,28 +840,42 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// start from ([startBar]) stays.
   void setStyle(DroneStyle style) {
     if (style == _style) return;
+    // The held tone plays on: the piano's style waits for it to come back.
+    if (_continuous && _playing) {
+      _style = style;
+      _notify();
+      return;
+    }
     final keep =
         _playing &&
         _voicing == DroneVoicing.progression &&
         _patterned &&
         _soundStarted &&
         _batching == 0;
-    final heard = leavingBar ?? step;
+    final heard = _leavingNow();
     final pending = _handingOver;
+    final toBar = goingToBar;
+    final from = _from;
     _update(
       () {
         _style = style;
-        // Going to another bar already: it still goes there.
+        // A change already waiting for its bar line: the new loop still
+        // comes in there, from the bar it was to come in on.
         _keepPlace = keep && !pending;
+        if (keep && pending) {
+          _holdFrom = true;
+          _from = from;
+        }
       },
       restart: true,
       atBarLine: true,
     );
-    if (keep && (_handingOver || _handOverWanted)) {
-      _leaving = heard;
-      _notify();
-    }
+    if (keep && (_handingOver || _handOverWanted)) _leave(heard, toBar: toBar);
   }
+
+  /// Set by [setStyle] while a change waits for its bar line: the bar the
+  /// new loop comes in on stays (see [_update]).
+  var _holdFrom = false;
 
   /// Set by [setStyle]: the loop that comes in carries on the progression
   /// from the bar it comes in on (see [_handOver]).
@@ -809,13 +903,21 @@ class DroneController extends ChangeNotifier implements SoundSection {
     bool onTheBeat = false,
     bool atBarLine = false,
   }) {
+    // Any other change brings in the tone or the piano chosen at once.
+    final tone = _continuousAtBar;
+    _continuousAtBar = null;
+    if (tone != null) _continuous = tone;
     _leaving = null;
+    _goingToBar = false;
+    _crossTimer?.cancel();
     _keepPlace = false;
+    _holdFrom = false;
     _carriesOn = false;
     change();
     if (restart) _step = 0;
     // Started again: from the bar chosen, unless a new style carries on.
-    if (restart && !_keepPlace) _from = _startBar;
+    if (restart && !_keepPlace && !_holdFrom) _from = _startBar;
+    _holdFrom = false;
     if (atBarLine && _playing && _patterned && _soundStarted) {
       _handOverWanted = true;
     } else if (onTheBeat) {
@@ -1033,6 +1135,20 @@ class DroneController extends ChangeNotifier implements SoundSection {
           : ((at + const Duration(milliseconds: 40)).inMicroseconds ~/
                     bar.inMicroseconds) %
                 steps;
+      // The tone or the piano chosen meanwhile takes over here, on from
+      // this bar.
+      final tone = _continuousAtBar;
+      if (tone != null) {
+        final from = step;
+        _update(() {
+          _continuous = tone;
+          _from = from;
+          _keepPlace = true;
+          // The piano is not heard until its loop comes in.
+          if (!tone) _soundStarted = false;
+        }, restart: true);
+        return;
+      }
       _notify();
       if (!_patterned) _sync();
       _scheduleBar();
@@ -1166,11 +1282,10 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// Starts (or replaces) the piano's loop, and lines the chord shown up
   /// with it.
   Future<void> _playPiano(int generation) async {
-    // Coming from the sustained tone: it must not go on under the piano.
-    if (_toneSounding) {
-      _toneSounding = false;
-      await _output.stop();
-    }
+    // Coming from the sustained tone: it must not go on under the piano,
+    // but holds until the piano comes in (mixed, and on its bar line).
+    final tone = _toneSounding;
+    _toneSounding = false;
     final handOver = _handOverWanted;
     final fromTheTop = _fromTheTop || handOver;
     final onTheBeat = _onTheBeat && !handOver;
@@ -1225,7 +1340,20 @@ class DroneController extends ChangeNotifier implements SoundSection {
     } on LoopNotWanted {
       // Stopped, or stopped and started again, while it was mixed: nothing
       // sounds for it; the start that came since (if any) plays its own.
+      if (tone) await _output.stop();
       return;
+    } catch (_) {
+      if (tone) await _output.stop();
+      rethrow;
+    }
+    if (tone) {
+      if (started.delay > Duration.zero) {
+        Timer(started.delay, () {
+          if (!_toneSounding) _output.stop();
+        });
+      } else {
+        await _output.stop();
+      }
     }
     _sounding = wanted;
     // Scheduled: from now on the wait is the loop's own (see [waitLeft]).
@@ -1279,6 +1407,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _slowTimer?.cancel();
     _barTimer?.cancel();
     _landTimer?.cancel();
+    _crossTimer?.cancel();
     _readyAgain?.cancel();
     _clock.removeListener(_onClockChanged);
     _sync();

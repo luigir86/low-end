@@ -442,6 +442,101 @@ void main() {
       });
     });
 
+    test('a new style asked for late in a bar: the bar heard moves on with '
+        'the old loop while it waits, and a second style keeps the bar it '
+        'comes in on', () {
+      fakeAsync((async) {
+        final piano = SilentPianoOutput();
+        final drone = DroneController(SilentToneOutput(), piano: piano);
+        drone
+          ..setVoicing(DroneVoicing.progression)
+          ..setStyle(DroneStyle.beat)
+          ..setProgression(Progression.blues)
+          ..setStartBar(1);
+        drone.start();
+        while (drone.step != 5) {
+          async.elapse(const Duration(milliseconds: 50));
+        }
+        // On the last beat of bar 6: the bar line after the next.
+        async.elapse(const Duration(milliseconds: 2900));
+        piano.handOverWait = const Duration(milliseconds: 3100);
+        drone.setStyle(DroneStyle.walking);
+        async.flushMicrotasks();
+        expect(drone.leavingBar, 5);
+        // A new style is not a bar touched: nothing shown as coming.
+        expect(drone.goingToBar, isFalse);
+        expect(drone.step, 7);
+        expect(piano.phase, 7);
+        // The old loop goes into bar 7, and so does the bar shown.
+        async.elapse(const Duration(milliseconds: 300));
+        expect(drone.leavingBar, 6);
+        // Another style meanwhile: the same bar line (as the player
+        // answers, the rest of the wait), the same bar.
+        piano.handOverWait = const Duration(milliseconds: 2800);
+        drone.setStyle(DroneStyle.arpeggio);
+        async.flushMicrotasks();
+        expect(piano.style, PianoStyle.arpeggio);
+        expect(piano.phase, 7);
+        expect(drone.step, 7);
+        expect(drone.leavingBar, 6);
+        async.elapse(const Duration(seconds: 3));
+        expect(drone.leavingBar, isNull);
+        expect(drone.step, 7);
+        // A bar touched is shown as coming.
+        drone.goToBar(2);
+        async.flushMicrotasks();
+        expect(drone.goingToBar, isTrue);
+        drone.stop();
+        drone.dispose();
+      });
+    });
+
+    test('the continuous tone, chosen while a progression plays, comes in on '
+        'the next bar line and carries the progression on; the piano back '
+        'the same way', () {
+      fakeAsync((async) {
+        final piano = SilentPianoOutput();
+        final tone = SilentToneOutput();
+        final drone = DroneController(tone, piano: piano);
+        drone
+          ..setVoicing(DroneVoicing.progression)
+          ..setStyle(DroneStyle.beat)
+          ..setProgression(Progression.blues)
+          ..setStartBar(1);
+        drone.start();
+        while (drone.step != 5) {
+          async.elapse(const Duration(milliseconds: 50));
+        }
+        async.elapse(const Duration(milliseconds: 1500));
+        drone.setContinuous(true);
+        async.flushMicrotasks();
+        // Chosen, still the piano till the bar line.
+        expect(drone.continuous, isTrue);
+        expect(drone.usesPiano, isTrue);
+        expect(drone.step, 5);
+        async.elapse(const Duration(milliseconds: 1600));
+        expect(drone.usesPiano, isFalse);
+        expect(drone.step, 6);
+        expect(drone.startBar, 1);
+        // A style picked meanwhile waits for the piano.
+        drone.setStyle(DroneStyle.walking);
+        expect(drone.step, 6);
+        expect(drone.usesPiano, isFalse);
+        async.elapse(const Duration(milliseconds: 1500));
+        drone.setContinuous(false);
+        async.flushMicrotasks();
+        expect(drone.usesPiano, isFalse);
+        async.elapse(const Duration(milliseconds: 1600));
+        expect(drone.usesPiano, isTrue);
+        expect(piano.style, PianoStyle.walking);
+        expect(piano.phase, 7);
+        expect(drone.step, 7);
+        expect(drone.startBar, 1);
+        drone.stop();
+        drone.dispose();
+      });
+    });
+
     group('example songs', () {
       ExampleSong song(String title) =>
           exampleSongs.singleWhere((s) => s.title == title);

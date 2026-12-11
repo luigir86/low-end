@@ -117,9 +117,11 @@ void main() {
       expect(tone.frequencies, hasLength(4));
       expect(tone.frequencies.first, closeTo(g, 1e-6));
       expect(tone.frequencies.last, closeTo(g * 16 / 9, 1e-6));
-      // The piano again: the ♭9 (A♭, 68) comes back.
+      // The piano again, on the next bar line: the ♭9 (A♭, 68) comes back.
       drone.setContinuous(false);
       await tester.pump();
+      expect(piano.chords, isNull);
+      await tester.pump(const Duration(seconds: 3));
       expect(piano.chords![1], contains(68));
       await drone.stop();
     });
