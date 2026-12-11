@@ -57,19 +57,33 @@ class _ChordRowState extends State<ChordRow> {
   /// reaches another line, the row follows it again.
   int? _playingWhenBrowsed;
 
+  /// The bar under the finger, and whether it was the bar playing when the
+  /// finger came down: a tap counts as it was seen, not as it is when the
+  /// finger lifts, which may be just past the next bar line.
+  int? _pressed;
+  var _pressedPlaying = false;
+
+  void _press(int bar) {
+    _pressed = bar;
+    _pressedPlaying = drone.isPlaying && drone.step == bar;
+  }
+
   /// A touch on [bar] (RF-ARM-20): while nothing plays, the progression
   /// starts from it; on the bar playing, it stops, as the centre of the
   /// circle does; on another bar, the music goes there on the next bar line.
   void _tap(int bar) {
-    final drone = widget.drone;
+    final playingWhenTouched = _pressed == bar
+        ? _pressedPlaying
+        : drone.isPlaying && drone.step == bar;
+    _pressed = null;
     HapticFeedback.lightImpact();
     if (!drone.isPlaying) {
       drone.setStartBar(bar);
       drone.start();
-    } else if (bar == drone.step) {
+    } else if (playingWhenTouched) {
       drone.stop();
     } else {
-      drone.setStartBar(bar);
+      drone.goToBar(bar);
     }
   }
 
@@ -148,6 +162,8 @@ class _ChordRowState extends State<ChordRow> {
             shape: shape.copyWith(side: BorderSide.none),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
+              onTapDown: active ? (_) => _press(bar) : null,
+              onTapCancel: () => _pressed = null,
               onTap: active ? () => _tap(bar) : null,
               child: Stack(
                 children: [

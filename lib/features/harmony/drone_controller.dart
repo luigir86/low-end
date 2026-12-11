@@ -386,6 +386,33 @@ class DroneController extends ChangeNotifier implements SoundSection {
     );
   }
 
+  /// While the progression plays, goes to [bar] on the next bar line and
+  /// plays on from there, also when it is already the bar it started from
+  /// (started from bar 2, touching bar 2 again while bar 4 plays goes back
+  /// to it). While nothing plays, as [setStartBar].
+  void goToBar(int bar) {
+    if (!_playing || _voicing != DroneVoicing.progression) {
+      setStartBar(bar);
+      return;
+    }
+    if (bar < 0 || bar >= _progression.steps.length) {
+      throw RangeError.range(bar, 0, _progression.steps.length - 1, 'bar');
+    }
+    _update(
+      () {
+        _startBar = bar;
+        // The same loop again, from its top: not "what already plays".
+        _barAgain = true;
+      },
+      restart: true,
+      atBarLine: true,
+    );
+  }
+
+  /// Set by [goToBar]: the next loop starts again even if it is the one
+  /// playing.
+  var _barAgain = false;
+
   double get a4 => _a4;
 
   /// The chord sounding (or that would sound), or null for the note alone.
@@ -611,6 +638,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   Future<void> stop() {
     _generation++;
     _playing = false;
+    _barAgain = false;
     _endHandOver();
     _slowTimer?.cancel();
     _barTimer?.cancel();
@@ -1048,7 +1076,9 @@ class DroneController extends ChangeNotifier implements SoundSection {
     // What the change asks for is what already plays (changed and changed
     // back, or set to what it was): the loop goes on, not mixed again.
     final wanted = _loopKey(chords, bpm, signature);
-    if (wanted == _sounding && !(fromTheTop && !handOver)) {
+    final again = _barAgain;
+    _barAgain = false;
+    if (wanted == _sounding && !(fromTheTop && !handOver) && !again) {
       if (handOver) {
         _piano!.cancelHandOver();
         _handingOver = false;
