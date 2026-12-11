@@ -4,7 +4,7 @@ publish_to: 'none'
 
 # The number after the + is the Android versionCode: it must grow with every
 # upload to Google Play.
-version: 1.7.9+27
+version: 1.7.10+28
 
 environment:
   sdk: ^3.14.2
