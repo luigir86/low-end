@@ -321,6 +321,14 @@ function keepOffline() {
       navigator.serviceWorker.register(tookWasmOutsideChrome() ? 'sw.js?motore=wasm' : 'sw.js');
       keepFiles();
       return navigator.serviceWorker.ready.then(function (registration) {
+        // A forced reload (Ctrl+Shift+R) opens the page past the worker,
+        // so without its headers, and the worker, already in, never takes
+        // it over by itself: the engine would mix on the page's thread and
+        // crackle while the screen works. Opened again, as at the first
+        // opening; as a new opening, not a reload, so only once.
+        if (!navigator.serviceWorker.controller && forcedReload()) {
+          openUnderWorker(true);
+        }
         setTimeout(function () {
           registration.active?.postMessage('keep-sounds');
         }, 3000);
@@ -418,13 +426,28 @@ if ('serviceWorker' in navigator) {
   // (lowEndAudioInUse, set by the app); once per session, so that a browser
   // that ignores the headers is not reloaded again and again.
   navigator.serviceWorker.addEventListener('controllerchange', function () {
-    if (window.crossOriginIsolated || window.lowEndAudioInUse) return;
-    try {
-      if (sessionStorage.getItem('lowEndReloaded')) return;
-      sessionStorage.setItem('lowEndReloaded', '1');
-    } catch (_) {
-      return;
-    }
-    location.reload();
+    openUnderWorker(false);
   });
+}
+
+function openUnderWorker(forced) {
+  if (window.crossOriginIsolated || window.lowEndAudioInUse) return;
+  if (forced) {
+    location.replace(location.href);
+    return;
+  }
+  try {
+    if (sessionStorage.getItem('lowEndReloaded')) return;
+    sessionStorage.setItem('lowEndReloaded', '1');
+  } catch (_) {
+    return;
+  }
+  location.reload();
+}
+
+// Whether this page came from a reload (a forced one when the worker, in,
+// does not keep it).
+function forcedReload() {
+  const entry = performance.getEntriesByType('navigation')[0];
+  return !!entry && entry.type === 'reload';
 }
