@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:ui' show Tristate;
 
+import 'package:flutter/rendering.dart' show SemanticsNode;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/app/home_shell.dart';
 import 'package:low_end/app/low_end_app.dart';
 import 'package:low_end/app/settings.dart';
 import 'package:low_end/audio/audio_scope.dart';
 import 'package:low_end/audio/mic_input.dart';
+import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/features/harmony/chord_row.dart';
 import 'package:low_end/features/harmony/drone_controller.dart';
@@ -25,6 +28,7 @@ Future<AudioScope> _launch(
   WidgetTester tester, {
   Map<String, Object> prefs = const {},
   bool portrait = false,
+  PianoOutput? piano,
 }) async {
   SharedPreferences.setMockInitialValues({
     'seen_guide': true,
@@ -40,6 +44,7 @@ Future<AudioScope> _launch(
   await tester.pumpWidget(
     LowEndApp(
       toneOutput: SilentToneOutput(),
+      pianoOutput: piano,
       micInput: FakeMicInput(),
       settings: await AppSettings.load(),
     ),
@@ -271,6 +276,48 @@ void main() {
     expect(drone.isPlaying, isTrue);
     await drone.stop();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('going to another bar, the bar heard stays bronze and the one '
+      'coming has the bronze outline until the bar line (RF-ARM-20)', (
+    tester,
+  ) async {
+    final scope = await _launch(
+      tester,
+      portrait: true,
+      piano: SilentPianoOutput(),
+    );
+    final semantics = tester.ensureSemantics();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.tooltip('Harmony'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final drone = scope.drone
+      ..setVoicing(DroneVoicing.progression)
+      ..setProgression(Progression.oneSixFourFive);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ChordRow.barKey(2)));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(drone.step, 2);
+    await tester.tap(find.byKey(ChordRow.barKey(0)));
+    await tester.pump();
+    SemanticsNode bar(int b) =>
+        tester.getSemantics(find.byKey(ChordRow.barKey(b)));
+    expect(drone.leavingBar, 2);
+    expect(bar(2).flagsCollection.isSelected, Tristate.isTrue);
+    expect(bar(0).flagsCollection.isSelected, isNot(Tristate.isTrue));
+    expect(bar(0).value, 'Starts here');
+    while (drone.leavingBar != null) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pump();
+    expect(bar(0).flagsCollection.isSelected, Tristate.isTrue);
+    await drone.stop();
+    await tester.pumpAndSettle();
+    semantics.dispose();
   });
 
   testWidgets('the key is written out and a numeral says its degree', (

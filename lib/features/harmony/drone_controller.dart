@@ -421,6 +421,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
       ? _leaving
       : null;
   int? _leaving;
+  Timer? _landTimer;
 
   /// The chord heard now: as [currentChord], but while the progression
   /// waits to go to another bar, the chord of the bar still playing
@@ -676,6 +677,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _generation++;
     _playing = false;
     _barAgain = false;
+    _landTimer?.cancel();
     _endHandOver();
     _slowTimer?.cancel();
     _barTimer?.cancel();
@@ -933,7 +935,16 @@ class DroneController extends ChangeNotifier implements SoundSection {
       final at = _loopClock.position;
       if (at == null) {
         // Still waiting to come in: the first chord is up on the screen.
-        wait = (_loopClock.waitLeft ?? Duration.zero) + bar;
+        final left = _loopClock.waitLeft ?? Duration.zero;
+        wait = left + bar;
+        // Going to another bar: the bar heard till now goes out of the
+        // screen when the new one comes in (see [leavingBar]).
+        if (_leaving != null) {
+          _landTimer?.cancel();
+          _landTimer = Timer(left, () {
+            if (!_disposed) _notify();
+          });
+        }
       } else {
         wait =
             bar -
@@ -1207,6 +1218,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _playing = false;
     _slowTimer?.cancel();
     _barTimer?.cancel();
+    _landTimer?.cancel();
     _readyAgain?.cancel();
     _clock.removeListener(_onClockChanged);
     _sync();
