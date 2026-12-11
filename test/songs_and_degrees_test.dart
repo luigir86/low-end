@@ -239,6 +239,40 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a touch counts as seen when the finger came down: pressed '
+      'before its bar line, a bar is gone to, not stopped (RF-ARM-20)', (
+    tester,
+  ) async {
+    final scope = await _launch(tester, portrait: true);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.tooltip('Harmony'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final drone = scope.drone
+      ..setVoicing(DroneVoicing.progression)
+      ..setProgression(Progression.blues);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ChordRow.barKey(0)));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(drone.step, 0);
+    // The finger comes down on bar 2 while bar 1 plays, and lifts once bar
+    // 2 has come round.
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byKey(ChordRow.barKey(1))),
+    );
+    while (drone.step != 1) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    await finger.up();
+    await tester.pump();
+    expect(drone.isPlaying, isTrue);
+    await drone.stop();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('the key is written out and a numeral says its degree', (
     tester,
   ) async {

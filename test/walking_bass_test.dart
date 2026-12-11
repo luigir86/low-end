@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/audio/click_output.dart';
 import 'package:low_end/audio/click_sound.dart';
@@ -335,6 +336,31 @@ void main() {
       expect(piano.phase, 4);
       expect(drone.step, 4);
       drone.dispose();
+    });
+
+    test('playing, the bar it started from can be gone back to, on the '
+        'next bar line (RF-ARM-20)', () {
+      fakeAsync((async) {
+        final piano = SilentPianoOutput();
+        final drone = DroneController(SilentToneOutput(), piano: piano);
+        drone
+          ..setVoicing(DroneVoicing.progression)
+          ..setStyle(DroneStyle.walking)
+          ..setProgression(Progression.blues)
+          ..setStartBar(1);
+        drone.start();
+        async.elapse(const Duration(milliseconds: 500));
+        final plays = piano.plays;
+        // Later in the blues, bar 2 again: the loop goes back to it.
+        drone.goToBar(1);
+        async.flushMicrotasks();
+        expect(piano.plays, plays + 1);
+        expect(piano.handOver, isTrue);
+        expect(piano.phase, 1);
+        expect(drone.step, 1);
+        drone.stop();
+        drone.dispose();
+      });
     });
 
     group('example songs', () {
