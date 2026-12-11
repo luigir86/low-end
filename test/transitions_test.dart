@@ -380,8 +380,8 @@ class _GatedPiano extends SilentPianoOutput {
   bool noHandOver = false;
 
   @override
-  Duration? beginHandOver({required Duration lead}) =>
-      noHandOver ? null : super.beginHandOver(lead: lead);
+  Duration? beginHandOver({required Duration lead, bool letDown = true}) =>
+      noHandOver ? null : super.beginHandOver(lead: lead, letDown: letDown);
 
   void close() => _gate ??= Completer<void>();
 

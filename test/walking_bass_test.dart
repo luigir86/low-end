@@ -355,6 +355,7 @@ void main() {
         drone.goToBar(1);
         async.flushMicrotasks();
         expect(piano.plays, plays + 1);
+        expect(piano.letDown, isFalse);
         expect(piano.handOver, isTrue);
         expect(piano.phase, 1);
         expect(drone.step, 1);
@@ -415,6 +416,8 @@ void main() {
         async.flushMicrotasks();
         expect(piano.style, PianoStyle.walking);
         expect(piano.handOver, isTrue);
+        // The same blues carried on: not let down before the bar line.
+        expect(piano.letDown, isFalse);
         // Bar 6 still heard, bar 7 coming, in the new style.
         expect(drone.leavingBar, 5);
         expect(drone.step, 6);
@@ -423,6 +426,11 @@ void main() {
         async.elapse(const Duration(seconds: 2));
         expect(drone.leavingBar, isNull);
         expect(drone.step, 6);
+        // Another key is a new tune: let down to the bar line.
+        drone.setPitchClass(2);
+        async.flushMicrotasks();
+        expect(piano.letDown, isTrue);
+        async.elapse(const Duration(seconds: 2));
         // Stopped and started again: from the bar chosen.
         drone.stop();
         drone.start();

@@ -169,6 +169,35 @@ void main() {
     expect(tail.volumeAt(line), closeTo(BarLoopPlayer.handOverLevel, 1e-9));
   });
 
+  test('a hand-over that carries the same music on keeps the old loop at '
+      'its level to the bar line', () async {
+    await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+    engine.advance(bar + ms(400));
+    final old = only('piano-loop.wav');
+    final wait = piano.beginHandOver(lead: ms(500), letDown: false)!;
+    final line = engine.now + wait;
+    expect(old.volumeAt(line), closeTo(1, 1e-9));
+    await piano.play(
+      fakeWav(bar),
+      bar,
+      startAt: Duration.zero,
+      handOver: true,
+      tailFor: (_) async => fakeWav(bar),
+    );
+    expect(old.stopsAt, line);
+    final tail = engine.voices.values.singleWhere((v) => v.name == 'tail.wav');
+    expect(tail.volumeAt(line), closeTo(1, 1e-9));
+    // The next hand-over lets down again, unless asked otherwise.
+    engine.advance(wait + ms(400));
+    final next = piano.beginHandOver(lead: ms(500))!;
+    expect(
+      engine.voices.values
+          .lastWhere((v) => v.name == 'piano-loop.wav')
+          .volumeAt(engine.now + next),
+      closeTo(BarLoopPlayer.handOverLevel, 1e-9),
+    );
+  });
+
   test('clicks asked to meet the piano change on its hand-over bar line, '
       'the old ones clicking until then', () async {
     await click.play(fakeWav(bar), bar);

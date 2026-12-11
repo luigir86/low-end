@@ -409,6 +409,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
         _startBar = _from = bar;
         // The same loop again, from its top: not "what already plays".
         _barAgain = true;
+        _carriesOn = true;
       },
       restart: true,
       atBarLine: true,
@@ -786,6 +787,10 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// from the bar it comes in on (see [_handOver]).
   var _keepPlace = false;
 
+  /// Set by [goToBar]: the progression carries on, from another bar (see
+  /// [_handOver]).
+  var _carriesOn = false;
+
   void setReferencePitch(double a4) {
     if (a4 == _a4) return;
     _update(() => _a4 = a4, carryOn: true);
@@ -806,6 +811,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   }) {
     _leaving = null;
     _keepPlace = false;
+    _carriesOn = false;
     change();
     if (restart) _step = 0;
     // Started again: from the bar chosen, unless a new style carries on.
@@ -853,7 +859,14 @@ class DroneController extends ChangeNotifier implements SoundSection {
       final clock = _clock;
       final beat = clock.barLength ~/ clock.signature.beats;
       final at = _loopClock.position;
-      final wait = _piano?.beginHandOver(lead: beat);
+      // The same progression carried on (a new style, another bar of it):
+      // the old loop plays on at its level to the bar line, as a band
+      // changes feel; a new tune (key, progression, song) lets it down.
+      final wait = _piano?.beginHandOver(
+        lead: beat,
+        letDown: !(_keepPlace || _carriesOn),
+      );
+      _carriesOn = false;
       if (wait != null && _keepPlace && at != null) {
         // The bar the old loop would be on when the new one comes in: the
         // new loop starts from it.
