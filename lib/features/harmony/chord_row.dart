@@ -17,7 +17,8 @@ import 'harmony_names.dart';
 /// nothing plays, the bar the progression will start from has a bronze
 /// edge, and touching another bar starts from it. A progression longer than
 /// four bars is shown a line at a time, with the number of its first bar in
-/// the corner, and the arrows show the other lines; an arrow with no line
+/// the corner (none on the first line: it plainly starts the progression),
+/// and the arrows show the other lines; an arrow with no line
 /// to show is hidden, its place kept so that the bars never move. While the
 /// last bar of a line plays, the right arrow gives way to the chord the next
 /// line starts with ("then B♭7"), which shows that line too. In the place of the
@@ -239,8 +240,10 @@ class _ChordRowState extends State<ChordRow> {
                     ),
                   ),
                   // The number of the line's first bar, as at the start of
-                  // each line of a score.
-                  if (bar == from)
+                  // each line of a score; none for the first line, which
+                  // plainly starts at bar 1 (a progression of four bars
+                  // then shows none).
+                  if (bar == from && bar > 0)
                     Positioned(
                       left: 6,
                       top: 1,
