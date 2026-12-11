@@ -78,12 +78,15 @@ Float64List _plainTone(List<double> frequencies, List<double> gains) {
       }
     }
   }
-  var peak = 0.0;
+  // At the tone's loudness (RMS 0.135), never past a peak of 0.85.
+  var peak = 0.0, power = 0.0;
   for (final s in samples) {
     peak = math.max(peak, s.abs());
+    power += s * s;
   }
+  final gain = math.min(0.135 / math.sqrt(power / length), 0.85 / peak);
   for (var i = 0; i < length; i++) {
-    samples[i] *= 0.85 / peak;
+    samples[i] *= gain;
   }
   return samples;
 }

@@ -290,7 +290,12 @@ void main() {
     test('keeps its pitch and is heard by the detector on its overtones', () {
       final samples = DroneSound.loop([41.2], [1]);
       final peak = samples.fold<double>(0, (m, s) => math.max(m, s.abs()));
-      expect(peak, closeTo(0.85, 0.001));
+      final rms = math.sqrt(
+        samples.fold<double>(0, (m, v) => m + v * v) / samples.length,
+      );
+      // As loud as the piano (RMS 0.135), never past 0.85.
+      expect(rms, closeTo(0.135, 1e-6));
+      expect(peak, lessThanOrEqualTo(0.85));
       // Seamless: the loop is a whole number of cycles of the root.
       final cycles = samples.length * 41.2 / DroneSound.sampleRate;
       expect((cycles - cycles.round()).abs(), lessThan(0.01));

@@ -37,7 +37,10 @@ void main() {
   test('is rich in harmonics but never clips', () {
     final s = DroneSound.loop([261.63], [1]);
     final peak = s.map((v) => v.abs()).reduce(math.max);
-    expect(peak, closeTo(0.85, 1e-9));
+    final rms = math.sqrt(s.fold<double>(0, (m, v) => m + v * v) / s.length);
+    // As loud as the piano (RMS 0.135), never past 0.85.
+    expect(rms, closeTo(0.135, 1e-6));
+    expect(peak, lessThanOrEqualTo(0.85));
     // A pure sine crosses zero twice per cycle; overtones add more.
     var crossings = 0;
     for (var i = 1; i < rate; i++) {
