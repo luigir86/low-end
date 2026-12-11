@@ -134,9 +134,9 @@ void main() {
     // Which progression, in the hub; the numerals are no longer there.
     expect(find.text('Blues in F'), findsOneWidget);
     expect(find.text('I–I–I–I', findRichText: true), findsNothing);
-    // The first line: its bar number, F7 once and then the repeat sign,
-    // a numeral under each bar.
-    expect(inRow('1'), findsOneWidget);
+    // The first line: no bar number (it plainly starts at 1), F7 once and
+    // then the repeat sign, a numeral under each bar.
+    expect(inRow('1'), findsNothing);
     expect(inRow('F7'), findsOneWidget);
     expect(inRow(ChordRow.simile), findsNWidgets(3));
     expect(inRow('I'), findsNWidgets(4));
@@ -153,7 +153,8 @@ void main() {
     expect(inRow('B♭7'), findsOneWidget);
     await tester.tap(find.tooltip('Earlier bars'));
     await tester.pump();
-    expect(inRow('1'), findsOneWidget);
+    expect(inRow('5'), findsNothing);
+    expect(inRow('1'), findsNothing);
 
     // A progression of four bars: no arrows, and no next chord, as all of
     // it is in sight.
