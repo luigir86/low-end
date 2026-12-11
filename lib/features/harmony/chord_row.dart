@@ -17,7 +17,10 @@ import 'harmony_names.dart';
 /// nothing plays, the bar the progression will start from has a bronze
 /// edge, and touching another bar starts from it. A progression longer than
 /// four bars is shown a line at a time, with the number of its first bar in
-/// the corner, and the arrows show the other lines. In the place of the
+/// the corner, and the arrows show the other lines; an arrow with no line
+/// to show is hidden, its place kept so that the bars never move. While the
+/// last bar of a line plays, the right arrow gives way to the chord the next
+/// line starts with ("then B♭7"), which shows that line too. In the place of the
 /// Player's passage strip; off, like the strip with no track, outside a
 /// progression.
 class ChordRow extends StatefulWidget {
@@ -40,6 +43,13 @@ class ChordRow extends StatefulWidget {
   /// the Player's strip.
   static const inset =
       (LowEndShape.controlRowHeight - 2 * 16 - rowLineHeight) / 2;
+
+  /// The place of each arrow, kept when the arrow is hidden: as wide as an
+  /// icon button.
+  static const sideWidth = 48.0;
+
+  /// Marks the chord the next line starts with, for tests.
+  static const nextKey = Key('chordRowNext');
 
   /// The repeat sign of a lead sheet: the same chord as the bar before.
   static const simile = '\u{1D10E}';
@@ -126,6 +136,18 @@ class _ChordRowState extends State<ChordRow> {
         spell(chord.root, drone.barLetter(bar), widget.names),
       );
     }
+
+    // While the last bar of a line of a longer progression plays, the chord
+    // the next line starts with (the first bar, after the last line), in
+    // the place of the right arrow: so a musician reading the line sees
+    // where it goes.
+    final next = (from + ChordRow.perLine) % steps.length;
+    final showNext =
+        playing != null &&
+        lines > 1 &&
+        _browsed == null &&
+        drone.leavingBar == null &&
+        playing == from + ChordRow.perLine - 1;
 
     Widget cell(int bar) {
       if (bar >= steps.length) return const SizedBox.shrink();
@@ -240,19 +262,51 @@ class _ChordRowState extends State<ChordRow> {
       padding: const EdgeInsets.symmetric(vertical: ChordRow.inset),
       child: Row(
         children: [
-          IconButton(
-            tooltip: l10n.chordRowEarlier,
-            onPressed: line > 0 ? () => browse(line - 1) : null,
-            icon: const Icon(Icons.chevron_left),
+          // An arrow with no line to show is hidden, its place kept, so
+          // that the bars stand in the same place in every progression.
+          SizedBox.square(
+            dimension: ChordRow.sideWidth,
+            child: line > 0
+                ? IconButton(
+                    tooltip: l10n.chordRowEarlier,
+                    onPressed: () => browse(line - 1),
+                    icon: const Icon(Icons.chevron_left),
+                  )
+                : null,
           ),
           for (var i = 0; i < ChordRow.perLine; i++) ...[
             if (i > 0) const SizedBox(width: rowGap),
             Expanded(child: cell(from + i)),
           ],
-          IconButton(
-            tooltip: l10n.chordRowLater,
-            onPressed: line < lines - 1 ? () => browse(line + 1) : null,
-            icon: const Icon(Icons.chevron_right),
+          SizedBox.square(
+            dimension: ChordRow.sideWidth,
+            child: AnimatedSwitcher(
+              duration: motion,
+              child: showNext
+                  ? _NextChord(
+                      key: ChordRow.nextKey,
+                      then: l10n.chordRowThen,
+                      sign: name(next),
+                      words: chordSymbol(
+                        drone.barChord(next),
+                        spell(
+                          drone.barChord(next).root,
+                          drone.barLetter(next),
+                          widget.names,
+                        ),
+                        widget.names,
+                      ),
+                      tooltip: l10n.chordRowLater,
+                      onTap: () => browse((line + 1) % lines),
+                    )
+                  : line < lines - 1
+                  ? IconButton(
+                      tooltip: l10n.chordRowLater,
+                      onPressed: () => browse(line + 1),
+                      icon: const Icon(Icons.chevron_right),
+                    )
+                  : const SizedBox.shrink(),
+            ),
           ),
         ],
       ),
@@ -271,6 +325,65 @@ class _ChordRowState extends State<ChordRow> {
             duration: motion,
             curve: Easing.standard,
             child: row,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The chord the next line starts with, small, in the place of the right
+/// arrow while the last bar of a line plays: "then" over its name, in the
+/// quiet colour of the numerals. Touching it shows the next line, as the
+/// arrow does; the music goes on where it is.
+class _NextChord extends StatelessWidget {
+  const _NextChord({
+    super.key,
+    required this.then,
+    required this.sign,
+    required this.words,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final String then;
+  final String sign;
+  final String words;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final soft = theme.colorScheme.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      label: '$then $words',
+      excludeSemantics: true,
+      child: Tooltip(
+        message: tooltip,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    then,
+                    style: theme.textTheme.labelSmall?.copyWith(color: soft),
+                  ),
+                  Text(
+                    sign,
+                    style: theme.textTheme.titleSmall?.copyWith(color: soft),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

@@ -605,6 +605,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chordRowLater => 'Battute successive';
 
   @override
+  String get chordRowThen => 'poi';
+
+  @override
   String keyLine(String progression, String key) {
     return '$progression in $key';
   }

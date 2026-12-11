@@ -429,6 +429,10 @@
   "@chordRowLater": {
     "description": "Tooltip of the right arrow of the Harmony chord row: shows the next four bars."
   },
+  "chordRowThen": "then",
+  "@chordRowThen": {
+    "description": "The small word over the chord the next line of the Harmony chord row starts with, shown in the place of the right arrow while the last bar of a line plays: \"then B♭7\". Lowercase."
+  },
   "keyLine": "{progression} in {key}",
   "@keyLine": {
     "description": "The progression and its key: ii–V–I in A major.",

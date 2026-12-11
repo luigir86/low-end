@@ -1147,6 +1147,12 @@ abstract class AppLocalizations {
   /// **'Later bars'**
   String get chordRowLater;
 
+  /// The small word over the chord the next line of the Harmony chord row starts with, shown in the place of the right arrow while the last bar of a line plays: "then B♭7". Lowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'then'**
+  String get chordRowThen;
+
   /// The progression and its key: ii–V–I in A major.
   ///
   /// In en, this message translates to:
