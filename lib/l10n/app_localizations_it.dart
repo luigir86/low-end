@@ -673,7 +673,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Sotto il cerchio, gli accordi della progressione a quattro battute per volta, come su uno spartito, ognuno con il suo numero romano: quello in bronzo è la battuta che suona. Tocca una battuta per partire da lì; le frecce mostrano le altre.';
+      'Sotto il cerchio, gli accordi della progressione a quattro battute per volta, come su uno spartito, ognuno con il suo numero romano: quello in bronzo è la battuta che suona. Tocca una battuta per partire da lì, quella in bronzo per fermare; le frecce mostrano le altre.';
 
   @override
   String get songsTitle => 'Brani d\'esempio';

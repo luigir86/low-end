@@ -676,7 +676,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Unter dem Kreis stehen die Akkorde der Folge, vier Takte auf einmal wie auf einem Leadsheet, jeder mit seiner römischen Ziffer: Der bronzene ist der klingende Takt. Tippe auf einen Takt, um dort zu beginnen; die Pfeile zeigen die anderen.';
+      'Unter dem Kreis stehen die Akkorde der Folge, vier Takte auf einmal wie auf einem Leadsheet, jeder mit seiner römischen Ziffer: Der bronzene ist der klingende Takt. Tippe auf einen Takt, um dort zu beginnen, auf den bronzenen, um anzuhalten; die Pfeile zeigen die anderen.';
 
   @override
   String get songsTitle => 'Beispielstücke';

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/style.dart';
@@ -55,6 +56,22 @@ class _ChordRowState extends State<ChordRow> {
   /// The line playing when the arrows were last touched: once the music
   /// reaches another line, the row follows it again.
   int? _playingWhenBrowsed;
+
+  /// A touch on [bar] (RF-ARM-20): while nothing plays, the progression
+  /// starts from it; on the bar playing, it stops, as the centre of the
+  /// circle does; on another bar, the music goes there on the next bar line.
+  void _tap(int bar) {
+    final drone = widget.drone;
+    HapticFeedback.lightImpact();
+    if (!drone.isPlaying) {
+      drone.setStartBar(bar);
+      drone.start();
+    } else if (bar == drone.step) {
+      drone.stop();
+    } else {
+      drone.setStartBar(bar);
+    }
+  }
 
   DroneController get drone => widget.drone;
 
@@ -131,7 +148,7 @@ class _ChordRowState extends State<ChordRow> {
             shape: shape.copyWith(side: BorderSide.none),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: active ? () => drone.setStartBar(bar) : null,
+              onTap: active ? () => _tap(bar) : null,
               child: Stack(
                 children: [
                   Positioned.fill(

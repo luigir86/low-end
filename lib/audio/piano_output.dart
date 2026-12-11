@@ -48,6 +48,7 @@ abstract class PianoOutput {
     required TimeSignature signature,
     required double a4,
     required double volume,
+    int phase = 0,
     Duration? startAt,
     bool onTheBeat = false,
     bool patient = false,
@@ -86,6 +87,7 @@ abstract class PianoOutput {
     required int bpm,
     required TimeSignature signature,
     required double a4,
+    int phase = 0,
   });
 }
 
@@ -384,6 +386,7 @@ class SoLoudPianoOutput implements PianoOutput {
     required TimeSignature signature,
     required double a4,
     required double volume,
+    int phase = 0,
     Duration? startAt,
     bool onTheBeat = false,
     bool patient = false,
@@ -399,6 +402,7 @@ class SoLoudPianoOutput implements PianoOutput {
       bpm: bpm,
       signature: signature,
       a4: a4,
+      phase: phase,
     );
     // Mixed ahead of the touch, or now (which takes a moment: away from
     // the screen's thread where there is one; in a page a slice at a time,
@@ -473,12 +477,14 @@ class SoLoudPianoOutput implements PianoOutput {
     required int bpm,
     required TimeSignature signature,
     required double a4,
+    int phase = 0,
   }) => _mixAhead((
     chords: chords,
     style: style,
     bpm: bpm,
     signature: signature,
     a4: a4,
+    phase: phase,
   ), slice: const Duration(milliseconds: 6));
 
   /// Mixes [loop] ahead (see [prerender]), in a page [slice] at a time
@@ -543,6 +549,9 @@ class SilentPianoOutput implements PianoOutput {
   PianoStyle? style;
   int? bpm;
   TimeSignature? signature;
+
+  /// The bar of [chords] the loop playing now starts from.
+  int phase = 0;
   Duration? startAt;
   bool onTheBeat = false;
   double volume = 0;
@@ -562,6 +571,7 @@ class SilentPianoOutput implements PianoOutput {
     required TimeSignature signature,
     required double a4,
     required double volume,
+    int phase = 0,
     Duration? startAt,
     bool onTheBeat = false,
     bool patient = false,
@@ -577,6 +587,7 @@ class SilentPianoOutput implements PianoOutput {
       this.style = style;
       this.bpm = bpm;
       this.signature = signature;
+      this.phase = phase;
       this.startAt = startAt;
       this.onTheBeat = onTheBeat;
       this.volume = volume;
@@ -587,6 +598,7 @@ class SilentPianoOutput implements PianoOutput {
     this.style = style;
     this.bpm = bpm;
     this.signature = signature;
+    this.phase = phase;
     this.startAt = startAt;
     this.onTheBeat = onTheBeat;
     this.volume = volume;
@@ -653,6 +665,7 @@ class SilentPianoOutput implements PianoOutput {
     required int bpm,
     required TimeSignature signature,
     required double a4,
+    int phase = 0,
   }) async {
     prerendered = chords;
     prerenderedStyle = style;

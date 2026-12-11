@@ -38,6 +38,7 @@ void main() {
     ],
     style: PianoStyle.beat,
     bpm: 120,
+    phase: 0,
     signature: TimeSignature.fourFour,
     a4: 440,
   );

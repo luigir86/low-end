@@ -18,6 +18,8 @@ typedef PianoLoop = ({
   int bpm,
   TimeSignature signature,
   double a4,
+  // The bar the loop starts from (RF-ARM-20), 0 for the first.
+  int phase,
 });
 
 /// A loop mixed, as a WAV file, and the gain that kept it under the top
@@ -85,6 +87,7 @@ class LocalPianoMixer implements PianoMixer {
         bpm: loop.bpm,
         signature: loop.signature,
         a4: loop.a4,
+        phase: loop.phase,
         out: out,
       ),
       work,
@@ -113,6 +116,7 @@ class LocalPianoMixer implements PianoMixer {
         bpm: loop.bpm,
         signature: loop.signature,
         a4: loop.a4,
+        phase: loop.phase,
         scale: scale,
         position: position,
         out: out,
@@ -135,6 +139,7 @@ MixedLoop mixLoop(PianoSamples samples, PianoLoop loop) => PianoSound.loopWav(
   bpm: loop.bpm,
   signature: loop.signature,
   a4: loop.a4,
+  phase: loop.phase,
 );
 
 /// The tail of [loop] from [samples] at once (see PianoSound.tailWav).
@@ -150,6 +155,7 @@ Uint8List mixTail(
   bpm: loop.bpm,
   signature: loop.signature,
   a4: loop.a4,
+  phase: loop.phase,
   scale: scale,
   position: position,
 );

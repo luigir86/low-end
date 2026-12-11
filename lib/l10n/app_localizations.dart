@@ -1270,7 +1270,7 @@ abstract class AppLocalizations {
   /// No description provided for @legendBars.
   ///
   /// In en, this message translates to:
-  /// **'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the bronze one is the bar playing. Tap a bar to start from it; the arrows show the others.'**
+  /// **'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the bronze one is the bar playing. Tap a bar to start from it, the bronze one to stop; the arrows show the others.'**
   String get legendBars;
 
   /// No description provided for @songsTitle.

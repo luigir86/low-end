@@ -367,8 +367,36 @@ abstract final class PianoSound {
       ? PianoSamples.soft
       : PianoSamples.normal;
 
-  /// Every stroke of the loop, in order: what [loop] plays.
+  /// Every stroke of the loop, in order: what [loop] plays. With a
+  /// [phase], the loop of [chords] as it sounds from that bar on (RF-ARM-20):
+  /// the same strokes, moved [phase] bars earlier round the loop, so that a
+  /// progression started from its fifth bar plays exactly what it plays
+  /// there when started from the first: the walking bass's fills and the
+  /// comping's accents on the bars of the progression, not of the loop.
   static List<_Stroke> _strokes({
+    required List<PianoChord> chords,
+    required PianoStyle style,
+    required int bpm,
+    required TimeSignature signature,
+    int phase = 0,
+  }) {
+    final strokes = _strokesFromTheTop(
+      chords: chords,
+      style: style,
+      bpm: bpm,
+      signature: signature,
+    );
+    final bars = chords.length;
+    if (phase % bars == 0) return strokes;
+    final barLength = pulseFrames(bpm) * signature.beats;
+    final length = barLength * bars;
+    final shift = phase % bars * barLength;
+    return [for (final s in strokes) s.copy(at: (s.at - shift) % length)]
+      ..sort((a, b) => a.at.compareTo(b.at));
+  }
+
+  /// The strokes of the loop of [chords] from its first bar.
+  static List<_Stroke> _strokesFromTheTop({
     required List<PianoChord> chords,
     required PianoStyle style,
     required int bpm,
@@ -838,6 +866,7 @@ abstract final class PianoSound {
     required int bpm,
     required TimeSignature signature,
     double a4 = 440,
+    int phase = 0,
   }) {
     final out = StepResult<({Stereo sound, double scale})>();
     runSteps(
@@ -848,6 +877,7 @@ abstract final class PianoSound {
         bpm: bpm,
         signature: signature,
         a4: a4,
+        phase: phase,
         out: out,
       ),
     );
@@ -863,6 +893,7 @@ abstract final class PianoSound {
     required TimeSignature signature,
     required StepResult<({Stereo sound, double scale})> out,
     double a4 = 440,
+    int phase = 0,
   }) sync* {
     final bars = barsOf(chords, style, signature);
     final beat = pulseFrames(bpm);
@@ -873,6 +904,7 @@ abstract final class PianoSound {
       style: style,
       bpm: bpm,
       signature: signature,
+      phase: phase,
     );
     for (final s in strokes) {
       // The loop wraps round, so the end of a ringing note carries over
@@ -908,6 +940,7 @@ abstract final class PianoSound {
     required int bpm,
     required TimeSignature signature,
     double a4 = 440,
+    int phase = 0,
   }) {
     final s = render(
       samples: samples,
@@ -916,6 +949,7 @@ abstract final class PianoSound {
       bpm: bpm,
       signature: signature,
       a4: a4,
+      phase: phase,
     ).sound;
     return Float64List.fromList([
       for (var i = 0; i < s.left.length; i++) (s.left[i] + s.right[i]) / 2,
@@ -932,6 +966,7 @@ abstract final class PianoSound {
     required int bpm,
     required TimeSignature signature,
     double a4 = 440,
+    int phase = 0,
   }) {
     final out = StepResult<({Uint8List wav, double scale})>();
     runSteps(
@@ -942,6 +977,7 @@ abstract final class PianoSound {
         bpm: bpm,
         signature: signature,
         a4: a4,
+        phase: phase,
         out: out,
       ),
     );
@@ -959,6 +995,7 @@ abstract final class PianoSound {
     required TimeSignature signature,
     required StepResult<({Uint8List wav, double scale})> out,
     double a4 = 440,
+    int phase = 0,
   }) sync* {
     final r = StepResult<({Stereo sound, double scale})>();
     yield* renderSteps(
@@ -968,6 +1005,7 @@ abstract final class PianoSound {
       bpm: bpm,
       signature: signature,
       a4: a4,
+      phase: phase,
       out: r,
     );
     final sound = StepResult<Stereo>();
@@ -996,6 +1034,7 @@ abstract final class PianoSound {
     required int position,
     required double scale,
     double a4 = 440,
+    int phase = 0,
   }) {
     final out = StepResult<Uint8List>();
     runSteps(
@@ -1008,6 +1047,7 @@ abstract final class PianoSound {
         position: position,
         scale: scale,
         a4: a4,
+        phase: phase,
         out: out,
       ),
     );
@@ -1026,6 +1066,7 @@ abstract final class PianoSound {
     required double scale,
     required StepResult<Uint8List> out,
     double a4 = 440,
+    int phase = 0,
   }) sync* {
     const rate = ClickSound.sampleRate;
     final bars = barsOf(chords, style, signature);
@@ -1044,6 +1085,7 @@ abstract final class PianoSound {
       style: style,
       bpm: bpm,
       signature: signature,
+      phase: phase,
     );
     // This turn of the loop and the one before, whose last notes may still
     // ring.
