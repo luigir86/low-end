@@ -65,7 +65,7 @@ class _ChordRowState extends State<ChordRow> {
 
   void _press(int bar) {
     _pressed = bar;
-    _pressedPlaying = drone.isPlaying && drone.step == bar;
+    _pressedPlaying = drone.isPlaying && _heard == bar;
   }
 
   /// A touch on [bar] (RF-ARM-20): while nothing plays, the progression
@@ -74,7 +74,7 @@ class _ChordRowState extends State<ChordRow> {
   void _tap(int bar) {
     final playingWhenTouched = _pressed == bar
         ? _pressedPlaying
-        : drone.isPlaying && drone.step == bar;
+        : drone.isPlaying && _heard == bar;
     _pressed = null;
     HapticFeedback.lightImpact();
     if (!drone.isPlaying) {
@@ -89,6 +89,10 @@ class _ChordRowState extends State<ChordRow> {
 
   DroneController get drone => widget.drone;
 
+  /// The bar heard now: while it waits to go to another bar, still the one
+  /// playing.
+  int get _heard => drone.leavingBar ?? drone.step;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -97,7 +101,7 @@ class _ChordRowState extends State<ChordRow> {
     final scheme = theme.colorScheme;
     final steps = drone.progression.steps;
     final active = drone.voicing == DroneVoicing.progression;
-    final playing = active && drone.isPlaying ? drone.step : null;
+    final playing = active && drone.isPlaying ? _heard : null;
     final lines = (steps.length + ChordRow.perLine - 1) ~/ ChordRow.perLine;
     final home = (playing ?? drone.startBar) ~/ ChordRow.perLine;
     if (_browsed != null &&
@@ -126,7 +130,12 @@ class _ChordRowState extends State<ChordRow> {
     Widget cell(int bar) {
       if (bar >= steps.length) return const SizedBox.shrink();
       final lit = bar == playing;
-      final start = playing == null && active && bar == drone.startBar;
+      // Stopped, the bar it starts from; going to another bar, the one it
+      // goes to on the next bar line.
+      final start =
+          active &&
+          (playing == null || drone.leavingBar != null) &&
+          bar == drone.startBar;
       final chord = drone.barChord(bar);
       final sign = name(bar);
       // The same chord as the bar before, inside the line: the repeat sign,

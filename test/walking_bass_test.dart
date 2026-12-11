@@ -363,6 +363,36 @@ void main() {
       });
     });
 
+    test('going to another bar, the bar heard stays lit until the bar '
+        'line, and the one coming is known (RF-ARM-20)', () {
+      fakeAsync((async) {
+        final piano = SilentPianoOutput();
+        final drone = DroneController(SilentToneOutput(), piano: piano);
+        drone
+          ..setVoicing(DroneVoicing.progression)
+          ..setStyle(DroneStyle.walking)
+          ..setProgression(Progression.oneSixFourFive)
+          ..setStartBar(2); // IV
+        drone.start();
+        async.elapse(const Duration(milliseconds: 500));
+        expect(drone.leavingBar, isNull);
+        drone.goToBar(0);
+        async.flushMicrotasks();
+        // F still sounds: what is heard is F, what comes is C.
+        expect(drone.leavingBar, 2);
+        expect(drone.heardChord, drone.barChord(2));
+        expect(drone.heardRoot, drone.barChord(2).root);
+        expect(drone.currentChord, drone.barChord(0));
+        expect(drone.step, 0);
+        // Past the bar line, C is heard.
+        async.elapse(const Duration(seconds: 2));
+        expect(drone.leavingBar, isNull);
+        expect(drone.heardChord, drone.barChord(0));
+        drone.stop();
+        drone.dispose();
+      });
+    });
+
     group('example songs', () {
       ExampleSong song(String title) =>
           exampleSongs.singleWhere((s) => s.title == title);

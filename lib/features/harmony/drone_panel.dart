@@ -185,7 +185,9 @@ class _FifthsDialState extends State<_FifthsDial>
     final order = widget.order;
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final playing = drone.isPlaying ? drone.rootPitchClass : null;
+    // What is heard: while the progression waits to go to another bar,
+    // still the bar playing (the hub counts down to the one coming).
+    final playing = drone.isPlaying ? drone.heardRoot : null;
     // Stopped, the note a touch on the hub will play: the chord's root has
     // a bronze outline; a progression's tonic has its bronze dot already.
     final selected = drone.isPlaying
@@ -201,7 +203,7 @@ class _FifthsDialState extends State<_FifthsDial>
     final tonic = drone.showsKey ? drone.note.pitchClass : null;
     // The rest of the chord sounding, in sand: bronze and sand are for the
     // notes heard now, no other segment takes them.
-    final chord = drone.isPlaying ? drone.chordTones : const <int>{};
+    final chord = drone.isPlaying ? drone.heardTones : const <int>{};
     // The notes that recede into the disc, still there to be touched: with
     // a progression, all but the key's notes and the chord sounding; otherwise,
     // while it sounds, all but those sounding, so that a lit note always
@@ -217,13 +219,13 @@ class _FifthsDialState extends State<_FifthsDial>
     // one out of the key but in the chord sounding, as the chord writes it
     // in the hub (D♯ in B7, G♭ in A♭7); the others as chosen: the tab of
     // C♯ or F♯ writes them the other way.
-    final sounding = drone.isPlaying ? drone.currentChord : null;
+    final sounding = drone.isPlaying ? drone.heardChord : null;
     final chordSpelling = sounding == null
         ? const <int, String>{}
         : {
             for (final (i, name) in _chordNotes(
               sounding,
-              drone.rootLetter,
+              drone.heardRootLetter,
               names,
             ).indexed)
               (sounding.root +
