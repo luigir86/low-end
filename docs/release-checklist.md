@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.7.9+27` (name `1.7.9`, versionCode `27`),
+- [ ] `pubspec.yaml`: `version: 1.7.10+28` (name `1.7.10`, versionCode `28`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -61,7 +61,14 @@ marks anything that cannot be confirmed from the code.
       for C♯ and F♯; a soft chord change, a bigger tuner strobe with sage
       rails when in tune, a lit metronome beat that pushes outwards;
       stricter Harmony tests) prepared on 2026-12-09 for the internal test,
-      in place of 1.7.8+26. Release notes in
+      in place of 1.7.8+26.
+      1.7.10+28 (everything in 1.7.9, plus the key's seven notes lit on the
+      Harmony circle, a bronze dot on the tonic, two cards that swap for
+      C♯/D♭ and F♯/G♭, no ivory edge on the notes sounding; soft shapes
+      across the app (rounded dial segments, pill buttons, rounder fields),
+      material_ui 1.13.0; the Player's passage strip stays in place, off
+      until a track is open) prepared on 2026-12-11 for the internal test,
+      the candidate for production after 1.7.7+25. Release notes in
       `store/listing/<locale>/release_notes.txt` are written for people
       coming from 1.7.7.
       The number after `+`
@@ -132,7 +139,9 @@ marks anything that cannot be confirmed from the code.
       numerals (1_harmony, 2_progressions); the Play listing was last sent
       on 2026-11-29, so Portuguese, the reviewed texts and these screenshots
       reach Play only with a new Actions > Store listing run (validate, then
-      managed, on the owner's go).
+      managed, on the owner's go). Regenerated again on 2026-12-11 for 1.7.10+28
+      (all five: seven notes lit and the tonic dot, soft shapes), sent to Play
+      only when 1.7.10 is promoted to production.
 - [ ] Privacy policy URL: Play needs a public URL. `PRIVACY.md` is in the
       repository; TO VERIFY that the repository (or a published page) is
       public and that the URL is entered in Play Console.
