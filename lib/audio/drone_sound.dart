@@ -74,18 +74,30 @@ abstract final class DroneSound {
         }
       }
     }
-    // Loud enough, never clipping: the phone's volume does the rest.
-    var peak = 0.0;
+    // As loud as the piano, whatever the chord (see [_loudness]), never
+    // clipping: the phone's volume does the rest.
+    var peak = 0.0, power = 0.0;
     for (final s in samples) {
       peak = math.max(peak, s.abs());
+      power += s * s;
     }
     if (peak > 0) {
+      final rms = math.sqrt(power / length);
+      final gain = math.min(_loudness / rms, _peak / peak);
       for (var i = 0; i < length; i++) {
-        samples[i] *= 0.85 / peak;
+        samples[i] *= gain;
       }
     }
     return samples;
   }
+
+  /// The tone's level (RMS): about −18 LUFS, as the piano's styles (see
+  /// PianoStyle.level), measured 11/12/2026. Made louder by its peak (0.85)
+  /// it was 6 dB above the piano.
+  static const _loudness = 0.135;
+
+  /// The highest the tone may reach.
+  static const _peak = 0.85;
 
   /// [loop] as a WAV file, ready for the audio engine.
   static Uint8List loopWav(List<double> frequencies, List<double> gains) =>

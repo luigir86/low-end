@@ -29,7 +29,19 @@ enum PianoStyle {
 
   /// A plucked double bass walking under the chords, a note a beat, and the
   /// piano comping lightly above it (see [WalkingBass]).
-  walking,
+  walking;
+
+  /// The gain that brings the loop to the same loudness as the others, so
+  /// that changing style does not change the volume: measured (EBU R128,
+  /// integrated) on I–VI–IV–V in C at 100 BPM, in 4/4 and 3/4, against the
+  /// chord on every beat, about −18 LUFS (11/12/2026). The chord left to
+  /// ring for the bar was 2 dB softer, the arpeggio 1.5 dB louder.
+  double get level => switch (this) {
+    bar => 1.29,
+    arpeggio => 0.84,
+    walking => 1.04,
+    drone || beat => 1.0,
+  };
 }
 
 /// A bar's worth of notes, as MIDI numbers (60 is middle C), root first.
@@ -912,8 +924,9 @@ abstract final class PianoSound {
       _play(samples, s, sound, a4, origin: 0, wrap: true);
       yield null;
     }
-    // Chords and ringing notes pile up: where they would go past the top,
-    // turn the whole loop down, evenly, rather than bend the peaks.
+    // At the style's level (see PianoStyle.level). Chords and ringing notes
+    // pile up: where they would go past the top, turn the whole loop down,
+    // evenly, rather than bend the peaks.
     var peak = 0.0;
     for (var i = 0; i < length; i++) {
       peak = math.max(
@@ -921,8 +934,9 @@ abstract final class PianoSound {
         math.max(sound.left[i].abs(), sound.right[i].abs()),
       );
     }
-    final scale = peak > _ceiling ? _ceiling / peak : 1.0;
-    if (scale < 1) {
+    final level = style.level;
+    final scale = peak * level > _ceiling ? _ceiling / peak : level;
+    if (scale != 1) {
       for (var i = 0; i < length; i++) {
         sound.left[i] *= scale;
         sound.right[i] *= scale;
