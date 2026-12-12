@@ -89,7 +89,9 @@ marks anything that cannot be confirmed from the code.
       chooses the bar the progression starts from, the bronze outline always
       marks it, and only the middle of the circle starts and stops; the
       guide's legend says so in six languages) prepared on 2026-12-12 for the
-      internal test and production. Release notes in
+      internal test and production. In production on 2026-12-12, with
+      the new listing (screenshots and descriptions, six languages) sent the
+      same day. Release notes in
       `store/listing/<locale>/release_notes.txt` are written for people
       coming from 1.7.7.
       The number after `+`
