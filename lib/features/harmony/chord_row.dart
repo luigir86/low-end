@@ -13,9 +13,11 @@ import 'harmony_names.dart';
 /// The chords of the progression under the Harmony circle, four bars at a
 /// time as a lead sheet writes them (RF-ARM-20): in each bar the chord in
 /// the key touched, and under it, always in the same place, its Roman
-/// numeral. The bar playing is bronze, as its note on the circle; while
-/// nothing plays, the bar the progression will start from has a bronze
-/// edge, and touching another bar starts from it. A progression longer than
+/// numeral. The bar playing is bronze, as its note on the circle; the bar
+/// the progression starts from, and starts from again once stopped, always
+/// has a bronze edge. Touching a bar starts from it while nothing plays, and
+/// while it plays moves the music (and the edge) there on the next bar line;
+/// only the centre of the circle stops it. A progression longer than
 /// four bars is shown a line at a time, with the number of its first bar in
 /// the corner (none on the first line: it plainly starts the progression),
 /// and the arrows show the other lines; an arrow with no line
@@ -68,31 +70,18 @@ class _ChordRowState extends State<ChordRow> {
   /// reaches another line, the row follows it again.
   int? _playingWhenBrowsed;
 
-  /// The bar under the finger, and whether it was the bar playing when the
-  /// finger came down: a tap counts as it was seen, not as it is when the
-  /// finger lifts, which may be just past the next bar line.
-  int? _pressed;
-  var _pressedPlaying = false;
-
-  void _press(int bar) {
-    _pressed = bar;
-    _pressedPlaying = drone.isPlaying && _heard == bar;
-  }
-
-  /// A touch on [bar] (RF-ARM-20): while nothing plays, the progression
-  /// starts from it; on the bar playing, it stops, as the centre of the
-  /// circle does; on another bar, the music goes there on the next bar line.
+  /// A touch on [bar] (RF-ARM-20), the same on every bar: while nothing
+  /// plays, the progression starts from it; while it plays, the music goes
+  /// there on the next bar line (the bar playing starts again from its top),
+  /// and it is where the progression starts from again once stopped. Only
+  /// the centre of the circle stops it, as in every section (decided by
+  /// Luigi on 12/12: before, a touch on the bar playing stopped it, so the
+  /// same touch went to a bar or stopped the music).
   void _tap(int bar) {
-    final playingWhenTouched = _pressed == bar
-        ? _pressedPlaying
-        : drone.isPlaying && _heard == bar;
-    _pressed = null;
     HapticFeedback.lightImpact();
     if (!drone.isPlaying) {
       drone.setStartBar(bar);
       drone.start();
-    } else if (playingWhenTouched) {
-      drone.stop();
     } else {
       drone.goToBar(bar);
     }
@@ -153,14 +142,11 @@ class _ChordRowState extends State<ChordRow> {
     Widget cell(int bar) {
       if (bar >= steps.length) return const SizedBox.shrink();
       final lit = bar == playing;
-      // Stopped, the bar it starts from; going to another bar touched, the
-      // one it goes to on the bar line. A new style carries on to the bar
-      // that follows: nothing to show but the bar heard.
-      final start =
-          active &&
-          (playing == null
-              ? bar == drone.startBar
-              : drone.goingToBar && bar == drone.step);
+      // The bar it starts from, stopped or playing, so that stopping holds
+      // no surprise; a bar touched while it plays becomes it at once (the
+      // music goes there on the bar line). A new style carries on to the bar
+      // that follows without moving it.
+      final start = active && bar == drone.startBar;
       final chord = drone.barChord(bar);
       final sign = name(bar);
       // The same chord as the bar before, inside the line: the repeat sign,
@@ -196,8 +182,6 @@ class _ChordRowState extends State<ChordRow> {
             shape: shape.copyWith(side: BorderSide.none),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTapDown: active ? (_) => _press(bar) : null,
-              onTapCancel: () => _pressed = null,
               onTap: active ? () => _tap(bar) : null,
               child: Stack(
                 children: [
