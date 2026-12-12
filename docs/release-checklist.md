@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.8.1+30` (name `1.8.1`, versionCode `30`),
+- [ ] `pubspec.yaml`: `version: 1.8.2+31` (name `1.8.2`, versionCode `31`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -83,7 +83,13 @@ marks anything that cannot be confirmed from the code.
       progression on at the bar line, the same loudness for every style, no
       bar number on the chord row's first line, a web forced-reload fix;
       Flutter 3.50.3, Gradle 9.9.4, transitive packages updated) prepared on
-      2026-12-11 for the internal test and production. Release notes in
+      2026-12-11 for the internal test and production. Uploaded as an
+      internal draft on 2026-12-11, never promoted.
+      1.8.2+31 (everything in 1.8.1, plus: a touch on the chord row only
+      chooses the bar the progression starts from, the bronze outline always
+      marks it, and only the middle of the circle starts and stops; the
+      guide's legend says so in six languages) prepared on 2026-12-12 for the
+      internal test and production. Release notes in
       `store/listing/<locale>/release_notes.txt` are written for people
       coming from 1.7.7.
       The number after `+`
@@ -160,6 +166,8 @@ marks anything that cannot be confirmed from the code.
       for 1.8.0+29 (1_harmony, 2_progressions: the chord row); the full
       descriptions name the chord row instead of the numerals in the middle.
       Regenerated again for 1.8.1+30 (1_harmony without the bar number).
+      Regenerated for 1.8.2+31 (the start bar's outline); the full
+      descriptions say a touch chooses the start.
 - [ ] Privacy policy URL: Play needs a public URL. `PRIVACY.md` is in the
       repository; TO VERIFY that the repository (or a published page) is
       public and that the URL is entered in Play Console.

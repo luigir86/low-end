@@ -678,7 +678,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Sous le cercle, les accords de la progression quatre mesures à la fois, comme sur une grille, chacun avec son chiffre romain : celui en bronze est la mesure qui sonne. Touchez une mesure pour commencer à partir d\'elle, celle en bronze pour arrêter ; les flèches montrent les autres.';
+      'Sous le cercle, les accords de la progression quatre mesures à la fois, comme sur une grille, chacun avec son chiffre romain : celui en bronze est la mesure qui sonne. Touchez une mesure pour choisir où la progression commence (pendant qu\'elle joue, elle y va à la barre de mesure suivante) : cette mesure a un contour bronze. Le centre du cercle la lance et l\'arrête ; les flèches montrent les autres.';
 
   @override
   String get songsTitle => 'Morceaux d’exemple';
