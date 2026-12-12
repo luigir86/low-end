@@ -195,7 +195,7 @@
   "legendOutOfKey": "Die übrigen Töne, blass",
   "legendIntervals": "Im Modus Akkord steht in der Mitte unter jedem Ton des Akkords seine Rolle: 1 der Grundton, 3 die Terz, 5 die Quinte, ♭7 die kleine Septime.",
   "legendTab": "Zwei Töne lassen sich mit Kreuz oder mit b schreiben: unter ihnen schaut eine zweite Karte aus dem Kreis. Tippe sie an, um sie nach vorn zu holen und den Ton anders zu schreiben; sie spielt nichts.",
-  "legendBars": "Unter dem Kreis stehen die Akkorde der Folge, vier Takte auf einmal wie auf einem Leadsheet, jeder mit seiner römischen Ziffer: Der bronzene ist der klingende Takt. Tippe auf einen Takt, um dort zu beginnen, auf den bronzenen, um anzuhalten; die Pfeile zeigen die anderen.",
+  "legendBars": "Unter dem Kreis stehen die Akkorde der Folge, vier Takte auf einmal wie auf einem Leadsheet, jeder mit seiner römischen Ziffer: Der bronzene ist der klingende Takt. Tippe auf einen Takt, um zu wählen, wo die Folge beginnt (während sie spielt, springt sie am nächsten Taktstrich dorthin); dieser Takt hat einen bronzenen Rand. Die Mitte des Kreises startet und stoppt sie; die Pfeile zeigen die anderen.",
   "songsTitle": "Beispielstücke",
   "songsSubtitle": "Stellt Tonart, Akkordfolge, Tempo und Stil mit einem Fingertipp ein",
   "tunerHeld": "Letzter Ton gehalten",

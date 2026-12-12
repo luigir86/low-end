@@ -195,7 +195,7 @@
   "legendOutOfKey": "Le altre note, sbiadite",
   "legendIntervals": "Nel modo Accordo, al centro, sotto ogni nota dell'accordo c'è il suo ruolo: 1 la fondamentale, 3 la terza, 5 la quinta, ♭7 la settima minore.",
   "legendTab": "Due note si scrivono con il diesis o con il bemolle: sotto di loro spunta dal cerchio una seconda carta. Toccala per portarla davanti e scrivere la nota nell'altro modo; non fa suonare niente.",
-  "legendBars": "Sotto il cerchio, gli accordi della progressione a quattro battute per volta, come su uno spartito, ognuno con il suo numero romano: quello in bronzo è la battuta che suona. Tocca una battuta per partire da lì, quella in bronzo per fermare; le frecce mostrano le altre.",
+  "legendBars": "Sotto il cerchio, gli accordi della progressione a quattro battute per volta, come su uno spartito, ognuno con il suo numero romano: quello in bronzo è la battuta che suona. Tocca una battuta per scegliere da dove parte la progressione (mentre suona, ci va alla stanghetta successiva): quella battuta ha il bordo bronzo. Il centro del cerchio avvia e ferma; le frecce mostrano le altre battute.",
   "songsTitle": "Brani d'esempio",
   "songsSubtitle": "Imposta tonalità, progressione, tempo e stile in un tocco",
   "tunerHeld": "Ultima nota",
