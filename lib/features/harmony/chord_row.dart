@@ -15,9 +15,10 @@ import 'harmony_names.dart';
 /// the key touched, and under it, always in the same place, its Roman
 /// numeral. The bar playing is bronze, as its note on the circle; the bar
 /// the progression starts from, and starts from again once stopped, always
-/// has a bronze edge. Touching a bar starts from it while nothing plays, and
-/// while it plays moves the music (and the edge) there on the next bar line;
-/// only the centre of the circle stops it. A progression longer than
+/// has a bronze edge. Touching a bar only chooses it, as the Player's A-B
+/// handles: while nothing plays the edge moves there, and while it plays the
+/// music (and the edge) goes there on the next bar line. Only the centre of
+/// the circle starts and stops it. A progression longer than
 /// four bars is shown a line at a time, with the number of its first bar in
 /// the corner (none on the first line: it plainly starts the progression),
 /// and the arrows show the other lines; an arrow with no line
@@ -70,21 +71,16 @@ class _ChordRowState extends State<ChordRow> {
   /// reaches another line, the row follows it again.
   int? _playingWhenBrowsed;
 
-  /// A touch on [bar] (RF-ARM-20), the same on every bar: while nothing
-  /// plays, the progression starts from it; while it plays, the music goes
-  /// there on the next bar line (the bar playing starts again from its top),
-  /// and it is where the progression starts from again once stopped. Only
-  /// the centre of the circle stops it, as in every section (decided by
-  /// Luigi on 12/12: before, a touch on the bar playing stopped it, so the
-  /// same touch went to a bar or stopped the music).
+  /// A touch on [bar] (RF-ARM-20), the same on every bar: it chooses the
+  /// bar the progression starts from. While nothing plays, nothing sounds:
+  /// the centre of the circle starts it from there. While it plays, the
+  /// music goes there on the next bar line (the bar playing starts again
+  /// from its top). Only the centre of the circle starts and stops the
+  /// music, as in every section (decided by Luigi on 12/12: before, a touch
+  /// started it while stopped and stopped it on the bar playing).
   void _tap(int bar) {
-    HapticFeedback.lightImpact();
-    if (!drone.isPlaying) {
-      drone.setStartBar(bar);
-      drone.start();
-    } else {
-      drone.goToBar(bar);
-    }
+    HapticFeedback.selectionClick();
+    drone.goToBar(bar);
   }
 
   DroneController get drone => widget.drone;
