@@ -176,6 +176,47 @@ class _SilentPlayer extends _BrowserLikePlayer {
       (_loads[id] = Completer<LoadResponse>()).future;
 }
 
+/// Safari as just_audio_web 0.4.16 drives it: at the end of a track the
+/// player is "completed", and it is ready again only when the browser says
+/// it can play through, which Safari does not say again for a file it holds.
+/// A seek or a play leaves it completed, so its position stays still.
+class _SafariLikePlatform extends _BrowserLikePlatform {
+  @override
+  _BrowserLikePlayer _newPlayer(String id) => _SafariLikePlayer(id);
+
+  _SafariLikePlayer get player => players.values.last as _SafariLikePlayer;
+}
+
+class _SafariLikePlayer extends _BrowserLikePlayer {
+  _SafariLikePlayer(super.id);
+
+  Duration? _length;
+
+  @override
+  Future<LoadResponse> load(LoadRequest request) async {
+    final response = await super.load(request);
+    _length = response.duration;
+    return response;
+  }
+
+  @override
+  Future<PlayResponse> play(PlayRequest request) async => PlayResponse();
+
+  /// The track plays to its end.
+  void end() => events.add(
+    PlaybackEventMessage(
+      processingState: ProcessingStateMessage.completed,
+      updateTime: DateTime.now(),
+      updatePosition: _length!,
+      bufferedPosition: _length!,
+      duration: _length,
+      icyMetadata: null,
+      currentIndex: 0,
+      androidAudioSessionId: null,
+    ),
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -248,6 +289,49 @@ void main() {
       addTearDown(output.close);
       expect(await output.open(track(363)), const Duration(seconds: 363));
       expect(platform.loads, [_indexSeeking]);
+    });
+  });
+
+  group('in Safari, after the end of a track', () {
+    late _SafariLikePlatform platform;
+    setUp(() => JustAudioPlatform.instance = platform = _SafariLikePlatform());
+
+    /// Plays [output]'s track to its end, then plays it again for a moment:
+    /// where it is then.
+    Future<Duration> playedAgain(JustAudioTrackOutput output) async {
+      await output.open(track(10));
+      await output.play();
+      final ended = output.events.first;
+      platform.player.end();
+      expect(await ended, TrackEvent.ended);
+      await output.seek(const Duration(seconds: 2));
+      await output.play();
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      return output.position;
+    }
+
+    test('the track is given again, and plays on from where it is', () async {
+      final output = JustAudioTrackOutput(
+        useClipLoop: false,
+        freshPlayerPerTrack: true,
+        reopenAtEnd: true,
+      );
+      addTearDown(output.close);
+      // A passage turns at B only if the position moves on.
+      expect(
+        await playedAgain(output),
+        greaterThan(const Duration(seconds: 2)),
+      );
+    });
+
+    test('without giving it again the fake shows the bug', () async {
+      final output = JustAudioTrackOutput(
+        useClipLoop: false,
+        freshPlayerPerTrack: true,
+        reopenAtEnd: false,
+      );
+      addTearDown(output.close);
+      expect(await playedAgain(output), const Duration(seconds: 2));
     });
   });
 }
