@@ -20,6 +20,7 @@ class JustAudioTrackOutput implements TrackOutput {
     this.useClipLoop = !kIsWeb,
     this.freshPlayerPerTrack = kIsWeb,
     this.openTimeout = kIsWeb ? const Duration(seconds: 15) : null,
+    this.reopenAtEnd = kIsWeb,
   });
 
   final bool useClipLoop;
@@ -36,6 +37,19 @@ class JustAudioTrackOutput implements TrackOutput {
   /// not measure): after [openTimeout] the track is unreadable, and the
   /// Player says so instead of waiting for ever.
   final Duration? openTimeout;
+
+  /// With [reopenAtEnd] a track that has played to its end is given to the
+  /// player again, at its start. just_audio_web leaves the player
+  /// "completed" at the end and makes it ready again only when the browser
+  /// says it can play through, which Safari does not say again for a file
+  /// it already holds: the player's position then stays still, so a passage
+  /// A-B never turned at B, and the next end was never told.
+  final bool reopenAtEnd;
+
+  /// The track given to the player last, and how many have been: the end
+  /// of one is not told once another is opening.
+  TrackRef? _track;
+  var _opens = 0;
 
   /// True once a track has been given to the player.
   var _hasTrack = false;
@@ -98,8 +112,24 @@ class JustAudioTrackOutput implements TrackOutput {
   Future<void> _finish(AudioPlayer player) async {
     _playing = false;
     _watchLoop();
+    final generation = _generation, opens = _opens;
+    bool still() => generation == _generation && opens == _opens;
     await player.pause();
-    await player.seek(Duration.zero);
+    final track = _track;
+    if (reopenAtEnd && track != null) {
+      try {
+        await player.stop();
+        if (!still()) return;
+        await _load(player, track, Duration.zero, indexSeeking: true);
+      } on Object catch (error) {
+        // Another track opened meanwhile, or the file is gone: the next
+        // open or play says so.
+        debugPrint('The track could not be given again: $error');
+      }
+    } else {
+      await player.seek(Duration.zero);
+    }
+    if (!still()) return;
     _events.add(TrackEvent.ended);
   }
 
@@ -116,6 +146,7 @@ class JustAudioTrackOutput implements TrackOutput {
   @override
   Future<Duration> open(TrackRef track, {Duration at = Duration.zero}) async {
     final player = _player ??= _create();
+    _opens++;
     final Duration? duration;
     _loop = null;
     _clipStart = Duration.zero;
@@ -128,6 +159,7 @@ class JustAudioTrackOutput implements TrackOutput {
       }
       if (freshPlayerPerTrack && _hasTrack) await player.stop();
       _hasTrack = true;
+      _track = track;
       final loading = _lengthOf(player, track, at);
       final timeout = openTimeout;
       duration = timeout == null

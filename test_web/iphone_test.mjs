@@ -419,3 +419,52 @@ test('a browser that cannot share says to save the file instead', async () => {
     [...document.querySelectorAll('flt-semantics')].some((e) => /cannot share audio files/.test(e.textContent + (e.getAttribute('aria-label') || '')))), 10000);
   assert.deepEqual((await probe()).errors, []);
 });
+
+
+/// The audio elements played, the last one played last: where each is and
+/// whether it plays.
+const audioElements = () => browser.run(() => (window.__audioElements ?? [])
+  .map((e) => ({ at: e.currentTime, paused: e.paused })));
+
+test('a take played to its end then loops between A and B', async () => {
+  await openApp();
+  // The audio elements the page plays, to see where the take is.
+  await browser.run(() => {
+    const play = HTMLMediaElement.prototype.play;
+    window.__audioElements = [];
+    HTMLMediaElement.prototype.play = function () {
+      if (!window.__audioElements.includes(this)) window.__audioElements.push(this);
+      return play.call(this);
+    };
+  });
+  await goTo('Player');
+  await tap(/^Record$/);
+  await waitFor('the microphone open', async () => (await probe()).mic.includes('open'), 15000);
+  await sleep(4000);
+  await tap(/^Stop$/, { role: null });
+  await waitFor('the take in the Player', () => find(/^Temporary \d/), 15000);
+  // Heard to its end once, A marked on the way.
+  await tap(/^Play$/);
+  await sleep(1000);
+  await tap(/^Mark start$/);
+  await waitFor('the end of the take', () => find(/^Play$/), 15000);
+  await tap(/^Mark end$/);
+  await waitFor('the passage', () => find(/^Loop active$/), 5000);
+  const end = await find(/^End /, { role: null });
+  const b = Number(/(\d+):(\d+\.\d+)/.exec(end.label).slice(1).reduce((m, s) => m * 60 + Number(s), 0));
+  await tap(/^Play$/);
+  // Safari left the player still after the end: the passage played on past
+  // B to the end of the take, and then nothing.
+  let turned = false;
+  let last = 0;
+  for (let i = 0; i < 16; i++) {
+    await sleep(250);
+    const take = (await audioElements()).at(-1);
+    assert.ok(!take.paused, `the take stopped at ${take.at} s`);
+    assert.ok(take.at < b + 0.5, `the take went on past B (${b} s) to ${take.at} s`);
+    if (take.at < last) turned = true;
+    last = take.at;
+  }
+  assert.ok(turned, 'the passage never started again from A');
+  assert.deepEqual((await probe()).errors, []);
+});
