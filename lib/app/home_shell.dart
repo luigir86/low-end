@@ -14,12 +14,12 @@ import '../widgets/navigation_edge.dart';
 import '../widgets/section_float.dart';
 import '../widgets/section_icons.dart';
 import 'app_navigation.dart';
-import 'guide.dart';
 import 'install_button.dart';
 import 'notice.dart';
 import 'settings_page.dart';
 import 'style.dart';
 import 'theme.dart';
+import 'welcome.dart';
 
 /// Main screen with bottom navigation between the app's sections.
 class HomeShell extends StatefulWidget {
@@ -56,22 +56,29 @@ class _HomeShellState extends State<HomeShell> {
   /// sections it crosses are not opened one after the other.
   var _sliding = false;
 
-  /// True while the guide of the first launch is open.
+  /// True while the welcome of the first launch is open.
   var _guideOpen = false;
 
   @override
   void initState() {
     super.initState();
-    // The first time, the guide to the gestures.
+    // The first time, what the player came for (the guide to the gestures
+    // is a tap away there).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final settings = AudioScope.of(context).settings;
       if (settings.seenGuide) return;
+      // A link (a shortcut on the launcher icon) that already opened another
+      // section has answered the question.
+      if (AudioScope.of(context).navigation.section != AppSection.drone) {
+        settings.markGuideSeen();
+        return;
+      }
       // The swipe hint waits for the guide to close, then still comes the
       // first time the phone is sideways (see [_hintSwipe]).
       settings.markGuideSeen();
       _guideOpen = true;
-      showGuide(context).whenComplete(() {
+      showWelcome(context).whenComplete(() {
         _guideOpen = false;
         // Builds again, so that a phone already sideways gets its hint.
         if (mounted) setState(() {});

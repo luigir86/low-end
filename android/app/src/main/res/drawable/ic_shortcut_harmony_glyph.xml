@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The harmony tab's picture (lib/widgets/section_icons.dart, 24-unit grid),
+     as the foreground of its launcher shortcut (xml/shortcuts.xml). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="30"
+        android:translateY="30"
+        android:scaleX="2"
+        android:scaleY="2">
+        <path android:strokeColor="@color/shortcut_ink" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2"
+            android:pathData="M5,4 L19,4 A2,2 0 0,1 21,6 L21,18 A2,2 0 0,1 19,20 L5,20 A2,2 0 0,1 3,18 L3,6 A2,2 0 0,1 5,4 Z" />
+        <path android:strokeColor="@color/shortcut_ink" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="1.6"
+            android:pathData="M9,13 L9,20 M15,13 L15,20" />
+        <path android:fillColor="@color/shortcut_ink"
+            android:pathData="M7.2,4 L10.8,4 L10.8,13 L7.2,13 Z M13.2,4 L16.8,4 L16.8,13 L13.2,13 Z" />
+    </group>
+</vector>

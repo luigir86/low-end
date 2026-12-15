@@ -395,6 +395,14 @@
   "guideSwipe": "Swipe left and right to switch sections.",
   "guideVolume": "The volume is the phone’s: use its volume buttons.",
   "guideDone": "Got it",
+  "welcomeTitle": "What would you like to do?",
+  "@welcomeTitle": {
+    "description": "Title of the sheet shown at the very first launch: each choice opens a section."
+  },
+  "welcomeMetronome": "Keep time, with beats and subdivisions",
+  "welcomeHarmony": "Play along with a piano: chords and progressions",
+  "welcomePlayer": "Learn a song: slow it down, loop a passage, record yourself",
+  "welcomeTuner": "Tune your instrument",
   "writeAs": "Write as {note}",
   "@writeAs": {
     "description": "Screen-reader hint for holding a note on the Harmony circle: C♯ is then written as D♭.",

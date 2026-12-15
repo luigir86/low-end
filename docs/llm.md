@@ -87,7 +87,7 @@ On Android the app opens links of the form
 lowend://action/<action>?<argument>=<value>&...
 ```
 
-for example `lowend://action/drone_play?note=D&voicing=chord&chord=minor` or `lowend://action/metronome_start?bpm=90`. Any assistant, shortcut or automation app that can open a link can use them (on Android, for example, Tasker, a home-screen shortcut, or `adb shell am start -d "lowend://action/drone_stop"` to try it).
+for example `lowend://action/drone_play?note=D&voicing=chord&chord=minor` or `lowend://action/metronome_start?bpm=90`. Any assistant, shortcut or automation app that can open a link can use them (on Android, for example, Tasker, a home-screen shortcut (the app's own long-press shortcuts to the tuner, the metronome and Harmony are `open_section` links, `android/app/src/main/res/xml/shortcuts.xml`), or `adb shell am start -d "lowend://action/drone_stop"` to try it).
 
 - Values are read as text and converted by the type in the catalog: numbers for `bpm` and `hz`, and `true`/`false` (also `1`/`0`, `yes`/`no`) for booleans.
 - Write sharps as `%23` (`note=F%23`) or use `b` for flats and `♯`; a bare `#` starts a fragment and cuts the link.

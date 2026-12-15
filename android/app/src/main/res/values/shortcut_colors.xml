@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The launcher shortcuts' pictures (xml/shortcuts.xml): the warm
+         ivory of the lion (LowEndBrand.warmIvory) on the icon's ebony. -->
+    <color name="shortcut_ink">#EDDEC6</color>
+</resources>

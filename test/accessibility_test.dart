@@ -5,12 +5,14 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/app/install_app.dart';
 import 'package:low_end/app/low_end_app.dart';
+import 'package:low_end/app/settings.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/audio/track_files.dart';
 import 'package:low_end/audio/track_output.dart';
 import 'package:low_end/widgets/dial.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'material_ui_finders.dart';
 
@@ -180,6 +182,25 @@ void main() {
     await tester.tap(find.byKey(const Key('installApp')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('installGuide')), findsOneWidget);
+    await expectAccessible(tester);
+    handle.dispose();
+  });
+
+  testWidgets('the first-launch question meets the guidelines', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    final handle = tester.ensureSemantics();
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(
+      LowEndApp(
+        toneOutput: SilentToneOutput(),
+        micInput: FakeMicInput(),
+        settings: await AppSettings.load(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('welcome_tuner')), findsOneWidget);
     await expectAccessible(tester);
     handle.dispose();
   });

@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Low End</string>
+    <!-- Launcher shortcuts (xml/shortcuts.xml): the tabs' names. -->
+    <string name="shortcut_tuner">Accordeur</string>
+    <string name="shortcut_metronome">Métronome</string>
+    <string name="shortcut_harmony">Harmonie</string>
 </resources>

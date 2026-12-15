@@ -164,7 +164,9 @@ void main() {
       expect(settings.seenSwipeHint, isTrue);
     });
 
-    testWidgets('not over the guide of the very first launch', (tester) async {
+    testWidgets('not over the question of the very first launch', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({});
       final settings = await AppSettings.load();
       await tester.pumpWidget(
@@ -175,11 +177,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // Nothing over the guide; the hint comes once it is closed.
+      // Nothing over the question; the hint comes once it is answered.
       expect(find.byKey(const Key('notice')), findsNothing);
       expect(settings.seenSwipeHint, isFalse);
-      await tester.ensureVisible(find.text('Got it'));
-      await tester.tap(find.text('Got it'));
+      await tester.ensureVisible(find.byKey(const Key('welcome_drone')));
+      await tester.tap(find.byKey(const Key('welcome_drone')));
       await tester.pumpAndSettle();
       expect(find.textContaining('Swipe up or down'), findsOneWidget);
       expect(settings.seenSwipeHint, isTrue);

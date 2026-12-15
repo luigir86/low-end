@@ -1111,6 +1111,36 @@ abstract class AppLocalizations {
   /// **'Got it'**
   String get guideDone;
 
+  /// Title of the sheet shown at the very first launch: each choice opens a section.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to do?'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeMetronome.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep time, with beats and subdivisions'**
+  String get welcomeMetronome;
+
+  /// No description provided for @welcomeHarmony.
+  ///
+  /// In en, this message translates to:
+  /// **'Play along with a piano: chords and progressions'**
+  String get welcomeHarmony;
+
+  /// No description provided for @welcomePlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn a song: slow it down, loop a passage, record yourself'**
+  String get welcomePlayer;
+
+  /// No description provided for @welcomeTuner.
+  ///
+  /// In en, this message translates to:
+  /// **'Tune your instrument'**
+  String get welcomeTuner;
+
   /// Screen-reader hint for holding a note on the Harmony circle: C♯ is then written as D♭.
   ///
   /// In en, this message translates to:
