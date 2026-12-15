@@ -585,6 +585,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get guideDone => 'Compris';
 
   @override
+  String get welcomeTitle => 'Que voulez-vous faire ?';
+
+  @override
+  String get welcomeMetronome => 'Garder le tempo, avec temps et subdivisions';
+
+  @override
+  String get welcomeHarmony => 'Jouer avec un piano : accords et progressions';
+
+  @override
+  String get welcomePlayer =>
+      'Travailler un morceau : ralentir, boucler un passage, vous enregistrer';
+
+  @override
+  String get welcomeTuner => 'Accorder votre instrument';
+
+  @override
   String writeAs(String note) {
     return 'Écrire $note';
   }

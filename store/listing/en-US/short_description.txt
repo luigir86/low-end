@@ -1,1 +1,1 @@
-Practice over piano chords, with metronome, tuner and a player for your tracks.
+Piano accompaniment, a player and recorder for your tracks, metronome and tuner.

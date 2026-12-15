@@ -1,1 +1,1 @@
-Practica con acordes de piano, metrónomo, afinador y reproductor de pistas.
+Acompañamiento de piano, reproductor y grabadora, metrónomo y afinador.

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the launcher icon: Tuner, Metronome, Harmony (decided by
+     Luigi on 15/12/2026). Each opens its section with the action link
+     open_section (docs/llm.md), as a tab would: nothing starts by itself,
+     except the tuner listening when nothing plays. Labels are the tabs'
+     names (values*/strings.xml), in the six languages of the app. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="tuner"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_tuner"
+        android:shortcutShortLabel="@string/shortcut_tuner">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="lowend://action/open_section?section=tuner"
+            android:targetPackage="com.luigir86.low_end"
+            android:targetClass="com.luigir86.low_end.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="metronome"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_metronome"
+        android:shortcutShortLabel="@string/shortcut_metronome">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="lowend://action/open_section?section=metronome"
+            android:targetPackage="com.luigir86.low_end"
+            android:targetClass="com.luigir86.low_end.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="harmony"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_harmony"
+        android:shortcutShortLabel="@string/shortcut_harmony">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="lowend://action/open_section?section=drone"
+            android:targetPackage="com.luigir86.low_end"
+            android:targetClass="com.luigir86.low_end.MainActivity" />
+    </shortcut>
+</shortcuts>

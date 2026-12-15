@@ -1,1 +1,1 @@
-Jouez sur des accords de piano, avec métronome, accordeur et lecteur audio.
+Accompagnement au piano, lecteur et enregistreur, métronome et accordeur.

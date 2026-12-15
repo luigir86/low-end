@@ -16,6 +16,7 @@ import 'package:low_end/app/guide.dart';
 import 'package:low_end/app/home_shell.dart';
 import 'package:low_end/app/low_end_app.dart';
 import 'package:low_end/app/settings.dart';
+import 'package:low_end/app/welcome.dart';
 import 'package:low_end/audio/audio_scope.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/take_recorder.dart';
@@ -177,6 +178,7 @@ void main() {
         await settle();
         scan('player, empty');
 
+        await open(() => showWelcome(shell), 'welcome');
         await open(() => showGuide(shell), 'guide');
 
         await tester.tap(find.byIcon(Icons.settings_outlined));

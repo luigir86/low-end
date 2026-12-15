@@ -11,7 +11,8 @@ The tabs at the bottom (on the left when the phone is sideways) are **Metronome*
 - A **tab** only takes you to its section: it never starts or stops anything. **Each section starts and stops its own sound from the middle of its circle.**
 - **Swipe** left or right to switch sections. With the phone turned sideways the tabs move to a column on the left and the settings gear stays top right: **swipe up or down** over the circle or the tabs (not over the rows on the right, which may scroll) to change section. It has to be a quick flick: a slow drag does nothing. The first time you turn the phone sideways a short hint says so.
 - For rehearsals, **Lock gestures** in the settings turns off the swipes between sections. The tabs still work.
-- The first time you open the app a one-page **gesture guide** appears. It is also in *Settings → Gestures and tips*.
+- The first time you open the app it asks **What would you like to do?**: tap Metronome, Harmony, Player or Tuner and that section opens. At the bottom, *Gestures and tips* opens the one-page gesture guide, which is also in *Settings → Gestures and tips*.
+- On Android, long-press the Low End icon for shortcuts to the **Tuner**, the **Metronome** and **Harmony**; you can drag them onto the Home screen.
 - Under every circle there are three rows, with a small gap between them. Metronome shows its tempo-ring hint in the first; Harmony leaves it empty. Both use the second and third for controls, so their controls sit lower, near the thumb; the tuner uses all three, with the cents scale first, next to the strobe, then the Instrument field and the reference A.
 
 The volume is the phone's: use its volume keys.

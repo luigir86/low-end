@@ -32,7 +32,7 @@ The texts in `listing/` describe the app to the people on Google Play; what it d
 
 | Field | Value |
 | --- | --- |
-| App name | Low End: Metronome & Tuner (it: Low End: Metronomo Accordatore; es: Low End: Metrónomo y Afinador; fr: Low End: Métronome & Accordeur; de: Low End: Metronom & Stimmgerät; pt-BR: Low End: Metrônomo e Afinador) |
+| App name | Low End: Practice Companion (it: Low End: Compagno di studio; es: Low End: Compañero de estudio; fr: Low End: Compagnon d’étude; de: Low End: Übungsbegleiter; pt-BR: Low End: Companheiro de estudo). Chosen by Luigi on 15/12/2026 instead of "Metronome & Tuner", which promised two tools while the app opens on Harmony; the short description names all four. |
 | Category | Music & Audio |
 | Free or paid | Free |
 | Contains ads | No |

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The metronome tab's picture (lib/widgets/section_icons.dart, 24-unit grid),
+     as the foreground of its launcher shortcut (xml/shortcuts.xml). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="30"
+        android:translateY="30"
+        android:scaleX="2"
+        android:scaleY="2">
+        <path android:strokeColor="@color/shortcut_ink" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2"
+            android:pathData="M9,2.5 L15,2.5 L19.5,20.5 L4.5,20.5 Z M6.3,15.5 L17.7,15.5 M12,15.5 L14.2,6.5" />
+        <path android:fillColor="@color/shortcut_ink"
+            android:pathData="M11.19,11.45 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0 Z" />
+    </group>
+</vector>

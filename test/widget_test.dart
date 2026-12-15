@@ -942,9 +942,7 @@ void main() {
     expect(settings.keepScreenOn, isFalse);
   });
 
-  testWidgets('the guide opens by itself once, and from the settings', (
-    tester,
-  ) async {
+  Future<AppSettings> firstLaunch(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     final settings = await AppSettings.load();
     expect(settings.seenGuide, isFalse);
@@ -956,28 +954,63 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Gestures and tips'), findsOneWidget);
+    return settings;
+  }
+
+  testWidgets('the first launch asks what to do, and the choice opens it', (
+    tester,
+  ) async {
+    final settings = await firstLaunch(tester);
+    expect(find.text('What would you like to do?'), findsOneWidget);
     expect(settings.seenGuide, isTrue);
-    // One page, five tips, closed by Got it.
-    expect(find.byType(ListTile), findsNWidgets(5));
-    await tester.ensureVisible(find.text('Got it'));
-    await tester.tap(find.text('Got it'));
+    // The four sections in the order of the tabs, with the tabs' names.
+    expect(find.byType(ListTile), findsNWidgets(4));
+    final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
+    expect(scope.navigation.section, AppSection.drone);
+    await tester.tap(find.byKey(const Key('welcome_tuner')));
     await tester.pumpAndSettle();
-    expect(find.text('Gestures and tips'), findsNothing);
-
-    // Remembered: the next launch does not show it again.
+    expect(find.text('What would you like to do?'), findsNothing);
+    expect(scope.navigation.section, AppSection.tuner);
+    // Remembered: the next launch does not ask again.
     expect((await AppSettings.load()).seenGuide, isTrue);
-
-    // And it can be read again from the settings.
-    await tester.tap(find.tooltip('Settings'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Gestures and tips'), 100);
-    await tester.ensureVisible(find.text('Gestures and tips'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Gestures and tips'));
-    await tester.pumpAndSettle();
-    expect(find.text('Got it'), findsOneWidget);
   });
+
+  testWidgets('closing the first question stays on Harmony', (tester) async {
+    await firstLaunch(tester);
+    final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.text('What would you like to do?'), findsNothing);
+    expect(scope.navigation.section, AppSection.drone);
+  });
+
+  testWidgets(
+    'the guide opens from the first question, and from the settings',
+    (tester) async {
+      await firstLaunch(tester);
+      await tester.ensureVisible(find.text('Gestures and tips'));
+      await tester.tap(find.text('Gestures and tips'));
+      await tester.pumpAndSettle();
+      expect(find.text('What would you like to do?'), findsNothing);
+      expect(find.text('Gestures and tips'), findsOneWidget);
+      // One page, five tips, closed by Got it.
+      expect(find.byType(ListTile), findsNWidgets(5));
+      await tester.ensureVisible(find.text('Got it'));
+      await tester.tap(find.text('Got it'));
+      await tester.pumpAndSettle();
+      expect(find.text('Gestures and tips'), findsNothing);
+
+      // And it can be read again from the settings.
+      await tester.tap(find.tooltip('Settings'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Gestures and tips'), 100);
+      await tester.ensureVisible(find.text('Gestures and tips'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Gestures and tips'));
+      await tester.pumpAndSettle();
+      expect(find.text('Got it'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'the tabs and the time signature are named, the tuner is a tuning fork',
