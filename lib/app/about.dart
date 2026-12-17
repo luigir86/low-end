@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
 import 'festive.dart';
+import 'system_io.dart'
+    if (dart.library.js_interop) 'system_web.dart'
+    as system;
 import 'version.dart';
 
 const sourceCodeUrl = 'https://github.com/luigir86/low-end';
@@ -19,7 +21,7 @@ const orchestraUrl = 'https://www.instagram.com/powerflowerorchestra/';
 /// Opens [url] in the browser; nothing happens if the phone has none.
 Future<void> openLink(String url) async {
   try {
-    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    await system.openExternal(url);
   } catch (error) {
     debugPrint('Link could not be opened: $error');
   }

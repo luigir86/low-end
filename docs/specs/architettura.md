@@ -2,7 +2,7 @@
 
 Fotografia di `main` al 4 novembre 2026 (PR #97). Completa [docs/architecture.md](../architecture.md), che resta la guida per chi sviluppa: qui l'accento è su **dipendenze, flussi a runtime e thread**, cioè su ciò che serve per valutare l'architettura.
 
-Dimensioni: ~14.600 righe di Dart in `lib/` (esclusi i file generati della traduzione), 39 file di test con ~430 test, 13 MB di campioni (pianoforte 9,4 MB, contrabbasso 3,5 MB), 6 pacchetti di terze parti a runtime (`flutter_soloud`, `record`, `audio_service`, `shared_preferences`, `wakelock_plus`, `url_launcher`, più `intl`).
+Dimensioni: ~14.600 righe di Dart in `lib/` (esclusi i file generati della traduzione), 39 file di test con ~430 test, 13 MB di campioni (pianoforte 9,4 MB, contrabbasso 3,5 MB), pacchetti di terze parti a runtime: `flutter_soloud`, `record`, `just_audio`, `audio_service`, `audio_session`, `shared_preferences`, `material_ui`, `intl`, `web`, `clock` (schermo acceso e link aperti con codice nostro dal 17/12/2026).
 
 ## 1. Vista d'insieme
 

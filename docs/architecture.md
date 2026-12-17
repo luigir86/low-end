@@ -13,9 +13,9 @@ screens (features/*/…_screen.dart, …_panel.dart)   what you see and touch
         │ listen to
 controllers (…_controller.dart, app/settings.dart)  state and rules, no Flutter widgets
         │ call, through small interfaces
-outputs (audio/*_output.dart, mic_input.dart, …)   sound, microphone, notification, wakelock
+outputs (audio/*_output.dart, mic_input.dart, …)   sound, microphone, notification, screen kept on
         │ backed by
-packages: flutter_soloud, record, audio_service, wakelock_plus, shared_preferences
+packages: flutter_soloud, record, just_audio, audio_service, shared_preferences
 ```
 
 Every outside thing sits behind an interface with a silent or fake twin (`ToneOutput`/`SilentToneOutput`, `ClickOutput`/`SilentClickOutput`, `PianoOutput`/`SilentPianoOutput`, `MicInput`/`FakeMicInput`, `AudioRoute`/`FakeAudioRoute`, `BackgroundAudio`, `ScreenAwake`/`FakeScreenAwake`, `PianoMixer`/`LocalPianoMixer`, and under the looping bars and the continuous tone `LoopEngine`, whose fake with its own clock is in `test/fake_loop_engine.dart`). The tests use the twins, so they need neither a phone nor a sound card.
@@ -70,7 +70,7 @@ The Player plays one track of the person's own, of any length, read a piece at a
 
 ## Playing with the screen off
 
-`MediaNotificationAudio` (on `audio_service`) runs a foreground service of type `mediaPlayback` with a notification, so Android does not freeze the app. `NowPlayingNotification` (`lib/app/playback_rules.dart`) decides what it shows. The notification is there only while something plays, or after its own pause: the service leaves the foreground on pause (`androidStopForegroundOnPause`), so that it can remove the notification when the sound stops, and it is not exported, so Android 11+ keeps no "resume" card with a play button. It asks for `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `POST_NOTIFICATIONS` and `WAKE_LOCK`. `WakelockScreenAwake` keeps the screen on, optionally, while something plays or the tuner listens.
+`MediaNotificationAudio` (on `audio_service`) runs a foreground service of type `mediaPlayback` with a notification, so Android does not freeze the app. `NowPlayingNotification` (`lib/app/playback_rules.dart`) decides what it shows. The notification is there only while something plays, or after its own pause: the service leaves the foreground on pause (`androidStopForegroundOnPause`), so that it can remove the notification when the sound stops, and it is not exported, so Android 11+ keeps no "resume" card with a play button. It asks for `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `POST_NOTIFICATIONS` and `WAKE_LOCK`. `SystemScreenAwake` keeps the screen on while something plays or the tuner listens: the window's `FLAG_KEEP_SCREEN_ON` on Android (`ScreenOn.kt`), the page's wake lock on the web (`lib/app/system_web.dart`).
 
 ## Settings
 
