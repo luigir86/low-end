@@ -1,7 +1,8 @@
-import 'dart:io' show Platform;
-
 import 'package:flutter/foundation.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
+
+import 'system_io.dart'
+    if (dart.library.js_interop) 'system_web.dart'
+    as system;
 
 /// Keeps the screen on while something plays or the tuner listens: with the
 /// phone on the music stand, the ring of beats and the strobe must not go
@@ -14,19 +15,17 @@ abstract class ScreenAwake {
   Future<void> keepOn(bool on);
 }
 
-/// [ScreenAwake] backed by the wakelock_plus package.
-class WakelockScreenAwake implements ScreenAwake {
-  // On the web, the page's wake lock (Safari 16.4 and later).
-  static bool get _supported => kIsWeb || Platform.isAndroid;
-
+/// [ScreenAwake] backed by the window's flag on Android
+/// (android/.../ScreenOn.kt) and the page's wake lock on the web.
+class SystemScreenAwake implements ScreenAwake {
   bool? _on;
 
   @override
   Future<void> keepOn(bool on) async {
-    if (!_supported || on == _on) return;
+    if (on == _on) return;
     _on = on;
     try {
-      await WakelockPlus.toggle(enable: on);
+      await system.keepScreenOn(on);
     } catch (error) {
       debugPrint('Screen could not be kept on: $error');
     }

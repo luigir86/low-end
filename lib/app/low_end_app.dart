@@ -178,7 +178,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   late final BackgroundAudio _background =
       widget.backgroundAudio ?? MediaNotificationAudio();
   late final ScreenAwake _screenAwake =
-      widget.screenAwake ?? WakelockScreenAwake();
+      widget.screenAwake ?? SystemScreenAwake();
   // The app opens on the section it was left on.
   late final _navigation = AppNavigation(section: _settings.section);
 
