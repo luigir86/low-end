@@ -177,11 +177,8 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// can hardly play (about 120 Hz).
   static const rootOctave = 3;
 
-  /// Loudness at full level.
-  static const _fullVolume = 0.8;
-
   /// How loud it all is, the phone's volume buttons aside.
-  double get _volume => _fullVolume;
+  static const _fullVolume = 0.8;
 
   bool _playing = false;
   bool _audioFailed = false;
@@ -1250,7 +1247,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
         _sounding = null;
         _toneSounding = true;
         try {
-          await _output.play(f, _gainsFor(f.length), _volume);
+          await _output.play(f, _gainsFor(f.length), _fullVolume);
         } on LoopNotWanted {
           // Stopped while the tone was built: nothing started, and the
           // start that came since (if any) plays its own.
@@ -1331,7 +1328,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
         signature: signature,
         a4: _a4,
         phase: _phase,
-        volume: _volume,
+        volume: _fullVolume,
         startAt: fromTheTop ? Duration.zero : null,
         onTheBeat: onTheBeat,
         patient: patient,
