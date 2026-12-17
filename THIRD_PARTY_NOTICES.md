@@ -31,9 +31,9 @@ Build and test only (not in the app): `flutter_test` and `flutter_lints` (BSD-3-
 
 Everything else that `pubspec.lock` lists comes from the Dart and Flutter teams or from small well-known authors, under these licences:
 
-- **BSD-3-Clause**: `args`, `async`, `code_assets`, `native_toolchain_c`, `objective_c`, `characters`, `collection`, `crypto`, `ffi`, `file`, `fixnum`, `glob`, `ffi_leak_tracker`, `hooks`, `http`, `http_parser`, `jni` and its helpers, `js`, `logging`, `meta`, `path`, `path_provider*`, `platform`, `plugin_platform_interface`, `process`, `pub_semver`, `source_span`, `stack_trace`, `record_use`, `string_scanner`, `typed_data`, `vector_math`, `web`, `xdg_directories`, `yaml`, and the platform packages of the plugins above.
+- **BSD-3-Clause**: `args`, `async`, `code_assets`, `native_toolchain_c`, `objective_c`, `characters`, `collection`, `crypto`, `ffi`, `file`, `fixnum`, `glob`, `hooks`, `http`, `http_parser`, `jni` and its helpers, `js`, `logging`, `meta`, `path`, `path_provider*`, `platform`, `plugin_platform_interface`, `process`, `pub_semver`, `source_span`, `stack_trace`, `record_use`, `string_scanner`, `typed_data`, `vector_math`, `web`, `xdg_directories`, `yaml`, and the platform packages of the plugins above.
 - **BSD-2-Clause**: `sqflite*` (used by the cache of `audio_service`).
-- **MIT**: `audio_service_*`, `audio_session`, `flutter_cache_manager`, `petitparser`, `synchronized`, `uuid`.
+- **MIT**: `audio_service_*`, `audio_session`, `flutter_cache_manager`, `synchronized`, `uuid`.
 - **Apache-2.0**: `clock`, `material_color_utilities`, `rxdart`.
 
 ## Android libraries

@@ -39,10 +39,13 @@ Future<void> _request() async {
   final navigator = web.window.navigator;
   if (!navigator.has('wakeLock')) return;
   final sentinel = await navigator.wakeLock.request('screen').toDart;
-  if (_wanted) {
+  final held = _lock;
+  if (_wanted && (held == null || held.released)) {
     _lock = sentinel;
   } else {
-    // Let go while the request was on its way.
+    // Let go while the request was on its way, or another request (on,
+    // off and on again quickly) already got one: a second lock kept here
+    // would never be released, and the screen would stay on after a stop.
     await sentinel.release().toDart;
   }
 }

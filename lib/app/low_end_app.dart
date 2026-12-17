@@ -319,7 +319,14 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     // handled here instead of being treated as pages to open.
     WidgetsBinding.instance.addObserver(this);
     final initial = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
-    if (initial != '/') _runLink(Uri.parse(initial));
+    if (initial != '/') {
+      final link = Uri.parse(initial);
+      // An action the app is opened with (a launcher shortcut, an
+      // assistant) already says what the player came for, Harmony too: the
+      // first launch asks nothing over it (see HomeShell).
+      if (AppActions.parseLink(link) != null) _settings.markGuideSeen();
+      _runLink(link);
+    }
   }
 
   /// Opens a file from another app in the Player, on screen. A recording

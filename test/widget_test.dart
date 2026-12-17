@@ -984,6 +984,32 @@ void main() {
     expect(scope.navigation.section, AppSection.drone);
   });
 
+  // A launcher shortcut (or an assistant's link) already says what the
+  // player came for, Harmony too: no first question over it.
+  for (final section in AppSection.values) {
+    testWidgets('a first launch from a link to ${section.name} asks nothing', (
+      tester,
+    ) async {
+      tester.platformDispatcher.defaultRouteNameTestValue =
+          '/open_section?section=${section.name}';
+      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+      final settings = await firstLaunch(tester);
+      expect(find.text('What would you like to do?'), findsNothing);
+      final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
+      expect(scope.navigation.section, section);
+      expect(settings.seenGuide, isTrue);
+    });
+  }
+
+  testWidgets('a first launch from a link that is not an action still asks', (
+    tester,
+  ) async {
+    tester.platformDispatcher.defaultRouteNameTestValue = '/no_such_action';
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+    await firstLaunch(tester);
+    expect(find.text('What would you like to do?'), findsOneWidget);
+  });
+
   testWidgets(
     'the guide opens from the first question, and from the settings',
     (tester) async {
