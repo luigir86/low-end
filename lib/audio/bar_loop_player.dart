@@ -672,6 +672,11 @@ class BarLoopPlayer {
     _startsAt = null;
     _heardFrom = null;
     transport.unregister(name, handle);
+    // Nothing of this player sounds or is to come: the engine is not asked
+    // anything, since it may not have started yet (the continuous tone
+    // stops the piano before its first sound, and a stop before the first
+    // start of the engine used to fail that sound).
+    if (handle == null && source == null && _owned.isEmpty) return;
     _forgetEnded();
     final owned = [..._owned];
     _owned.clear();

@@ -34,15 +34,24 @@ class SlicedWork {
 
   bool get cancelled => _cancelled;
 
-  /// From now on it runs to the end without letting the screen in.
+  /// From now on it runs in longer slices (see [hurriedSlice]): the player
+  /// is waiting for it, but the screen must still move, and the wait it
+  /// shows with it.
   void hurry() => _hurry = true;
 
   /// It stops at its next step, with [StepsCancelled].
   void cancel() => _cancelled = true;
 }
 
+/// How long a slice of work that the player waits for runs at most
+/// (see [SlicedWork.hurry]): the screen still moves, at some 20 frames a
+/// second. With no pause at all a slow phone's screen stood still for up
+/// to 2.5 s (17/12/2026).
+const hurriedSlice = Duration(milliseconds: 50);
+
 /// Runs [steps] about [slice] at a time, letting the screen draw and the
-/// touches through in between, until [work] says to hurry.
+/// touches through in between; once [work] says to hurry, at least
+/// [hurriedSlice] at a time.
 Future<void> runInSlices(
   Iterable<void> steps,
   SlicedWork work, {
@@ -53,7 +62,8 @@ Future<void> runInSlices(
   await Future<void>.delayed(Duration.zero);
   for (final _ in steps) {
     if (work._cancelled) throw const StepsCancelled();
-    if (!work._hurry && watch.elapsed > slice) {
+    final limit = work._hurry && slice < hurriedSlice ? hurriedSlice : slice;
+    if (watch.elapsed > limit) {
       await Future<void>.delayed(Duration.zero);
       if (work._cancelled) throw const StepsCancelled();
       watch.reset();
