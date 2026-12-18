@@ -216,42 +216,19 @@ class _FifthsDialState extends State<_FifthsDial>
             (drone.showsKey ? !keyNotes.contains(pc) : playing != null))
           pc,
     };
-    // A note in the key is written as the key writes it (C♭ in G♭ major);
-    // one out of the key but in the chord sounding, as the chord writes it
-    // in the hub (D♯ in B7, G♭ in A♭7); the others as chosen: the tab of
-    // C♯ or F♯ writes them the other way.
-    final sounding = drone.isPlaying ? drone.heardChord : null;
-    final chordSpelling = sounding == null
-        ? const <int, String>{}
-        : {
-            for (final (i, name) in _chordNotes(
-              sounding,
-              drone.heardRootLetter,
-              names,
-            ).indexed)
-              (sounding.root +
-                          (i == 0 ? 0 : sounding.quality.semitones[i - 1])) %
-                      12:
-                  name,
-          };
-    String nameOf(int pc, {bool flat = false}) {
-      final letter = drone.keyLetterOf(pc);
-      return letter != null
-          ? spell(pc, letter, names)
-          : chordSpelling[pc] ?? Note(pc, drone.octave).name(names, flat: flat);
-    }
+    // Each note written as the key, the chord heard or the player's choice
+    // writes it (HarmonyMusic.circleLetter): the tab of C♯ or F♯ writes
+    // them the other way.
+    String nameOf(int pc) => spell(pc, drone.circleLetterOf(pc), names);
 
     final tabs = {
       for (final pc in order)
-        if (canRespell(drone, pc)) pc,
+        if (drone.canRespell(pc)) pc,
     };
     final swapping = this.swapping;
     if (swapping != null) {
       // The name coming to the front, and the one going behind.
-      swapNames = (
-        nameOf(swapping, flat: drone.spelledFlat(swapping)),
-        respellingOf(drone, names, swapping),
-      );
+      swapNames = (nameOf(swapping), respellingOf(drone, names, swapping));
     }
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -293,7 +270,7 @@ class _FifthsDialState extends State<_FifthsDial>
                   height: key,
                 ),
                 child: _NoteKey(
-                  name: nameOf(order[i], flat: drone.spelledFlat(order[i])),
+                  name: nameOf(order[i]),
                   playing: playing == order[i],
                   chosen: selected == order[i],
                   tonic: tonic == order[i],
@@ -357,16 +334,9 @@ class _FifthsDialState extends State<_FifthsDial>
   }
 }
 
-/// Whether [pc] may be written the other way now: C♯/D♭ or F♯/G♭, unless
-/// the key shown writes it one way (C♯ in A major), but always the key's
-/// own tonic.
-bool canRespell(DroneController drone, int pc) =>
-    DroneController.respellable.contains(pc) &&
-    (drone.keyLetterOf(pc) == null || pc == drone.note.pitchClass);
-
 /// The other name of [pc]: D♭ when it is written C♯, and back.
 String respellingOf(DroneController drone, NoteNames names, int pc) =>
-    Note(pc, drone.octave).name(names, flat: !drone.spelledFlat(pc));
+    spell(pc, drone.respellingLetter(pc), names);
 
 /// The touch areas of the cards that peek out of the ring under C♯ and F♯
 /// (painted by [FifthsPainter]): touching one brings it to the front, so
@@ -397,7 +367,7 @@ class _RespellTabs extends StatelessWidget {
         return Stack(
           children: [
             for (var i = 0; i < 12; i++)
-              if (canRespell(drone, order[i]))
+              if (drone.canRespell(order[i]))
                 Positioned.fromRect(
                   rect: Rect.fromCenter(
                     center:
@@ -1151,15 +1121,10 @@ class _StyleButton extends StatelessWidget {
 }
 
 /// The notes of [chord], root first, spelled by thirds from the letter of the
-/// root: C E G, D♭ F A♭.
+/// root (HarmonyMusic.spelledChord): C E G, D♭ F A♭.
 List<String> _chordNotes(DroneChord chord, int rootLetter, NoteNames names) => [
-  spell(chord.root, rootLetter, names),
-  for (final (i, s) in chord.quality.semitones.indexed)
-    spell(
-      (chord.root + s) % 12,
-      (rootLetter + chord.quality.letterSteps[i]) % 7,
-      names,
-    ),
+  for (final n in HarmonyMusic.spelledChord(chord, rootLetter))
+    spell(n.pitchClass, n.letter, names),
 ];
 
 /// The picture of a piano style, the same as in the style menu: what the

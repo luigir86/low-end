@@ -184,6 +184,47 @@ class HarmonyMusic {
     return degree < 0 ? null : (keyLetter + degree) % 7;
   }
 
+  /// The notes of [chord], root first, each as its pitch class and the
+  /// letter (0 = C … 6 = B) it is written with, spelled by thirds from
+  /// [rootLetter], the letter of its root: C E G, D♭ F A♭, B D♯ F♯ A.
+  static List<({int pitchClass, int letter})> spelledChord(
+    DroneChord chord,
+    int rootLetter,
+  ) => [
+    (pitchClass: chord.root, letter: rootLetter),
+    for (final (i, s) in chord.quality.semitones.indexed)
+      (
+        pitchClass: (chord.root + s) % 12,
+        letter: (rootLetter + chord.quality.letterSteps[i]) % 7,
+      ),
+  ];
+
+  /// Whether [pitchClass] may be written the other way now: C♯/D♭ or
+  /// F♯/G♭, unless the key shown writes it one way (C♯ in A major), but
+  /// always the key's own tonic.
+  bool canRespell(int pitchClass) =>
+      respellable.contains(pitchClass) &&
+      (keyLetterOf(pitchClass) == null || pitchClass == this.pitchClass);
+
+  /// The letter [pitchClass] would be written with the other way: D♭'s
+  /// when it is written C♯, and back.
+  int respellingLetter(int pitchClass) =>
+      letterOf(pitchClass, flat: !spelledFlat(pitchClass));
+
+  /// The letter [pitchClass] is written with on the circle: as the key
+  /// writes it (C♭ in G♭ major); out of the key but in [heard], the chord
+  /// sounding whose root is written with [heardLetter], as the chord writes
+  /// it (D♯ in B7, G♭ in A♭7); otherwise as chosen (see [respelled]).
+  int circleLetter(int pitchClass, {DroneChord? heard, int heardLetter = 0}) {
+    if (keyLetterOf(pitchClass) case final letter?) return letter;
+    if (heard != null) {
+      for (final note in spelledChord(heard, heardLetter)) {
+        if (note.pitchClass == pitchClass) return note.letter;
+      }
+    }
+    return letterOf(pitchClass, flat: spelledFlat(pitchClass));
+  }
+
   /// The Roman numerals of the giro by the pitch class of the root they
   /// stand on ("ii" on E in D, or "vi · VI" where two chords share a root);
   /// empty outside a progression.
