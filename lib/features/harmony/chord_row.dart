@@ -95,7 +95,7 @@ class _ChordRowState extends State<ChordRow> {
     final theme = Theme.of(context);
     final colors = LowEndColors.of(context);
     final scheme = theme.colorScheme;
-    final steps = drone.progression.steps;
+    final steps = drone.music.giro.bars;
     final active = drone.voicing == DroneVoicing.progression;
     final playing = active && drone.isPlaying ? _heard : null;
     final lines = (steps.length + ChordRow.perLine - 1) ~/ ChordRow.perLine;
