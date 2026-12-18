@@ -124,7 +124,7 @@ sequenceDiagram
   DC->>PO: play(chords, style, bpm, signature, a4)
   PO->>PL: forChords (FLAC → Int16, in cache)
   PO->>PO: _mixedAhead(key) oppure _render (Isolate.run / thread schermo nel web)
-  PO->>BLP: play(wav, bar, startAt, onPulse, tailFor)
+  PO->>BLP: play(wav, bar, fromTheTop, onPulse, tailFor)
   BLP->>LT: untilBarLine('piano') — il click suona?
   BLP->>BLP: loadMem, play o playScheduled, coda del vecchio loop
   BLP-->>DC: LoopStart(position, delay)

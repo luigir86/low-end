@@ -401,7 +401,7 @@ class MetronomeController extends ChangeNotifier
           subdivision: _subdivision,
           backbeat: _backbeat,
         ),
-        startAt: fresh ? Duration.zero : null,
+        fromTheTop: fresh,
         atMeeting: atMeeting,
       );
       // The sound starts now (or on the piano's next bar line): line the

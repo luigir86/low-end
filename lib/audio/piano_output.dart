@@ -29,10 +29,10 @@ abstract class PianoOutput {
   /// metronome's clicks) a minute in [signature], tuned to [a4], at
   /// [volume]; replaces what plays now.
   ///
-  /// With no [startAt], a loop replacing another carries on from where the
-  /// old one was, as a tempo change should; otherwise it starts that far in
-  /// and, if the metronome is playing, waits for its next bar line. Says
-  /// where and when it began.
+  /// Without [fromTheTop], a loop replacing another carries on from where
+  /// the old one was, as a tempo change should; [fromTheTop] it starts from
+  /// its beginning and, if the metronome is playing, waits for its next bar
+  /// line. Says where and when it began.
   ///
   /// [onTheBeat], carrying on, keeps the old loop until its next beat and
   /// the new one comes in on it: a new chord, struck when the old one
@@ -49,7 +49,7 @@ abstract class PianoOutput {
     required double a4,
     required double volume,
     int phase = 0,
-    Duration? startAt,
+    bool fromTheTop = false,
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
@@ -393,7 +393,7 @@ class SoLoudPianoOutput implements PianoOutput {
     required double a4,
     required double volume,
     int phase = 0,
-    Duration? startAt,
+    bool fromTheTop = false,
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
@@ -432,7 +432,7 @@ class SoLoudPianoOutput implements PianoOutput {
     final started = await _player.play(
       rendered.wav,
       bar,
-      startAt: startAt,
+      fromTheTop: fromTheTop,
       onPulse: onTheBeat ? bar ~/ signature.beats : null,
       tailFor: was == null ? null : (position) => _tail(was, position),
       handOver: handOver,
@@ -561,7 +561,7 @@ class SilentPianoOutput implements PianoOutput {
 
   /// The bar of [chords] the loop playing now starts from.
   int phase = 0;
-  Duration? startAt;
+  bool fromTheTop = false;
   bool onTheBeat = false;
   double volume = 0;
   var plays = 0;
@@ -581,7 +581,7 @@ class SilentPianoOutput implements PianoOutput {
     required double a4,
     required double volume,
     int phase = 0,
-    Duration? startAt,
+    bool fromTheTop = false,
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
@@ -597,7 +597,7 @@ class SilentPianoOutput implements PianoOutput {
       this.bpm = bpm;
       this.signature = signature;
       this.phase = phase;
-      this.startAt = startAt;
+      this.fromTheTop = fromTheTop;
       this.onTheBeat = onTheBeat;
       this.volume = volume;
       plays++;
@@ -608,11 +608,11 @@ class SilentPianoOutput implements PianoOutput {
     this.bpm = bpm;
     this.signature = signature;
     this.phase = phase;
-    this.startAt = startAt;
+    this.fromTheTop = fromTheTop;
     this.onTheBeat = onTheBeat;
     this.volume = volume;
     plays++;
-    return (position: startAt ?? Duration.zero, delay: delay);
+    return (position: Duration.zero, delay: delay);
   }
 
   @override

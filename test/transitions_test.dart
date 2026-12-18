@@ -194,7 +194,7 @@ void main() {
       await Future.wait([first, stopped, again]);
       await settle();
       expect(piano.plays, plays + 1);
-      expect(piano.startAt, Duration.zero);
+      expect(piano.fromTheTop, isTrue);
       expect(drone.isPlaying, isTrue);
       expect(drone.isStarting, isFalse);
       expect(drone.audioFailed, isFalse);
@@ -312,7 +312,7 @@ void main() {
       await drone.start();
       await settle();
       expect(piano.handOver, isFalse);
-      expect(piano.startAt, Duration.zero);
+      expect(piano.fromTheTop, isTrue);
       expect(drone.beatsLeft, isNull);
     });
 
@@ -324,7 +324,7 @@ void main() {
       await settle();
       expect(piano.handOvers, handOvers);
       expect(piano.handOver, isFalse);
-      expect(piano.startAt, Duration.zero);
+      expect(piano.fromTheTop, isTrue);
       expect(drone.showsWait, isFalse);
     });
 
@@ -346,17 +346,17 @@ void main() {
       metronome.setSignature(TimeSignature.threeFour);
       await settle();
       expect(piano.plays, plays + 1);
-      expect(piano.startAt, Duration.zero);
+      expect(piano.fromTheTop, isTrue);
     });
 
     test('started again, the piano starts from the top', () async {
       metronome.setBpm(90);
       await settle();
-      expect(piano.startAt, isNull);
+      expect(piano.fromTheTop, isFalse);
       await drone.stop();
       await drone.start();
       await settle();
-      expect(piano.startAt, Duration.zero);
+      expect(piano.fromTheTop, isTrue);
     });
 
     test('a new chord on the beat in Chord mode', () async {
@@ -367,7 +367,7 @@ void main() {
       drone.setChord(ChordQuality.minor);
       await settle();
       expect(piano.onTheBeat, isTrue);
-      expect(piano.startAt, isNull);
+      expect(piano.fromTheTop, isFalse);
     });
   });
 
@@ -484,7 +484,7 @@ class _GatedPiano extends SilentPianoOutput {
     required double a4,
     required double volume,
     int phase = 0,
-    Duration? startAt,
+    bool fromTheTop = false,
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
@@ -502,7 +502,7 @@ class _GatedPiano extends SilentPianoOutput {
       a4: a4,
       volume: volume,
       phase: phase,
-      startAt: startAt,
+      fromTheTop: fromTheTop,
       onTheBeat: onTheBeat,
       patient: patient,
       handOver: handOver,

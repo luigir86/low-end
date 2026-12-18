@@ -12,18 +12,18 @@ abstract class ClickOutput {
   /// Starts looping [barWav] (see ClickSound.bar), replacing the bar
   /// already playing, if any.
   ///
-  /// With no [startAt], a bar replacing another carries on from where the
-  /// old one was (scaled to its own length), as a tempo change should, and
-  /// the piano does the same. With one, it starts that far into the bar; if
-  /// the piano is playing it then waits for the piano's next bar line, so
-  /// the two stay together. Says where and when it began.
+  /// Without [fromTheTop], a bar replacing another carries on from where
+  /// the old one was (scaled to its own length), as a tempo change should,
+  /// and the piano does the same. [fromTheTop], it starts from the "one";
+  /// if the piano is playing it then waits for the piano's next bar line,
+  /// so the two stay together. Says where and when it began.
   ///
-  /// [atMeeting], with a [startAt], while the piano hands over to a new
+  /// [atMeeting], [fromTheTop], while the piano hands over to a new
   /// loop: the new bar comes in on the bar line where the piano's does, the
   /// old one clicking on until then.
   Future<LoopStart> play(
     Uint8List barWav, {
-    Duration? startAt,
+    bool fromTheTop = false,
     bool atMeeting = false,
   });
 
@@ -37,7 +37,7 @@ class SoLoudClickOutput implements ClickOutput {
   @override
   Future<LoopStart> play(
     Uint8List barWav, {
-    Duration? startAt,
+    bool fromTheTop = false,
     bool atMeeting = false,
   }) {
     // The loop is one bar long.
@@ -48,7 +48,7 @@ class SoLoudClickOutput implements ClickOutput {
     return _player.play(
       barWav,
       bar,
-      startAt: startAt,
+      fromTheTop: fromTheTop,
       preRoll: preRollFor(barWav),
       atMeeting: atMeeting,
     );
@@ -84,7 +84,7 @@ class SoLoudClickOutput implements ClickOutput {
 class SilentClickOutput implements ClickOutput {
   /// The bar playing now, or null when stopped.
   Uint8List? bar;
-  Duration? startAt;
+  bool fromTheTop = false;
   var plays = 0;
 
   /// Whether the last bar was asked to come in with the piano's new loop.
@@ -96,14 +96,14 @@ class SilentClickOutput implements ClickOutput {
   @override
   Future<LoopStart> play(
     Uint8List barWav, {
-    Duration? startAt,
+    bool fromTheTop = false,
     bool atMeeting = false,
   }) async {
     bar = barWav;
-    this.startAt = startAt;
+    this.fromTheTop = fromTheTop;
     this.atMeeting = atMeeting;
     plays++;
-    return (position: startAt ?? Duration.zero, delay: delay);
+    return (position: Duration.zero, delay: delay);
   }
 
   @override

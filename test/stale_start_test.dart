@@ -56,7 +56,7 @@ class _Piano extends SilentPianoOutput {
     required double a4,
     required double volume,
     int phase = 0,
-    Duration? startAt,
+    bool fromTheTop = false,
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
@@ -70,7 +70,7 @@ class _Piano extends SilentPianoOutput {
       a4: a4,
       volume: volume,
       phase: phase,
-      startAt: startAt,
+      fromTheTop: fromTheTop,
       onTheBeat: onTheBeat,
       patient: patient,
       handOver: handOver,
@@ -86,12 +86,12 @@ class _Click implements ClickOutput {
   @override
   Future<LoopStart> play(
     Uint8List barWav, {
-    Duration? startAt,
+    bool fromTheTop = false,
     bool atMeeting = false,
   }) async {
     await gate.pass();
     plays++;
-    return (position: startAt ?? Duration.zero, delay: Duration.zero);
+    return (position: Duration.zero, delay: Duration.zero);
   }
 
   @override

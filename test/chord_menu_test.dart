@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// A silent piano that writes down each start: a hand-over or not, and
 /// from where.
 class _Piano extends SilentPianoOutput {
-  final starts = <({bool handOver, Duration? startAt})>[];
+  final starts = <({bool handOver, bool fromTheTop})>[];
 
   @override
   Future<LoopStart> play({
@@ -31,12 +31,12 @@ class _Piano extends SilentPianoOutput {
     required double a4,
     required double volume,
     int phase = 0,
-    Duration? startAt,
+    bool fromTheTop = false,
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
   }) {
-    starts.add((handOver: handOver, startAt: startAt));
+    starts.add((handOver: handOver, fromTheTop: fromTheTop));
     return super.play(
       chords: chords,
       style: style,
@@ -45,7 +45,7 @@ class _Piano extends SilentPianoOutput {
       a4: a4,
       volume: volume,
       phase: phase,
-      startAt: startAt,
+      fromTheTop: fromTheTop,
       onTheBeat: onTheBeat,
       patient: patient,
       handOver: handOver,

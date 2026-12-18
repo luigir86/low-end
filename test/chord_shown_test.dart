@@ -37,7 +37,7 @@ class _Piano extends SilentPianoOutput {
     required double a4,
     required double volume,
     int phase = 0,
-    Duration? startAt,
+    bool fromTheTop = false,
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
@@ -50,13 +50,13 @@ class _Piano extends SilentPianoOutput {
       a4: a4,
       volume: volume,
       phase: phase,
-      startAt: startAt,
+      fromTheTop: fromTheTop,
       onTheBeat: onTheBeat,
       patient: patient,
       handOver: handOver,
     );
     final at = carryOnPosition;
-    if (startAt == null && at != null) {
+    if (!fromTheTop && at != null) {
       return (position: at, delay: Duration.zero);
     }
     return started;

@@ -134,7 +134,6 @@ class DroneController extends ChangeNotifier implements SoundSection {
     BarClock? clock,
     this._piano,
     Duration Function()? outputLatency,
-    this.prefetchBass = false,
   }) : _loopClock = SoundClock(wall.clock.stopwatch()),
        _clock = clock ?? const _FixedBar(),
        _outputLatency = outputLatency ?? _noLatency {
@@ -158,10 +157,6 @@ class DroneController extends ChangeNotifier implements SoundSection {
   final ToneOutput _output;
   final PianoOutput? _piano;
 
-  /// Whether getting the piano ready (see [preparePiano]) also gets the
-  /// double bass ready, whatever the style, once the piano is: then the
-  /// walking bass, chosen later, starts at once.
-  final bool prefetchBass;
   final BarClock _clock;
 
   /// How long after the engine plays a sound it is heard (see
@@ -1035,27 +1030,23 @@ class DroneController extends ChangeNotifier implements SoundSection {
     final walking =
         _style == DroneStyle.walking && _voicing != DroneVoicing.root;
     final signature = _clock.signature;
-    // The piano first, and its loop mixed, for the touch that may come now
-    // (which then waits for this loop rather than mixing its own); the
-    // double bass after it, for a walking bass chosen later.
+    // The piano, and its loop mixed, for the touch that may come now (which
+    // then waits for this loop rather than mixing its own); the double bass
+    // only for the walking bass (see [prepareBass]).
     Future.wait([
-          piano.prepare(chords, bass: walking),
-          piano.prerender(
-            chords: chords,
-            style: _pianoStyle,
-            bpm: _clock.soundingBpm * signature.pulsesPerBeat,
-            signature: signature,
-            a4: _a4,
-            phase: _phase,
-          ),
-        ])
-        .then((_) {
-          if (walking || !prefetchBass || _playing || _disposed) return null;
-          return piano.prepare(chords, bass: true);
-        })
-        .catchError((Object error) {
-          debugPrint('Drone could not prepare the piano: $error');
-        });
+      piano.prepare(chords, bass: walking),
+      piano.prerender(
+        chords: chords,
+        style: _pianoStyle,
+        bpm: _clock.soundingBpm * signature.pulsesPerBeat,
+        signature: signature,
+        a4: _a4,
+        phase: _phase,
+      ),
+    ]).catchError((Object error) {
+      debugPrint('Drone could not prepare the piano: $error');
+      return const <void>[];
+    });
   }
 
   /// After a change made while nothing plays, gets the piano ready again
@@ -1335,7 +1326,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
         a4: _a4,
         phase: _phase,
         volume: _fullVolume,
-        startAt: fromTheTop ? Duration.zero : null,
+        fromTheTop: fromTheTop,
         onTheBeat: onTheBeat,
         patient: patient,
         handOver: handOver,

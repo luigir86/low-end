@@ -86,7 +86,7 @@ class _WaitingClick implements ClickOutput {
   @override
   Future<LoopStart> play(
     Uint8List barWav, {
-    Duration? startAt,
+    bool fromTheTop = false,
     bool atMeeting = false,
   }) async {
     final waiting = _waiting = Completer<void>();
@@ -113,11 +113,7 @@ void main() {
     var tails = 0;
     await click.play(fakeWav(bar), bar);
     engine.advance(ms300);
-    final started = await piano.play(
-      fakeWav(bar * 4),
-      bar,
-      startAt: Duration.zero,
-    );
+    final started = await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
     expect(started.delay, greaterThan(Duration.zero));
     engine.advance(ms300);
     await piano.stop(
@@ -143,13 +139,13 @@ void main() {
       'piano',
       transport: LoopTransport(engine: engine),
     );
-    await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+    await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
     engine.advance(ms300);
     piano.beginHandOver(lead: ms500);
     await piano.play(
       fakeWav(bar * 4),
       bar,
-      startAt: Duration.zero,
+      fromTheTop: true,
       handOver: true,
       tailFor: (_) async => fakeWav(ms300),
     );
@@ -166,13 +162,13 @@ void main() {
     final click = BarLoopPlayer('click', transport: transport);
     final piano = BarLoopPlayer('piano', transport: transport);
     await click.play(fakeWav(bar), bar);
-    await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+    await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
     engine.advance(bar + ms300);
     // A new chord struck once a bar: from the top, on the click's bar line.
     await piano.play(
       fakeWav(bar * 4),
       bar,
-      startAt: Duration.zero,
+      fromTheTop: true,
       tailFor: (_) async => fakeWav(ms300),
     );
     engine.advance(const Duration(milliseconds: 200));
@@ -193,13 +189,13 @@ void main() {
       final click = BarLoopPlayer('click', transport: transport);
       final piano = BarLoopPlayer('piano', transport: transport);
       await click.play(fakeWav(bar), bar);
-      await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+      await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
       engine.advance(bar + ms300);
       // A new song: the piano hands over, the clicks wait to meet it.
       piano.beginHandOver(lead: ms500);
       var clickDone = false;
       final clickPlay = click
-          .play(fakeWav(bar), bar, startAt: Duration.zero, atMeeting: true)
+          .play(fakeWav(bar), bar, fromTheTop: true, atMeeting: true)
           .then((_) => clickDone = true);
       var wanted = true;
       final gate = Completer<void>(), entered = Completer<void>();
@@ -207,7 +203,7 @@ void main() {
           .play(
             fakeWav(bar * 4),
             bar,
-            startAt: Duration.zero,
+            fromTheTop: true,
             handOver: true,
             tailFor: (_) async {
               entered.complete();
@@ -284,7 +280,7 @@ void main() {
           signature: TimeSignature.fourFour,
           a4: 440,
           volume: 0.8,
-          startAt: Duration.zero,
+          fromTheTop: true,
           handOver: handOver,
         );
 
@@ -342,14 +338,14 @@ void main() {
       final click = BarLoopPlayer('click', transport: transport);
       final piano = BarLoopPlayer('piano', transport: transport);
       await click.play(fakeWav(bar), bar);
-      await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+      await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
       engine.advance(bar + ms300);
       // A new song: the piano begins to hand over, and its new loop never
       // comes (being made, slowly).
       piano.beginHandOver(lead: ms500);
       Object? ended;
       final waiting = click
-          .play(fakeWav(bar), bar, startAt: Duration.zero, atMeeting: true)
+          .play(fakeWav(bar), bar, fromTheTop: true, atMeeting: true)
           .then<void>(
             (_) => ended = 'played',
             onError: (Object e) => ended = e,
