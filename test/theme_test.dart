@@ -5,7 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/app/brand.dart';
 import 'package:low_end/app/theme.dart';
-import 'package:low_end/features/harmony/drone_panel.dart' show RingShades;
+import 'package:low_end/features/harmony/fifths_ring.dart' show RingShades;
 import 'package:material_ui/material_ui.dart';
 
 String _hex(Color c) =>

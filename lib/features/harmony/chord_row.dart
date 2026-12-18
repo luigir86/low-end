@@ -92,9 +92,6 @@ class _ChordRowState extends State<ChordRow> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = LowEndColors.of(context);
-    final scheme = theme.colorScheme;
     final steps = drone.music.giro.bars;
     final active = drone.voicing == DroneVoicing.progression;
     final playing = active && drone.isPlaying ? _heard : null;
@@ -115,11 +112,14 @@ class _ChordRowState extends State<ChordRow> {
       _playingWhenBrowsed = playing == null ? null : home;
     });
 
-    String name(int bar) {
+    // How each bar is written: the chord sign, and its words for screen
+    // readers.
+    ({String sign, String words}) name(int bar) {
       final chord = drone.barChord(bar);
-      return chordSign(
-        chord,
-        spell(chord.root, drone.barLetter(bar), widget.names),
+      final root = spell(chord.root, drone.barLetter(bar), widget.names);
+      return (
+        sign: chordSign(chord, root),
+        words: chordSymbol(chord, root, widget.names),
       );
     }
 
@@ -138,107 +138,27 @@ class _ChordRowState extends State<ChordRow> {
     Widget cell(int bar) {
       if (bar >= steps.length) return const SizedBox.shrink();
       final lit = bar == playing;
-      // The bar it starts from, stopped or playing, so that stopping holds
-      // no surprise; a bar touched while it plays becomes it at once (the
-      // music goes there on the bar line). A new style carries on to the bar
-      // that follows without moving it.
-      final start = active && bar == drone.startBar;
-      final chord = drone.barChord(bar);
-      final sign = name(bar);
-      // The same chord as the bar before, inside the line: the repeat sign,
-      // as on a lead sheet; the bar playing still shows its name.
-      final repeat = bar > from && !lit && name(bar - 1) == sign;
-      final ink = lit ? colors.onActiveFill : scheme.onSurface;
-      final soft = lit ? colors.onActiveFill : scheme.onSurfaceVariant;
-      final shape = RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(LowEndShape.fieldRadius),
-        side: BorderSide(
-          color: start ? colors.activeFill : scheme.outline,
-          width: start ? 2 * DialGeometry.edgeWidth : DialGeometry.edgeWidth,
-        ),
-      );
-      return Semantics(
+      final written = name(bar);
+      return _BarCell(
         key: ChordRow.barKey(bar),
-        button: active,
-        selected: lit,
-        value: start ? l10n.chordRowStart : null,
-        label:
-            '${l10n.barOfBars(bar + 1, steps.length)}, '
-            '${chordSymbol(chord, spell(chord.root, drone.barLetter(bar), widget.names), widget.names)}',
-        excludeSemantics: true,
-        child: AnimatedContainer(
-          duration: motion,
-          curve: Easing.standard,
-          decoration: ShapeDecoration(
-            color: lit ? colors.activeFill : scheme.outlineVariant,
-            shape: shape,
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            shape: shape.copyWith(side: BorderSide.none),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: active ? () => _tap(bar) : null,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(6, 12, 6, 2),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            // The chord above, the numeral under it: each
-                            // always in its own place.
-                            Text(
-                              repeat ? ChordRow.simile : sign,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: repeat ? soft : ink,
-                                fontSize: repeat
-                                    ? 1.4 *
-                                          (theme
-                                                  .textTheme
-                                                  .titleMedium
-                                                  ?.fontSize ??
-                                              16)
-                                    : null,
-                                fontWeight: lit ? FontWeight.w700 : null,
-                                height: 1.2,
-                              ),
-                            ),
-                            Text(
-                              steps[bar].numeral,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: soft,
-                                height: 1.1,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  // The number of the line's first bar, as at the start of
-                  // each line of a score; none for the first line, which
-                  // plainly starts at bar 1 (a progression of four bars
-                  // then shows none).
-                  if (bar == from && bar > 0)
-                    Positioned(
-                      left: 6,
-                      top: 1,
-                      child: Text(
-                        '${bar + 1}',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: soft,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
+        sign: written.sign,
+        numeral: steps[bar].numeral,
+        label: '${l10n.barOfBars(bar + 1, steps.length)}, ${written.words}',
+        lit: lit,
+        // The bar it starts from, stopped or playing, so that stopping holds
+        // no surprise; a bar touched while it plays becomes it at once (the
+        // music goes there on the bar line). A new style carries on to the
+        // bar that follows without moving it.
+        start: active && bar == drone.startBar,
+        // The same chord as the bar before, inside the line: the repeat
+        // sign, as on a lead sheet; the bar playing still shows its name.
+        repeat: bar > from && !lit && name(bar - 1).sign == written.sign,
+        // The number of the line's first bar, as at the start of each line
+        // of a score; none for the first line, which plainly starts at bar
+        // 1 (a progression of four bars then shows none).
+        number: bar == from && bar > 0 ? bar + 1 : null,
+        motion: motion,
+        onTap: active ? () => _tap(bar) : null,
       );
     }
 
@@ -270,16 +190,7 @@ class _ChordRowState extends State<ChordRow> {
                   ? _NextChord(
                       key: ChordRow.nextKey,
                       then: l10n.chordRowThen,
-                      sign: name(next),
-                      words: chordSymbol(
-                        drone.barChord(next),
-                        spell(
-                          drone.barChord(next).root,
-                          drone.barLetter(next),
-                          widget.names,
-                        ),
-                        widget.names,
-                      ),
+                      name: name(next),
                       tooltip: l10n.chordRowLater,
                       onTap: () => browse((line + 1) % lines),
                     )
@@ -316,6 +227,132 @@ class _ChordRowState extends State<ChordRow> {
   }
 }
 
+/// One bar of the row: the chord above, its Roman numeral under it, each
+/// always in its own place; bronze while it plays, a bronze edge on the bar
+/// the progression starts from.
+class _BarCell extends StatelessWidget {
+  const _BarCell({
+    super.key,
+    required this.sign,
+    required this.numeral,
+    required this.label,
+    required this.lit,
+    required this.start,
+    required this.repeat,
+    required this.number,
+    required this.motion,
+    required this.onTap,
+  });
+
+  final String sign;
+  final String numeral;
+
+  /// The bar and its chord, for screen readers.
+  final String label;
+
+  /// The bar playing.
+  final bool lit;
+
+  /// The bar the progression starts from.
+  final bool start;
+
+  /// The same chord as the bar before: the repeat sign in its place.
+  final bool repeat;
+
+  /// The bar's number in the corner, or null for none.
+  final int? number;
+  final Duration motion;
+
+  /// Null outside a progression.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = LowEndColors.of(context);
+    final scheme = theme.colorScheme;
+    final ink = lit ? colors.onActiveFill : scheme.onSurface;
+    final soft = lit ? colors.onActiveFill : scheme.onSurfaceVariant;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(LowEndShape.fieldRadius),
+      side: BorderSide(
+        color: start ? colors.activeFill : scheme.outline,
+        width: start ? 2 * DialGeometry.edgeWidth : DialGeometry.edgeWidth,
+      ),
+    );
+    final title = theme.textTheme.titleMedium;
+    final number = this.number;
+    return Semantics(
+      button: onTap != null,
+      selected: lit,
+      value: start ? l10n.chordRowStart : null,
+      label: label,
+      excludeSemantics: true,
+      child: AnimatedContainer(
+        duration: motion,
+        curve: Easing.standard,
+        decoration: ShapeDecoration(
+          color: lit ? colors.activeFill : scheme.outlineVariant,
+          shape: shape,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          shape: shape.copyWith(side: BorderSide.none),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 12, 6, 2),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            repeat ? ChordRow.simile : sign,
+                            style: title?.copyWith(
+                              color: repeat ? soft : ink,
+                              fontSize: repeat
+                                  ? 1.4 * (title.fontSize ?? 16)
+                                  : null,
+                              fontWeight: lit ? FontWeight.w700 : null,
+                              height: 1.2,
+                            ),
+                          ),
+                          Text(
+                            numeral,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: soft,
+                              height: 1.1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                if (number != null)
+                  Positioned(
+                    left: 6,
+                    top: 1,
+                    child: Text(
+                      '$number',
+                      style: theme.textTheme.labelSmall?.copyWith(color: soft),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The chord the next line starts with, small, in the place of the right
 /// arrow while the last bar of a line plays: "then" over its name, in the
 /// quiet colour of the numerals. Touching it shows the next line, as the
@@ -324,15 +361,15 @@ class _NextChord extends StatelessWidget {
   const _NextChord({
     super.key,
     required this.then,
-    required this.sign,
-    required this.words,
+    required this.name,
     required this.tooltip,
     required this.onTap,
   });
 
   final String then;
-  final String sign;
-  final String words;
+
+  /// The chord, as a sign and in words.
+  final ({String sign, String words}) name;
   final String tooltip;
   final VoidCallback onTap;
 
@@ -342,7 +379,7 @@ class _NextChord extends StatelessWidget {
     final soft = theme.colorScheme.onSurfaceVariant;
     return Semantics(
       button: true,
-      label: '$then $words',
+      label: '$then ${name.words}',
       excludeSemantics: true,
       child: Tooltip(
         message: tooltip,
@@ -362,7 +399,7 @@ class _NextChord extends StatelessWidget {
                     style: theme.textTheme.labelSmall?.copyWith(color: soft),
                   ),
                   Text(
-                    sign,
+                    name.sign,
                     style: theme.textTheme.titleSmall?.copyWith(color: soft),
                   ),
                 ],
