@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:low_end/audio/in_steps.dart';
 import 'package:low_end/audio/piano_mixer.dart';
 import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/piano_sound.dart';
@@ -68,6 +69,32 @@ void main() {
     final tailHere = await local.tail(loop, scale: here.scale, position: 30000);
     expect(tailThere, tailHere);
   });
+
+  test(
+    'in a page, the room run first for speed leaves the loop as it was',
+    () async {
+      // The first loop mixed a slice at a time runs the room once on a tiny
+      // silence (Freeverb.warmUp); nothing of it is heard.
+      final isolate = await IsolatePianoMixer.spawn(
+        decode: _fakeDecode,
+        load: _fromDisk,
+      );
+      addTearDown(isolate.dispose);
+      final local = LocalPianoMixer(
+        PianoLibrary(_fakeDecode, bundle: _DiskBundle()),
+      );
+      final there = await isolate.loop(loop);
+      for (var i = 0; i < 2; i++) {
+        final here = await local.loop(
+          loop,
+          work: SlicedWork(),
+          slice: Duration.zero,
+        );
+        expect(here.wav, there.wav);
+        expect(here.scale, there.scale);
+      }
+    },
+  );
 
   test('by default the isolate asks this isolate for the recordings', () async {
     // As on the phone: the isolate does not read the assets itself (on
