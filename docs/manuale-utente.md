@@ -13,7 +13,7 @@ Le schede in basso (a sinistra con il telefono in orizzontale) sono **Metronomo*
 - Per le prove, **Blocca i gesti** nelle impostazioni disattiva gli scorrimenti tra le sezioni. Le schede continuano a funzionare.
 - La prima volta l'app chiede **Cosa vuoi fare?**: tocca Metronomo, Armonia, Ascolto o Accordatore e si apre quella sezione. In fondo, *Gesti e consigli* apre la guida ai gesti di una pagina, che ritrovi in *Impostazioni → Gesti e consigli*.
 - Su Android, tieni premuta l'icona di Low End per le scorciatoie all'**Accordatore**, al **Metronomo** e all'**Armonia**; puoi trascinarle sulla schermata Home.
-- Sotto ogni cerchio ci sono tre righe, separate da un piccolo spazio. Il Metronomo mostra nella prima il suggerimento della ghiera; l'Armonia la lascia vuota. Entrambi usano la seconda e la terza per i comandi, così i comandi stanno più in basso, vicino al pollice; l'accordatore le usa tutte e tre: la scala dei cent per prima, vicino allo strobo, poi il campo Strumento e il La di riferimento.
+- Sotto ogni cerchio ci sono tre righe, separate da un piccolo spazio. Il Metronomo mostra nella prima il suggerimento della ghiera; l'Armonia gli accordi del giro (vuota in Accordo). Entrambi usano la seconda e la terza per i comandi, così i comandi stanno più in basso, vicino al pollice; l'accordatore le usa tutte e tre: la scala dei cent per prima, vicino allo strobo, poi il campo Strumento e il La di riferimento.
 
 Il volume è quello del telefono: usa i suoi tasti.
 

@@ -13,7 +13,7 @@ The tabs at the bottom (on the left when the phone is sideways) are **Metronome*
 - For rehearsals, **Lock gestures** in the settings turns off the swipes between sections. The tabs still work.
 - The first time you open the app it asks **What would you like to do?**: tap Metronome, Harmony, Player or Tuner and that section opens. At the bottom, *Gestures and tips* opens the one-page gesture guide, which is also in *Settings → Gestures and tips*.
 - On Android, long-press the Low End icon for shortcuts to the **Tuner**, the **Metronome** and **Harmony**; you can drag them onto the Home screen.
-- Under every circle there are three rows, with a small gap between them. Metronome shows its tempo-ring hint in the first; Harmony leaves it empty. Both use the second and third for controls, so their controls sit lower, near the thumb; the tuner uses all three, with the cents scale first, next to the strobe, then the Instrument field and the reference A.
+- Under every circle there are three rows, with a small gap between them. Metronome shows its tempo-ring hint in the first; Harmony the chords of its progression (empty in Chord mode). Both use the second and third for controls, so their controls sit lower, near the thumb; the tuner uses all three, with the cents scale first, next to the strobe, then the Instrument field and the reference A.
 
 The volume is the phone's: use its volume keys.
 

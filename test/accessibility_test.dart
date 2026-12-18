@@ -72,8 +72,7 @@ final _metronomeTab = find.descendant(
 
 /// Does the ring's custom action called [label], as a screen reader would.
 void _customAction(WidgetTester tester, String label) {
-  // ignore: deprecated_member_use
-  final owner = tester.binding.pipelineOwner.semanticsOwner!;
+  final owner = tester.binding.renderViews.first.owner!.semanticsOwner!;
   SemanticsNode? found;
   int? id;
   void visit(SemanticsNode node) {
