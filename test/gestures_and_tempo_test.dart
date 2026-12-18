@@ -164,6 +164,53 @@ void main() {
       expect(settings.seenSwipeHint, isTrue);
     });
 
+    testWidgets('upright at first, says it once the phone turns', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({'seen_guide': true});
+      final settings = await AppSettings.load();
+      await tester.pumpWidget(
+        LowEndApp(
+          toneOutput: SilentToneOutput(),
+          micInput: FakeMicInput(),
+          settings: settings,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Swipe up or down'), findsNothing);
+      expect(settings.seenSwipeHint, isFalse);
+      tester.view.physicalSize = const Size(2400, 1080);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Swipe up or down'), findsOneWidget);
+      expect(settings.seenSwipeHint, isTrue);
+    });
+
+    testWidgets('locked gestures: no hint until they are unlocked', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        'seen_guide': true,
+        'gestures_locked': true,
+      });
+      final settings = await AppSettings.load();
+      expect(settings.gesturesLocked, isTrue);
+      await tester.pumpWidget(
+        LowEndApp(
+          toneOutput: SilentToneOutput(),
+          micInput: FakeMicInput(),
+          settings: settings,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Swipe up or down'), findsNothing);
+      settings.setGesturesLocked(false);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Swipe up or down'), findsOneWidget);
+    });
+
     testWidgets('not over the question of the very first launch', (
       tester,
     ) async {
