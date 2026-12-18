@@ -1,0 +1,259 @@
+import 'package:flutter/foundation.dart';
+
+import '../../audio/piano_sound.dart';
+import '../../audio/pitch.dart';
+import 'harmony.dart';
+
+/// What the drone plays on its note: the note alone, a chord built on it,
+/// or a progression in its key.
+enum DroneVoicing { root, chord, progression }
+
+/// A chord as the drone plays it.
+typedef DroneChord = ({int root, ChordQuality quality});
+
+/// What Harmony plays, as music, and how it is written: the note touched
+/// (the root, or the key of a progression), the note alone, a chord on it
+/// or a giro in its key, the bar the giro starts from, and the black keys
+/// written with a flat. Nothing here sounds or keeps time: the
+/// DroneController plays it. Each change makes a new one, so that a giro
+/// read from here never changes under whoever holds it.
+@immutable
+class HarmonyMusic {
+  HarmonyMusic({
+    this.pitchClass = 9,
+    this.voicing = DroneVoicing.root,
+    this.chordVoicing = DroneVoicing.root,
+    this.chord = ChordQuality.major,
+    Progression? progression,
+    Giro? giro,
+    this.startBar = 0,
+    Set<int> flats = const {},
+  }) : progression = progression ?? Progression.values.first,
+       giro = giro ?? (progression ?? Progression.values.first).giro,
+       flats = Set.unmodifiable(flats.where(respellable.contains)) {
+    if (startBar < 0 || startBar >= this.giro.length) {
+      throw RangeError.range(startBar, 0, this.giro.length - 1, 'startBar');
+    }
+  }
+
+  /// The one octave the root is played in (scientific numbering: A3 is
+  /// 220 Hz, C3 131 Hz): low enough to sit with a bass or a cello, high
+  /// enough for a guitar, a voice or a wind, and above what a phone speaker
+  /// can hardly play (about 120 Hz).
+  static const rootOctave = 3;
+
+  /// The note touched, in semitones above C: the root, or the key.
+  final int pitchClass;
+
+  final DroneVoicing voicing;
+
+  /// The last of [DroneVoicing.root] and [DroneVoicing.chord] chosen, to
+  /// come back to from a progression.
+  final DroneVoicing chordVoicing;
+
+  /// The chord built on the note, in Chord mode.
+  final ChordQuality chord;
+
+  /// The progression chosen in the menu.
+  final Progression progression;
+
+  /// The giro played: [progression]'s.
+  final Giro giro;
+
+  /// The bar of [giro] a progression starts from, 0 for the first
+  /// (RF-ARM-20).
+  final int startBar;
+
+  /// The black keys that may be written either way, C♯/D♭ and F♯/G♭.
+  static const respellable = {1, 6};
+
+  /// Which of [respellable] are written with a flat.
+  final Set<int> flats;
+
+  /// The note touched, in [rootOctave].
+  Note get note => Note(pitchClass, rootOctave);
+
+  /// How many bars a progression lasts.
+  int get bars => giro.length;
+
+  /// Whether the circle shows the key: with a progression selected, the
+  /// note chosen is its key, playing or not.
+  bool get showsKey => voicing == DroneVoicing.progression;
+
+  /// The key is minor (see [Giro.minor]).
+  bool get keyIsMinor => giro.minor;
+
+  HarmonyMusic copyWith({
+    int? pitchClass,
+    DroneVoicing? voicing,
+    DroneVoicing? chordVoicing,
+    ChordQuality? chord,
+    int? startBar,
+    Set<int>? flats,
+  }) => HarmonyMusic(
+    pitchClass: pitchClass ?? this.pitchClass,
+    voicing: voicing ?? this.voicing,
+    chordVoicing: chordVoicing ?? this.chordVoicing,
+    chord: chord ?? this.chord,
+    progression: progression,
+    giro: giro,
+    startBar: startBar ?? this.startBar,
+    flats: flats ?? this.flats,
+  );
+
+  /// Another progression, from its first bar.
+  HarmonyMusic withProgression(Progression progression) => HarmonyMusic(
+    pitchClass: pitchClass,
+    voicing: voicing,
+    chordVoicing: chordVoicing,
+    chord: chord,
+    progression: progression,
+    flats: flats,
+  );
+
+  /// [pitchClass] written the other way, C♯ as D♭ and back, if it can be.
+  HarmonyMusic respelled(int pitchClass) {
+    if (!respellable.contains(pitchClass)) return this;
+    final flats = {...this.flats};
+    if (!flats.remove(pitchClass)) flats.add(pitchClass);
+    return copyWith(flats: flats);
+  }
+
+  /// True when [pitchClass] is written with a flat (D♭, G♭).
+  bool spelledFlat(int pitchClass) => flats.contains(pitchClass);
+
+  /// The chord of [bar] of the giro (0 for the first), in the key touched.
+  /// [held]: as the held tone plays it, the 7♭9 without its ♭9, which held
+  /// on is a half step that beats against the root and gets in the way of
+  /// tuning (the piano plays it whole).
+  DroneChord barChord(int bar, {bool held = false}) {
+    final chord = giro.bars[bar];
+    return (
+      root: (pitchClass + chord.offset) % 12,
+      quality: held && chord.quality == ChordQuality.dominantFlat9
+          ? ChordQuality.dominant
+          : chord.quality,
+    );
+  }
+
+  /// What sounds at [bar] of the giro (see [barChord]): null for the note
+  /// alone, the chord on the note in Chord mode, whatever the bar.
+  DroneChord? chordAt(int bar, {bool held = false}) => switch (voicing) {
+    DroneVoicing.root => null,
+    DroneVoicing.chord => (root: pitchClass, quality: chord),
+    DroneVoicing.progression => barChord(bar, held: held),
+  };
+
+  /// The letter (0 = C … 6 = B) the key is written with: C♯ or D♭, F♯ or
+  /// G♭ as chosen (see [respelled]), the usual one for the others.
+  /// A minor key on G♯/A♭ is G♯ minor (five sharps), as everyone writes
+  /// it, not A♭ minor (seven flats); A♭ major stays A♭ (four flats).
+  int get keyLetter => showsKey && keyIsMinor && pitchClass == 8
+      ? letterOf(7)
+      : letterOf(pitchClass, flat: spelledFlat(pitchClass));
+
+  /// The letter the root of [bar] of the giro is written with, counted up
+  /// the scale from the key, so that each chord is spelled as in its key:
+  /// in C♯ minor, II–V–I is D♯ø G♯7 C♯m, not E♭ø A♭7 C♯m.
+  int barLetter(int bar) => (keyLetter + giro.bars[bar].degree) % 7;
+
+  /// The letter of the root at [bar]: [barLetter] in a progression, the
+  /// key's letter otherwise.
+  int letterAt(int bar) => showsKey ? barLetter(bar) : keyLetter;
+
+  static const _majorScale = [0, 2, 4, 5, 7, 9, 11];
+  static const _minorScale = [0, 2, 3, 5, 7, 8, 10];
+
+  /// The seven notes of the key (natural minor for a minor key), as pitch
+  /// classes; empty when the circle shows no key.
+  Set<int> get keyNotes => showsKey
+      ? {
+          for (final s in keyIsMinor ? _minorScale : _majorScale)
+            (pitchClass + s) % 12,
+        }
+      : const {};
+
+  /// The letter (0 = C … 6 = B) [pitchClass] is written with in the key, so
+  /// that each letter is used once (G♭ major has C♭, not B), or null if the
+  /// note is not in the key.
+  int? keyLetterOf(int pitchClass) {
+    if (!showsKey) return null;
+    final degree = (keyIsMinor ? _minorScale : _majorScale).indexOf(
+      (pitchClass - this.pitchClass + 12) % 12,
+    );
+    return degree < 0 ? null : (keyLetter + degree) % 7;
+  }
+
+  /// The Roman numerals of the giro by the pitch class of the root they
+  /// stand on ("ii" on E in D, or "vi · VI" where two chords share a root);
+  /// empty outside a progression.
+  Map<int, String> get degreeLabels {
+    if (!showsKey) return const {};
+    final labels = <int, List<String>>{};
+    for (final chord in giro.bars) {
+      final root = (pitchClass + chord.offset) % 12;
+      final list = labels.putIfAbsent(root, () => []);
+      if (!list.contains(chord.numeral)) list.add(chord.numeral);
+    }
+    return {for (final e in labels.entries) e.key: e.value.join(' · ')};
+  }
+
+  /// The frequencies of [chord] tuned to [a4], the root first; the note
+  /// alone for null.
+  List<double> frequenciesOf(DroneChord? chord, {required double a4}) {
+    final root = Note(chord?.root ?? pitchClass, rootOctave).frequency(a4: a4);
+    final ratios = chord == null ? [1.0] : chord.quality.ratios;
+    return [for (final r in ratios) root * r];
+  }
+
+  /// The chords the piano plays, one a bar, in the order written from the
+  /// first bar (the loop is mixed as the giro goes, the walking bass
+  /// closing it on its own last bar, and heard from the bar it starts
+  /// from): MIDI numbers, the root in [rootOctave] as the bass, the other
+  /// notes close together from C4 up, in one place on the keyboard whatever
+  /// the chord, so that from one chord to the next they move as little as
+  /// they can, as a pianist's hand does.
+  List<PianoChord> get pianoChords {
+    const bass = (rootOctave + 1) * 12;
+    const floor = bass + 12;
+    List<int> notes(DroneChord? c) {
+      // A single note: the piano plays the root alone.
+      if (c == null) return [bass + pitchClass];
+      final upper = [
+        for (final s in c.quality.semitones) floor + (c.root + s - floor) % 12,
+      ]..sort();
+      return [bass + c.root, ...upper];
+    }
+
+    return [
+      if (showsKey)
+        for (var bar = 0; bar < bars; bar++) notes(barChord(bar))
+      else
+        notes(chordAt(0)),
+    ];
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is HarmonyMusic &&
+      other.pitchClass == pitchClass &&
+      other.voicing == voicing &&
+      other.chordVoicing == chordVoicing &&
+      other.chord == chord &&
+      other.progression == progression &&
+      other.giro == giro &&
+      other.startBar == startBar &&
+      setEquals(other.flats, flats);
+
+  @override
+  int get hashCode => Object.hash(
+    pitchClass,
+    voicing,
+    chordVoicing,
+    chord,
+    progression,
+    giro,
+    startBar,
+    Object.hashAllUnordered(flats),
+  );
+}

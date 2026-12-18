@@ -52,7 +52,7 @@ class _KeySheet extends StatelessWidget {
     // has vi (Am7) and VI, the A7 that turns it around.
     final seen = <(String, ChordQuality)>{};
     final steps = [
-      for (final s in drone.progression.steps)
+      for (final s in drone.music.giro.bars)
         if (seen.add((s.numeral, s.quality))) s,
     ];
     Widget heading(String text) => Semantics(

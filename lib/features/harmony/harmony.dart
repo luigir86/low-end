@@ -3,6 +3,8 @@
 /// checking intonation.
 library;
 
+import 'package:flutter/foundation.dart';
+
 import '../metronome/subdivision.dart';
 import '../metronome/time_signature.dart';
 import 'drone_controller.dart';
@@ -107,6 +109,82 @@ class ProgressionStep {
     'VI',
     'VII',
   ].indexOf(numeral.replaceAll('♭', '').toUpperCase());
+}
+
+/// One bar of a [Giro]: its chord, as a step up the scale of the key
+/// ([degree], 0 for I, 4 for V: the letter its root is written with), as
+/// semitones above the key ([offset]), and its [quality]. Its Roman numeral
+/// follows from them (see [numeral]), so a giro written by the player, not
+/// only one of the [Progression]s, reads the same.
+@immutable
+class GiroChord {
+  const GiroChord(this.degree, this.offset, this.quality);
+
+  final int degree;
+  final int offset;
+  final ChordQuality quality;
+
+  /// Semitones of the major scale above the key, by [degree].
+  static const _major = [0, 2, 4, 5, 7, 9, 11];
+
+  static const _numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+
+  /// The Roman numeral, as [ProgressionStep] explains: a ♭ or a ♯ for a root
+  /// off the major scale of the key (♭VII, ♭VI, as the minor keys are
+  /// written), small letters for a chord with a minor third.
+  String get numeral {
+    final sign = switch ((offset - _major[degree] + 18) % 12 - 6) {
+      -1 => '♭',
+      1 => '♯',
+      _ => '',
+    };
+    final minorThird = quality.semitones.contains(3);
+    final roman = _numerals[degree];
+    return '$sign${minorThird ? roman.toLowerCase() : roman}';
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is GiroChord &&
+      other.degree == degree &&
+      other.offset == offset &&
+      other.quality == quality;
+
+  @override
+  int get hashCode => Object.hash(degree, offset, quality);
+
+  @override
+  String toString() => numeral;
+}
+
+/// A progression as Harmony plays it, one chord a bar, in a key not yet
+/// chosen: one of the [Progression]s ([Progression.giro]), or one day one
+/// the player writes. Everything Harmony shows and plays of a progression is
+/// read from it, never from the menu's list.
+@immutable
+class Giro {
+  Giro(Iterable<GiroChord> bars, {this.minor = false})
+    : bars = List.unmodifiable(bars) {
+    if (this.bars.isEmpty) throw ArgumentError.value(bars, 'bars', 'empty');
+  }
+
+  /// One chord a bar, the first bar first.
+  final List<GiroChord> bars;
+
+  /// The key is minor: its scale is the natural minor.
+  final bool minor;
+
+  int get length => bars.length;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Giro && other.minor == minor && listEquals(other.bars, bars);
+
+  @override
+  int get hashCode => Object.hash(minor, Object.hashAll(bars));
+
+  @override
+  String toString() => '${bars.join('–')}${minor ? ' (minor)' : ''}';
 }
 
 /// Standard progressions, one chord per bar, played over and over in the
@@ -221,10 +299,21 @@ enum Progression {
 
   const Progression(this.steps, {this.minor = false});
 
+  /// The chords as written here, with their numerals.
   final List<ProgressionStep> steps;
 
   /// The key is minor.
   final bool minor;
+
+  /// The progression as Harmony plays it (see [Giro]).
+  Giro get giro => _giros[this]!;
+
+  static final _giros = {
+    for (final p in values)
+      p: Giro([
+        for (final s in p.steps) GiroChord(s.degree, s.offset, s.quality),
+      ], minor: p.minor),
+  };
 
   /// The section of the menu it is listed in.
   ProgressionSection get section => switch (this) {

@@ -1134,13 +1134,13 @@ class AppActions {
     if (args['start_bar'] case final Object v) {
       final bar = _number(v, 'start_bar');
       final length =
-          (progression ??
-                  exampleSongs
-                      .where((s) => s.title == args['song'])
-                      .firstOrNull
-                      ?.progression ??
-                  drone.progression)
-              .steps
+          ((progression ??
+                          exampleSongs
+                              .where((s) => s.title == args['song'])
+                              .firstOrNull
+                              ?.progression)
+                      ?.giro ??
+                  drone.music.giro)
               .length;
       if (bar != bar.roundToDouble() || bar < 1 || bar > length) {
         throw ActionError(

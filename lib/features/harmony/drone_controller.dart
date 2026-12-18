@@ -15,12 +15,10 @@ import '../../audio/tone_output.dart';
 import '../metronome/bar_clock.dart';
 import '../metronome/time_signature.dart';
 import 'harmony.dart';
+import 'harmony_music.dart';
 
 export '../metronome/bar_clock.dart';
-
-/// What the drone plays on its note: the note alone, a chord built on it,
-/// or a progression in its key.
-enum DroneVoicing { root, chord, progression }
+export 'harmony_music.dart' show DroneChord, DroneVoicing, HarmonyMusic;
 
 /// How the drone plays on the piano, in time with the metronome's tempo and
 /// time signature: the chord struck once a bar, on every beat, one note of
@@ -60,9 +58,6 @@ class _FixedBar implements BarClock {
   @override
   double? get barPhase => null;
 }
-
-/// A chord as the drone plays it.
-typedef DroneChord = ({int root, ChordQuality quality});
 
 /// What the player chose in the harmony, kept between launches as the
 /// metronome's tempo is: the note, what is played on it and how, and the
@@ -166,31 +161,24 @@ class DroneController extends ChangeNotifier implements SoundSection {
 
   static Duration _noLatency() => Duration.zero;
 
-  /// The one octave the root is played in (scientific numbering: A3 is
-  /// 220 Hz, C3 131 Hz): low enough to sit with a bass or a cello, high
-  /// enough for a guitar, a voice or a wind, and above what a phone speaker
-  /// can hardly play (about 120 Hz).
-  static const rootOctave = 3;
+  /// The one octave the root is played in (see HarmonyMusic.rootOctave).
+  static const rootOctave = HarmonyMusic.rootOctave;
 
   /// How loud it all is, the phone's volume buttons aside.
   static const _fullVolume = 0.8;
 
   bool _playing = false;
   bool _audioFailed = false;
-  Note _note = const Note(9, rootOctave);
-  DroneVoicing _voicing = DroneVoicing.root;
 
-  /// The last of [DroneVoicing.root] and [DroneVoicing.chord] chosen, to
-  /// come back to from a progression.
-  DroneVoicing _chordVoicing = DroneVoicing.root;
-  ChordQuality _chord = ChordQuality.major;
-  Progression _progression = Progression.values.first;
+  /// What plays, as music (see HarmonyMusic): this controller plays it.
+  HarmonyMusic _music = HarmonyMusic();
+
+  /// What plays, as music: the note, the chord or the giro, the bar it
+  /// starts from, how it is written.
+  HarmonyMusic get music => _music;
+
   DroneStyle _style = DroneStyle.beat;
   int _step = 0;
-
-  /// The bar of the progression the loop starts from, 0 for the first (see
-  /// [startBar]).
-  int _startBar = 0;
 
   /// The bar of the progression the loop playing now starts from: the
   /// [startBar] chosen, or, after a change of style, the bar it came in on
@@ -257,51 +245,51 @@ class DroneController extends ChangeNotifier implements SoundSection {
   Timer? _slowTimer;
 
   /// The note touched: the root, or the key of a progression.
-  Note get note => _note;
+  Note get note => _music.note;
 
   /// The octave the root is played in: always [rootOctave].
   int get octave => rootOctave;
 
-  DroneVoicing get voicing => _voicing;
+  DroneVoicing get voicing => _music.voicing;
 
   /// What the chord menu holds: the note alone or a chord, the last chosen
   /// of the two, also while a progression is selected.
-  DroneVoicing get chordVoicing => _chordVoicing;
-  ChordQuality get chord => _chord;
-  Progression get progression => _progression;
+  DroneVoicing get chordVoicing => _music.chordVoicing;
+  ChordQuality get chord => _music.chord;
+  Progression get progression => _music.progression;
 
   DroneStyle get style => _style;
 
   /// What the player chose, to keep for the next launch.
   DroneSetup get setup => (
-    pitchClass: _note.pitchClass,
-    voicing: _voicing,
-    chordVoicing: _chordVoicing,
-    chord: _chord,
-    progression: _progression,
+    pitchClass: _music.pitchClass,
+    voicing: _music.voicing,
+    chordVoicing: _music.chordVoicing,
+    chord: _music.chord,
+    progression: _music.progression,
     style: _style,
     continuous: continuous,
-    flats: Set.unmodifiable(_flats),
+    flats: _music.flats,
   );
 
   /// Comes back to [setup], as kept at the last launch; only while nothing
   /// plays, as the app opens.
   void restore(DroneSetup setup) {
     if (_playing) return;
-    _note = Note(setup.pitchClass % 12, rootOctave);
-    _voicing = setup.voicing;
-    _chordVoicing = setup.chordVoicing == DroneVoicing.progression
-        ? DroneVoicing.chord
-        : setup.chordVoicing;
-    _chord = setup.chord;
-    _progression = setup.progression;
+    _music = HarmonyMusic(
+      pitchClass: setup.pitchClass % 12,
+      voicing: setup.voicing,
+      chordVoicing: setup.chordVoicing == DroneVoicing.progression
+          ? DroneVoicing.chord
+          : setup.chordVoicing,
+      chord: setup.chord,
+      progression: setup.progression,
+      flats: setup.flats,
+    );
     _style = setup.style;
     _continuous = setup.continuous;
-    _flats
-      ..clear()
-      ..addAll(setup.flats.where(respellable.contains));
     _step = 0;
-    _startBar = _from = 0;
+    _from = 0;
     _fromTheTop = true;
     _notify();
   }
@@ -316,7 +304,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// waiting for the metronome's "one") with a stumble in the beat. Struck
   /// once a bar, or as a progression, it starts from the top.
   bool get _keepsTheBeat =>
-      _voicing == DroneVoicing.chord && _style != DroneStyle.held;
+      _music.voicing == DroneVoicing.chord && _style != DroneStyle.held;
 
   /// Whether the piano can play at all (the styles are offered only then).
   bool get hasPiano => _piano != null;
@@ -345,7 +333,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   void setContinuous(bool continuous) {
     if (continuous == this.continuous) return;
     if (_playing &&
-        _voicing == DroneVoicing.progression &&
+        _music.showsKey &&
         _piano != null &&
         _soundStarted &&
         !_handingOver &&
@@ -360,44 +348,39 @@ class DroneController extends ChangeNotifier implements SoundSection {
 
   /// The bar of the progression playing now, 0 for the first: counted in
   /// the progression as written, whatever bar the loop started from.
-  int get step => _voicing == DroneVoicing.progression
-      ? (_step + _from) % _progression.steps.length
-      : _step;
+  int get step => _music.showsKey ? _bar(_step) : _step;
+
+  /// The bar of the giro as written of [step], counted from the bar the
+  /// loop playing starts from.
+  int _bar(int step) => (step + _from) % _music.bars;
 
   /// The bar a progression starts from, 0 for the first (RF-ARM-20): the
   /// loop plays from it to the end and round again, as a musician who
   /// starts a blues from its second line. Back to the first bar with
   /// another progression.
-  int get startBar => _startBar;
-
-  /// The progression's chords as the loop plays them, from [startBar].
-  List<ProgressionStep> get _steps {
-    final steps = _progression.steps;
-    if (_from == 0) return steps;
-    return [...steps.sublist(_from), ...steps.sublist(0, _from)];
-  }
+  int get startBar => _music.startBar;
 
   /// The chord of [bar] of the progression as written (0 for the first),
   /// in the key touched, as it sounds (see [currentChord]).
-  DroneChord barChord(int bar) => (
-    root: (_note.pitchClass + _progression.steps[bar].offset) % 12,
-    quality: _heldTone(_progression.steps[bar].quality),
-  );
+  DroneChord barChord(int bar) => _music.barChord(bar, held: !usesPiano);
 
   /// The letter (0 = C … 6 = B) [bar] of the progression is spelled with.
-  int barLetter(int bar) => (keyLetter + _progression.steps[bar].degree) % 7;
+  int barLetter(int bar) => _music.barLetter(bar);
 
   /// Starts the progression from [bar] (0 for the first). While it plays,
   /// the loop goes there on the next bar line, as for a new progression.
   void setStartBar(int bar) {
-    if (bar < 0 || bar >= _progression.steps.length) {
-      throw RangeError.range(bar, 0, _progression.steps.length - 1, 'bar');
+    if (bar < 0 || bar >= _music.bars) {
+      throw RangeError.range(bar, 0, _music.bars - 1, 'bar');
     }
-    if (bar == _startBar) return;
+    if (bar == _music.startBar) return;
     _update(
-      () => _startBar = _from = bar,
+      () {
+        _music = _music.copyWith(startBar: bar);
+        _from = bar;
+      },
       restart: true,
-      atBarLine: _voicing == DroneVoicing.progression,
+      atBarLine: _music.showsKey,
     );
   }
 
@@ -406,17 +389,18 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// (started from bar 2, touching bar 2 again while bar 4 plays goes back
   /// to it). While nothing plays, as [setStartBar].
   void goToBar(int bar) {
-    if (!_playing || _voicing != DroneVoicing.progression) {
+    if (!_playing || !_music.showsKey) {
       setStartBar(bar);
       return;
     }
-    if (bar < 0 || bar >= _progression.steps.length) {
-      throw RangeError.range(bar, 0, _progression.steps.length - 1, 'bar');
+    if (bar < 0 || bar >= _music.bars) {
+      throw RangeError.range(bar, 0, _music.bars - 1, 'bar');
     }
     final leaving = _leavingNow();
     _update(
       () {
-        _startBar = _from = bar;
+        _music = _music.copyWith(startBar: bar);
+        _from = bar;
         // The same loop again, from its top: not "what already plays".
         _barAgain = true;
         _carriesOn = true;
@@ -440,7 +424,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     final crossed = bar <= 0
         ? 0
         : (leaving.into + leaving.clock.elapsed).inMicroseconds ~/ bar;
-    return (leaving.bar + crossed) % _progression.steps.length;
+    return (leaving.bar + crossed) % _music.bars;
   }
 
   /// Whether the bar coming in after [leavingBar] is one the player went
@@ -467,7 +451,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
       // Read from the loop as it is heard, as the bar timer does.
       bar: at == null || bar <= 0
           ? step
-          : (at.inMicroseconds ~/ bar + _from) % _progression.steps.length,
+          : (at.inMicroseconds ~/ bar + _from) % _music.bars,
       into: at == null || bar <= 0
           ? Duration.zero
           : Duration(microseconds: at.inMicroseconds % bar),
@@ -512,7 +496,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   }
 
   /// The root of [heardChord].
-  int get heardRoot => heardChord?.root ?? _note.pitchClass;
+  int get heardRoot => heardChord?.root ?? _music.pitchClass;
 
   /// The other notes of [heardChord].
   Set<int> get heardTones {
@@ -531,102 +515,55 @@ class DroneController extends ChangeNotifier implements SoundSection {
   DroneChord? get currentChord => _chordAt(_step);
 
   /// The Roman numerals of the progression by the pitch class of the root
-  /// they stand on ("ii" on E in D, or "vi · VI" where two chords share a
-  /// root); empty outside a progression. The notes they stand on are lit on
-  /// the circle; the numerals themselves are in the hub and the key sheet.
-  Map<int, String> get degreeLabels {
-    if (_voicing != DroneVoicing.progression) return const {};
-    final labels = <int, List<String>>{};
-    for (final step in _progression.steps) {
-      final root = (_note.pitchClass + step.offset) % 12;
-      final list = labels.putIfAbsent(root, () => []);
-      if (!list.contains(step.numeral)) list.add(step.numeral);
-    }
-    return {for (final e in labels.entries) e.key: e.value.join(' · ')};
-  }
+  /// they stand on (see HarmonyMusic.degreeLabels). The notes they stand on
+  /// are lit on the circle; the numerals themselves are in the hub and the
+  /// key sheet.
+  Map<int, String> get degreeLabels => _music.degreeLabels;
 
-  DroneChord? _chordAt(int step) => switch (_voicing) {
-    DroneVoicing.root => null,
-    DroneVoicing.chord => (root: _note.pitchClass, quality: _chord),
-    DroneVoicing.progression => (
-      root: (_note.pitchClass + _steps[step].offset) % 12,
-      quality: _heldTone(_steps[step].quality),
-    ),
-  };
+  /// What sounds at [step], counted from the bar the loop starts from; as
+  /// the held tone plays it when the piano does not play.
+  DroneChord? _chordAt(int step) =>
+      _music.chordAt(_music.showsKey ? _bar(step) : 0, held: !usesPiano);
 
-  /// The chord a progression plays as the held tone: the 7♭9 without its
-  /// ♭9, which held on is a half step that beats against the root and gets
-  /// in the way of tuning. The piano plays it whole.
-  ChordQuality _heldTone(ChordQuality quality) =>
-      !usesPiano && quality == ChordQuality.dominantFlat9
-      ? ChordQuality.dominant
-      : quality;
+  /// The letter (0 = C … 6 = B) the key is written with (see
+  /// HarmonyMusic.keyLetter).
+  int get keyLetter => _music.keyLetter;
 
-  /// The letter (0 = C … 6 = B) the key is written with: C♯ or D♭, F♯ or
-  /// G♭ as chosen (see [toggleSpelling]), the usual one for the others.
-  /// A minor key on G♯/A♭ is G♯ minor (five sharps), as everyone writes
-  /// it, not A♭ minor (seven flats); A♭ major stays A♭ (four flats).
-  int get keyLetter => showsKey && keyIsMinor && _note.pitchClass == 8
-      ? letterOf(7)
-      : letterOf(_note.pitchClass, flat: spelledFlat(_note.pitchClass));
-
-  /// The letter of the chord root at [step], counted up the scale from the
-  /// key, so that each chord of a progression is spelled as in its key: in
-  /// C♯ minor, II–V–I is D♯ø G♯7 C♯m, not E♭ø A♭7 C♯m.
-  int letterAt(int step) => _voicing == DroneVoicing.progression
-      ? (keyLetter + _steps[step].degree) % 7
-      : keyLetter;
+  /// The letter of the chord root at [step], counted from the bar the loop
+  /// starts from (see HarmonyMusic.barLetter).
+  int letterAt(int step) => _music.letterAt(_music.showsKey ? _bar(step) : 0);
 
   /// The letter of the root sounding now.
   int get rootLetter => letterAt(_step);
 
-  /// The black keys that may be written either way, C♯/D♭ and F♯/G♭, and
-  /// which of them are written with a flat.
-  static const respellable = {1, 6};
-  final _flats = <int>{};
+  /// The black keys that may be written either way, C♯/D♭ and F♯/G♭.
+  static const respellable = HarmonyMusic.respellable;
 
   /// True when [pitchClass] is written with a flat (D♭, G♭).
-  bool spelledFlat(int pitchClass) => _flats.contains(pitchClass);
+  bool spelledFlat(int pitchClass) => _music.spelledFlat(pitchClass);
 
   /// Writes [pitchClass] the other way, C♯ as D♭ and back, if it can be.
   void toggleSpelling(int pitchClass) {
-    if (!respellable.contains(pitchClass)) return;
-    if (!_flats.remove(pitchClass)) _flats.add(pitchClass);
+    _music = _music.respelled(pitchClass);
     _notify();
   }
 
-  static const _majorScale = [0, 2, 4, 5, 7, 9, 11];
-  static const _minorScale = [0, 2, 3, 5, 7, 8, 10];
-
   /// Whether the circle shows the key: with a progression selected, the
   /// note chosen is its key, playing or not.
-  bool get showsKey => _voicing == DroneVoicing.progression;
+  bool get showsKey => _music.showsKey;
 
-  /// The key is minor (see [Progression.minor]).
-  bool get keyIsMinor => _progression.minor;
+  /// The key is minor (see [Giro.minor]).
+  bool get keyIsMinor => _music.keyIsMinor;
 
-  /// The seven notes of the key (natural minor for a minor key), as pitch
-  /// classes; empty when the circle shows no key.
-  Set<int> get keyNotes => showsKey
-      ? {
-          for (final s in keyIsMinor ? _minorScale : _majorScale)
-            (_note.pitchClass + s) % 12,
-        }
-      : const {};
+  /// The seven notes of the key (see HarmonyMusic.keyNotes).
+  Set<int> get keyNotes => _music.keyNotes;
 
-  /// The letter (0 = C … 6 = B) [pitchClass] is written with in the key, so
-  /// that each letter is used once (G♭ major has C♭, not B), or null if the
-  /// note is not in the key.
-  int? keyLetterOf(int pitchClass) {
-    if (!showsKey) return null;
-    final degree = (keyIsMinor ? _minorScale : _majorScale).indexOf(
-      (pitchClass - _note.pitchClass + 12) % 12,
-    );
-    return degree < 0 ? null : (keyLetter + degree) % 7;
-  }
+  /// The letter [pitchClass] is written with in the key (see
+  /// HarmonyMusic.keyLetterOf).
+  int? keyLetterOf(int pitchClass) => _music.keyLetterOf(pitchClass);
 
   /// The root sounding now: the note, or the root of the current chord.
-  int get rootPitchClass => currentChord?.root ?? _note.pitchClass;
+  int get rootPitchClass => currentChord?.root ?? _music.pitchClass;
 
   /// Frequency of the root sounding, in Hz.
   double get frequency => Note(rootPitchClass, rootOctave).frequency(a4: _a4);
@@ -641,14 +578,8 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// Frequencies currently sounding: the root, then the rest of the chord.
   List<double> get frequencies => _frequenciesOf(currentChord);
 
-  List<double> _frequenciesOf(DroneChord? c) {
-    final root = Note(
-      c?.root ?? _note.pitchClass,
-      rootOctave,
-    ).frequency(a4: _a4);
-    final ratios = c == null ? [1.0] : c.quality.ratios;
-    return [for (final r in ratios) root * r];
-  }
+  List<double> _frequenciesOf(DroneChord? c) =>
+      _music.frequenciesOf(c, a4: _a4);
 
   /// The root a little louder than the notes above it.
   static List<double> _gainsFor(int voices) => [
@@ -661,7 +592,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _playing = true;
     _audioFailed = false;
     _step = 0;
-    _from = _startBar;
+    _from = _music.startBar;
     _fromTheTop = true;
     _endHandOver();
     // The chords move on once the first one is heard (see [_soundStarts]).
@@ -781,48 +712,51 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// What a note key does: plays [pitchClass], switches to it if another
   /// note is playing, or stops it if it is the one already playing.
   Future<void> tapNote(int pitchClass) {
-    if (_playing && _note.pitchClass == pitchClass) return stop();
+    if (_playing && _music.pitchClass == pitchClass) return stop();
     setPitchClass(pitchClass);
     return _playing ? Future.value() : start();
   }
 
   void setPitchClass(int pitchClass) {
-    if (pitchClass == _note.pitchClass) return;
+    if (pitchClass == _music.pitchClass) return;
     _update(
-      () => _note = Note(pitchClass, rootOctave),
+      () => _music = _music.copyWith(pitchClass: pitchClass),
       restart: true,
       onTheBeat: _keepsTheBeat,
       // A progression's key: a new tune, on the bar line.
-      atBarLine: _voicing == DroneVoicing.progression,
+      atBarLine: _music.showsKey,
     );
   }
 
   void setVoicing(DroneVoicing voicing) {
-    if (voicing == _voicing) return;
+    if (voicing == _music.voicing) return;
     _update(
-      () {
-        _voicing = voicing;
-        if (voicing != DroneVoicing.progression) _chordVoicing = voicing;
-      },
+      () => _music = _music.copyWith(
+        voicing: voicing,
+        chordVoicing: voicing == DroneVoicing.progression ? null : voicing,
+      ),
       restart: true,
       atBarLine: true,
     );
   }
 
   void setChord(ChordQuality chord) {
-    if (chord == _chord) return;
-    _update(() => _chord = chord, onTheBeat: _keepsTheBeat);
+    if (chord == _music.chord) return;
+    _update(
+      () => _music = _music.copyWith(chord: chord),
+      onTheBeat: _keepsTheBeat,
+    );
   }
 
   void setProgression(Progression progression) {
-    if (progression == _progression) return;
+    if (progression == _music.progression) return;
     _update(
       () {
-        _progression = progression;
-        _startBar = _from = 0;
+        _music = _music.withProgression(progression);
+        _from = 0;
       },
       restart: true,
-      atBarLine: _voicing == DroneVoicing.progression,
+      atBarLine: _music.showsKey,
     );
   }
 
@@ -840,7 +774,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     }
     final keep =
         _playing &&
-        _voicing == DroneVoicing.progression &&
+        _music.showsKey &&
         _patterned &&
         _soundStarted &&
         _batching == 0;
@@ -912,7 +846,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     change();
     if (restart) _step = 0;
     // Started again: from the bar chosen, unless a new style carries on.
-    if (restart && !_keepPlace && !_holdFrom) _from = _startBar;
+    if (restart && !_keepPlace && !_holdFrom) _from = _music.startBar;
     _holdFrom = false;
     if (atBarLine && _playing && _patterned && _soundStarted) {
       _handOverWanted = true;
@@ -973,7 +907,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
         final bars =
             ((at + wait).inMicroseconds / clock.barLength.inMicroseconds)
                 .round();
-        _from = (bars + _from) % _progression.steps.length;
+        _from = (bars + _from) % _music.bars;
       }
       _keepPlace = false;
       if (wait != null) {
@@ -1008,9 +942,9 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// Gets every chord of the progression ready, so each change of chord
   /// sounds on time.
   void _prepareProgression() {
-    if (_voicing != DroneVoicing.progression || _patterned) return;
+    if (!_music.showsKey || _patterned) return;
     final chords = [
-      for (var i = 0; i < _steps.length; i++) _frequenciesOf(_chordAt(i)),
+      for (var i = 0; i < _music.bars; i++) _frequenciesOf(_chordAt(i)),
     ];
     _output
         .prepare([for (final f in chords) (f, _gainsFor(f.length))])
@@ -1026,9 +960,9 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _readyAgain?.cancel();
     final piano = _piano;
     if (piano == null || !usesPiano || _playing) return;
-    final chords = _pianoChords;
+    final chords = _music.pianoChords;
     final walking =
-        _style == DroneStyle.walking && _voicing != DroneVoicing.root;
+        _style == DroneStyle.walking && _music.voicing != DroneVoicing.root;
     final signature = _clock.signature;
     // The piano, and its loop mixed, for the touch that may come now (which
     // then waits for this loop rather than mixing its own); the double bass
@@ -1061,7 +995,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// How the piano plays the loop: a note on its own is kept sounding,
   /// whatever the style.
   PianoStyle get _pianoStyle =>
-      _voicing == DroneVoicing.root ? PianoStyle.drone : _style.piano;
+      _music.voicing == DroneVoicing.root ? PianoStyle.drone : _style.piano;
 
   /// Gets the double bass of the walking bass ready (a few megabytes, read
   /// the first time only), as the list of songs opens: a walked song then
@@ -1069,7 +1003,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   void prepareBass() {
     final piano = _piano;
     if (piano == null || !usesPiano) return;
-    piano.prepare(_pianoChords, bass: true).catchError((Object error) {
+    piano.prepare(_music.pianoChords, bass: true).catchError((Object error) {
       debugPrint('Drone could not prepare the double bass: $error');
     });
   }
@@ -1082,7 +1016,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// (when it plays), and one chord follows each bar from there.
   void _scheduleBar() {
     _barTimer?.cancel();
-    if (!_playing || _voicing != DroneVoicing.progression) return;
+    if (!_playing || !_music.showsKey) return;
     // Not yet heard: the first chord stays until it is.
     if (!_soundStarted) return;
     final bar = _clock.barLength;
@@ -1116,7 +1050,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     }
     _barTimer = Timer(wait, () {
       if (!_playing || _disposed) return;
-      final steps = _progression.steps.length;
+      final steps = _music.bars;
       // On the piano, the bar the loop is in as it is heard, read from its
       // clock rather than counted: a timer late by more than a bar (a page
       // in the background, a phone held up), or a bar line skipped because
@@ -1164,39 +1098,9 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _sync();
   }
 
-  /// The chords of the loop, one per bar, as the piano plays them.
-  List<PianoChord> get _pianoChords {
-    // MIDI numbers: the root in its octave, and the octave of keys from C4
-    // up where the rest of every chord sits, clear of the root.
-    const bass = (rootOctave + 1) * 12;
-    const floor = bass + 12;
-
-    // The root as the bass, the other notes close together above it, in one
-    // place on the keyboard whatever the chord: from one chord to the next
-    // they move as little as they can, as a pianist's hand does.
-    List<int> notes(DroneChord? c) {
-      // A single note: the piano plays the root alone.
-      if (c == null) return [bass + _note.pitchClass];
-      final upper = [
-        for (final s in c.quality.semitones) floor + (c.root + s - floor) % 12,
-      ]..sort();
-      return [bass + c.root, ...upper];
-    }
-
-    // In the order written, from the first bar: the loop is mixed as the
-    // progression goes (the walking bass closes it on its own last bar) and
-    // heard from [startBar] (see [_phase]).
-    final len = _steps.length;
-    return [
-      if (_voicing == DroneVoicing.progression)
-        for (var i = 0; i < len; i++) notes(_chordAt((i - _from) % len))
-      else
-        notes(_chordAt(0)),
-    ];
-  }
-
-  /// The bar of [_pianoChords] the piano's loop starts from (RF-ARM-20).
-  int get _phase => _voicing == DroneVoicing.progression ? _from : 0;
+  /// The bar of the piano's chords (HarmonyMusic.pianoChords) its loop
+  /// starts from (RF-ARM-20).
+  int get _phase => _music.showsKey ? _from : 0;
 
   /// Brings the sound in line with [isPlaying] and the current settings.
   ///
@@ -1288,7 +1192,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _onTheBeat = false;
     _patient = false;
     _handOverWanted = false;
-    final chords = _pianoChords;
+    final chords = _music.pianoChords;
     final bpm = _lastBpm = _clock.soundingBpm;
     final signature = _lastSignature = _clock.signature;
     // What the change asks for is what already plays (changed and changed
@@ -1303,7 +1207,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
         _handOverClock.stop();
         // The chords shown go back to the one the loop is on.
         final at = _loopClock.position;
-        if (_voicing == DroneVoicing.progression && at != null) {
+        if (_music.showsKey && at != null) {
           _step =
               (at.inMicroseconds ~/ _clock.barLength.inMicroseconds) %
               chords.length;
@@ -1361,7 +1265,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _loopClock.heard(started, latency: _outputLatency(), fresh: fromTheTop);
     _soundStarted = true;
     _slowTimer?.cancel();
-    if (_voicing == DroneVoicing.progression) {
+    if (_music.showsKey) {
       // Waiting for the metronome, the first chord is still to come.
       _step = started.delay > Duration.zero
           ? 0

@@ -1,0 +1,181 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:low_end/audio/pitch.dart';
+import 'package:low_end/audio/tone_output.dart';
+import 'package:low_end/features/harmony/drone_controller.dart';
+import 'package:low_end/features/harmony/harmony.dart';
+
+/// The giro as data and what Harmony plays as music (HarmonyMusic), apart
+/// from the controller that plays it: the nine progressions read the same
+/// as before, and a giro that is not one of them goes through all the same.
+void main() {
+  group('the giro', () {
+    test('each progression reads as written: numerals, degrees, roots, '
+        'chords, length and mode', () {
+      for (final p in Progression.values) {
+        final giro = p.giro;
+        expect(giro.length, p.steps.length, reason: p.name);
+        expect(giro.minor, p.minor, reason: p.name);
+        for (final (i, step) in p.steps.indexed) {
+          final chord = giro.bars[i];
+          expect(chord.numeral, step.numeral, reason: '${p.name} bar $i');
+          expect(chord.degree, step.degree, reason: '${p.name} bar $i');
+          expect(chord.offset, step.offset, reason: '${p.name} bar $i');
+          expect(chord.quality, step.quality, reason: '${p.name} bar $i');
+        }
+      }
+    });
+
+    test('a numeral follows from the chord, not from text', () {
+      expect(const GiroChord(2, 3, ChordQuality.major).numeral, '♭III');
+      expect(const GiroChord(3, 6, ChordQuality.major).numeral, '♯IV');
+      expect(const GiroChord(1, 2, ChordQuality.halfDiminished).numeral, 'ii');
+      expect(const GiroChord(4, 7, ChordQuality.sus4).numeral, 'V');
+      expect(const GiroChord(6, 11, ChordQuality.diminished).numeral, 'vii');
+    });
+
+    test('is a value: equal when its chords are, and cannot change', () {
+      expect(Progression.blues.giro, Giro(Progression.blues.giro.bars));
+      expect(
+        Progression.minorBlues.giro,
+        isNot(Giro(Progression.minorBlues.giro.bars)),
+        reason: 'the mode counts',
+      );
+      expect(
+        () => Progression.blues.giro.bars.add(
+          const GiroChord(0, 0, ChordQuality.major),
+        ),
+        throwsUnsupportedError,
+      );
+      expect(() => Giro(const []), throwsArgumentError);
+    });
+  });
+
+  group('the music of Harmony', () {
+    HarmonyMusic giroIn(int key, Progression p) => HarmonyMusic(
+      pitchClass: key,
+      voicing: DroneVoicing.progression,
+      progression: p,
+    );
+
+    test('a bar of the giro in the key touched, spelled in its key', () {
+      // The blues in F: bar 5 is B♭7, written with a B.
+      final blues = giroIn(5, Progression.blues);
+      expect(blues.barChord(4), (root: 10, quality: ChordQuality.dominant));
+      expect(blues.barLetter(4), letterOf(11));
+      // II–V–I in C♯ minor: D♯ø, not E♭ø.
+      final minor = giroIn(1, Progression.minorTwoFiveOne);
+      expect(minor.barLetter(0), letterOf(2));
+      // G♯ minor, not A♭ minor; A♭ major stays A♭.
+      expect(giroIn(8, Progression.minorBlues).keyLetter, letterOf(7));
+      expect(giroIn(8, Progression.blues).keyLetter, letterOf(8, flat: true));
+    });
+
+    test('the held tone plays the 7♭9 without its ♭9', () {
+      final m = giroIn(0, Progression.minorTwoFiveOne);
+      expect(m.barChord(1).quality, ChordQuality.dominantFlat9);
+      expect(m.barChord(1, held: true).quality, ChordQuality.dominant);
+    });
+
+    test('what sounds: the note alone, the chord on it, or the bar', () {
+      final m = HarmonyMusic(pitchClass: 2, chord: ChordQuality.minor7);
+      expect(m.chordAt(3), isNull);
+      expect(m.copyWith(voicing: DroneVoicing.chord).chordAt(3), (
+        root: 2,
+        quality: ChordQuality.minor7,
+      ));
+      expect(
+        m
+            .copyWith(voicing: DroneVoicing.progression)
+            .withProgression(Progression.oneSixFourFive)
+            .chordAt(1),
+        (root: 11, quality: ChordQuality.minor),
+      );
+    });
+
+    test('the key: its notes, their letters, the numerals on them', () {
+      final c = giroIn(0, Progression.circleOfFifths);
+      expect(c.keyNotes, {0, 2, 4, 5, 7, 9, 11});
+      expect(c.keyLetterOf(11), letterOf(11));
+      expect(c.keyLetterOf(1), isNull);
+      expect(c.degreeLabels[9], 'vi · VI');
+      // G♭ major has C♭, not B.
+      final gFlat = HarmonyMusic(
+        pitchClass: 6,
+        voicing: DroneVoicing.progression,
+        flats: {6},
+      );
+      expect(gFlat.keyLetterOf(11), letterOf(0));
+      expect(HarmonyMusic().keyNotes, isEmpty);
+      expect(HarmonyMusic().degreeLabels, isEmpty);
+    });
+
+    test('the piano\'s chords, in the order written, in one place on the '
+        'keyboard', () {
+      final m = giroIn(0, Progression.oneSixFourFive);
+      expect(m.pianoChords, [
+        [48, 64, 67], // C: C3, E4 G4
+        [57, 60, 64], // Am: A3, C4 E4
+        [53, 60, 69], // F: F3, C4 A4
+        [55, 62, 65, 71], // G7: G3, D4 F4 B4
+      ]);
+      expect(HarmonyMusic(pitchClass: 9).pianoChords, [
+        [57],
+      ]);
+    });
+
+    test('spelling, start bar and another progression', () {
+      final m = giroIn(1, Progression.blues);
+      expect(m.respelled(1).spelledFlat(1), isTrue);
+      expect(m.respelled(1).respelled(1).spelledFlat(1), isFalse);
+      expect(m.respelled(2), m, reason: 'D has one spelling');
+      expect(m.copyWith(startBar: 11).startBar, 11);
+      expect(() => m.copyWith(startBar: 12), throwsRangeError);
+      final other = m
+          .copyWith(startBar: 6)
+          .withProgression(Progression.andalusian);
+      expect(other.startBar, 0);
+      expect(other.giro, Progression.andalusian.giro);
+      expect(other.pitchClass, 1);
+    });
+
+    test('a giro that is none of the progressions goes through all the '
+        'same', () {
+      // I–♭III–IV–I, in E.
+      final giro = Giro(const [
+        GiroChord(0, 0, ChordQuality.major),
+        GiroChord(2, 3, ChordQuality.major),
+        GiroChord(3, 5, ChordQuality.major),
+        GiroChord(0, 0, ChordQuality.major),
+      ]);
+      final m = HarmonyMusic(
+        pitchClass: 4,
+        voicing: DroneVoicing.progression,
+        giro: giro,
+      );
+      expect(m.bars, 4);
+      expect(m.barChord(1), (root: 7, quality: ChordQuality.major));
+      expect(m.barLetter(1), letterOf(7));
+      expect(m.degreeLabels[7], '♭III');
+      expect(m.pianoChords, hasLength(4));
+      expect(m.copyWith(pitchClass: 5).giro, giro);
+    });
+  });
+
+  test('the controller plays its music: each choice is a new value', () {
+    final drone = DroneController(SilentToneOutput());
+    final before = drone.music;
+    drone
+      ..setVoicing(DroneVoicing.progression)
+      ..setProgression(Progression.blues)
+      ..setStartBar(4)
+      ..setPitchClass(5)
+      ..toggleSpelling(1);
+    expect(before, HarmonyMusic(), reason: 'the old value did not change');
+    expect(drone.music.giro, Progression.blues.giro);
+    expect(drone.music.startBar, 4);
+    expect(drone.music.pitchClass, 5);
+    expect(drone.music.spelledFlat(1), isTrue);
+    expect(drone.music.voicing, DroneVoicing.progression);
+    drone.dispose();
+  });
+}
