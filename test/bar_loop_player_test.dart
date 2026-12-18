@@ -47,11 +47,7 @@ void main() {
   test('the second loop comes in on the first one\'s bar line', () async {
     await click.play(fakeWav(bar), bar);
     engine.advance(ms(1500));
-    final start = await piano.play(
-      fakeWav(bar * 4),
-      bar,
-      startAt: Duration.zero,
-    );
+    final start = await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
     expect(start.delay, _near(ms(500)));
     final voice = only('piano-loop.wav');
     expect(voice.startsAt, bar);
@@ -63,21 +59,21 @@ void main() {
   test('a bar line too close to schedule is skipped', () async {
     await click.play(fakeWav(bar), bar);
     engine.advance(bar - ms(20));
-    final start = await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+    final start = await piano.play(fakeWav(bar), bar, fromTheTop: true);
     expect(start.delay, _near(bar + ms(20)));
   });
 
   test('a new loop from its start replaces the old on the bar line, '
       'its tail playing from there', () async {
     await click.play(fakeWav(bar), bar);
-    await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+    await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
     engine.advance(bar + ms(700));
     final old = only('piano-loop.wav');
     final asked = <Duration>[];
     await piano.play(
       fakeWav(bar * 4),
       bar,
-      startAt: Duration.zero,
+      fromTheTop: true,
       tailFor: (at) async {
         asked.add(at);
         return fakeWav(const Duration(seconds: 3));
@@ -99,12 +95,12 @@ void main() {
 
   test('a tail made too slowly is dropped, the next bar line taken', () async {
     await click.play(fakeWav(bar), bar);
-    await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+    await piano.play(fakeWav(bar), bar, fromTheTop: true);
     engine.advance(bar + ms(1800));
     final start = await piano.play(
       fakeWav(bar),
       bar,
-      startAt: Duration.zero,
+      fromTheTop: true,
       tailFor: (_) async {
         // The bar line goes by while the tail is made.
         engine.advance(ms(300));
@@ -124,13 +120,13 @@ void main() {
 
   test('a tail slow and then failing does not schedule the new loop in '
       'the past', () async {
-    await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+    await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
     engine.advance(ms(300));
     piano.beginHandOver(lead: ms(500));
     await piano.play(
       fakeWav(bar * 4),
       bar,
-      startAt: Duration.zero,
+      fromTheTop: true,
       handOver: true,
       tailFor: (_) async {
         // The bar line goes by while the tail is made, and then it fails.
@@ -147,7 +143,7 @@ void main() {
   test('a hand-over lets the old loop down to the bar line, '
       'where the new one comes in', () async {
     await click.play(fakeWav(bar), bar);
-    await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+    await piano.play(fakeWav(bar), bar, fromTheTop: true);
     engine.advance(bar + ms(400));
     final old = only('piano-loop.wav');
     final wait = piano.beginHandOver(lead: ms(500))!;
@@ -160,7 +156,7 @@ void main() {
     await piano.play(
       fakeWav(bar),
       bar,
-      startAt: Duration.zero,
+      fromTheTop: true,
       handOver: true,
       tailFor: (_) async => fakeWav(bar),
     );
@@ -170,9 +166,27 @@ void main() {
     expect(tail.volumeAt(line), closeTo(BarLoopPlayer.handOverLevel, 1e-9));
   });
 
+  test('a shorter loop replacing a longer one: the old one is let go where '
+      'it is in its own length', () async {
+    // A four-bar loop replaced by a one-bar loop in its third bar.
+    await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
+    engine.advance(bar * 2 + ms(500));
+    final asked = <Duration>[];
+    await piano.play(
+      fakeWav(bar),
+      bar,
+      fromTheTop: true,
+      tailFor: (at) async {
+        asked.add(at);
+        return fakeWav(bar);
+      },
+    );
+    expect(asked, [bar * 2 + ms(500)]);
+  });
+
   test('a hand-over that carries the same music on keeps the old loop at '
       'its level to the bar line', () async {
-    await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+    await piano.play(fakeWav(bar), bar, fromTheTop: true);
     engine.advance(bar + ms(400));
     final old = only('piano-loop.wav');
     final wait = piano.beginHandOver(lead: ms(500), letDown: false)!;
@@ -181,7 +195,7 @@ void main() {
     await piano.play(
       fakeWav(bar),
       bar,
-      startAt: Duration.zero,
+      fromTheTop: true,
       handOver: true,
       tailFor: (_) async => fakeWav(bar),
     );
@@ -199,9 +213,41 @@ void main() {
     );
   });
 
+  test('a hand-over carrying the same music on, let down after all (a new '
+      'tune asked for meanwhile), goes down by the same bar line', () async {
+    await piano.play(fakeWav(bar), bar, fromTheTop: true);
+    engine.advance(bar + ms(400));
+    final old = only('piano-loop.wav');
+    final wait = piano.beginHandOver(lead: ms(500), letDown: false)!;
+    final line = engine.now + wait;
+    engine.advance(ms(200));
+    expect(old.volumeAt(engine.now), closeTo(1, 1e-9));
+    piano.letDownHandOver();
+    expect(old.volumeAt(line), closeTo(BarLoopPlayer.handOverLevel, 1e-9));
+    await piano.play(
+      fakeWav(bar),
+      bar,
+      fromTheTop: true,
+      handOver: true,
+      tailFor: (_) async => fakeWav(bar),
+    );
+    expect(old.stopsAt, line);
+    final tail = engine.voices.values.singleWhere((v) => v.name == 'tail.wav');
+    expect(tail.volumeAt(line), closeTo(BarLoopPlayer.handOverLevel, 1e-9));
+  });
+
+  test('let down with no hand-over under way, nothing changes', () async {
+    await piano.play(fakeWav(bar), bar, fromTheTop: true);
+    engine.advance(ms(400));
+    final voice = only('piano-loop.wav');
+    piano.letDownHandOver();
+    engine.advance(bar);
+    expect(voice.volumeAt(engine.now), closeTo(1, 1e-9));
+  });
+
   test('a hand-over carrying the same music on keeps its bar line when the '
       'tail is slow: the old loop goes out in a breath', () async {
-    await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+    await piano.play(fakeWav(bar), bar, fromTheTop: true);
     engine.advance(bar * 2 - ms(300));
     final old = only('piano-loop.wav');
     final wait = piano.beginHandOver(lead: ms(100), letDown: false)!;
@@ -211,7 +257,7 @@ void main() {
     await piano.play(
       fakeWav(bar),
       bar,
-      startAt: Duration.zero,
+      fromTheTop: true,
       handOver: true,
       tailFor: (_) => never.future,
     );
@@ -229,7 +275,7 @@ void main() {
   test('clicks asked to meet the piano change on its hand-over bar line, '
       'the old ones clicking until then', () async {
     await click.play(fakeWav(bar), bar);
-    await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+    await piano.play(fakeWav(bar), bar, fromTheTop: true);
     engine.advance(bar + ms(400));
     final oldClick = only('click-loop.wav');
     final wait = piano.beginHandOver(lead: ms(500))!;
@@ -238,7 +284,7 @@ void main() {
     final clicks = click.play(
       fakeWav(faster),
       faster,
-      startAt: Duration.zero,
+      fromTheTop: true,
       atMeeting: true,
     );
     // Let down with the piano by that bar line, waiting for its new loop.
@@ -251,12 +297,7 @@ void main() {
     expect(oldClick.volumeAt(line), closeTo(BarLoopPlayer.meetingLevel, 1e-9));
     // The piano's new loop comes in on that same bar line, and so do the
     // clicks.
-    await piano.play(
-      fakeWav(faster),
-      faster,
-      startAt: Duration.zero,
-      handOver: true,
-    );
+    await piano.play(fakeWav(faster), faster, fromTheTop: true, handOver: true);
     final start = await clicks;
     expect(start.delay, _near(wait));
     final newPiano = engine.voices.values.lastWhere(
@@ -273,7 +314,7 @@ void main() {
   test('clicks wait for a piano that comes in a bar late, low with it '
       'until then', () async {
     await click.play(fakeWav(bar), bar);
-    await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+    await piano.play(fakeWav(bar), bar, fromTheTop: true);
     engine.advance(bar + ms(400));
     final oldClick = only('click-loop.wav');
     final oldPiano = only('piano-loop.wav');
@@ -283,7 +324,7 @@ void main() {
     final clicks = click.play(
       fakeWav(faster),
       faster,
-      startAt: Duration.zero,
+      fromTheTop: true,
       atMeeting: true,
     );
     await Future<void>.delayed(Duration.zero);
@@ -294,12 +335,7 @@ void main() {
       closeTo(BarLoopPlayer.meetingLevel, 1e-9),
     );
     expect(oldClick.stopsAt, isNull);
-    await piano.play(
-      fakeWav(faster),
-      faster,
-      startAt: Duration.zero,
-      handOver: true,
-    );
+    await piano.play(fakeWav(faster), faster, fromTheTop: true, handOver: true);
     await clicks;
     final newPiano = engine.voices.values.lastWhere(
       (v) => v.name == 'piano-loop.wav',
@@ -316,14 +352,14 @@ void main() {
   test('clicks waiting for the piano change on their own when it is '
       'called off', () async {
     await click.play(fakeWav(bar), bar);
-    await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+    await piano.play(fakeWav(bar), bar, fromTheTop: true);
     engine.advance(bar + ms(400));
     piano.beginHandOver(lead: ms(500));
     const faster = Duration(milliseconds: 1500);
     final clicks = click.play(
       fakeWav(faster),
       faster,
-      startAt: Duration.zero,
+      fromTheTop: true,
       atMeeting: true,
     );
     await Future<void>.delayed(Duration.zero);
@@ -338,33 +374,23 @@ void main() {
   test('after a hand-over has come in, clicks asked to meet the piano '
       'are not let down', () async {
     await click.play(fakeWav(bar), bar);
-    await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+    await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
     engine.advance(bar + ms(300));
     piano.beginHandOver(lead: ms(500));
-    await piano.play(
-      fakeWav(bar * 4),
-      bar,
-      startAt: Duration.zero,
-      handOver: true,
-    );
+    await piano.play(fakeWav(bar * 4), bar, fromTheTop: true, handOver: true);
     // Well past the bar line the new piano came in on.
     engine.advance(bar * 3 + ms(500));
     final oldClick = only('click-loop.wav');
     // A later change the piano does not hand over (a time signature): the
     // clicks come in on the piano's bar line, at their level until then.
-    await click.play(
-      fakeWav(bar),
-      bar,
-      startAt: Duration.zero,
-      atMeeting: true,
-    );
+    await click.play(fakeWav(bar), bar, fromTheTop: true, atMeeting: true);
     expect(oldClick.volumeAt(engine.now + ms(200)), 1);
     expect(oldClick.stopsAt, isNotNull);
   });
 
   test('the volume set again during a hand-over does not stop it', () async {
     piano.setVolume(0.8);
-    await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+    await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
     engine.advance(ms(300));
     final old = only('piano-loop.wav');
     final wait = piano.beginHandOver(lead: ms(500))!;
@@ -384,13 +410,13 @@ void main() {
   test('a second hand-over before the first new loop sounds keeps to '
       'its bar line', () async {
     // The piano alone: its bar lines are its own.
-    await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+    await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
     engine.advance(ms(300));
     piano.beginHandOver(lead: ms(500));
     await piano.play(
       fakeWav(bar * 4),
       bar,
-      startAt: Duration.zero,
+      fromTheTop: true,
       handOver: true,
       tailFor: (_) async => fakeWav(bar),
     );
@@ -404,7 +430,7 @@ void main() {
     await piano.play(
       fakeWav(bar * 4),
       bar,
-      startAt: Duration.zero,
+      fromTheTop: true,
       handOver: true,
       tailFor: (_) async => fakeWav(bar),
     );
@@ -423,7 +449,7 @@ void main() {
 
   test('a new tempo during a hand-over keeps the loop let down, and the '
       'bar line aimed at', () async {
-    await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+    await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
     engine.advance(ms(300));
     final wait = piano.beginHandOver(lead: ms(500))!;
     final aimed = engine.now + wait;
@@ -438,12 +464,7 @@ void main() {
       closeTo(1 + (BarLoopPlayer.handOverLevel - 1) * 200 / 1700, 1e-6),
     );
     // Then the hand-over's own loop, on the bar line aimed at.
-    await piano.play(
-      fakeWav(bar * 4),
-      bar,
-      startAt: Duration.zero,
-      handOver: true,
-    );
+    await piano.play(fakeWav(bar * 4), bar, fromTheTop: true, handOver: true);
     expect(engine.voices.values.last.startsAt, aimed);
   });
 
@@ -496,13 +517,13 @@ void main() {
     ];
 
     test('a hand-over: the new loop, the old one and its tail', () async {
-      await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+      await piano.play(fakeWav(bar), bar, fromTheTop: true);
       engine.advance(ms(300));
       final wait = piano.beginHandOver(lead: ms(500))!;
       await piano.play(
         fakeWav(bar),
         bar,
-        startAt: Duration.zero,
+        fromTheTop: true,
         handOver: true,
         tailFor: (_) async => fakeWav(ms(300)),
       );
@@ -624,7 +645,7 @@ void main() {
 
     test('a new tempo during a hand-over goes on down to the bar line once '
         'it has come in', () async {
-      await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+      await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
       engine.advance(ms(300));
       final wait = piano.beginHandOver(lead: ms(500))!;
       final aimed = engine.now + wait;
@@ -642,23 +663,18 @@ void main() {
     test('clicks stopped while they wait for the piano let go at the low '
         'level they were let down to', () async {
       await click.play(fakeWav(bar), bar);
-      await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+      await piano.play(fakeWav(bar), bar, fromTheTop: true);
       engine.advance(bar + ms(400));
       piano.beginHandOver(lead: ms(500));
       final clicks = click.play(
         fakeWav(bar),
         bar,
-        startAt: Duration.zero,
+        fromTheTop: true,
         atMeeting: true,
         tailFor: (_) async => fakeWav(bar),
       );
       await Future<void>.delayed(Duration.zero);
-      await piano.play(
-        fakeWav(bar),
-        bar,
-        startAt: Duration.zero,
-        handOver: true,
-      );
+      await piano.play(fakeWav(bar), bar, fromTheTop: true, handOver: true);
       await clicks;
       engine.advance(ms(300));
       await click.stop(tailFor: (_) async => fakeWav(bar));
@@ -672,13 +688,13 @@ void main() {
 
     test('a loop handed over and stopped before its bar line lets go at '
         'the level it has come down to', () async {
-      await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+      await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
       engine.advance(ms(300));
       final wait = piano.beginHandOver(lead: ms(500))!;
       await piano.play(
         fakeWav(bar * 4),
         bar,
-        startAt: Duration.zero,
+        fromTheTop: true,
         handOver: true,
         tailFor: (_) async => fakeWav(bar),
       );
@@ -695,10 +711,10 @@ void main() {
 
     test('the loop replaced on a bar line plays on until it', () async {
       await click.play(fakeWav(bar), bar);
-      await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+      await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
       engine.advance(bar + ms(700));
       final old = only('piano-loop.wav');
-      await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+      await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
       await realTime(30);
       expect(old.soundsAt(engine.now), isTrue);
       expect(old.stopsAt, bar * 2);
@@ -739,7 +755,7 @@ void main() {
     test('stopped between two new loops waiting for the bar line, the loop '
         'heard is let go, not one never heard', () async {
       await click.play(fakeWav(bar), bar);
-      await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+      await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
       engine.advance(bar + ms(300));
       final asked = <String>[];
       Future<Uint8List> Function(Duration) tailOf(String loop) => (_) async {
@@ -749,14 +765,14 @@ void main() {
       await piano.play(
         fakeWav(bar * 4),
         bar,
-        startAt: Duration.zero,
+        fromTheTop: true,
         tailFor: tailOf('A'),
       );
       engine.advance(ms(200));
       await piano.play(
         fakeWav(bar * 4),
         bar,
-        startAt: Duration.zero,
+        fromTheTop: true,
         tailFor: tailOf('B'),
       );
       // A's tail on the bar line was made for the second play.
@@ -770,13 +786,13 @@ void main() {
 
     test('clicks do not take a meeting too close to schedule', () async {
       await click.play(fakeWav(bar), bar);
-      await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+      await piano.play(fakeWav(bar), bar, fromTheTop: true);
       engine.advance(bar + ms(400));
       piano.beginHandOver(lead: ms(500));
       final clicks = click.play(
         fakeWav(bar),
         bar,
-        startAt: Duration.zero,
+        fromTheTop: true,
         atMeeting: true,
       );
       await Future<void>.delayed(Duration.zero);
@@ -790,7 +806,7 @@ void main() {
     test('the piano at a new tempo picks up at the clicks\' place, not its '
         'own', () async {
       await click.play(fakeWav(bar), bar);
-      await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+      await piano.play(fakeWav(bar), bar, fromTheTop: true);
       engine.advance(bar + ms(400));
       const faster = Duration(milliseconds: 1600);
       await click.play(fakeWav(faster), faster);
@@ -822,13 +838,13 @@ void main() {
     test('the tail of a loop replaced on its own last bar line is made for '
         'its start', () async {
       await click.play(fakeWav(bar), bar);
-      await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+      await piano.play(fakeWav(bar), bar, fromTheTop: true);
       engine.advance(bar + ms(700));
       final asked = <Duration>[];
       await piano.play(
         fakeWav(bar),
         bar,
-        startAt: Duration.zero,
+        fromTheTop: true,
         tailFor: (at) async {
           asked.add(at);
           return fakeWav(bar);
@@ -839,13 +855,13 @@ void main() {
 
     test('a new loop from its start with nothing to wait for lets the old '
         'one ring out at once', () async {
-      await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+      await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
       engine.advance(ms(700));
       final old = only('piano-loop.wav');
       await piano.play(
         fakeWav(bar * 4),
         bar,
-        startAt: Duration.zero,
+        fromTheTop: true,
         tailFor: (_) async => fakeWav(bar),
       );
       expect(old.isValidAt(engine.now), isFalse);
@@ -856,14 +872,14 @@ void main() {
     test(
       'a hand-over whose bar line is now too close takes the next one',
       () async {
-        await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+        await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
         engine.advance(ms(300));
         final aimed = engine.now + piano.beginHandOver(lead: ms(500))!;
         engine.advance(aimed - engine.now - ms(30));
         await piano.play(
           fakeWav(bar * 4),
           bar,
-          startAt: Duration.zero,
+          fromTheTop: true,
           handOver: true,
         );
         expect(named('piano-loop.wav').last.startsAt, aimed + bar);
@@ -873,13 +889,13 @@ void main() {
     test('stopped during a hand-over, nothing sounds then or later, '
         'not the old loop, the new one or the tail on the bar line', () async {
       await click.play(fakeWav(bar), bar);
-      await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+      await piano.play(fakeWav(bar * 4), bar, fromTheTop: true);
       engine.advance(bar + ms(300));
       piano.beginHandOver(lead: ms(500));
       await piano.play(
         fakeWav(bar * 4),
         bar,
-        startAt: Duration.zero,
+        fromTheTop: true,
         handOver: true,
         tailFor: (_) async => fakeWav(bar),
       );
@@ -926,13 +942,13 @@ void main() {
 
     test('clicks waiting for the piano and stopped give up at once', () async {
       await click.play(fakeWav(bar), bar);
-      await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+      await piano.play(fakeWav(bar), bar, fromTheTop: true);
       engine.advance(bar + ms(400));
       piano.beginHandOver(lead: ms(500));
       final clicks = click.play(
         fakeWav(bar),
         bar,
-        startAt: Duration.zero,
+        fromTheTop: true,
         atMeeting: true,
       );
       await Future<void>.delayed(Duration.zero);

@@ -134,7 +134,6 @@ class DroneController extends ChangeNotifier implements SoundSection {
     BarClock? clock,
     this._piano,
     Duration Function()? outputLatency,
-    this.prefetchBass = false,
   }) : _loopClock = SoundClock(wall.clock.stopwatch()),
        _clock = clock ?? const _FixedBar(),
        _outputLatency = outputLatency ?? _noLatency {
@@ -158,10 +157,6 @@ class DroneController extends ChangeNotifier implements SoundSection {
   final ToneOutput _output;
   final PianoOutput? _piano;
 
-  /// Whether getting the piano ready (see [preparePiano]) also gets the
-  /// double bass ready, whatever the style, once the piano is: then the
-  /// walking bass, chosen later, starts at once.
-  final bool prefetchBass;
   final BarClock _clock;
 
   /// How long after the engine plays a sound it is heard (see
@@ -862,6 +857,9 @@ class DroneController extends ChangeNotifier implements SoundSection {
         if (keep && pending) {
           _holdFrom = true;
           _from = from;
+          // Still the same progression: not a reason to let the old loop
+          // down (see [_handOver]).
+          _carriesOn = true;
         }
       },
       restart: true,
@@ -878,8 +876,9 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// from the bar it comes in on (see [_handOver]).
   var _keepPlace = false;
 
-  /// Set by [goToBar]: the progression carries on, from another bar (see
-  /// [_handOver]).
+  /// Set by [goToBar], and by [setStyle] while a change waits for its bar
+  /// line: the same progression carries on, from another bar or in another
+  /// style, and the old loop is not let down (see [_handOver]).
   var _carriesOn = false;
 
   void setReferencePitch(double a4) {
@@ -954,18 +953,20 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _barTimer?.cancel();
     _step = 0;
     _patient = true;
-    if (!_handingOver) {
+    // The same progression carried on (a new style, another bar of it):
+    // the old loop plays on at its level to the bar line, as a band
+    // changes feel; a new tune (key, progression, song) lets it down.
+    final letDown = !(_keepPlace || _carriesOn);
+    _carriesOn = false;
+    if (_handingOver) {
+      // A new tune while the same music waits to be carried on: let down
+      // after all, by the same bar line.
+      if (letDown) _piano?.letDownHandOver();
+    } else {
       final clock = _clock;
       final beat = clock.barLength ~/ clock.signature.beats;
       final at = _loopClock.position;
-      // The same progression carried on (a new style, another bar of it):
-      // the old loop plays on at its level to the bar line, as a band
-      // changes feel; a new tune (key, progression, song) lets it down.
-      final wait = _piano?.beginHandOver(
-        lead: beat,
-        letDown: !(_keepPlace || _carriesOn),
-      );
-      _carriesOn = false;
+      final wait = _piano?.beginHandOver(lead: beat, letDown: letDown);
       if (wait != null && _keepPlace && at != null) {
         // The bar the old loop would be on when the new one comes in: the
         // new loop starts from it.
@@ -1029,27 +1030,23 @@ class DroneController extends ChangeNotifier implements SoundSection {
     final walking =
         _style == DroneStyle.walking && _voicing != DroneVoicing.root;
     final signature = _clock.signature;
-    // The piano first, and its loop mixed, for the touch that may come now
-    // (which then waits for this loop rather than mixing its own); the
-    // double bass after it, for a walking bass chosen later.
+    // The piano, and its loop mixed, for the touch that may come now (which
+    // then waits for this loop rather than mixing its own); the double bass
+    // only for the walking bass (see [prepareBass]).
     Future.wait([
-          piano.prepare(chords, bass: walking),
-          piano.prerender(
-            chords: chords,
-            style: _pianoStyle,
-            bpm: _clock.soundingBpm * signature.pulsesPerBeat,
-            signature: signature,
-            a4: _a4,
-            phase: _phase,
-          ),
-        ])
-        .then((_) {
-          if (walking || !prefetchBass || _playing || _disposed) return null;
-          return piano.prepare(chords, bass: true);
-        })
-        .catchError((Object error) {
-          debugPrint('Drone could not prepare the piano: $error');
-        });
+      piano.prepare(chords, bass: walking),
+      piano.prerender(
+        chords: chords,
+        style: _pianoStyle,
+        bpm: _clock.soundingBpm * signature.pulsesPerBeat,
+        signature: signature,
+        a4: _a4,
+        phase: _phase,
+      ),
+    ]).catchError((Object error) {
+      debugPrint('Drone could not prepare the piano: $error');
+      return const <void>[];
+    });
   }
 
   /// After a change made while nothing plays, gets the piano ready again
@@ -1329,7 +1326,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
         a4: _a4,
         phase: _phase,
         volume: _fullVolume,
-        startAt: fromTheTop ? Duration.zero : null,
+        fromTheTop: fromTheTop,
         onTheBeat: onTheBeat,
         patient: patient,
         handOver: handOver,

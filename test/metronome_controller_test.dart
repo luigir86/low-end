@@ -233,7 +233,7 @@ void main() {
       expect(output.bar, isNot(plain));
       // Same length, and it carries on rather than starting again.
       expect(output.bar!.length, plain.length);
-      expect(output.startAt, isNull);
+      expect(output.fromTheTop, isFalse);
       // Not for the bars in eighths.
       metronome.setSignature(TimeSignature.sixEight);
       expect(metronome.subdivisionApplies, isFalse);
@@ -340,7 +340,7 @@ void main() {
       final slow = _SlowClickOutput();
       final m = MetronomeController(slow);
       await m.start();
-      expect(slow.startAt, Duration.zero);
+      expect(slow.fromTheTop, isTrue);
     },
   );
 
@@ -373,7 +373,7 @@ void main() {
       closeTo(const Duration(seconds: 2).inMicroseconds, 10),
     );
     // A new bar starts from its "one".
-    expect(output.startAt, Duration.zero);
+    expect(output.fromTheTop, isTrue);
   });
 
   test('1/1 is a bar of one click, every click the "one"', () async {
@@ -505,11 +505,11 @@ class _SlowClickOutput extends SilentClickOutput {
   @override
   Future<LoopStart> play(
     Uint8List barWav, {
-    Duration? startAt,
+    bool fromTheTop = false,
     bool atMeeting = false,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 5));
-    return super.play(barWav, startAt: startAt, atMeeting: atMeeting);
+    return super.play(barWav, fromTheTop: fromTheTop, atMeeting: atMeeting);
   }
 
   Future<void> drain() =>
@@ -520,7 +520,7 @@ class _FailingClickOutput extends SilentClickOutput {
   @override
   Future<LoopStart> play(
     Uint8List barWav, {
-    Duration? startAt,
+    bool fromTheTop = false,
     bool atMeeting = false,
   }) => Future.error(StateError('no audio device'));
 }

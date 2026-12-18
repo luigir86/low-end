@@ -99,7 +99,7 @@ void main() {
       a4: 440,
       phase: 1,
       volume: 0.8,
-      startAt: Duration.zero,
+      fromTheTop: true,
     );
     expect(mixer.phases, [0, 1]);
     await piano.stop();
@@ -121,7 +121,7 @@ void main() {
       signature: TimeSignature.fourFour,
       a4: 440,
       volume: 0.8,
-      startAt: Duration.zero,
+      fromTheTop: true,
     );
     await play();
     // Stopped: the tail of the loop is being made...
@@ -782,7 +782,7 @@ void main() {
       expect(piano.signature, TimeSignature.fourFour);
       // The tone is silent, and the piano starts on the first beat.
       expect(tone.frequencies, isEmpty);
-      expect(piano.startAt, Duration.zero);
+      expect(piano.fromTheTop, isTrue);
     });
     test('a seventh chord adds the seventh', () async {
       drone.setVoicing(DroneVoicing.chord);
@@ -927,7 +927,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 10));
       expect(piano.plays, plays + 1);
       expect(piano.bpm, 100);
-      expect(piano.startAt, isNull);
+      expect(piano.fromTheTop, isFalse);
       // A tempo crosses over at once, not on the next beat.
       expect(piano.onTheBeat, isFalse);
 
@@ -935,7 +935,7 @@ void main() {
       clock.announce();
       await Future<void>.delayed(const Duration(milliseconds: 10));
       expect(piano.signature, TimeSignature.sixEight);
-      expect(piano.startAt, Duration.zero);
+      expect(piano.fromTheTop, isTrue);
     });
 
     test('struck on every beat, a new note or chord keeps the beat', () async {
@@ -945,12 +945,12 @@ void main() {
       await drone.tapNote(2); // D
       await Future<void>.delayed(const Duration(milliseconds: 10));
       expect(piano.chords!.single.first, 50);
-      expect(piano.startAt, isNull);
+      expect(piano.fromTheTop, isFalse);
       expect(piano.onTheBeat, isTrue);
 
       drone.setChord(ChordQuality.minor);
       await Future<void>.delayed(const Duration(milliseconds: 10));
-      expect(piano.startAt, isNull);
+      expect(piano.fromTheTop, isFalse);
       expect(piano.onTheBeat, isTrue);
 
       drone.setStyle(DroneStyle.arpeggio);
@@ -958,7 +958,7 @@ void main() {
       await drone.tapNote(4); // E
       await Future<void>.delayed(const Duration(milliseconds: 10));
       expect(piano.chords!.single.first, 52);
-      expect(piano.startAt, isNull);
+      expect(piano.fromTheTop, isFalse);
     });
 
     test('struck once a bar, a new note starts from the first beat', () async {
@@ -968,7 +968,7 @@ void main() {
       await drone.tapNote(2); // D
       await Future<void>.delayed(const Duration(milliseconds: 10));
       expect(piano.chords!.single.first, 50);
-      expect(piano.startAt, Duration.zero);
+      expect(piano.fromTheTop, isTrue);
     });
 
     test('a new key restarts a progression from the first beat', () async {
@@ -977,7 +977,7 @@ void main() {
       await drone.tapNote(0);
       await drone.tapNote(2); // D
       await Future<void>.delayed(const Duration(milliseconds: 10));
-      expect(piano.startAt, Duration.zero);
+      expect(piano.fromTheTop, isTrue);
     });
 
     test('stopping silences the piano', () async {
@@ -1029,7 +1029,7 @@ class _SlowPianoOutput extends SilentPianoOutput {
     required double a4,
     required double volume,
     int phase = 0,
-    Duration? startAt,
+    bool fromTheTop = false,
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
@@ -1043,7 +1043,7 @@ class _SlowPianoOutput extends SilentPianoOutput {
       a4: a4,
       volume: volume,
       phase: phase,
-      startAt: startAt,
+      fromTheTop: fromTheTop,
       onTheBeat: onTheBeat,
       patient: patient,
       handOver: handOver,

@@ -227,32 +227,15 @@ void main() {
   });
 
   group('getting the piano ready', () {
-    test('brings the double bass after it', () async {
+    test('leaves the double bass until the walking bass is chosen', () async {
       final piano = SilentPianoOutput();
-      final drone = DroneController(
-        SilentToneOutput(),
-        piano: piano,
-        prefetchBass: true,
-      );
+      final drone = DroneController(SilentToneOutput(), piano: piano);
       drone.setVoicing(DroneVoicing.chord);
       drone.preparePiano();
       await Future<void>.delayed(Duration.zero);
-      expect(piano.preparedBass, isTrue);
+      expect(piano.preparedBass, isFalse);
       drone.dispose();
     });
-
-    test(
-      'leaves it, unless asked to, until the walking bass is chosen',
-      () async {
-        final piano = SilentPianoOutput();
-        final drone = DroneController(SilentToneOutput(), piano: piano);
-        drone.setVoicing(DroneVoicing.chord);
-        drone.preparePiano();
-        await Future<void>.delayed(Duration.zero);
-        expect(piano.preparedBass, isFalse);
-        drone.dispose();
-      },
-    );
 
     test('mixes the loop a touch would play, before the touch', () async {
       final piano = SilentPianoOutput();

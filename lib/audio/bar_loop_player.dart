@@ -12,8 +12,8 @@ import 'loop_transport.dart';
 /// metronome's clicks, or the piano's chords. Two of them (see [name])
 /// keep together through the [LoopTransport].
 ///
-/// Calls are expected one at a time (the controllers wait for each one to
-/// finish before the next).
+/// The controllers ask for one [play] at a time. A [stop] never waits
+/// behind a play: the play it overtakes starts nothing (see [play]).
 class BarLoopPlayer {
   BarLoopPlayer(
     this.name, {
@@ -169,13 +169,13 @@ class BarLoopPlayer {
   /// Loops [wav], whose bars last [bar] (the loop is a whole number of
   /// them), replacing the loop already playing, if any.
   ///
-  /// With no [startAt], a loop replacing another carries on from where the
-  /// old one is, scaled to its own length, as a tempo change should; one
-  /// that [follows] picks up at the other loop's place in the bar, if it is
-  /// playing. With a [startAt] (or when nothing was playing), it starts
-  /// that far in; if the other loop is playing it then waits for that
-  /// loop's next bar line, so that the two stay together. Says where and
-  /// when it began.
+  /// Without [fromTheTop], a loop replacing another carries on from where
+  /// the old one is, scaled to its own length, as a tempo change should;
+  /// one that [follows] picks up at the other loop's place in the bar, if
+  /// it is playing. [fromTheTop] (or when nothing was playing), it starts
+  /// from its beginning; if the other loop is playing it then waits for
+  /// that loop's next bar line, so that the two stay together. Says where
+  /// and when it began.
   ///
   /// [preRoll], for a loop that starts on its own, is that much of the end
   /// of the loop, which must be silent, played first: the output comes up
@@ -190,12 +190,12 @@ class BarLoopPlayer {
   /// old loop then plays to its next pulse and gives way there, so that a
   /// new chord is struck on the beat instead of fading in between two.
   ///
-  /// [handOver], for a loop that starts from [startAt] while another plays,
+  /// [handOver], for a loop that starts [fromTheTop] while another plays,
   /// brings it in on the bar line [beginHandOver] aimed at (or, if that is
   /// too close or gone, on the next one), the old loop let go there at the
   /// level it was let down to.
   ///
-  /// [atMeeting], for a loop that starts from [startAt] while the other
+  /// [atMeeting], for a loop that starts [fromTheTop] while the other
   /// one hands over (see [beginHandOver]), comes in where the other's new
   /// loop does, this loop playing on until then, let down with it: the
   /// clicks of a new song change with the piano, not before it, even when
@@ -209,7 +209,7 @@ class BarLoopPlayer {
   Future<LoopStart> play(
     Uint8List wav,
     Duration bar, {
-    Duration? startAt,
+    bool fromTheTop = false,
     Duration preRoll = Duration.zero,
     Duration? onPulse,
     Future<Uint8List> Function(Duration position)? tailFor,
@@ -234,7 +234,7 @@ class BarLoopPlayer {
         : _untilOwnStart() != null
         ? _startsAt
         : _heardFrom;
-    final carryOn = startAt == null && old != null;
+    final carryOn = !fromTheTop && old != null;
     final handingOver = handOver && !carryOn && old != null;
     final aimedAt = _handOverAt;
     final fadeFrom = _handOverFrom;
@@ -293,7 +293,7 @@ class BarLoopPlayer {
         ? -oldWaits
         : _soloud.getPosition(old);
     final since = Stopwatch()..start();
-    var position = startAt ?? Duration.zero;
+    var position = Duration.zero;
     var delay = Duration.zero;
     if (carryOn) {
       final was = Duration(
@@ -301,34 +301,21 @@ class BarLoopPlayer {
             _soloud.getPosition(old).inMicroseconds % _length.inMicroseconds,
       );
       final leader = follows ? transport.phaseOf(name) : null;
-      if (_bar > Duration.zero) {
-        // Back on the other loop's beat: the old loop went on at the old
-        // tempo while the new one was made, and drifted from it. With no
-        // other loop, the old loop's own place in its bar: the new loop may
-        // hold another number of bars (an arpeggio that runs on over
-        // several), and must keep the beat all the same.
-        position = LoopTransport.followerPosition(
-          oldPosition: was,
-          oldBar: _bar,
-          bar: bar,
-          bars: math.max(
-            1,
-            (length.inMicroseconds / bar.inMicroseconds).round(),
-          ),
-          leaderPhase:
-              leader ??
-              (was.inMicroseconds % _bar.inMicroseconds) / _bar.inMicroseconds,
-        );
-      } else {
-        // The old loop's place, as a fraction of its length.
-        position = Duration(
-          microseconds:
-              (was.inMicroseconds *
-                      length.inMicroseconds /
-                      _length.inMicroseconds)
-                  .round(),
-        );
-      }
+      // Back on the other loop's beat: the old loop went on at the old
+      // tempo while the new one was made, and drifted from it. With no
+      // other loop, the old loop's own place in its bar: the new loop may
+      // hold another number of bars (an arpeggio that runs on over
+      // several), and must keep the beat all the same. (The old loop was
+      // started by a play, so its bar is known.)
+      position = LoopTransport.followerPosition(
+        oldPosition: was,
+        oldBar: _bar,
+        bar: bar,
+        bars: math.max(1, (length.inMicroseconds / bar.inMicroseconds).round()),
+        leaderPhase:
+            leader ??
+            (was.inMicroseconds % _bar.inMicroseconds) / _bar.inMicroseconds,
+      );
     }
     // The silence before the first sound of a loop that starts by itself.
     var seekTo = position;
@@ -630,6 +617,28 @@ class BarLoopPlayer {
     transport.beginMeeting(now + wait);
     if (letDown) _soloud.fadeVolume(handle, _volume * handOverLevel, wait);
     return wait;
+  }
+
+  /// Lets the loop handed over down after all (see [beginHandOver] with
+  /// `letDown` false), from its level now to [handOverLevel] by the same bar
+  /// line: a new tune asked for while the same music was to be carried on.
+  /// Nothing when no hand-over is under way, or it lets the loop down
+  /// already.
+  void letDownHandOver() {
+    final handle = _handle, aimed = _handOverAt;
+    if (handle == null || aimed == null || _handOverDown == handOverLevel) {
+      return;
+    }
+    _handOverDown = handOverLevel;
+    if (!_soloud.getIsValidVoiceHandle(handle)) return;
+    final now = _soloud.getEngineTime();
+    final left = aimed - now;
+    _handOverFrom = (at: now, level: _volume);
+    _soloud.fadeVolume(
+      handle,
+      _volume * handOverLevel,
+      left > Duration.zero ? left : _meetingFade,
+    );
   }
 
   /// Calls off a hand-over under way (see [beginHandOver]): the loop

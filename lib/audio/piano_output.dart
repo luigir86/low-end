@@ -29,10 +29,10 @@ abstract class PianoOutput {
   /// metronome's clicks) a minute in [signature], tuned to [a4], at
   /// [volume]; replaces what plays now.
   ///
-  /// With no [startAt], a loop replacing another carries on from where the
-  /// old one was, as a tempo change should; otherwise it starts that far in
-  /// and, if the metronome is playing, waits for its next bar line. Says
-  /// where and when it began.
+  /// Without [fromTheTop], a loop replacing another carries on from where
+  /// the old one was, as a tempo change should; [fromTheTop] it starts from
+  /// its beginning and, if the metronome is playing, waits for its next bar
+  /// line. Says where and when it began.
   ///
   /// [onTheBeat], carrying on, keeps the old loop until its next beat and
   /// the new one comes in on it: a new chord, struck when the old one
@@ -49,7 +49,7 @@ abstract class PianoOutput {
     required double a4,
     required double volume,
     int phase = 0,
-    Duration? startAt,
+    bool fromTheTop = false,
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
@@ -65,6 +65,12 @@ abstract class PianoOutput {
   /// a [play] with `handOver` then starts there. Says how long until that
   /// bar line, or null when nothing plays.
   Duration? beginHandOver({required Duration lead, bool letDown = true});
+
+  /// Lets the loop handed over down after all, by the same bar line: a new
+  /// tune asked for while a hand-over that carries the same music on (see
+  /// [beginHandOver] with `letDown` false) waits for its bar line. Nothing
+  /// when no hand-over is under way, or it lets the loop down already.
+  void letDownHandOver();
 
   /// Calls off a hand-over under way: the loop playing goes on, back up to
   /// its level.
@@ -387,7 +393,7 @@ class SoLoudPianoOutput implements PianoOutput {
     required double a4,
     required double volume,
     int phase = 0,
-    Duration? startAt,
+    bool fromTheTop = false,
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
@@ -426,7 +432,7 @@ class SoLoudPianoOutput implements PianoOutput {
     final started = await _player.play(
       rendered.wav,
       bar,
-      startAt: startAt,
+      fromTheTop: fromTheTop,
       onPulse: onTheBeat ? bar ~/ signature.beats : null,
       tailFor: was == null ? null : (position) => _tail(was, position),
       handOver: handOver,
@@ -442,6 +448,9 @@ class SoLoudPianoOutput implements PianoOutput {
   @override
   Duration? beginHandOver({required Duration lead, bool letDown = true}) =>
       _player.beginHandOver(lead: lead, letDown: letDown);
+
+  @override
+  void letDownHandOver() => _player.letDownHandOver();
 
   @override
   void cancelHandOver() => _player.cancelHandOver();
@@ -552,7 +561,7 @@ class SilentPianoOutput implements PianoOutput {
 
   /// The bar of [chords] the loop playing now starts from.
   int phase = 0;
-  Duration? startAt;
+  bool fromTheTop = false;
   bool onTheBeat = false;
   double volume = 0;
   var plays = 0;
@@ -572,7 +581,7 @@ class SilentPianoOutput implements PianoOutput {
     required double a4,
     required double volume,
     int phase = 0,
-    Duration? startAt,
+    bool fromTheTop = false,
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
@@ -588,7 +597,7 @@ class SilentPianoOutput implements PianoOutput {
       this.bpm = bpm;
       this.signature = signature;
       this.phase = phase;
-      this.startAt = startAt;
+      this.fromTheTop = fromTheTop;
       this.onTheBeat = onTheBeat;
       this.volume = volume;
       plays++;
@@ -599,11 +608,11 @@ class SilentPianoOutput implements PianoOutput {
     this.bpm = bpm;
     this.signature = signature;
     this.phase = phase;
-    this.startAt = startAt;
+    this.fromTheTop = fromTheTop;
     this.onTheBeat = onTheBeat;
     this.volume = volume;
     plays++;
-    return (position: startAt ?? Duration.zero, delay: delay);
+    return (position: Duration.zero, delay: delay);
   }
 
   @override
@@ -634,6 +643,11 @@ class SilentPianoOutput implements PianoOutput {
     handOvers++;
     this.letDown = letDown;
     return handOverIn ??= handOverWait;
+  }
+
+  @override
+  void letDownHandOver() {
+    if (handOverIn != null) letDown = true;
   }
 
   /// How many times [cancelHandOver] was asked for.

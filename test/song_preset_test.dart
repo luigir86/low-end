@@ -80,7 +80,7 @@ void main() {
         // piano's new loop, from its "one".
         expect(clicks.plays, plays + 1);
         expect(clicks.atMeeting, isTrue);
-        expect(clicks.startAt, Duration.zero);
+        expect(clicks.fromTheTop, isTrue);
         expect(metronome.signature, song('I Got Rhythm').signature);
         expect(metronome.soundingBpm, song('I Got Rhythm').bpm);
         expect(piano.handOvers, 1);
@@ -244,7 +244,7 @@ class _LoggingPiano extends SilentPianoOutput {
     required double a4,
     required double volume,
     int phase = 0,
-    Duration? startAt,
+    bool fromTheTop = false,
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
@@ -259,7 +259,7 @@ class _LoggingPiano extends SilentPianoOutput {
       a4: a4,
       volume: volume,
       phase: phase,
-      startAt: startAt,
+      fromTheTop: fromTheTop,
       onTheBeat: onTheBeat,
       patient: patient,
       handOver: handOver,
