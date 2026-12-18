@@ -24,7 +24,7 @@ Fuori dal limite dei due lavori, perché non sono codice: la **Fondazione Fossan
 
 ## Prossimi, in ordine
 
-1. **Brani e giri (1.9)**: il giro come dato è fatto (18/12, `HarmonyMusic` e `Giro`). Resta il passo visibile: toccando una casella della riga degli accordi si cambia il suo accordo (il giro diventa "Personale" e resta finché non se ne sceglie un altro, senza salvataggio). A ogni passo grande, una prova con un musicista che non conosce l'app.
+1. **Personalizzazione temporanea delle progressioni (1.9)** (nome scelto da Luigi il 18/12): il giro come dato è fatto (18/12, `HarmonyMusic` e `Giro`). Resta il passo visibile: toccando una casella della riga degli accordi si cambia il suo accordo (il giro diventa "Personale" e resta finché non se ne sceglie un altro, senza salvataggio). A ogni passo grande, una prova con un musicista che non conosce l'app.
 2. **Salvare i brani dell'utente** ("I miei brani": scrivere un giro proprio, salvarlo e condividerlo), **non nella 1.9 ma più avanti** (deciso da Luigi il 7/12: complica molto l'app). Il piano resta in `proposte/brani-e-giri/` nei file del progetto.
 
 ## Idee, non ora
