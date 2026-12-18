@@ -1,5 +1,5 @@
 name: low_end
-description: "Low End: a metronome, a piano harmony section and a tuner for musicians."
+description: "Low End: a metronome, a piano harmony section, a tuner and a player for musicians."
 publish_to: 'none'
 
 # The number after the + is the Android versionCode: it must grow with every

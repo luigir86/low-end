@@ -2,7 +2,7 @@
     "id": ".",
     "name": "Low End",
     "short_name": "Low End",
-    "description": "A metronome, a piano harmony section and a tuner for musicians.",
+    "description": "A metronome, a piano harmony section, a tuner and a player for musicians.",
     "start_url": ".",
     "scope": ".",
     "display": "standalone",

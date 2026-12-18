@@ -882,8 +882,7 @@ void main() {
       final handle = tester.ensureSemantics();
       expect(find.bySemanticsLabel('Start 1:00.00'), findsOneWidget);
       expect(find.bySemanticsLabel('End 2:00.00'), findsOneWidget);
-      // ignore: deprecated_member_use
-      final owner = tester.binding.pipelineOwner.semanticsOwner!;
+      final owner = tester.binding.renderViews.first.owner!.semanticsOwner!;
       SemanticsNode? node;
       void visit(SemanticsNode n) {
         if (n.label == 'End 2:00.00') node = n;
