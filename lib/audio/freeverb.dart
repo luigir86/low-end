@@ -38,6 +38,20 @@ class Freeverb {
   static const _spread = 23;
   static const _inputGain = 0.015;
 
+  /// Runs the room once over a tiny silence, for nothing: done before the
+  /// first loop of a page (see LocalPianoMixer.loop). A browser compiles
+  /// the filters for speed while they first run; met first on a whole loop,
+  /// it keeps a version about twice as slow for the rest of the visit, met
+  /// first on a tenth of a second, the fast one. Measured in Chromium on the
+  /// first loop of Harmony: the room took 180 ms instead of 310 (0.8 s
+  /// instead of 1.4 with the processor slowed four times), for 9 ms (40 ms)
+  /// spent here.
+  /// The sound does not change: nothing is kept from this run.
+  static void warmUp() {
+    final silence = Float32List(ClickSound.sampleRate ~/ 10);
+    Freeverb.room().loop((left: silence, right: silence));
+  }
+
   /// [dry] with the room added, as a loop: the room's sound at the end of
   /// it carries on into its start, as when it plays round and round.
   Stereo loop(Stereo dry) {

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../features/metronome/time_signature.dart';
+import 'freeverb.dart';
 import 'in_steps.dart';
 import 'off_thread.dart';
 import 'piano_output.dart';
@@ -62,6 +63,10 @@ class LocalPianoMixer implements PianoMixer {
 
   final PianoLibrary _library;
 
+  /// Whether the room has run once on a tiny sound (see Freeverb.warmUp):
+  /// once a page is enough.
+  static var _roomWarm = false;
+
   Future<PianoSamples> _samplesFor(PianoLoop loop) =>
       _library.forChords(loop.chords, bass: loop.style == PianoStyle.walking);
 
@@ -78,6 +83,10 @@ class LocalPianoMixer implements PianoMixer {
     final samples = await _samplesFor(loop);
     if (work == null) return offThread(() => mixLoop(samples, loop));
     if (work.cancelled) throw const StepsCancelled();
+    if (!_roomWarm) {
+      _roomWarm = true;
+      Freeverb.warmUp();
+    }
     final out = StepResult<MixedLoop>();
     await runInSlices(
       PianoSound.loopWavSteps(
