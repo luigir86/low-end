@@ -24,14 +24,8 @@ Fuori dal limite dei due lavori, perché non sono codice: la **Fondazione Fossan
 
 ## Prossimi, in ordine
 
-1. **Far conoscere Low End, spendendo poco** (deciso il 26 novembre 2026):
-   - Post onesti scritti da Luigi stesso, mai da un assistente a suo nome: r/musicians, r/Bass, r/piano, r/jazz, TalkBass, Musiker-Board; in Italia i maestri tramite la Fondazione Fossano Musica. Prima si leggono le regole di ogni comunità sull'autopromozione; si dice chi ha fatto l'app e che è stata scritta con l'aiuto di assistenti AI.
-   - Ogni mese i dati per paese in Play Console (installazioni, disinstallazioni, voti): le nuove lingue si scelgono da lì, non a intuito.
-   - Il credito Google Ads (circa 400 €) aspetta le prime recensioni; poi una prova piccola, in due o tre paesi, con un budget giornaliero basso, misurando costo per installazione e chi resta dopo una settimana.
-2. **Le misure mai prese sul telefono**: dal tocco al suono su Android, luce del battito contro suono (30 minuti a 120 bpm), memoria, avvio a freddo. I numeri vanno in [specs/requisiti.md](specs/requisiti.md), insieme agli stati verificati.
-3. **Brani e giri (1.9)**: il giro come dato è fatto (18/12, `HarmonyMusic` e `Giro`). Resta il passo visibile: toccando una casella della riga degli accordi si cambia il suo accordo (il giro diventa "Personale" e resta finché non se ne sceglie un altro, senza salvataggio). A ogni passo grande, una prova con un musicista che non conosce l'app.
-4. **Salvare i brani dell'utente** ("I miei brani": scrivere un giro proprio, salvarlo e condividerlo), **non nella 1.9 ma più avanti** (deciso da Luigi il 7/12: complica molto l'app). Il piano resta in `proposte/brani-e-giri/` nei file del progetto.
-5. **Revisione madrelingua di spagnolo, francese, tedesco e portoghese**: ferma dal 10/12 perché mancano madrelingua (due revisioni fatte da assistenti AI il 2 e il 3/12). Riparte se si trovano musicisti che parlano quelle lingue.
+1. **Brani e giri (1.9)**: il giro come dato è fatto (18/12, `HarmonyMusic` e `Giro`). Resta il passo visibile: toccando una casella della riga degli accordi si cambia il suo accordo (il giro diventa "Personale" e resta finché non se ne sceglie un altro, senza salvataggio). A ogni passo grande, una prova con un musicista che non conosce l'app.
+2. **Salvare i brani dell'utente** ("I miei brani": scrivere un giro proprio, salvarlo e condividerlo), **non nella 1.9 ma più avanti** (deciso da Luigi il 7/12: complica molto l'app). Il piano resta in `proposte/brani-e-giri/` nei file del progetto.
 
 ## Idee, non ora
 
