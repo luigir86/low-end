@@ -226,6 +226,23 @@ class _Stroke {
   );
 }
 
+/// What every style's hand plays with: the length of a beat and of a bar,
+/// the strokes so far, and the hand's small unevenness, the same at every
+/// turn of the loop.
+class _Hand {
+  _Hand(this.beat, this.signature) : barLength = beat * signature.beats;
+
+  /// Samples in a beat, and in a bar.
+  final int beat;
+  final int barLength;
+  final TimeSignature signature;
+  final strokes = <_Stroke>[];
+  final random = math.Random(11);
+
+  /// Between -1 and 1, mostly near 0: the sum of two even draws.
+  double wobble() => random.nextDouble() + random.nextDouble() - 1;
+}
+
 /// Two channels of sound, from -1 to 1.
 typedef Stereo = ({Float32List left, Float32List right});
 
@@ -407,262 +424,303 @@ abstract final class PianoSound {
       ..sort((a, b) => a.at.compareTo(b.at));
   }
 
-  /// The strokes of the loop of [chords] from its first bar.
+  /// The strokes of the loop of [chords] from its first bar: each style
+  /// its own hand.
   static List<_Stroke> _strokesFromTheTop({
     required List<PianoChord> chords,
     required PianoStyle style,
     required int bpm,
     required TimeSignature signature,
   }) {
-    final beat = pulseFrames(bpm);
-    final barLength = beat * signature.beats;
-    final strokes = <_Stroke>[];
-    // The hand's small unevenness, the same at every turn of the loop.
-    final random = math.Random(11);
-
-    /// Between -1 and 1, mostly near 0: the sum of two even draws.
-    double wobble() => random.nextDouble() + random.nextDouble() - 1;
-
-    int seconds(double s) => (s * ClickSound.sampleRate).round();
-
-    /// The chord, with its root again an octave down for the weight, struck
-    /// at [at] at [gain] and held for [hold] samples; let go with the
-    /// dampers heard if [damp].
-    void strikeChord(
-      PianoChord chord,
-      double gain,
-      int at,
-      int hold,
-      int layer, {
-      required bool damp,
-    }) {
-      final doubled = chord[0] - 12 >= _lowestDouble;
-      final level = gain * chordGain(chord.length + (doubled ? 1 : 0));
-      final upper = [...chord.skip(1)]..sort();
-      final spread =
-          _spreadLow + random.nextDouble() * (_spreadHigh - _spreadLow);
-      for (var i = 0; i < chord.length; i++) {
-        var g = level;
-        var offset = 0;
-        if (i > 0) {
-          final order = upper.indexOf(chord[i]) + 1;
-          g *= order == upper.length ? _topLevel : _innerLevel;
-          offset = seconds(
-            spread * order + (random.nextDouble() * 2 - 1) * _spreadJitter,
-          );
-          final db = (random.nextDouble() * 2 - 1) * _levelJitter;
-          g *= math.pow(10, db / 20);
-        }
-        strokes.add(
-          _Stroke(chord[i], g, at + offset, hold - offset, layer, damp),
-        );
-      }
-      if (doubled) {
-        final lead = seconds(_bassLead);
-        strokes.add(
-          _Stroke(
-            chord[0] - 12,
-            level * 0.6,
-            at - lead,
-            hold + lead,
-            layer,
-            damp,
-          ),
-        );
-      }
+    final hand = _Hand(pulseFrames(bpm), signature);
+    switch (style) {
+      case PianoStyle.walking:
+        _walkingStrokes(hand, chords);
+      case PianoStyle.drone:
+        _droneStrokes(hand, chords);
+      case PianoStyle.bar:
+        _barStrokes(hand, chords);
+      case PianoStyle.beat:
+        _beatStrokes(hand, chords);
+      case PianoStyle.arpeggio:
+        _arpeggioStrokes(hand, chords);
     }
+    return hand.strokes;
+  }
 
-    /// The chord struck on [pulse] and held until [until] (a pulse, or the
-    /// end of the bar), struck again softly in between when that is longer
-    /// than the recordings ring. The first strike comes [early] samples
-    /// before the pulse (after, if negative); the last one is let go
-    /// [overlap] samples after [until].
-    void holdChord(
-      PianoChord chord,
-      double gain,
-      int start,
-      int pulse,
-      int until, {
-      required bool damp,
-      required int layer,
-      int early = 0,
-      int overlap = 0,
-    }) {
-      final strikes = chordStrikes(pulse, until, beat);
-      for (var i = 0; i < strikes.length; i++) {
-        final end = i + 1 < strikes.length ? strikes[i + 1] : until;
-        final last = i + 1 == strikes.length;
-        final shift = i == 0 ? early : 0;
-        strikeChord(
-          chord,
-          i == 0 ? gain : gain * _renewGain,
-          start + strikes[i] * beat - shift,
-          (end - strikes[i]) * beat + shift + (last ? overlap : 0),
-          i == 0 ? layer : PianoSamples.soft,
-          damp: damp && last,
+  /// [s] seconds, in samples.
+  static int _seconds(double s) => (s * ClickSound.sampleRate).round();
+
+  /// Whether the chord changes after [bar]: the dampers are heard there,
+  /// since a pianist holding the same chord on does not lift the hands.
+  static bool _changesAfter(List<PianoChord> chords, int bar) =>
+      !listEquals(chords[(bar + 1) % chords.length], chords[bar]);
+
+  /// The chord, with its root again an octave down for the weight, struck
+  /// at [at] at [gain] and held for [hold] samples; let go with the
+  /// dampers heard if [damp].
+  static void _strikeChord(
+    _Hand hand,
+    PianoChord chord,
+    double gain,
+    int at,
+    int hold,
+    int layer, {
+    required bool damp,
+  }) {
+    final random = hand.random;
+    final doubled = chord[0] - 12 >= _lowestDouble;
+    final level = gain * chordGain(chord.length + (doubled ? 1 : 0));
+    final upper = [...chord.skip(1)]..sort();
+    final spread =
+        _spreadLow + random.nextDouble() * (_spreadHigh - _spreadLow);
+    for (var i = 0; i < chord.length; i++) {
+      var g = level;
+      var offset = 0;
+      if (i > 0) {
+        final order = upper.indexOf(chord[i]) + 1;
+        g *= order == upper.length ? _topLevel : _innerLevel;
+        offset = _seconds(
+          spread * order + (random.nextDouble() * 2 - 1) * _spreadJitter,
         );
+        final db = (random.nextDouble() * 2 - 1) * _levelJitter;
+        g *= math.pow(10, db / 20);
       }
+      hand.strokes.add(
+        _Stroke(chord[i], g, at + offset, hold - offset, layer, damp),
+      );
     }
+    if (doubled) {
+      final lead = _seconds(_bassLead);
+      hand.strokes.add(
+        _Stroke(
+          chord[0] - 12,
+          level * 0.6,
+          at - lead,
+          hold + lead,
+          layer,
+          damp,
+        ),
+      );
+    }
+  }
 
-    if (style == PianoStyle.walking) {
-      // The double bass, a hair ahead of the beat as it pushes the time,
-      // each note ringing into the next unless it is meant short; the swung
-      // eighths of its fills sit a touch late.
-      final lead = seconds(_walkingLead);
-      for (final n in WalkingBass.line(chords, signature)) {
-        final at = (n.at * beat).round() - lead;
-        final late = n.at % 1 > 0 ? seconds(_swingLate) : 0;
-        final legato = n.length >= 1 && n.length == n.length.roundToDouble();
-        strokes.add(
+  /// The chord struck on [pulse] and held until [until] (a pulse, or the
+  /// end of the bar), struck again softly in between when that is longer
+  /// than the recordings ring. The first strike comes [early] samples
+  /// before the pulse (after, if negative); the last one is let go
+  /// [overlap] samples after [until].
+  static void _holdChord(
+    _Hand hand,
+    PianoChord chord,
+    double gain,
+    int start,
+    int pulse,
+    int until, {
+    required bool damp,
+    required int layer,
+    int early = 0,
+    int overlap = 0,
+  }) {
+    final beat = hand.beat;
+    final strikes = chordStrikes(pulse, until, beat);
+    for (var i = 0; i < strikes.length; i++) {
+      final end = i + 1 < strikes.length ? strikes[i + 1] : until;
+      final last = i + 1 == strikes.length;
+      final shift = i == 0 ? early : 0;
+      _strikeChord(
+        hand,
+        chord,
+        i == 0 ? gain : gain * _renewGain,
+        start + strikes[i] * beat - shift,
+        (end - strikes[i]) * beat + shift + (last ? overlap : 0),
+        i == 0 ? layer : PianoSamples.soft,
+        damp: damp && last,
+      );
+    }
+  }
+
+  /// The double bass, a hair ahead of the beat as it pushes the time, each
+  /// note ringing into the next unless it is meant short; the swung eighths
+  /// of its fills sit a touch late. The piano above it, light, its chords
+  /// rolled a little.
+  static void _walkingStrokes(_Hand hand, List<PianoChord> chords) {
+    final (:beat, :signature, :random) = (
+      beat: hand.beat,
+      signature: hand.signature,
+      random: hand.random,
+    );
+    final lead = _seconds(_walkingLead);
+    for (final n in WalkingBass.line(chords, signature)) {
+      final at = (n.at * beat).round() - lead;
+      final late = n.at % 1 > 0 ? _seconds(_swingLate) : 0;
+      final legato = n.length >= 1 && n.length == n.length.roundToDouble();
+      hand.strokes.add(
+        _Stroke(
+          n.midi,
+          n.gain * _bassLevel,
+          at + late + _seconds(hand.wobble() * _bassJitter),
+          (n.length * beat).round() + (legato ? _seconds(_bassLegato) : 0),
+          n.layer,
+          false,
+          take: n.take,
+        ),
+      );
+    }
+    for (final c in WalkingBass.comping(chords, signature)) {
+      final start = (c.at * beat).round() + _seconds(hand.wobble() * 0.003);
+      for (final (k, m) in c.notes.indexed) {
+        final top = k == c.notes.length - 1;
+        final g = _compLevel * c.gain * (top ? 1.08 : 0.9);
+        final offset = _seconds(
+          0.003 * k + (random.nextDouble() * 2 - 1) * _spreadJitter,
+        );
+        hand.strokes.add(
           _Stroke(
-            n.midi,
-            n.gain * _bassLevel,
-            at + late + seconds(wobble() * _bassJitter),
-            (n.length * beat).round() + (legato ? seconds(_bassLegato) : 0),
-            n.layer,
+            m,
+            g,
+            start + offset,
+            (c.length * beat).round() - offset,
+            c.gain >= 0.95 ? PianoSamples.normal : PianoSamples.soft,
             false,
-            take: n.take,
           ),
         );
       }
-      // The piano above it, light, its chords rolled a little.
-      for (final c in WalkingBass.comping(chords, signature)) {
-        final start = (c.at * beat).round() + seconds(wobble() * 0.003);
-        for (final (k, m) in c.notes.indexed) {
-          final top = k == c.notes.length - 1;
-          final g = _compLevel * c.gain * (top ? 1.08 : 0.9);
-          final offset = seconds(
-            0.003 * k + (random.nextDouble() * 2 - 1) * _spreadJitter,
-          );
-          strokes.add(
-            _Stroke(
-              m,
-              g,
-              start + offset,
-              (c.length * beat).round() - offset,
-              c.gain >= 0.95 ? PianoSamples.normal : PianoSamples.soft,
-              false,
-            ),
+    }
+  }
+
+  /// The root struck as seldom as the recording allows, wherever that
+  /// falls in the bar, and not at all between: each strike rings into the
+  /// next one.
+  static void _droneStrokes(_Hand hand, List<PianoChord> chords) {
+    final barLength = hand.barLength;
+    final strikes = droneStrikes(barLength);
+    final every = barLength ~/ strikes.length;
+    const n = PianoSamples.normal;
+    for (var bar = 0; bar < chords.length; bar++) {
+      final chord = chords[bar];
+      final start = bar * barLength;
+      for (final at in strikes) {
+        hand.strokes.add(_Stroke(chord[0], 1, start + at, every * 2, n, false));
+        if (chord[0] - 12 >= _lowestDouble) {
+          hand.strokes.add(
+            _Stroke(chord[0] - 12, 0.6, start + at, every * 2, n, false),
           );
         }
       }
-      return strokes;
     }
+  }
 
+  /// A chord held for the bar: the normal touch, which rings long, the
+  /// soft one in the weak bars of the phrase; a little off the beat, a
+  /// little louder or softer from bar to bar, let go just after the next
+  /// one comes in.
+  static void _barStrokes(_Hand hand, List<PianoChord> chords) {
+    for (var bar = 0; bar < chords.length; bar++) {
+      final gain =
+          (bar.isOdd ? _weakBar : 1.0) *
+          math.pow(10, hand.wobble() * _barJitter / 20);
+      _holdChord(
+        hand,
+        chords[bar],
+        gain,
+        bar * hand.barLength,
+        0,
+        hand.signature.beats,
+        damp: _changesAfter(chords, bar),
+        layer: gain > 0.9 ? PianoSamples.normal : PianoSamples.soft,
+        early: _seconds(hand.wobble() * _timeJitter),
+        overlap: _seconds(_pedalOverlap),
+      );
+    }
+  }
+
+  /// The chord on every beat, the strong ones louder.
+  static void _beatStrokes(_Hand hand, List<PianoChord> chords) {
+    final signature = hand.signature;
+    for (var bar = 0; bar < chords.length; bar++) {
+      final changes = _changesAfter(chords, bar);
+      for (var pulse = 0; pulse < signature.beats; pulse++) {
+        final accent = signature.accent(pulse);
+        // In eighths, the beat is the group: 6/8 is two beats.
+        final isBeat = signature.denominator != 8 || accent < 2;
+        if (!isBeat) continue;
+        final gain = accent == 0 ? 1.0 : (accent == 1 ? 0.85 : 0.72);
+        final next = _nextStrike(signature, pulse);
+        final lastOfBar = pulse + next >= signature.beats;
+        _holdChord(
+          hand,
+          chords[bar],
+          gain,
+          bar * hand.barLength,
+          pulse,
+          pulse + next,
+          damp: changes && lastOfBar,
+          layer: _layerFor(gain),
+        );
+      }
+    }
+  }
+
+  /// The notes going up and down the chord one after another; in a bar too
+  /// short to hold them all, on from where the bar before left off, so
+  /// that it is not the root alone.
+  static void _arpeggioStrokes(_Hand hand, List<PianoChord> chords) {
+    final (:beat, :signature, :random) = (
+      beat: hand.beat,
+      signature: hand.signature,
+      random: hand.random,
+    );
     // Where the arpeggio of the bar before stopped (see [_arpeggioRunsOn]).
     var arpeggioCount = 0;
     for (var bar = 0; bar < chords.length; bar++) {
       final chord = chords[bar];
-      final start = bar * barLength;
-      // The dampers are heard where the chord changes: a pianist holding
-      // the same chord on does not lift the hands.
-      final changes = !listEquals(chords[(bar + 1) % chords.length], chord);
-      switch (style) {
-        case PianoStyle.drone:
-          // Struck as seldom as the recording allows, wherever that falls
-          // in the bar, and not at all between: each strike rings into the
-          // next one.
-          final strikes = droneStrikes(barLength);
-          final every = barLength ~/ strikes.length;
-          for (final at in strikes) {
-            const n = PianoSamples.normal;
-            strokes.add(_Stroke(chord[0], 1, start + at, every * 2, n, false));
-            if (chord[0] - 12 >= _lowestDouble) {
-              strokes.add(
-                _Stroke(chord[0] - 12, 0.6, start + at, every * 2, n, false),
-              );
-            }
-          }
-        case PianoStyle.bar:
-          // A chord held for the bar: the normal touch, which rings long,
-          // the soft one in the weak bars of the phrase; a little off the
-          // beat, a little louder or softer from bar to bar, let go just
-          // after the next one comes in.
-          final gain =
-              (bar.isOdd ? _weakBar : 1.0) *
-              math.pow(10, wobble() * _barJitter / 20);
-          holdChord(
-            chord,
-            gain,
-            start,
-            0,
-            signature.beats,
-            damp: changes,
-            layer: gain > 0.9 ? PianoSamples.normal : PianoSamples.soft,
-            early: seconds(wobble() * _timeJitter),
-            overlap: seconds(_pedalOverlap),
-          );
-        case PianoStyle.beat:
-          for (var pulse = 0; pulse < signature.beats; pulse++) {
-            final accent = signature.accent(pulse);
-            // In eighths, the beat is the group: 6/8 is two beats.
-            final isBeat = signature.denominator != 8 || accent < 2;
-            if (!isBeat) continue;
-            final gain = accent == 0 ? 1.0 : (accent == 1 ? 0.85 : 0.72);
-            final next = _nextStrike(signature, pulse);
-            final lastOfBar = pulse + next >= signature.beats;
-            holdChord(
-              chord,
-              gain,
-              start,
-              pulse,
-              pulse + next,
-              damp: changes && lastOfBar,
-              layer: _layerFor(gain),
-            );
-          }
-        case PianoStyle.walking:
-          break; // above
-        case PianoStyle.arpeggio:
-          // The notes go up and down the chord one after another; in a bar
-          // too short to hold them all, on from where the bar before left
-          // off, so that it is not the root alone.
-          final runsOn =
-              bar > 0 &&
-              _arpeggioRunsOn(signature, chord.length) &&
-              listEquals(chords[bar - 1], chord);
-          var count = runsOn ? arpeggioCount : 0;
-          final tones = [
-            for (var pulse = 0; pulse < signature.beats; pulse++)
-              _arpeggioTone(signature, count++, chord.length),
-          ];
-          final top = tones.reduce(math.max);
-          final end = start + barLength + seconds(_arpeggioOverlap);
-          for (var pulse = 0; pulse < signature.beats; pulse++) {
-            final tone = tones[pulse];
-            // The shape of the hand: louder going up, the top note sung,
-            // softer and with the soft touch coming down; the one firm but
-            // not hit.
-            final rising = pulse == 0 || tone > tones[pulse - 1];
-            final (gain, layer) = pulse == 0
-                ? (0.95, PianoSamples.normal)
-                : tone == top
-                ? (1.0, PianoSamples.normal)
-                : rising
-                ? (0.84, PianoSamples.normal)
-                : (0.7, PianoSamples.soft);
-            final db = (random.nextDouble() * 2 - 1) * _levelJitter * 1.6;
-            final late =
-                (tone == top && pulse > 0 ? _topLate : 0) +
-                (pulse == 0 ? _oneLate : 0) +
-                wobble() * _timeJitter;
-            final at = start + pulse * beat + seconds(late);
-            // A single note is quieter than a chord: lift it.
-            strokes.add(
-              _Stroke(
-                chord[tone],
-                gain * 1.6 * math.pow(10, db / 20),
-                at,
-                math.min(end - at, seconds(_arpeggioLongest)),
-                layer,
-                changes && pulse == signature.beats - 1,
-              ),
-            );
-          }
-          arpeggioCount = count;
+      final start = bar * hand.barLength;
+      final changes = _changesAfter(chords, bar);
+      final runsOn =
+          bar > 0 &&
+          _arpeggioRunsOn(signature, chord.length) &&
+          listEquals(chords[bar - 1], chord);
+      var count = runsOn ? arpeggioCount : 0;
+      final tones = [
+        for (var pulse = 0; pulse < signature.beats; pulse++)
+          _arpeggioTone(signature, count++, chord.length),
+      ];
+      final top = tones.reduce(math.max);
+      final end = start + hand.barLength + _seconds(_arpeggioOverlap);
+      for (var pulse = 0; pulse < signature.beats; pulse++) {
+        final tone = tones[pulse];
+        // The shape of the hand: louder going up, the top note sung,
+        // softer and with the soft touch coming down; the one firm but
+        // not hit.
+        final rising = pulse == 0 || tone > tones[pulse - 1];
+        final (gain, layer) = pulse == 0
+            ? (0.95, PianoSamples.normal)
+            : tone == top
+            ? (1.0, PianoSamples.normal)
+            : rising
+            ? (0.84, PianoSamples.normal)
+            : (0.7, PianoSamples.soft);
+        final db = (random.nextDouble() * 2 - 1) * _levelJitter * 1.6;
+        final late =
+            (tone == top && pulse > 0 ? _topLate : 0) +
+            (pulse == 0 ? _oneLate : 0) +
+            hand.wobble() * _timeJitter;
+        final at = start + pulse * beat + _seconds(late);
+        // A single note is quieter than a chord: lift it.
+        hand.strokes.add(
+          _Stroke(
+            chord[tone],
+            gain * 1.6 * math.pow(10, db / 20),
+            at,
+            math.min(end - at, _seconds(_arpeggioLongest)),
+            layer,
+            changes && pulse == signature.beats - 1,
+          ),
+        );
       }
+      arpeggioCount = count;
     }
-    return strokes;
   }
 
   /// True when an arpeggio of [tones] notes goes on from one bar to the
