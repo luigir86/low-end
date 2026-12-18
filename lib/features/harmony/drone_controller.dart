@@ -199,14 +199,9 @@ class DroneController extends ChangeNotifier implements SoundSection {
   late int _lastBpm;
   late TimeSignature _lastSignature;
 
-  /// True when the next piano loop must start from its first chord, because
-  /// what it plays has changed; false when only the tempo did, and it
-  /// carries on from where it was.
-  var _fromTheTop = true;
-
-  /// True when the next piano loop, carrying on, must come in on the next
-  /// beat: a new note or chord, struck as the old one would have been.
-  var _onTheBeat = false;
+  /// How the next piano loop comes in, as the changes made since the last
+  /// one was asked for want it (see [_NextLoop]).
+  final _next = _NextLoop();
   double _a4 = 440;
   var _disposed = false;
 
@@ -290,7 +285,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _continuous = setup.continuous;
     _step = 0;
     _from = 0;
-    _fromTheTop = true;
+    _next.fromTheTop = true;
     _notify();
   }
 
@@ -402,11 +397,11 @@ class DroneController extends ChangeNotifier implements SoundSection {
         _music = _music.copyWith(startBar: bar);
         _from = bar;
         // The same loop again, from its top: not "what already plays".
-        _barAgain = true;
-        _carriesOn = true;
+        _next.again = true;
       },
       restart: true,
       atBarLine: true,
+      from: _From.asSet,
     );
     if (_handingOver || _handOverWanted) _leave(leaving, toBar: true);
   }
@@ -505,10 +500,6 @@ class DroneController extends ChangeNotifier implements SoundSection {
     return {for (final s in c.quality.semitones) (c.root + s) % 12};
   }
 
-  /// Set by [goToBar]: the next loop starts again even if it is the one
-  /// playing.
-  var _barAgain = false;
-
   double get a4 => _a4;
 
   /// The chord sounding (or that would sound), or null for the note alone.
@@ -593,7 +584,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _audioFailed = false;
     _step = 0;
     _from = _music.startBar;
-    _fromTheTop = true;
+    _next.fromTheTop = true;
     _endHandOver();
     // The chords move on once the first one is heard (see [_soundStarts]).
     _soundStarted = false;
@@ -628,12 +619,9 @@ class DroneController extends ChangeNotifier implements SoundSection {
     if (_batching > 0 || !wasPlaying || !_playing || _disposed) return;
     if (!_changed) return;
     _changed = false;
-    _apply(restart: _restartWanted);
+    // Changes made together are a new tune: a song, an action.
+    _apply(restart: _restartWanted, from: _From.startBar);
   }
-
-  /// Whether the next loop is awaited by the player (a hand-over, see
-  /// [_handOver]): in a page it is mixed a slice at a time.
-  var _patient = false;
 
   /// How many [applyAll] are under way: each setting waits for the others.
   var _batching = 0;
@@ -646,7 +634,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// True when the next piano loop comes in on a bar line, the one playing
   /// let down under it (see PianoOutput.beginHandOver): a new song,
   /// progression, style or key, as a band changes them.
-  var _handOverWanted = false;
+  bool get _handOverWanted => _next.handOver;
 
   /// True from such a change until the new loop is scheduled: the time to
   /// its bar line then counts down on [_handOverClock].
@@ -659,8 +647,8 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// none of which comes in on the bar line. The piano's own loop, if any,
   /// is let go by whoever stops it.
   void _endHandOver() {
-    _patient = false;
-    _handOverWanted = _handingOver = false;
+    _next.endHandOver();
+    _handingOver = false;
     _handOverClock.stop();
   }
 
@@ -682,7 +670,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   Future<void> stop() {
     _generation++;
     _playing = false;
-    _barAgain = false;
+    _next.again = false;
     final tone = _continuousAtBar;
     _continuousAtBar = null;
     if (tone != null) _continuous = tone;
@@ -779,41 +767,17 @@ class DroneController extends ChangeNotifier implements SoundSection {
         _soundStarted &&
         _batching == 0;
     final heard = _leavingNow();
-    final pending = _handingOver;
     final toBar = goingToBar;
-    final from = _from;
     _update(
-      () {
-        _style = style;
-        // A change already waiting for its bar line: the new loop still
-        // comes in there, from the bar it was to come in on.
-        _keepPlace = keep && !pending;
-        if (keep && pending) {
-          _holdFrom = true;
-          _from = from;
-          // Still the same progression: not a reason to let the old loop
-          // down (see [_handOver]).
-          _carriesOn = true;
-        }
-      },
+      () => _style = style,
       restart: true,
       atBarLine: true,
+      // The progression carries on, from the bar the new loop comes in
+      // on (see [_From.barLine]).
+      from: keep ? _From.barLine : _From.startBar,
     );
     if (keep && (_handingOver || _handOverWanted)) _leave(heard, toBar: toBar);
   }
-
-  /// Set by [setStyle] while a change waits for its bar line: the bar the
-  /// new loop comes in on stays (see [_update]).
-  var _holdFrom = false;
-
-  /// Set by [setStyle]: the loop that comes in carries on the progression
-  /// from the bar it comes in on (see [_handOver]).
-  var _keepPlace = false;
-
-  /// Set by [goToBar], and by [setStyle] while a change waits for its bar
-  /// line: the same progression carries on, from another bar or in another
-  /// style, and the old loop is not let down (see [_handOver]).
-  var _carriesOn = false;
 
   void setReferencePitch(double a4) {
     if (a4 == _a4) return;
@@ -825,13 +789,15 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// [onTheBeat] too, but the new chord comes in on its next beat. With
   /// [atBarLine], while the piano plays, the new loop comes in on the next
   /// bar line (at least a beat away), the old one let down under it
-  /// meanwhile, with the beats to go counted (see [beatsLeft]).
+  /// meanwhile, with the beats to go counted (see [beatsLeft]). [from] says
+  /// which bar a restart comes in on (see [_From]).
   void _update(
     VoidCallback change, {
     bool restart = false,
     bool carryOn = false,
     bool onTheBeat = false,
     bool atBarLine = false,
+    _From from = _From.startBar,
   }) {
     // Any other change brings in the tone or the piano chosen at once.
     final tone = _continuousAtBar;
@@ -840,20 +806,16 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _leaving = null;
     _goingToBar = false;
     _crossTimer?.cancel();
-    _keepPlace = false;
-    _holdFrom = false;
-    _carriesOn = false;
     change();
     if (restart) _step = 0;
-    // Started again: from the bar chosen, unless a new style carries on.
-    if (restart && !_keepPlace && !_holdFrom) _from = _music.startBar;
-    _holdFrom = false;
+    // Started again: from the bar chosen, unless the music carries on.
+    if (restart && from == _From.startBar) _from = _music.startBar;
     if (atBarLine && _playing && _patterned && _soundStarted) {
-      _handOverWanted = true;
+      _next.handOver = true;
     } else if (onTheBeat) {
-      _onTheBeat = true;
+      _next.onTheBeat = true;
     }
-    if (!carryOn && !onTheBeat) _fromTheTop = true;
+    if (!carryOn && !onTheBeat) _next.fromTheTop = true;
     _notify();
     if (!_playing) {
       _prepareAgain();
@@ -864,14 +826,14 @@ class DroneController extends ChangeNotifier implements SoundSection {
       _restartWanted |= restart;
       return;
     }
-    _apply(restart: restart);
+    _apply(restart: restart, from: from);
   }
 
   /// Brings the sound in line with a change made while playing.
-  void _apply({required bool restart}) {
+  void _apply({required bool restart, required _From from}) {
     _restartWanted = false;
     if (_handOverWanted && _patterned) {
-      _handOver();
+      _handOver(from);
       return;
     }
     _prepareProgression();
@@ -883,15 +845,14 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// it, the chords stay on the first one of the new, and the new loop is
   /// mixed once the event that made the change is over, so that the
   /// settings changed together (a song, an action) make one loop.
-  void _handOver() {
+  void _handOver(_From from) {
     _barTimer?.cancel();
     _step = 0;
-    _patient = true;
+    _next.patient = true;
     // The same progression carried on (a new style, another bar of it):
     // the old loop plays on at its level to the bar line, as a band
     // changes feel; a new tune (key, progression, song) lets it down.
-    final letDown = !(_keepPlace || _carriesOn);
-    _carriesOn = false;
+    final letDown = from == _From.startBar;
     if (_handingOver) {
       // A new tune while the same music waits to be carried on: let down
       // after all, by the same bar line.
@@ -901,7 +862,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
       final beat = clock.barLength ~/ clock.signature.beats;
       final at = _loopClock.position;
       final wait = _piano?.beginHandOver(lead: beat, letDown: letDown);
-      if (wait != null && _keepPlace && at != null) {
+      if (wait != null && from == _From.barLine && at != null) {
         // The bar the old loop would be on when the new one comes in: the
         // new loop starts from it.
         final bars =
@@ -909,7 +870,6 @@ class DroneController extends ChangeNotifier implements SoundSection {
                 .round();
         _from = (bars + _from) % _music.bars;
       }
-      _keepPlace = false;
       if (wait != null) {
         _handingOver = true;
         _handOverWait = wait;
@@ -918,7 +878,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
           ..start();
       } else {
         // Nothing heard yet to hand over from: it simply starts.
-        _handOverWanted = false;
+        _next.handOver = false;
       }
     }
     _notify();
@@ -1068,13 +1028,16 @@ class DroneController extends ChangeNotifier implements SoundSection {
       final tone = _continuousAtBar;
       if (tone != null) {
         final from = step;
-        _update(() {
-          _continuous = tone;
-          _from = from;
-          _keepPlace = true;
-          // The piano is not heard until its loop comes in.
-          if (!tone) _soundStarted = false;
-        }, restart: true);
+        _update(
+          () {
+            _continuous = tone;
+            _from = from;
+            // The piano is not heard until its loop comes in.
+            if (!tone) _soundStarted = false;
+          },
+          restart: true,
+          from: _From.asSet,
+        );
         return;
       }
       _notify();
@@ -1089,7 +1052,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   void _onClockChanged() {
     final bpm = _clock.soundingBpm, signature = _clock.signature;
     final changed = bpm != _lastBpm || signature != _lastSignature;
-    if (signature != _lastSignature) _fromTheTop = true;
+    if (signature != _lastSignature) _next.fromTheTop = true;
     _lastBpm = bpm;
     _lastSignature = signature;
     if (!changed || !_playing || !_patterned || _disposed || _batching > 0) {
@@ -1184,22 +1147,13 @@ class DroneController extends ChangeNotifier implements SoundSection {
     // but holds until the piano comes in (mixed, and on its bar line).
     final tone = _toneSounding;
     _toneSounding = false;
-    final handOver = _handOverWanted;
-    final fromTheTop = _fromTheTop || handOver;
-    final onTheBeat = _onTheBeat && !handOver;
-    final patient = _patient;
-    _fromTheTop = false;
-    _onTheBeat = false;
-    _patient = false;
-    _handOverWanted = false;
+    final (:handOver, :fromTheTop, :onTheBeat, :patient, :again) = _next.take();
     final chords = _music.pianoChords;
     final bpm = _lastBpm = _clock.soundingBpm;
     final signature = _lastSignature = _clock.signature;
     // What the change asks for is what already plays (changed and changed
     // back, or set to what it was): the loop goes on, not mixed again.
     final wanted = _loopKey(chords, bpm, signature);
-    final again = _barAgain;
-    _barAgain = false;
     if (wanted == _sounding && !(fromTheTop && !handOver) && !again) {
       if (handOver) {
         _piano!.cancelHandOver();
@@ -1310,5 +1264,67 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _clock.removeListener(_onClockChanged);
     _sync();
     super.dispose();
+  }
+}
+
+/// Which bar a change that starts the progression again comes in on.
+enum _From {
+  /// The bar the progression is set to start from: a new tune (a key, a
+  /// progression, a song), and the old loop is let down under the new.
+  startBar,
+
+  /// The bar the old loop would be on when the new one comes in: a new
+  /// style, the same progression carried on. A change already waiting for
+  /// its bar line keeps the bar it was to come in on.
+  barLine,
+
+  /// The bar the change itself set: another bar of the progression, the
+  /// held tone handing over on a bar.
+  asSet,
+}
+
+/// How the next piano loop comes in: what the changes made since the last
+/// one was asked for want, gathered in one place and taken all together
+/// when that loop is asked for (see [DroneController._playPiano]).
+class _NextLoop {
+  /// From its first chord, because what it plays has changed; false when
+  /// only the tempo did, and it carries on from where it was.
+  var fromTheTop = true;
+
+  /// Carrying on, on the next beat: a new note or chord, struck as the old
+  /// one would have been.
+  var onTheBeat = false;
+
+  /// On a bar line, the one playing let down under it (see
+  /// PianoOutput.beginHandOver).
+  var handOver = false;
+
+  /// Awaited by the player (a hand-over): in a page it is mixed a slice at
+  /// a time.
+  var patient = false;
+
+  /// Even if it is the one playing (another bar of it, see
+  /// [DroneController.goToBar]).
+  var again = false;
+
+  /// Nothing waits for a bar line any more.
+  void endHandOver() {
+    handOver = false;
+    patient = false;
+  }
+
+  /// What the next loop wants, as a hand-over overrides it; then a fresh
+  /// start for the one after.
+  ({bool handOver, bool fromTheTop, bool onTheBeat, bool patient, bool again})
+  take() {
+    final wanted = (
+      handOver: handOver,
+      fromTheTop: fromTheTop || handOver,
+      onTheBeat: onTheBeat && !handOver,
+      patient: patient,
+      again: again,
+    );
+    fromTheTop = onTheBeat = handOver = patient = again = false;
+    return wanted;
   }
 }

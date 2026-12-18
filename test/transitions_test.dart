@@ -275,6 +275,23 @@ void main() {
       },
     );
 
+    test('a song chosen while playing is a new tune: the old loop is let '
+        'down, even in a style that carries on', () async {
+      piano.close();
+      drone.applyAll(() {
+        drone.setStyle(DroneStyle.walking);
+        drone.setProgression(Progression.blues);
+      });
+      await settle();
+      expect(piano.letDown, isTrue);
+      expect(piano.handOvers, 1);
+      piano.open();
+      await settle();
+      expect(piano.phase, 0);
+      // Awaited by the player: mixed a slice at a time.
+      expect(piano.patient, isTrue);
+    });
+
     test(
       'a new style while a new key waits keeps the old loop let down',
       () async {
@@ -313,6 +330,8 @@ void main() {
       await settle();
       expect(piano.handOver, isFalse);
       expect(piano.fromTheTop, isTrue);
+      // Not awaited as a hand-over is: mixed as quickly as a start.
+      expect(piano.patient, isFalse);
       expect(drone.beatsLeft, isNull);
     });
 
