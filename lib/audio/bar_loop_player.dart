@@ -60,6 +60,12 @@ class BarLoopPlayer {
   /// from what level: how loud it is at a stop before the bar line.
   ({Duration at, double level})? _handOverFrom;
 
+  /// The hand-over a [play] under way takes over, until it schedules its
+  /// loop (its tail may take a while): the bar line aimed at, and when and
+  /// from what level the loop handed over began to go down. Read by
+  /// [letDownHandOver], which may still let the old loop down meanwhile.
+  ({Duration at, ({Duration at, double level}) from})? _awaited;
+
   /// How far the hand-over under way lets the old loop down by its bar
   /// line: [handOverLevel], or all the way up (1) for one that carries the
   /// same music on (see [beginHandOver] with `letDown` false).
@@ -247,6 +253,9 @@ class BarLoopPlayer {
       _handOverAt = null;
       _handOverFrom = null;
     }
+    _awaited = handingOver && aimedAt != null && fadeFrom != null
+        ? (at: aimedAt, from: fadeFrom)
+        : null;
     Duration? wait;
     // Meeting the piano's new loop: let down with the piano by the bar line
     // it aims at, as a band changing song, then wait to hear when it
@@ -404,6 +413,9 @@ class BarLoopPlayer {
       switchAt = _soloud.getEngineTime() + wait - _switchLead;
     }
     final fade = carryOn && crossfade > Duration.zero && switchAt == null;
+    // Let down after all while this play got ready: from then on.
+    final downFrom = _awaited?.from ?? fadeFrom;
+    _awaited = null;
     if (stops != _stops || (wanted != null && !wanted())) {
       tail?.dispose();
       // The hand-over this loop was for ends here: clicks waiting to meet
@@ -508,8 +520,8 @@ class BarLoopPlayer {
           // to a sixth at once for clicks meeting the piano.
           level: meeting
               ? (_) => level * meetingLevel
-              : handingOver && fadeFrom != null && aimedAt != null
-              ? (now) => _handOverLevelAt(fadeFrom, aimedAt, now)
+              : handingOver && downFrom != null && aimedAt != null
+              ? (now) => _handOverLevelAt(downFrom, aimedAt, now)
               : (_) => level,
         ),
       );
@@ -621,11 +633,11 @@ class BarLoopPlayer {
 
   /// Lets the loop handed over down after all (see [beginHandOver] with
   /// `letDown` false), from its level now to [handOverLevel] by the same bar
-  /// line: a new tune asked for while the same music was to be carried on.
-  /// Nothing when no hand-over is under way, or it lets the loop down
-  /// already.
+  /// line: a new tune asked for while the same music was to be carried on,
+  /// also while the [play] of the new loop gets ready. Nothing when no
+  /// hand-over is under way, or it lets the loop down already.
   void letDownHandOver() {
-    final handle = _handle, aimed = _handOverAt;
+    final handle = _handle, aimed = _handOverAt ?? _awaited?.at;
     if (handle == null || aimed == null || _handOverDown == handOverLevel) {
       return;
     }
@@ -633,7 +645,12 @@ class BarLoopPlayer {
     if (!_soloud.getIsValidVoiceHandle(handle)) return;
     final now = _soloud.getEngineTime();
     final left = aimed - now;
-    _handOverFrom = (at: now, level: _volume);
+    final from = (at: now, level: _volume);
+    if (_handOverAt != null) {
+      _handOverFrom = from;
+    } else {
+      _awaited = (at: aimed, from: from);
+    }
     _soloud.fadeVolume(
       handle,
       _volume * handOverLevel,
@@ -676,6 +693,7 @@ class BarLoopPlayer {
     _closeMeeting();
     _handOverAt = null;
     _handOverFrom = null;
+    _awaited = null;
     _handle = null;
     _source = null;
     _startsAt = null;
