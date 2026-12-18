@@ -109,6 +109,74 @@ void main() {
       expect(HarmonyMusic().degreeLabels, isEmpty);
     });
 
+    test('a chord is spelled by thirds from its root\'s letter', () {
+      // B7: B D♯ F♯ A, not E♭ or G♭.
+      expect(
+        HarmonyMusic.spelledChord((
+          root: 11,
+          quality: ChordQuality.dominant,
+        ), letterOf(11)),
+        [
+          (pitchClass: 11, letter: 6),
+          (pitchClass: 3, letter: 1),
+          (pitchClass: 6, letter: 3),
+          (pitchClass: 9, letter: 5),
+        ],
+      );
+      // A♭7: A♭ C E♭ G♭.
+      expect(
+        HarmonyMusic.spelledChord((
+          root: 8,
+          quality: ChordQuality.dominant,
+        ), letterOf(8, flat: true)).map((n) => n.letter),
+        [5, 0, 2, 4],
+      );
+    });
+
+    test('a note on the circle: as the key writes it, then as the chord '
+        'heard writes it, then as chosen', () {
+      // G♭ major: B is C♭.
+      final gFlat = HarmonyMusic(
+        pitchClass: 6,
+        voicing: DroneVoicing.progression,
+        flats: {6},
+      );
+      expect(gFlat.circleLetter(11), letterOf(0));
+      // Out of the key and of the chord: as chosen.
+      final plain = HarmonyMusic();
+      expect(plain.circleLetter(6), letterOf(6));
+      expect(plain.respelled(6).circleLetter(6), letterOf(6, flat: true));
+      // In the chord heard, as the chord writes it: G♭ in A♭7, even with
+      // F♯ chosen.
+      const aFlat7 = (root: 8, quality: ChordQuality.dominant);
+      expect(
+        plain.circleLetter(
+          6,
+          heard: aFlat7,
+          heardLetter: letterOf(8, flat: true),
+        ),
+        letterOf(6, flat: true),
+      );
+      // The key wins over the chord: in C major, F stays F.
+      final c = giroIn(0, Progression.oneSixFourFive);
+      expect(
+        c.circleLetter(5, heard: aFlat7, heardLetter: letterOf(8, flat: true)),
+        letterOf(5),
+      );
+    });
+
+    test('C♯ and F♯ may be written the other way, unless the key writes '
+        'them, but always the key\'s own tonic', () {
+      final plain = HarmonyMusic();
+      expect(plain.canRespell(1), isTrue);
+      expect(plain.canRespell(3), isFalse);
+      expect(plain.respellingLetter(1), letterOf(1, flat: true));
+      expect(plain.respelled(1).respellingLetter(1), letterOf(1));
+      // A major writes C♯: no tab. F♯ minor on its own tonic: a tab.
+      expect(giroIn(9, Progression.oneSixFourFive).canRespell(1), isFalse);
+      expect(giroIn(6, Progression.oneSixFourFive).canRespell(6), isTrue);
+    });
+
     test('the piano\'s chords, in the order written, in one place on the '
         'keyboard', () {
       final m = giroIn(0, Progression.oneSixFourFive);

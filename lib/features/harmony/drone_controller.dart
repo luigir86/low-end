@@ -553,6 +553,22 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// HarmonyMusic.keyLetterOf).
   int? keyLetterOf(int pitchClass) => _music.keyLetterOf(pitchClass);
 
+  /// The letter [pitchClass] is written with on the circle now, by the key
+  /// and the chord heard (see HarmonyMusic.circleLetter).
+  int circleLetterOf(int pitchClass) => _music.circleLetter(
+    pitchClass,
+    heard: isPlaying ? heardChord : null,
+    heardLetter: heardRootLetter,
+  );
+
+  /// Whether [pitchClass] may be written the other way now (see
+  /// HarmonyMusic.canRespell).
+  bool canRespell(int pitchClass) => _music.canRespell(pitchClass);
+
+  /// The letter [pitchClass] would be written with the other way (see
+  /// HarmonyMusic.respellingLetter).
+  int respellingLetter(int pitchClass) => _music.respellingLetter(pitchClass);
+
   /// The root sounding now: the note, or the root of the current chord.
   int get rootPitchClass => currentChord?.root ?? _music.pitchClass;
 
