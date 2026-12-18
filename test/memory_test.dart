@@ -82,10 +82,12 @@ void main() {
 
     test('values they cannot read fall back, one by one', () async {
       SharedPreferences.setMockInitialValues({
-        'harmony_note': 2,
-        'harmony_style': 'bebop',
-        'harmony_progression': 7,
-        'harmony_flats': ['x', '1'],
+        'harmony': jsonEncode({
+          'key': 2,
+          'style': 'bebop',
+          'progression': 7,
+          'flats': ['x', 1, 14],
+        }),
         'section': 'library',
       });
       final settings = await AppSettings.load();
@@ -109,37 +111,13 @@ void main() {
       expect(prefs.getKeys().where((k) => k.startsWith('harmony_')), isEmpty);
     });
 
-    test('the keys of before are read once, then removed', () async {
-      SharedPreferences.setMockInitialValues({
-        'harmony_note': 5,
-        'harmony_voicing': 'progression',
-        'harmony_progression': 'blues',
-        'harmony_style': 'walking',
-        'harmony_continuous': true,
-        'harmony_flats': ['10'],
-      });
-      final drone = (await AppSettings.load()).drone!;
-      await Future<void>.delayed(Duration.zero);
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getKeys().where((k) => k.startsWith('harmony_')), isEmpty);
-      final again = (await AppSettings.load()).drone!;
-      for (final d in [drone, again]) {
-        expect(d.pitchClass, 5);
-        expect(d.voicing, DroneVoicing.progression);
-        expect(d.progression, Progression.blues);
-        expect(d.style, DroneStyle.walking);
-        expect(d.continuous, isTrue);
-        expect(d.flats, {10});
-      }
-    });
-
     test('a key it cannot read is no harmony', () async {
       SharedPreferences.setMockInitialValues({'harmony': '{"key": 3'});
       expect((await AppSettings.load()).drone, isNull);
     });
 
     test('nothing for a note out of range', () async {
-      SharedPreferences.setMockInitialValues({'harmony_note': 14});
+      SharedPreferences.setMockInitialValues({'harmony': '{"key": 14}'});
       expect((await AppSettings.load()).drone, isNull);
     });
   });

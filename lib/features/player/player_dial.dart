@@ -240,6 +240,12 @@ class _PlayerDialState extends State<PlayerDial>
     );
   }
 
+  /// A layer of the dial drawn by [painter]: drawn again only when it
+  /// changes, and silent for screen readers (the ring's slider speaks).
+  static Widget _layer(CustomPainter painter) => RepaintBoundary(
+    child: ExcludeSemantics(child: CustomPaint(painter: painter)),
+  );
+
   Widget _dial(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
@@ -283,21 +289,17 @@ class _PlayerDialState extends State<PlayerDial>
           fit: StackFit.expand,
           children: [
             // Drawn again only when the track changes.
-            RepaintBoundary(
-              child: ExcludeSemantics(
-                child: CustomPaint(
-                  painter: _RingPainter(
-                    window: window,
-                    fill: theme.colorScheme.outlineVariant,
-                    edge: theme.colorScheme.outline,
-                    tick: theme.colorScheme.onSurfaceVariant,
-                    label: theme.textTheme.bodySmall!.copyWith(
-                      fontSize: LowEndType.small,
-                      height: 1,
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
+            _layer(
+              _RingPainter(
+                window: window,
+                fill: theme.colorScheme.outlineVariant,
+                edge: theme.colorScheme.outline,
+                tick: theme.colorScheme.onSurfaceVariant,
+                label: theme.textTheme.bodySmall!.copyWith(
+                  fontSize: LowEndType.small,
+                  height: 1,
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ),
@@ -326,78 +328,58 @@ class _PlayerDialState extends State<PlayerDial>
                 ),
               ),
             if (!recording && ready)
-              RepaintBoundary(
-                child: ExcludeSemantics(
-                  child: CustomPaint(
-                    painter: _PassageArc(
-                      window,
-                      player.loopStart,
-                      player.loopEnd,
-                      _position,
-                      loopOn || !player.hasLoop
-                          ? LowEndColors.of(context).activeFill
-                          : theme.colorScheme.outline,
-                    ),
-                  ),
+              _layer(
+                _PassageArc(
+                  window,
+                  player.loopStart,
+                  player.loopEnd,
+                  _position,
+                  loopOn || !player.hasLoop
+                      ? LowEndColors.of(context).activeFill
+                      : theme.colorScheme.outline,
                 ),
               ),
             // The take as it is recorded, and where the recording is.
             if (take != null && takeTime != null) ...[
-              RepaintBoundary(
-                child: ExcludeSemantics(
-                  child: CustomPaint(
-                    painter: RingWave(
-                      peaks: take,
-                      window: window,
-                      color: theme.colorScheme.error,
-                    ),
-                  ),
+              _layer(
+                RingWave(
+                  peaks: take,
+                  window: window,
+                  color: theme.colorScheme.error,
                 ),
               ),
-              RepaintBoundary(
-                child: ExcludeSemantics(
-                  child: CustomPaint(
-                    painter: _PlayheadPainter(
-                      position: takeTime,
-                      window: window,
-                      color: theme.colorScheme.onSurface,
-                      outline: theme.colorScheme.surface,
-                    ),
-                  ),
+              _layer(
+                _PlayheadPainter(
+                  position: takeTime,
+                  window: window,
+                  color: theme.colorScheme.onSurface,
+                  outline: theme.colorScheme.surface,
                 ),
               ),
             ],
             if (!recording && ready)
-              RepaintBoundary(
-                child: ExcludeSemantics(
-                  child: CustomPaint(
-                    painter: _PlayheadPainter(
-                      position: _position,
-                      window: window,
-                      color: theme.colorScheme.onSurface,
-                      outline: theme.colorScheme.surface,
-                    ),
-                  ),
+              _layer(
+                _PlayheadPainter(
+                  position: _position,
+                  window: window,
+                  color: theme.colorScheme.onSurface,
+                  outline: theme.colorScheme.surface,
                 ),
               ),
             // A and B as grips on the ring, to drag round the whole track.
-            if (ready && widget.recordingTime == null)
-              RepaintBoundary(
-                child: ExcludeSemantics(
-                  child: CustomPaint(
-                    painter: _GripPainter(
-                      window: window,
-                      start: player.loopStart,
-                      end: player.loopEnd,
-                      active: player.activeEdge,
-                      colors: FlagColors.of(theme),
-                    ),
-                  ),
+            if (!recording && ready)
+              _layer(
+                _GripPainter(
+                  window: window,
+                  start: player.loopStart,
+                  end: player.loopEnd,
+                  active: player.activeEdge,
+                  colors: FlagColors.of(theme),
                 ),
               ),
             // The ring, as a slider for screen readers; a touch on it moves
             // the listening point. The middle is a button above it.
-            if (widget.recordingTime == null)
+            if (!recording)
               Semantics(
                 slider: true,
                 enabled: ready,
@@ -458,7 +440,7 @@ class _PlayerDialState extends State<PlayerDial>
                 heightFactor: hubFraction,
                 // Keep the corners of the hub square available for seeking.
                 child: ClipOval(
-                  child: widget.recordingTime != null
+                  child: recording
                       ? Center(
                           child: ValueListenableBuilder<Duration>(
                             valueListenable: widget.recordingTime!,

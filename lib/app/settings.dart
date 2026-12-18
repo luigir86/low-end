@@ -95,62 +95,15 @@ class AppSettings extends ChangeNotifier {
 
   /// The harmony as it was left, or null if nothing was kept (the first
   /// launch) or it cannot be read: each part falls back to its default.
-  /// Kept as one JSON value since 1.4; the keys of before are read once,
-  /// written in the new way and removed.
   static DroneSetup? _readDrone(SharedPreferences prefs) {
-    if (_read<String>(prefs, _droneKey) case final text?) {
-      try {
-        return droneSetupFromJson(jsonDecode(text));
-      } on FormatException {
-        return null;
-      }
+    final text = _read<String>(prefs, _droneKey);
+    if (text == null) return null;
+    try {
+      return droneSetupFromJson(jsonDecode(text));
+    } on FormatException {
+      return null;
     }
-    final old = _readOldDrone(prefs);
-    if (old != null) {
-      final write = prefs.setString(
-        _droneKey,
-        jsonEncode(droneSetupToJson(old)),
-      );
-      write.then((saved) async {
-        if (!saved) return;
-        for (final key in _oldDroneKeys) {
-          await prefs.remove(key);
-        }
-      }, onError: (Object error) => debugPrint('Not saved: $error'));
-    }
-    return old;
   }
-
-  /// The harmony as kept by 1.3 and earlier, one key a choice.
-  static DroneSetup? _readOldDrone(SharedPreferences prefs) {
-    final note = _read<int>(prefs, 'harmony_note');
-    if (note == null) return null;
-    String? text(String key) => _read<String>(prefs, key);
-    return droneSetupFromJson({
-      'key': note,
-      'voicing': text('harmony_voicing'),
-      'chordVoicing': text('harmony_chord_voicing'),
-      'chord': text('harmony_chord'),
-      'progression': text('harmony_progression'),
-      'style': text('harmony_style'),
-      'continuous': _read<bool>(prefs, 'harmony_continuous'),
-      'flats': [
-        for (final f in _read<List<Object?>>(prefs, 'harmony_flats') ?? [])
-          if (f is String) ?int.tryParse(f),
-      ],
-    });
-  }
-
-  static const _oldDroneKeys = [
-    'harmony_note',
-    'harmony_voicing',
-    'harmony_chord_voicing',
-    'harmony_chord',
-    'harmony_progression',
-    'harmony_style',
-    'harmony_continuous',
-    'harmony_flats',
-  ];
 
   /// Reads the saved settings.
   static Future<AppSettings> load() async =>

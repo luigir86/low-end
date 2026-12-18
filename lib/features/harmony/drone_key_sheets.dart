@@ -10,6 +10,7 @@ import '../metronome/time_signature.dart';
 import '../songs/example_song.dart';
 import 'drone_controller.dart';
 import 'drone_panel.dart';
+import 'fifths_ring.dart';
 import 'harmony.dart';
 import 'harmony_names.dart';
 
