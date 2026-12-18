@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.8.2+31` (name `1.8.2`, versionCode `31`),
+- [ ] `pubspec.yaml`: `version: 1.8.3+32` (name `1.8.3`, versionCode `32`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -91,9 +91,16 @@ marks anything that cannot be confirmed from the code.
       guide's legend says so in six languages) prepared on 2026-12-12 for the
       internal test and production. In production on 2026-12-12, with
       the new listing (screenshots and descriptions, six languages) sent the
-      same day. Release notes in
-      `store/listing/<locale>/release_notes.txt` are written for people
-      coming from 1.7.7.
+      same day.
+      1.8.3+32 (everything in 1.8.2, plus: the first launch asks what the
+      player wants to do, launcher shortcuts for Tuner, Metronome and
+      Harmony, the held tone no longer silent on an early touch, a style
+      or key change during a style change lets the old loop down,
+      flutter_soloud 5.6.0, material_ui 1.14.0, record_web 2.2.1, the app's
+      own code instead of wakelock_plus and url_launcher, web reverb about
+      twice as fast) prepared on 2026-12-18 for the internal test. Release
+      notes in `store/listing/<locale>/release_notes.txt` are written for
+      people coming from 1.8.2.
       The number after `+`
       must grow with every upload to Play.
 - [ ] Target SDK: `flutter.targetSdkVersion` (36 with the current Flutter
