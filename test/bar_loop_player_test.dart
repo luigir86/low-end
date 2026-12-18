@@ -170,6 +170,24 @@ void main() {
     expect(tail.volumeAt(line), closeTo(BarLoopPlayer.handOverLevel, 1e-9));
   });
 
+  test('a shorter loop replacing a longer one: the old one is let go where '
+      'it is in its own length', () async {
+    // A four-bar loop replaced by a one-bar loop in its third bar.
+    await piano.play(fakeWav(bar * 4), bar, startAt: Duration.zero);
+    engine.advance(bar * 2 + ms(500));
+    final asked = <Duration>[];
+    await piano.play(
+      fakeWav(bar),
+      bar,
+      startAt: Duration.zero,
+      tailFor: (at) async {
+        asked.add(at);
+        return fakeWav(bar);
+      },
+    );
+    expect(asked, [bar * 2 + ms(500)]);
+  });
+
   test('a hand-over that carries the same music on keeps the old loop at '
       'its level to the bar line', () async {
     await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
@@ -197,6 +215,38 @@ void main() {
           .volumeAt(engine.now + next),
       closeTo(BarLoopPlayer.handOverLevel, 1e-9),
     );
+  });
+
+  test('a hand-over carrying the same music on, let down after all (a new '
+      'tune asked for meanwhile), goes down by the same bar line', () async {
+    await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+    engine.advance(bar + ms(400));
+    final old = only('piano-loop.wav');
+    final wait = piano.beginHandOver(lead: ms(500), letDown: false)!;
+    final line = engine.now + wait;
+    engine.advance(ms(200));
+    expect(old.volumeAt(engine.now), closeTo(1, 1e-9));
+    piano.letDownHandOver();
+    expect(old.volumeAt(line), closeTo(BarLoopPlayer.handOverLevel, 1e-9));
+    await piano.play(
+      fakeWav(bar),
+      bar,
+      startAt: Duration.zero,
+      handOver: true,
+      tailFor: (_) async => fakeWav(bar),
+    );
+    expect(old.stopsAt, line);
+    final tail = engine.voices.values.singleWhere((v) => v.name == 'tail.wav');
+    expect(tail.volumeAt(line), closeTo(BarLoopPlayer.handOverLevel, 1e-9));
+  });
+
+  test('let down with no hand-over under way, nothing changes', () async {
+    await piano.play(fakeWav(bar), bar, startAt: Duration.zero);
+    engine.advance(ms(400));
+    final voice = only('piano-loop.wav');
+    piano.letDownHandOver();
+    engine.advance(bar);
+    expect(voice.volumeAt(engine.now), closeTo(1, 1e-9));
   });
 
   test('a hand-over carrying the same music on keeps its bar line when the '

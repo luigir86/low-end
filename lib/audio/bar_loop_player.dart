@@ -632,6 +632,28 @@ class BarLoopPlayer {
     return wait;
   }
 
+  /// Lets the loop handed over down after all (see [beginHandOver] with
+  /// `letDown` false), from its level now to [handOverLevel] by the same bar
+  /// line: a new tune asked for while the same music was to be carried on.
+  /// Nothing when no hand-over is under way, or it lets the loop down
+  /// already.
+  void letDownHandOver() {
+    final handle = _handle, aimed = _handOverAt;
+    if (handle == null || aimed == null || _handOverDown == handOverLevel) {
+      return;
+    }
+    _handOverDown = handOverLevel;
+    if (!_soloud.getIsValidVoiceHandle(handle)) return;
+    final now = _soloud.getEngineTime();
+    final left = aimed - now;
+    _handOverFrom = (at: now, level: _volume);
+    _soloud.fadeVolume(
+      handle,
+      _volume * handOverLevel,
+      left > Duration.zero ? left : _meetingFade,
+    );
+  }
+
   /// Calls off a hand-over under way (see [beginHandOver]): the loop
   /// playing stays, back up to its level.
   void cancelHandOver() {

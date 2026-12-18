@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/audio/click_output.dart';
 import 'package:low_end/audio/loop_transport.dart';
@@ -229,6 +230,64 @@ void main() {
       metronome.dispose();
     });
 
+    test('a new key while a new style waits for its bar line is a new tune: '
+        'the old loop is let down after all', () async {
+      piano.close();
+      drone.setStyle(DroneStyle.walking);
+      await settle();
+      // The same progression in another feel: not let down.
+      expect(piano.letDown, isFalse);
+      drone.setPitchClass(2);
+      await settle();
+      expect(piano.letDown, isTrue);
+      // On the same bar line.
+      expect(piano.handOvers, 1);
+    });
+
+    test('a new progression while another bar of it waits for its bar line '
+        'is a new tune too', () async {
+      piano.close();
+      drone.goToBar(2);
+      await settle();
+      expect(piano.letDown, isFalse);
+      drone.setProgression(Progression.blues);
+      await settle();
+      expect(piano.letDown, isTrue);
+      piano.open();
+      await settle();
+      expect(piano.phase, 0);
+    });
+
+    test(
+      'a second style while the first is still mixed comes in on the '
+      'same bar of the progression, not on the bar it started from',
+      () async {
+        // The bar line two seconds on is in the second bar.
+        piano.handOverWait = const Duration(seconds: 2);
+        piano.close();
+        drone.setStyle(DroneStyle.walking);
+        await settle();
+        drone.setStyle(DroneStyle.arpeggio);
+        piano.open();
+        await settle();
+        expect(piano.style, PianoStyle.arpeggio);
+        expect(piano.phase, 1);
+      },
+    );
+
+    test(
+      'a new style while a new key waits keeps the old loop let down',
+      () async {
+        piano.close();
+        drone.setPitchClass(2);
+        await settle();
+        drone.setStyle(DroneStyle.walking);
+        await settle();
+        expect(piano.letDown, isTrue);
+        expect(piano.handOvers, 1);
+      },
+    );
+
     test('the countdown runs down while the new loop is mixed', () async {
       piano.close();
       drone.setProgression(Progression.blues);
@@ -366,6 +425,32 @@ void main() {
       await metronome.stop();
       metronome.step(5);
       expect(metronome.soundingBpm, 105);
+    });
+  });
+
+  test('the piano chosen back from the continuous tone is not counted as '
+      'heard until its loop comes in', () {
+    fakeAsync((async) {
+      final piano = _GatedPiano();
+      final drone = DroneController(SilentToneOutput(), piano: piano);
+      drone
+        ..setVoicing(DroneVoicing.progression)
+        ..setContinuous(true);
+      drone.start();
+      async.elapse(const Duration(milliseconds: 500));
+      expect(drone.isStarting, isFalse);
+      drone.setContinuous(false);
+      piano.close();
+      // Past the bar line (80 BPM in 4/4: three seconds a bar): the piano
+      // is being mixed.
+      async.elapse(const Duration(seconds: 3));
+      expect(drone.usesPiano, isTrue);
+      expect(drone.isStarting, isTrue);
+      piano.open();
+      async.flushMicrotasks();
+      expect(drone.isStarting, isFalse);
+      drone.stop();
+      drone.dispose();
     });
   });
 }

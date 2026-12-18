@@ -491,6 +491,27 @@ void main() {
       });
     });
 
+    test('the continuous tone chosen while a progression plays, then Stop '
+        'before the bar line: the choice is kept', () {
+      fakeAsync((async) {
+        final piano = SilentPianoOutput();
+        final drone = DroneController(SilentToneOutput(), piano: piano);
+        drone
+          ..setVoicing(DroneVoicing.progression)
+          ..setProgression(Progression.blues);
+        drone.start();
+        async.elapse(const Duration(milliseconds: 500));
+        drone.setContinuous(true);
+        expect(drone.usesPiano, isTrue);
+        drone.stop();
+        async.flushMicrotasks();
+        expect(drone.continuous, isTrue);
+        expect(drone.setup.continuous, isTrue);
+        expect(drone.usesPiano, isFalse);
+        drone.dispose();
+      });
+    });
+
     test('the continuous tone, chosen while a progression plays, comes in on '
         'the next bar line and carries the progression on; the piano back '
         'the same way', () {

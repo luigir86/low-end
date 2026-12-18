@@ -66,6 +66,12 @@ abstract class PianoOutput {
   /// bar line, or null when nothing plays.
   Duration? beginHandOver({required Duration lead, bool letDown = true});
 
+  /// Lets the loop handed over down after all, by the same bar line: a new
+  /// tune asked for while a hand-over that carries the same music on (see
+  /// [beginHandOver] with `letDown` false) waits for its bar line. Nothing
+  /// when no hand-over is under way, or it lets the loop down already.
+  void letDownHandOver();
+
   /// Calls off a hand-over under way: the loop playing goes on, back up to
   /// its level.
   void cancelHandOver();
@@ -444,6 +450,9 @@ class SoLoudPianoOutput implements PianoOutput {
       _player.beginHandOver(lead: lead, letDown: letDown);
 
   @override
+  void letDownHandOver() => _player.letDownHandOver();
+
+  @override
   void cancelHandOver() => _player.cancelHandOver();
 
   /// [was] let go at [position] in its loop (see PianoSound.tailWav): away
@@ -634,6 +643,11 @@ class SilentPianoOutput implements PianoOutput {
     handOvers++;
     this.letDown = letDown;
     return handOverIn ??= handOverWait;
+  }
+
+  @override
+  void letDownHandOver() {
+    if (handOverIn != null) letDown = true;
   }
 
   /// How many times [cancelHandOver] was asked for.
