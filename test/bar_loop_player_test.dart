@@ -236,6 +236,35 @@ void main() {
     expect(tail.volumeAt(line), closeTo(BarLoopPlayer.handOverLevel, 1e-9));
   });
 
+  test('a hand-over carrying the same music on, let down after all while '
+      'the new loop waits for the old one\'s tail, goes down by the same '
+      'bar line', () async {
+    await piano.play(fakeWav(bar), bar, fromTheTop: true);
+    engine.advance(bar + ms(400));
+    final old = only('piano-loop.wav');
+    final wait = piano.beginHandOver(lead: ms(500), letDown: false)!;
+    final line = engine.now + wait;
+    final tail = Completer<Uint8List>();
+    final playing = piano.play(
+      fakeWav(bar),
+      bar,
+      fromTheTop: true,
+      handOver: true,
+      tailFor: (_) => tail.future,
+    );
+    // The play waits for the tail of the old loop.
+    await pumpEventQueue();
+    engine.advance(ms(100));
+    expect(old.volumeAt(engine.now), closeTo(1, 1e-9));
+    piano.letDownHandOver();
+    expect(old.volumeAt(line), closeTo(BarLoopPlayer.handOverLevel, 1e-9));
+    tail.complete(fakeWav(bar));
+    await playing;
+    expect(old.stopsAt, line);
+    final rings = engine.voices.values.singleWhere((v) => v.name == 'tail.wav');
+    expect(rings.volumeAt(line), closeTo(BarLoopPlayer.handOverLevel, 1e-9));
+  });
+
   test('let down with no hand-over under way, nothing changes', () async {
     await piano.play(fakeWav(bar), bar, fromTheTop: true);
     engine.advance(ms(400));
