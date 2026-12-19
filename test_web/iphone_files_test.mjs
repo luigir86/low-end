@@ -1,0 +1,160 @@
+// The web app in Safari's engine with the iPhone's rules (app.mjs explains
+// how): the Player's takes and tracks, and the app kept on the phone for
+// no network and for a new version. Runs beside iphone_test.mjs.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  app, appOnScreen, audioElements, browser, exportTake, find, goTo, openApp, probe, recordTake,
+  sessionIs, setSite, soundAfter, tap, waitFor,
+} from './app.mjs';
+
+test('the Player records a take with REC and plays it', async () => {
+  await openApp();
+  await goTo('Player');
+  await tap(/^Record$/);
+  await waitFor('the microphone open', async () => (await probe()).mic.includes('open'), 15000);
+  assert.deepEqual((await probe()).mic.filter((m) => m !== 'open'), [], 'the microphone was refused');
+  await sleep(2500);
+  await tap(/^Stop$/, { role: null });
+  // The take opens in the Player, ready to play.
+  await waitFor('the take in the Player', () => find(/^Temporary \d/), 15000);
+  assert.ok(await sessionIs('playback'));
+  await tap(/^Play$/);
+  await waitFor('the take playing', async () => (await probe()).plays.length > 0, 15000);
+  assert.deepEqual((await probe()).plays.filter((p) => p !== 'playing'), [], 'the audio element was refused');
+  assert.deepEqual((await probe()).errors, []);
+});
+
+test('Choose a track asks for audio files, not for photos and videos', async () => {
+  await openApp();
+  await goTo('Player');
+  await tap(/^Choose a track$/);
+  const accept = await waitFor('the file chooser', async () => (await probe()).choosers[0], 10000);
+  assert.ok(!/audio\/\*/.test(accept), `accept="${accept}" makes Safari on the iPhone offer photos and videos`);
+  for (const extension of ['.mp3', '.m4a', '.wav']) assert.ok(accept.includes(extension), `${extension} missing from "${accept}"`);
+});
+
+test('with no network it opens again from the phone, and plays', async () => {
+  await openApp();
+  await setSite({ offline: 1 });
+  await browser.go(app);
+  await appOnScreen();
+  await goTo('Metronome');
+  await soundAfter(() => tap(/^Start the metronome/));
+  await goTo('Tuner');
+  // The metronome plays: the tuner waits for a touch to listen.
+  await tap(/^Listen/);
+  await waitFor('the microphone open', async () => (await probe()).mic.includes('open'), 15000);
+  await waitFor('a note on the dial', () => find(/^[A-G][♯♭#b]?\d/, { role: null }), 15000);
+  assert.deepEqual((await probe()).errors, []);
+});
+
+test('a new version is kept whole, then opens in place of the old one', async () => {
+  await openApp();
+  const keys = () => browser.runAsync(() => caches.keys());
+  const old = (await keys()).filter((key) => !key.startsWith('low-end-sounds-'));
+  // The piano recordings start being kept once the app is up.
+  const sounds = await waitFor('the recordings being kept', async () =>
+    (await keys()).find((key) => key.startsWith('low-end-sounds-')), 30000);
+  assert.equal(old.length, 1, `one version kept, not ${old}`);
+  await setSite({ version: 2 });
+  // The browser looks for a new worker at each opening; the page open
+  // meanwhile goes on.
+  await browser.go(app);
+  await appOnScreen();
+  await waitFor('the new version kept, the old one thrown away', async () => {
+    const now = await keys();
+    return now.some((key) => key.startsWith('low-end-v2-')) && !now.includes(old[0]);
+  }, 90000);
+  assert.ok((await keys()).includes(sounds), 'the recordings were thrown away too');
+  await browser.go(app);
+  await appOnScreen();
+  const version = () => document.querySelector('meta[name="low-end-test-version"]').content;
+  assert.equal(await browser.run(version), '2');
+  await goTo('Metronome');
+  await soundAfter(() => tap(/^Start the metronome/));
+  assert.deepEqual((await probe()).errors, []);
+});
+
+test('a take is saved as a sound file, under its name', async () => {
+  await openApp();
+  await recordTake();
+  await exportTake('Save');
+  const saved = await waitFor('the file saved', async () => {
+    const file = (await probe()).downloads[0];
+    return file && file.size !== null ? file : null;
+  }, 10000);
+  assert.match(saved.name, /\.wav$/);
+  assert.equal(saved.type, 'audio/wav');
+  assert.ok(saved.size > 44 + 1000, `${saved.size} bytes: an empty take`);
+  await waitFor('the take marked saved', () => find(/^Saved/), 10000);
+  assert.deepEqual((await probe()).errors, []);
+});
+
+test('a take is shared as a sound file, from the touch', async () => {
+  await openApp();
+  await recordTake();
+  await exportTake('Share');
+  const shared = await waitFor('the take shared', async () => (await probe()).shares[0], 10000);
+  assert.notEqual(shared.active, false, 'shared after the touch had ended: Safari refuses it');
+  assert.equal(shared.files.length, 1);
+  assert.match(shared.files[0].name, /\.wav$/);
+  assert.equal(shared.files[0].type, 'audio/wav');
+  assert.ok(shared.files[0].size > 44 + 1000, `${shared.files[0].size} bytes: an empty take`);
+  assert.deepEqual((await probe()).errors, []);
+});
+
+test('a browser that cannot share says to save the file instead', async () => {
+  await openApp({ storage: { iphoneShare: 'no' } });
+  await recordTake();
+  await exportTake('Share');
+  // A notice at the top, read out by VoiceOver: in the page's text.
+  await waitFor('the message', () => browser.run(() =>
+    document.body.innerText.includes('cannot share audio files') ||
+    [...document.querySelectorAll('flt-semantics')].some((e) => /cannot share audio files/.test(e.textContent + (e.getAttribute('aria-label') || '')))), 10000);
+  assert.deepEqual((await probe()).errors, []);
+});
+
+
+test('a take played to its end then loops between A and B', async () => {
+  await openApp();
+  // The audio elements the page plays, to see where the take is.
+  await browser.run(() => {
+    const play = HTMLMediaElement.prototype.play;
+    window.__audioElements = [];
+    HTMLMediaElement.prototype.play = function () {
+      if (!window.__audioElements.includes(this)) window.__audioElements.push(this);
+      return play.call(this);
+    };
+  });
+  await goTo('Player');
+  await tap(/^Record$/);
+  await waitFor('the microphone open', async () => (await probe()).mic.includes('open'), 15000);
+  await sleep(4000);
+  await tap(/^Stop$/, { role: null });
+  await waitFor('the take in the Player', () => find(/^Temporary \d/), 15000);
+  // Heard to its end once, A marked on the way.
+  await tap(/^Play$/);
+  await sleep(1000);
+  await tap(/^Mark start$/);
+  await waitFor('the end of the take', () => find(/^Play$/), 15000);
+  await tap(/^Mark end$/);
+  await waitFor('the passage', () => find(/^Loop active$/), 5000);
+  const end = await find(/^End /, { role: null });
+  const b = Number(/(\d+):(\d+\.\d+)/.exec(end.label).slice(1).reduce((m, s) => m * 60 + Number(s), 0));
+  await tap(/^Play$/);
+  // Safari left the player still after the end: the passage played on past
+  // B to the end of the take, and then nothing.
+  let turned = false;
+  let last = 0;
+  for (let i = 0; i < 16; i++) {
+    await sleep(250);
+    const take = (await audioElements()).at(-1);
+    assert.ok(!take.paused, `the take stopped at ${take.at} s`);
+    assert.ok(take.at < b + 0.5, `the take went on past B (${b} s) to ${take.at} s`);
+    if (take.at < last) turned = true;
+    last = take.at;
+  }
+  assert.ok(turned, 'the passage never started again from A');
+  assert.deepEqual((await probe()).errors, []);
+});
