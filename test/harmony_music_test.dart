@@ -5,7 +5,7 @@ import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
 
 /// The giro as data and what Harmony plays as music (HarmonyMusic), apart
-/// from the controller that plays it: the nine progressions read the same
+/// from the controller that plays it: the ten progressions read the same
 /// as before, and a giro that is not one of them goes through all the same.
 void main() {
   group('the giro', () {

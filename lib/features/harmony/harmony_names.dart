@@ -81,6 +81,8 @@ String progressionName(AppLocalizations l10n, Progression p) => switch (p) {
   Progression.minorTwoFiveOne => l10n.progressionMinorTwoFiveOne,
   Progression.circleOfFifths => l10n.progressionCircleOfFifths,
   Progression.oneSixTwoFive => 'I–VI–ii–V',
+  // The name jazz musicians give it in every language.
+  Progression.rhythmChanges => 'Rhythm changes',
   Progression.blues => l10n.progressionBlues,
   Progression.minorBlues => l10n.progressionMinorBlues,
   Progression.oneSixFourFive => 'I–vi–IV–V',
@@ -94,6 +96,7 @@ String progressionSong(Progression p) => switch (p) {
   Progression.minorTwoFiveOne => 'Blue Bossa',
   Progression.circleOfFifths => 'Autumn Leaves',
   Progression.oneSixTwoFive => 'I Got Rhythm',
+  Progression.rhythmChanges => 'I Got Rhythm',
   Progression.blues => 'Sweet Home Chicago',
   Progression.minorBlues => 'Mr. P.C.',
   Progression.oneSixFourFive => 'Stand by Me',
@@ -173,6 +176,7 @@ String hubKeyLine(
 ) => switch (drone.progression) {
   Progression.blues ||
   Progression.minorBlues ||
+  Progression.rhythmChanges ||
   Progression.circleOfFifths => l10n.keyLine(
     progressionShort(l10n, drone.progression),
     drone.keyIsMinor

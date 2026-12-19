@@ -121,10 +121,15 @@ void main() {
       );
     });
 
-    test('the progressions of the menu have none', () {
+    test('only Rhythm changes has them in the menu, in every bar', () {
       for (final p in Progression.values) {
+        if (p == Progression.rhythmChanges) continue;
         expect(p.giro.secondHalves, isEmpty, reason: p.name);
       }
+      final rhythm = Progression.rhythmChanges.giro;
+      expect(rhythm.length, 8);
+      expect(rhythm.secondHalves.nonNulls, hasLength(8));
+      expect(rhythm.toString(), 'I VI–ii V–I VI–ii V–I I–IV ♯iv–I VI–ii V');
     });
   });
 
