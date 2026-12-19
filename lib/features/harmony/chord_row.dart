@@ -404,24 +404,16 @@ class _BarCell extends StatelessWidget {
               ),
             ),
           ),
-          // The bar number sits in a gap of the top edge, as the label of
-          // the fields below: outside the chords, never over them.
+          // The bar number on the top corner, a Material badge in the colour
+          // of the edge: over the edge, never over the chords.
           if (number != null)
             Positioned(
-              left: 8,
-              top: -8,
-              child: ColoredBox(
-                color: theme.scaffoldBackgroundColor,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: Text(
-                    '$number',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      height: 1,
-                    ),
-                  ),
-                ),
+              left: 6,
+              top: -7,
+              child: Badge(
+                label: Text('$number'),
+                backgroundColor: scheme.outline,
+                textColor: scheme.surface,
               ),
             ),
         ],
