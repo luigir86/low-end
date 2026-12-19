@@ -16,6 +16,8 @@ import 'package:low_end/features/metronome/time_signature.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'material_ui_finders.dart';
+
 /// A bar clock set by hand, as the metronome would be.
 class _Clock extends ChangeNotifier implements BarClock {
   @override
@@ -175,14 +177,25 @@ void main() {
       of: find.byKey(ChordRow.rowKey),
       matching: find.text(text),
     );
-    // Both chords of a split bar, each with its numeral; G7 written out in
-    // the third bar, after a bar of two, not as a repeat.
-    expect(inRow('C'), findsNWidgets(2));
+    // Two bars a line, so that every chord has the room of a whole cell:
+    // both chords of each split bar, each with its numeral.
+    expect(ChordRow.barsPerLine(_giro), 2);
+    expect(ChordRow.barsPerLine(Progression.blues.giro), 4);
+    expect(inRow('C'), findsOneWidget);
     expect(inRow('A7'), findsOneWidget);
     expect(inRow('D−7'), findsOneWidget);
-    expect(inRow('G7'), findsNWidgets(2));
+    expect(inRow('G7'), findsOneWidget);
     expect(inRow('VI'), findsOneWidget);
+    expect(find.byKey(ChordRow.barKey(2)), findsNothing);
+    // The next line, from bar 3: G7 written out after a bar of two, not as
+    // a repeat.
+    await tester.tap(find.tooltip('Later bars'));
+    await tester.pump();
+    expect(inRow('3'), findsOneWidget);
+    expect(inRow('G7'), findsOneWidget);
     expect(inRow(ChordRow.simile), findsNothing);
+    await tester.tap(find.tooltip('Earlier bars'));
+    await tester.pump();
     // Both halves in one size.
     double size(String text) =>
         tester.widget<Text>(inRow(text).first).style!.fontSize!;
