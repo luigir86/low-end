@@ -86,6 +86,23 @@ class TimeSignature {
   /// drummer's hi-hat plays: in 2/4 and 4/4.
   bool get hasBackbeat => denominator == 4 && !grouped && numerator.isEven;
 
+  /// Where a bar with two chords changes chord, in pulses from its start:
+  /// halfway where the bar halves evenly (2 in 4/4, 3 in 6/8, 6 in 12/8, 1
+  /// in 2/4), otherwise at the accent after the middle, where the bar
+  /// breathes: 3/4 as 2 + 1, 5/4 as 3 + 2, 7/8 as 4 + 3, 9/8 as 6 + 3. In
+  /// 1/1, a bar of one beat, halfway through that beat (decided with Luigi
+  /// on 19/12/2026).
+  double get chordChange {
+    if (numerator == 1) return 0.5;
+    if (!grouped) return (numerator / 2).ceilToDouble();
+    var at = 0;
+    for (final g in groups) {
+      at += g;
+      if (at * 2 >= numerator) break;
+    }
+    return at.toDouble();
+  }
+
   /// Written as "6/8".
   String get label => '$numerator/$denominator';
 

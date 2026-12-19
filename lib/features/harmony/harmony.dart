@@ -157,19 +157,47 @@ class GiroChord {
   String toString() => numeral;
 }
 
-/// A progression as Harmony plays it, one chord a bar, in a key not yet
+/// A progression as Harmony plays it, one chord a bar or two (see
+/// [secondHalves]), in a key not yet
 /// chosen: one of the [Progression]s ([Progression.giro]), or one day one
 /// the player writes. Everything Harmony shows and plays of a progression is
 /// read from it, never from the menu's list.
 @immutable
 class Giro {
-  Giro(Iterable<GiroChord> bars, {this.minor = false})
-    : bars = List.unmodifiable(bars) {
+  Giro(
+    Iterable<GiroChord> bars, {
+    this.minor = false,
+    Iterable<GiroChord?> secondHalves = const [],
+  }) : bars = List.unmodifiable(bars),
+       secondHalves = List.unmodifiable(_halves(secondHalves)) {
     if (this.bars.isEmpty) throw ArgumentError.value(bars, 'bars', 'empty');
+    if (this.secondHalves.length > this.bars.length) {
+      throw ArgumentError.value(secondHalves, 'secondHalves', 'too many');
+    }
   }
 
-  /// One chord a bar, the first bar first.
+  /// [secondHalves] without the bars of one chord at its end, so that a
+  /// giro reads the same however many of them are written.
+  static List<GiroChord?> _halves(Iterable<GiroChord?> secondHalves) {
+    final halves = [...secondHalves];
+    while (halves.isNotEmpty && halves.last == null) {
+      halves.removeLast();
+    }
+    return halves;
+  }
+
+  /// The chord of each bar, the first bar first: in a bar with two chords,
+  /// the first, which sounds from its "one".
   final List<GiroChord> bars;
+
+  /// The chord each bar changes to halfway through (see
+  /// TimeSignature.chordChange), the first bar first; null, or nothing,
+  /// for a bar of one chord, as all of them are in the [Progression]s.
+  final List<GiroChord?> secondHalves;
+
+  /// The chord of the second half of [bar], or null when it holds one.
+  GiroChord? secondHalf(int bar) =>
+      bar < secondHalves.length ? secondHalves[bar] : null;
 
   /// The key is minor: its scale is the natural minor.
   final bool minor;
@@ -178,13 +206,20 @@ class Giro {
 
   @override
   bool operator ==(Object other) =>
-      other is Giro && other.minor == minor && listEquals(other.bars, bars);
+      other is Giro &&
+      other.minor == minor &&
+      listEquals(other.bars, bars) &&
+      listEquals(other.secondHalves, secondHalves);
 
   @override
-  int get hashCode => Object.hash(minor, Object.hashAll(bars));
+  int get hashCode =>
+      Object.hash(minor, Object.hashAll(bars), Object.hashAll(secondHalves));
 
+  /// "I–VI–ii–V", a bar with two chords as "I VI".
   @override
-  String toString() => '${bars.join('–')}${minor ? ' (minor)' : ''}';
+  String toString() =>
+      '${[for (final (i, c) in bars.indexed) secondHalf(i) == null ? '$c' : '$c ${secondHalf(i)}'].join('–')}'
+      '${minor ? ' (minor)' : ''}';
 }
 
 /// Standard progressions, one chord per bar, played over and over in the

@@ -25,8 +25,9 @@ import 'web_audio_engine.dart';
 /// Kept behind an interface so the rest of the app can be tested without a
 /// real audio device.
 abstract class PianoOutput {
-  /// Starts looping [chords] (one per bar) in [style] at [bpm] pulses (the
-  /// metronome's clicks) a minute in [signature], tuned to [a4], at
+  /// Starts looping [chords] (one per bar, or two where [secondHalves]
+  /// holds the chord of a bar's second half) in [style] at [bpm] pulses
+  /// (the metronome's clicks) a minute in [signature], tuned to [a4], at
   /// [volume]; replaces what plays now.
   ///
   /// Without [fromTheTop], a loop replacing another carries on from where
@@ -49,6 +50,7 @@ abstract class PianoOutput {
     required double a4,
     required double volume,
     int phase = 0,
+    List<PianoChord?> secondHalves = const [],
     bool fromTheTop = false,
     bool onTheBeat = false,
     bool patient = false,
@@ -94,6 +96,7 @@ abstract class PianoOutput {
     required TimeSignature signature,
     required double a4,
     int phase = 0,
+    List<PianoChord?> secondHalves = const [],
   });
 }
 
@@ -350,7 +353,8 @@ class SoLoudPianoOutput implements PianoOutput {
   static String _keyOf(PianoLoop loop) =>
       '${loop.chords} ${loop.style.name} ${loop.bpm} '
       '${loop.signature.numerator}/${loop.signature.denominator} '
-      '${loop.signature.groups} ${loop.a4} ${loop.phase}';
+      '${loop.signature.groups} ${loop.a4} ${loop.phase} '
+      '${loop.secondHalves}';
 
   /// Lets the recordings go a while after the piano stops: started again
   /// soon, it need not read them again.
@@ -393,6 +397,7 @@ class SoLoudPianoOutput implements PianoOutput {
     required double a4,
     required double volume,
     int phase = 0,
+    List<PianoChord?> secondHalves = const [],
     bool fromTheTop = false,
     bool onTheBeat = false,
     bool patient = false,
@@ -409,6 +414,7 @@ class SoLoudPianoOutput implements PianoOutput {
       signature: signature,
       a4: a4,
       phase: phase,
+      secondHalves: secondHalves,
     );
     // Mixed ahead of the touch, or now (which takes a moment: away from
     // the screen's thread where there is one; in a page a slice at a time,
@@ -487,6 +493,7 @@ class SoLoudPianoOutput implements PianoOutput {
     required TimeSignature signature,
     required double a4,
     int phase = 0,
+    List<PianoChord?> secondHalves = const [],
   }) => _mixAhead((
     chords: chords,
     style: style,
@@ -494,6 +501,7 @@ class SoLoudPianoOutput implements PianoOutput {
     signature: signature,
     a4: a4,
     phase: phase,
+    secondHalves: secondHalves,
   ), slice: const Duration(milliseconds: 6));
 
   /// Mixes [loop] ahead (see [prerender]), in a page [slice] at a time
@@ -561,6 +569,9 @@ class SilentPianoOutput implements PianoOutput {
 
   /// The bar of [chords] the loop playing now starts from.
   int phase = 0;
+
+  /// The second halves of the bars playing now (see PianoSound.render).
+  List<PianoChord?> secondHalves = const [];
   bool fromTheTop = false;
   bool onTheBeat = false;
   double volume = 0;
@@ -581,6 +592,7 @@ class SilentPianoOutput implements PianoOutput {
     required double a4,
     required double volume,
     int phase = 0,
+    List<PianoChord?> secondHalves = const [],
     bool fromTheTop = false,
     bool onTheBeat = false,
     bool patient = false,
@@ -597,6 +609,7 @@ class SilentPianoOutput implements PianoOutput {
       this.bpm = bpm;
       this.signature = signature;
       this.phase = phase;
+      this.secondHalves = secondHalves;
       this.fromTheTop = fromTheTop;
       this.onTheBeat = onTheBeat;
       this.volume = volume;
@@ -608,6 +621,7 @@ class SilentPianoOutput implements PianoOutput {
     this.bpm = bpm;
     this.signature = signature;
     this.phase = phase;
+    this.secondHalves = secondHalves;
     this.fromTheTop = fromTheTop;
     this.onTheBeat = onTheBeat;
     this.volume = volume;
@@ -684,6 +698,7 @@ class SilentPianoOutput implements PianoOutput {
     required TimeSignature signature,
     required double a4,
     int phase = 0,
+    List<PianoChord?> secondHalves = const [],
   }) async {
     prerendered = chords;
     prerenderedStyle = style;

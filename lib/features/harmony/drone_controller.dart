@@ -937,6 +937,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     final piano = _piano;
     if (piano == null || !usesPiano || _playing) return;
     final chords = _music.pianoChords;
+    final secondHalves = _music.pianoSecondHalves;
     final walking =
         _style == DroneStyle.walking && _music.voicing != DroneVoicing.root;
     final signature = _clock.signature;
@@ -944,9 +945,10 @@ class DroneController extends ChangeNotifier implements SoundSection {
     // then waits for this loop rather than mixing its own); the double bass
     // only for the walking bass (see [prepareBass]).
     Future.wait([
-      piano.prepare(chords, bass: walking),
+      piano.prepare([...chords, ...secondHalves.nonNulls], bass: walking),
       piano.prerender(
         chords: chords,
+        secondHalves: secondHalves,
         style: _pianoStyle,
         bpm: _clock.soundingBpm * signature.pulsesPerBeat,
         signature: signature,
@@ -979,9 +981,14 @@ class DroneController extends ChangeNotifier implements SoundSection {
   void prepareBass() {
     final piano = _piano;
     if (piano == null || !usesPiano) return;
-    piano.prepare(_music.pianoChords, bass: true).catchError((Object error) {
-      debugPrint('Drone could not prepare the double bass: $error');
-    });
+    piano
+        .prepare([
+          ..._music.pianoChords,
+          ..._music.pianoSecondHalves.nonNulls,
+        ], bass: true)
+        .catchError((Object error) {
+          debugPrint('Drone could not prepare the double bass: $error');
+        });
   }
 
   /// Moves to the next chord at the next bar line.
@@ -1101,8 +1108,13 @@ class DroneController extends ChangeNotifier implements SoundSection {
 
   /// What the piano's loop is mixed from: two loops with the same are the
   /// same sound.
-  String _loopKey(List<PianoChord> chords, int bpm, TimeSignature signature) =>
-      '$chords $_phase ${_pianoStyle.name} $bpm ${signature.numerator}/'
+  String _loopKey(
+    List<PianoChord> chords,
+    List<PianoChord?> secondHalves,
+    int bpm,
+    TimeSignature signature,
+  ) =>
+      '$chords $secondHalves $_phase ${_pianoStyle.name} $bpm ${signature.numerator}/'
       '${signature.denominator} ${signature.groups} $_a4';
 
   /// The loop the piano plays now (see [_loopKey]), or null when it plays
@@ -1165,11 +1177,12 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _toneSounding = false;
     final (:handOver, :fromTheTop, :onTheBeat, :patient, :again) = _next.take();
     final chords = _music.pianoChords;
+    final secondHalves = _music.pianoSecondHalves;
     final bpm = _lastBpm = _clock.soundingBpm;
     final signature = _lastSignature = _clock.signature;
     // What the change asks for is what already plays (changed and changed
     // back, or set to what it was): the loop goes on, not mixed again.
-    final wanted = _loopKey(chords, bpm, signature);
+    final wanted = _loopKey(chords, secondHalves, bpm, signature);
     if (wanted == _sounding && !(fromTheTop && !handOver) && !again) {
       if (handOver) {
         _piano!.cancelHandOver();
@@ -1193,6 +1206,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     try {
       started = await _piano!.play(
         chords: chords,
+        secondHalves: secondHalves,
         style: _pianoStyle,
         // The piano counts pulses, like the clicks: three a beat in 6/8.
         bpm: bpm * signature.pulsesPerBeat,

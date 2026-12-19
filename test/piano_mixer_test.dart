@@ -42,6 +42,10 @@ void main() {
     phase: 0,
     signature: TimeSignature.fourFour,
     a4: 440,
+    secondHalves: [
+      null,
+      [43, 62, 65, 71],
+    ],
   );
 
   test('the isolate mixes the loop and its tail as the screen would', () async {

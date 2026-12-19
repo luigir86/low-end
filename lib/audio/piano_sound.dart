@@ -230,7 +230,32 @@ class _Stroke {
 /// the strokes so far, and the hand's small unevenness, the same at every
 /// turn of the loop.
 class _Hand {
-  _Hand(this.beat, this.signature) : barLength = beat * signature.beats;
+  _Hand(this.beat, this.signature, this.secondHalves)
+    : barLength = beat * signature.beats;
+
+  /// The chord of the second half of each bar, null (or none) for a bar
+  /// of one chord.
+  final List<PianoChord?> secondHalves;
+
+  /// The chord [bar] changes to halfway (see TimeSignature.chordChange),
+  /// or null when it holds one chord.
+  PianoChord? secondHalf(int bar) =>
+      bar < secondHalves.length ? secondHalves[bar] : null;
+
+  /// The chord sounding at the end of [bar] of [chords].
+  PianoChord lastOf(List<PianoChord> chords, int bar) =>
+      secondHalf(bar) ?? chords[bar];
+
+  /// A bar with two chords in pulses of its own: the beat, and where the
+  /// second chord comes in. In 1/1, whose bar is one beat, half a beat
+  /// (see TimeSignature.chordChange): there the unit is that half.
+  ({int unit, int change, int length}) get halves {
+    final change = signature.chordChange;
+    if (change == change.roundToDouble()) {
+      return (unit: beat, change: change.round(), length: signature.beats);
+    }
+    return (unit: barLength ~/ 2, change: 1, length: 2);
+  }
 
   /// Samples in a beat, and in a bar.
   final int beat;
@@ -311,6 +336,10 @@ abstract final class PianoSound {
   /// the next, up to, in dB; and the level of every other bar against the
   /// first, so that the bars go strong and weak, as a phrase does.
   static const _barJitter = 1.0, _weakBar = 0.92;
+
+  /// How loud the second chord of a bar with two is held, beside the
+  /// first: as a pianist leans on the "one" (Luigi's ear, 19/12/2026).
+  static const _secondHalfGain = 0.85;
 
   /// How far, in seconds, a chord held for the bar or a note of an
   /// arpeggio may fall from the beat, up to (a little less, mostly).
@@ -408,12 +437,14 @@ abstract final class PianoSound {
     required int bpm,
     required TimeSignature signature,
     int phase = 0,
+    List<PianoChord?> secondHalves = const [],
   }) {
     final strokes = _strokesFromTheTop(
       chords: chords,
       style: style,
       bpm: bpm,
       signature: signature,
+      secondHalves: secondHalves,
     );
     final bars = chords.length;
     if (phase % bars == 0) return strokes;
@@ -431,8 +462,9 @@ abstract final class PianoSound {
     required PianoStyle style,
     required int bpm,
     required TimeSignature signature,
+    List<PianoChord?> secondHalves = const [],
   }) {
-    final hand = _Hand(pulseFrames(bpm), signature);
+    final hand = _Hand(pulseFrames(bpm), signature, secondHalves);
     switch (style) {
       case PianoStyle.walking:
         _walkingStrokes(hand, chords);
@@ -453,8 +485,8 @@ abstract final class PianoSound {
 
   /// Whether the chord changes after [bar]: the dampers are heard there,
   /// since a pianist holding the same chord on does not lift the hands.
-  static bool _changesAfter(List<PianoChord> chords, int bar) =>
-      !listEquals(chords[(bar + 1) % chords.length], chords[bar]);
+  static bool _changesAfter(_Hand hand, List<PianoChord> chords, int bar) =>
+      !listEquals(chords[(bar + 1) % chords.length], hand.lastOf(chords, bar));
 
   /// The chord, with its root again an octave down for the weight, struck
   /// at [at] at [gain] and held for [hold] samples; let go with the
@@ -509,7 +541,8 @@ abstract final class PianoSound {
   /// end of the bar), struck again softly in between when that is longer
   /// than the recordings ring. The first strike comes [early] samples
   /// before the pulse (after, if negative); the last one is let go
-  /// [overlap] samples after [until].
+  /// [overlap] samples after [until]. The pulses are beats, or [unit]
+  /// samples long (half the bar of 1/1, see _Hand.halves).
   static void _holdChord(
     _Hand hand,
     PianoChord chord,
@@ -521,8 +554,9 @@ abstract final class PianoSound {
     required int layer,
     int early = 0,
     int overlap = 0,
+    int? unit,
   }) {
-    final beat = hand.beat;
+    final beat = unit ?? hand.beat;
     final strikes = chordStrikes(pulse, until, beat);
     for (var i = 0; i < strikes.length; i++) {
       final end = i + 1 < strikes.length ? strikes[i + 1] : until;
@@ -551,7 +585,11 @@ abstract final class PianoSound {
       random: hand.random,
     );
     final lead = _seconds(_walkingLead);
-    for (final n in WalkingBass.line(chords, signature)) {
+    for (final n in WalkingBass.line(
+      chords,
+      signature,
+      secondHalves: hand.secondHalves,
+    )) {
       final at = (n.at * beat).round() - lead;
       final late = n.at % 1 > 0 ? _seconds(_swingLate) : 0;
       final legato = n.length >= 1 && n.length == n.length.roundToDouble();
@@ -567,7 +605,11 @@ abstract final class PianoSound {
         ),
       );
     }
-    for (final c in WalkingBass.comping(chords, signature)) {
+    for (final c in WalkingBass.comping(
+      chords,
+      signature,
+      secondHalves: hand.secondHalves,
+    )) {
       final start = (c.at * beat).round() + _seconds(hand.wobble() * 0.003);
       for (final (k, m) in c.notes.indexed) {
         final top = k == c.notes.length - 1;
@@ -591,13 +633,30 @@ abstract final class PianoSound {
 
   /// The root struck as seldom as the recording allows, wherever that
   /// falls in the bar, and not at all between: each strike rings into the
-  /// next one.
+  /// next one. A bar with two chords strikes each root on its half.
   static void _droneStrokes(_Hand hand, List<PianoChord> chords) {
     final barLength = hand.barLength;
     final strikes = droneStrikes(barLength);
     final every = barLength ~/ strikes.length;
     const n = PianoSamples.normal;
     for (var bar = 0; bar < chords.length; bar++) {
+      final second = hand.secondHalf(bar);
+      if (second != null) {
+        // Each root on its half of the bar, ringing into the next.
+        final (:unit, :change, :length) = hand.halves;
+        for (final (from, to, c) in [
+          (0, change, chords[bar]),
+          (change, length, second),
+        ]) {
+          final at = bar * barLength + from * unit;
+          final hold = (to - from) * unit * 2;
+          hand.strokes.add(_Stroke(c[0], 1, at, hold, n, false));
+          if (c[0] - 12 >= _lowestDouble) {
+            hand.strokes.add(_Stroke(c[0] - 12, 0.6, at, hold, n, false));
+          }
+        }
+        continue;
+      }
       final chord = chords[bar];
       final start = bar * barLength;
       for (final at in strikes) {
@@ -614,12 +673,45 @@ abstract final class PianoSound {
   /// A chord held for the bar: the normal touch, which rings long, the
   /// soft one in the weak bars of the phrase; a little off the beat, a
   /// little louder or softer from bar to bar, let go just after the next
-  /// one comes in.
+  /// one comes in. A bar with two chords holds each for its half, the
+  /// second a little softer.
   static void _barStrokes(_Hand hand, List<PianoChord> chords) {
     for (var bar = 0; bar < chords.length; bar++) {
       final gain =
           (bar.isOdd ? _weakBar : 1.0) *
           math.pow(10, hand.wobble() * _barJitter / 20);
+      final second = hand.secondHalf(bar);
+      if (second != null) {
+        // The first chord to the half, the second, softer, to the end.
+        final (:unit, :change, :length) = hand.halves;
+        _holdChord(
+          hand,
+          chords[bar],
+          gain,
+          bar * hand.barLength,
+          0,
+          change,
+          damp: !listEquals(second, chords[bar]),
+          layer: gain > 0.9 ? PianoSamples.normal : PianoSamples.soft,
+          early: _seconds(hand.wobble() * _timeJitter),
+          overlap: _seconds(_pedalOverlap),
+          unit: unit,
+        );
+        _holdChord(
+          hand,
+          second,
+          gain * _secondHalfGain,
+          bar * hand.barLength,
+          change,
+          length,
+          damp: _changesAfter(hand, chords, bar),
+          layer: PianoSamples.soft,
+          early: _seconds(hand.wobble() * _timeJitter),
+          overlap: _seconds(_pedalOverlap),
+          unit: unit,
+        );
+        continue;
+      }
       _holdChord(
         hand,
         chords[bar],
@@ -627,7 +719,7 @@ abstract final class PianoSound {
         bar * hand.barLength,
         0,
         hand.signature.beats,
-        damp: _changesAfter(chords, bar),
+        damp: _changesAfter(hand, chords, bar),
         layer: gain > 0.9 ? PianoSamples.normal : PianoSamples.soft,
         early: _seconds(hand.wobble() * _timeJitter),
         overlap: _seconds(_pedalOverlap),
@@ -635,11 +727,41 @@ abstract final class PianoSound {
     }
   }
 
-  /// The chord on every beat, the strong ones louder.
+  /// The chord on every beat, the strong ones louder; with two chords in a
+  /// bar, the second from its half on.
   static void _beatStrokes(_Hand hand, List<PianoChord> chords) {
     final signature = hand.signature;
     for (var bar = 0; bar < chords.length; bar++) {
-      final changes = _changesAfter(chords, bar);
+      final changes = _changesAfter(hand, chords, bar);
+      final second = hand.secondHalf(bar);
+      if (second != null && hand.halves.unit != hand.beat) {
+        // 1/1: the bar is one beat, each chord on its half of it.
+        final unit = hand.halves.unit;
+        _holdChord(
+          hand,
+          chords[bar],
+          1.0,
+          bar * hand.barLength,
+          0,
+          1,
+          damp: !listEquals(second, chords[bar]),
+          layer: _layerFor(1.0),
+          unit: unit,
+        );
+        _holdChord(
+          hand,
+          second,
+          0.85,
+          bar * hand.barLength,
+          1,
+          2,
+          damp: changes,
+          layer: _layerFor(0.85),
+          unit: unit,
+        );
+        continue;
+      }
+      final change = second == null ? null : hand.halves.change;
       for (var pulse = 0; pulse < signature.beats; pulse++) {
         final accent = signature.accent(pulse);
         // In eighths, the beat is the group: 6/8 is two beats.
@@ -648,14 +770,21 @@ abstract final class PianoSound {
         final gain = accent == 0 ? 1.0 : (accent == 1 ? 0.85 : 0.72);
         final next = _nextStrike(signature, pulse);
         final lastOfBar = pulse + next >= signature.beats;
+        // With two chords, the second from the half of the bar on (always
+        // a beat: see TimeSignature.chordChange).
+        final secondHalf = change != null && pulse >= change;
+        final lastOfFirst =
+            change != null && !secondHalf && pulse + next >= change;
         _holdChord(
           hand,
-          chords[bar],
+          secondHalf ? second! : chords[bar],
           gain,
           bar * hand.barLength,
           pulse,
-          pulse + next,
-          damp: changes && lastOfBar,
+          lastOfFirst ? change : pulse + next,
+          damp:
+              (changes && lastOfBar) ||
+              (lastOfFirst && !listEquals(second, chords[bar])),
           layer: _layerFor(gain),
         );
       }
@@ -674,9 +803,15 @@ abstract final class PianoSound {
     // Where the arpeggio of the bar before stopped (see [_arpeggioRunsOn]).
     var arpeggioCount = 0;
     for (var bar = 0; bar < chords.length; bar++) {
+      final second = hand.secondHalf(bar);
+      if (second != null) {
+        _splitArpeggio(hand, chords, bar, second);
+        arpeggioCount = 0;
+        continue;
+      }
       final chord = chords[bar];
       final start = bar * hand.barLength;
-      final changes = _changesAfter(chords, bar);
+      final changes = _changesAfter(hand, chords, bar);
       final runsOn =
           bar > 0 &&
           _arpeggioRunsOn(signature, chord.length) &&
@@ -723,12 +858,71 @@ abstract final class PianoSound {
     }
   }
 
+  /// A bar of two chords arpeggiated: each up (and down) from its root
+  /// over its half of the bar, as a bar of one chord starts (in two beats
+  /// of 4/4, the root and the note above it), the second a touch softer;
+  /// in a bar felt in groups, up from the root in each group, as in a bar
+  /// of one chord.
+  static void _splitArpeggio(
+    _Hand hand,
+    List<PianoChord> chords,
+    int bar,
+    PianoChord second,
+  ) {
+    final (:unit, :change, :length) = hand.halves;
+    final start = bar * hand.barLength;
+    for (var at = 0; at < length; at++) {
+      final inSecond = at >= change;
+      final chord = inSecond ? second : chords[bar];
+      final from = inSecond ? change : 0;
+      final to = inSecond ? length : change;
+      final grouped = hand.signature.grouped && unit == hand.beat;
+      final tone = grouped
+          ? _arpeggioTone(hand.signature, at, chord.length)
+          : _upAndDown(at - from, chord.length);
+      final when =
+          start +
+          at * unit +
+          _seconds((at == from ? _oneLate : 0) + hand.wobble() * _timeJitter);
+      final end = start + to * unit + _seconds(_arpeggioOverlap);
+      final db = (hand.random.nextDouble() * 2 - 1) * _levelJitter * 1.6;
+      final last = at == to - 1;
+      hand.strokes.add(
+        _Stroke(
+          chord[tone],
+          (tone == 0 ? 0.95 : 0.9) *
+              (inSecond ? 0.92 : 1) *
+              1.6 *
+              math.pow(10, db / 20),
+          when,
+          math.min(end - when, _seconds(_arpeggioLongest)),
+          PianoSamples.normal,
+          last &&
+              (inSecond
+                  ? _changesAfter(hand, chords, bar)
+                  : !listEquals(second, chords[bar])),
+        ),
+      );
+    }
+  }
+
   /// True when an arpeggio of [tones] notes goes on from one bar to the
   /// next: the bar has fewer beats than the chord has notes (1/1, 2/4, a
   /// seventh chord in 3/4), so that, starting over in each bar, it would
   /// never reach the top of the chord.
   static bool _arpeggioRunsOn(TimeSignature signature, int tones) =>
       !signature.grouped && tones > 1 && signature.beats < tones;
+
+  /// The second halves (see [render]) of the bars [barsOf] makes of
+  /// [chords]: as they are, or the single chord's repeated with it.
+  static List<PianoChord?> secondHalvesOf(
+    List<PianoChord> chords,
+    List<PianoChord?> secondHalves,
+    int bars,
+  ) {
+    if (bars == chords.length || secondHalves.isEmpty) return secondHalves;
+    return List.filled(bars, secondHalves.first);
+  }
 
   /// The bars a loop of [chords] (one per bar) holds: [chords] themselves,
   /// except a single chord arpeggiated in a bar too short for it (see
@@ -937,6 +1131,7 @@ abstract final class PianoSound {
     required TimeSignature signature,
     double a4 = 440,
     int phase = 0,
+    List<PianoChord?> secondHalves = const [],
   }) {
     final out = StepResult<({Stereo sound, double scale})>();
     runSteps(
@@ -948,6 +1143,7 @@ abstract final class PianoSound {
         signature: signature,
         a4: a4,
         phase: phase,
+        secondHalves: secondHalves,
         out: out,
       ),
     );
@@ -964,6 +1160,7 @@ abstract final class PianoSound {
     required StepResult<({Stereo sound, double scale})> out,
     double a4 = 440,
     int phase = 0,
+    List<PianoChord?> secondHalves = const [],
   }) sync* {
     final bars = barsOf(chords, style, signature);
     final beat = pulseFrames(bpm);
@@ -975,6 +1172,7 @@ abstract final class PianoSound {
       bpm: bpm,
       signature: signature,
       phase: phase,
+      secondHalves: secondHalvesOf(chords, secondHalves, bars.length),
     );
     for (final s in strokes) {
       // The loop wraps round, so the end of a ringing note carries over
@@ -1013,6 +1211,7 @@ abstract final class PianoSound {
     required TimeSignature signature,
     double a4 = 440,
     int phase = 0,
+    List<PianoChord?> secondHalves = const [],
   }) {
     final s = render(
       samples: samples,
@@ -1022,6 +1221,7 @@ abstract final class PianoSound {
       signature: signature,
       a4: a4,
       phase: phase,
+      secondHalves: secondHalves,
     ).sound;
     return Float64List.fromList([
       for (var i = 0; i < s.left.length; i++) (s.left[i] + s.right[i]) / 2,
@@ -1039,6 +1239,7 @@ abstract final class PianoSound {
     required TimeSignature signature,
     double a4 = 440,
     int phase = 0,
+    List<PianoChord?> secondHalves = const [],
   }) {
     final out = StepResult<({Uint8List wav, double scale})>();
     runSteps(
@@ -1050,6 +1251,7 @@ abstract final class PianoSound {
         signature: signature,
         a4: a4,
         phase: phase,
+        secondHalves: secondHalves,
         out: out,
       ),
     );
@@ -1068,6 +1270,7 @@ abstract final class PianoSound {
     required StepResult<({Uint8List wav, double scale})> out,
     double a4 = 440,
     int phase = 0,
+    List<PianoChord?> secondHalves = const [],
   }) sync* {
     final r = StepResult<({Stereo sound, double scale})>();
     yield* renderSteps(
@@ -1078,6 +1281,7 @@ abstract final class PianoSound {
       signature: signature,
       a4: a4,
       phase: phase,
+      secondHalves: secondHalves,
       out: r,
     );
     final sound = StepResult<Stereo>();
@@ -1107,6 +1311,7 @@ abstract final class PianoSound {
     required double scale,
     double a4 = 440,
     int phase = 0,
+    List<PianoChord?> secondHalves = const [],
   }) {
     final out = StepResult<Uint8List>();
     runSteps(
@@ -1120,6 +1325,7 @@ abstract final class PianoSound {
         scale: scale,
         a4: a4,
         phase: phase,
+        secondHalves: secondHalves,
         out: out,
       ),
     );
@@ -1139,6 +1345,7 @@ abstract final class PianoSound {
     required StepResult<Uint8List> out,
     double a4 = 440,
     int phase = 0,
+    List<PianoChord?> secondHalves = const [],
   }) sync* {
     const rate = ClickSound.sampleRate;
     final bars = barsOf(chords, style, signature);
@@ -1158,6 +1365,7 @@ abstract final class PianoSound {
       bpm: bpm,
       signature: signature,
       phase: phase,
+      secondHalves: secondHalvesOf(chords, secondHalves, bars.length),
     );
     // This turn of the loop and the one before, whose last notes may still
     // ring.
@@ -1220,9 +1428,14 @@ abstract final class PianoSound {
         start += g;
       }
     }
+    return _upAndDown(pulse, tones);
+  }
+
+  /// The [i]th note of an arpeggio going up [tones] notes and down again.
+  static int _upAndDown(int i, int tones) {
     if (tones < 2) return 0;
     final cycle = 2 * tones - 2;
-    final i = pulse % cycle;
-    return i < tones ? i : cycle - i;
+    final k = i % cycle;
+    return k < tones ? k : cycle - k;
   }
 }
