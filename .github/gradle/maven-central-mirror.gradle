@@ -1,0 +1,55 @@
+// CI only (the workflows copy it to ~/.gradle/init.d): Maven Central often
+// answers "429 Too Many Requests" to GitHub's runners, and the build fails.
+// Every build here (the app, the Flutter plugins, Flutter's own Gradle
+// plugin, an included build) reads Maven Central from Google's copy of it
+// instead: its Maven Central repositories point at the copy, and the copy
+// comes first where plugins are looked for, because the Gradle Plugin Portal
+// sends many of them on to Maven Central. Maven Central itself stays last,
+// for a version the copy does not have yet. On the PC the build is unchanged.
+def central = 'https://repo.maven.apache.org/maven2'
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+// The same Maven Central under its other address, so the rewrite skips it.
+def fallback = 'https://repo1.maven.org/maven2/'
+def mirrorName = 'MavenCentralGoogleCopy'
+def fallbackName = 'MavenCentralLast'
+
+def rewrite = { RepositoryHandler repositories ->
+    repositories.withType(MavenArtifactRepository).configureEach { repository ->
+        if (repository.url.toString().startsWith(central)) {
+            repository.url = mirror
+        }
+    }
+}
+
+// Whether the build declared any repository of its own besides ours.
+def declaresOwn = { RepositoryHandler repositories ->
+    repositories.any { it.name != mirrorName && it.name != fallbackName }
+}
+
+beforeSettings { settings ->
+    def plugins = settings.pluginManagement.repositories
+    plugins.maven { name = mirrorName; url = mirror }
+    rewrite(plugins)
+    rewrite(settings.buildscript.repositories)
+    rewrite(settings.dependencyResolutionManagement.repositories)
+}
+
+settingsEvaluated { settings ->
+    def plugins = settings.pluginManagement.repositories
+    // A build that names none gets the Plugin Portal, as it would without
+    // this file (one repository named here replaces Gradle's default).
+    if (!declaresOwn(plugins)) {
+        plugins.gradlePluginPortal()
+    }
+    plugins.maven { name = fallbackName; url = fallback }
+}
+
+allprojects { project ->
+    rewrite(project.buildscript.repositories)
+    rewrite(project.repositories)
+    project.afterEvaluate {
+        if (declaresOwn(project.repositories)) {
+            project.repositories.maven { name = fallbackName; url = fallback }
+        }
+    }
+}

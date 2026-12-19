@@ -85,6 +85,9 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          # A new pubspec.lock starts from the last copy: what did not
+          # change (the audio engine, mostly) is not compiled again.
+          restore-keys: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-
       - run: flutter pub get
       # The icons and native colours are committed: theme_test and
       # brand_assets_test check them against LowEndBrand.palette, so they
@@ -117,6 +120,10 @@ jobs:
           # The open-source GitHub Actions cache, not the commercial one
           # that v6 uses by default.
           cache-provider: basic
+      # Maven Central from Google's copy (.github/gradle/maven-central-mirror.gradle):
+      # Maven Central itself often refuses GitHub's runners (429).
+      - name: Maven Central from Google's copy
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/
       # The C++ audio engine (flutter_soloud's build hook), compiled for
       # arm64, kept between runs: compiled once per pubspec.lock instead of every
       # time. The hook checks its sources by content, so a stale copy is
@@ -125,6 +132,9 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          # A new pubspec.lock starts from the last copy: what did not
+          # change (the audio engine, mostly) is not compiled again.
+          restore-keys: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-
       - run: flutter pub get
       # arm64 only (nearly every phone, the S20 FE too): the C++ audio engine
       # is compiled once instead of once per processor type. The .aab for the
@@ -185,12 +195,16 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          # A new pubspec.lock starts from the last copy: what did not
+          # change (the audio engine, mostly) is not compiled again.
+          restore-keys: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-
       - run: flutter pub get
       # Served under /low-end/ with its service worker, as on GitHub Pages.
       - run: flutter build web --wasm --release --no-web-resources-cdn --base-href /low-end/
       - run: dart run tool/web_offline.dart build/web
       # The web app in Safari's engine with the iPhone's rules (test_web/,
-      # docs/web.md): WebKitGTK's MiniBrowser, driven by WebDriver.
+      # docs/web.md): WebKitGTK's MiniBrowser, driven by WebDriver. The two
+      # test files run side by side, each with its own server and browser.
       - name: Install WebKit (Safari's engine)
         if: matrix.browser == 'webkit'
         run: |
@@ -200,7 +214,7 @@ jobs:
         if: matrix.browser == 'webkit'
         env:
           LOW_END_WEB_SHOTS: build/iphone-tests
-        run: xvfb-run -a node --test --test-reporter=spec test_web/iphone_test.mjs
+        run: xvfb-run -a node --test --test-reporter=spec test_web/iphone_test.mjs test_web/iphone_files_test.mjs
       # The same tests in Chrome, the browser of Android phones, with the
       # Chrome and ChromeDriver the runner comes with (CHROMEWEBDRIVER).
       - name: The same tests in Chrome
@@ -208,7 +222,7 @@ jobs:
         env:
           LOW_END_WEB_BROWSER: chrome
           LOW_END_WEB_SHOTS: build/chrome-tests
-        run: node --test --test-reporter=spec test_web/iphone_test.mjs
+        run: node --test --test-reporter=spec test_web/iphone_test.mjs test_web/iphone_files_test.mjs
       - name: Screens of the failed iPhone tests
         if: failure()
         uses: actions/upload-artifact@v7
@@ -242,6 +256,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
+      # Maven Central from Google's copy (.github/gradle/maven-central-mirror.gradle):
+      # Maven Central itself often refuses GitHub's runners (429).
+      - name: Maven Central from Google's copy
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/
       # The C++ audio engine (flutter_soloud's build hook), compiled for the
       # emulator (x86_64), kept between runs: compiled once per pubspec.lock instead of every
       # time. The hook checks its sources by content, so a stale copy is
@@ -250,6 +268,9 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          # A new pubspec.lock starts from the last copy: what did not
+          # change (the audio engine, mostly) is not compiled again.
+          restore-keys: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-
       - run: flutter pub get
       # GitHub's Linux runners let the emulator use the processor's
       # virtualisation (KVM) once allowed.
