@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   app, appOnScreen, audioElements, browser, exportTake, find, goTo, openApp, probe, recordTake,
-  sessionIs, setSite, soundAfter, tap, waitFor,
+  sessionIs, setSite, sleep, soundAfter, tap, waitFor,
 } from './app.mjs';
 
 test('the Player records a take with REC and plays it', async () => {

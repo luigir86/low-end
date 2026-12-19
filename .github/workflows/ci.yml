@@ -85,6 +85,9 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          # A new pubspec.lock starts from the last copy: what did not
+          # change (the audio engine, mostly) is not compiled again.
+          restore-keys: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-
       - run: flutter pub get
       # The icons and native colours are committed: theme_test and
       # brand_assets_test check them against LowEndBrand.palette, so they
@@ -125,6 +128,9 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          # A new pubspec.lock starts from the last copy: what did not
+          # change (the audio engine, mostly) is not compiled again.
+          restore-keys: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-
       - run: flutter pub get
       # arm64 only (nearly every phone, the S20 FE too): the C++ audio engine
       # is compiled once instead of once per processor type. The .aab for the
@@ -185,12 +191,16 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          # A new pubspec.lock starts from the last copy: what did not
+          # change (the audio engine, mostly) is not compiled again.
+          restore-keys: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-
       - run: flutter pub get
       # Served under /low-end/ with its service worker, as on GitHub Pages.
       - run: flutter build web --wasm --release --no-web-resources-cdn --base-href /low-end/
       - run: dart run tool/web_offline.dart build/web
       # The web app in Safari's engine with the iPhone's rules (test_web/,
-      # docs/web.md): WebKitGTK's MiniBrowser, driven by WebDriver.
+      # docs/web.md): WebKitGTK's MiniBrowser, driven by WebDriver. The two
+      # test files run side by side, each with its own server and browser.
       - name: Install WebKit (Safari's engine)
         if: matrix.browser == 'webkit'
         run: |
@@ -200,7 +210,7 @@ jobs:
         if: matrix.browser == 'webkit'
         env:
           LOW_END_WEB_SHOTS: build/iphone-tests
-        run: xvfb-run -a node --test --test-reporter=spec test_web/iphone_test.mjs
+        run: xvfb-run -a node --test --test-reporter=spec test_web/iphone_test.mjs test_web/iphone_files_test.mjs
       # The same tests in Chrome, the browser of Android phones, with the
       # Chrome and ChromeDriver the runner comes with (CHROMEWEBDRIVER).
       - name: The same tests in Chrome
@@ -208,7 +218,7 @@ jobs:
         env:
           LOW_END_WEB_BROWSER: chrome
           LOW_END_WEB_SHOTS: build/chrome-tests
-        run: node --test --test-reporter=spec test_web/iphone_test.mjs
+        run: node --test --test-reporter=spec test_web/iphone_test.mjs test_web/iphone_files_test.mjs
       - name: Screens of the failed iPhone tests
         if: failure()
         uses: actions/upload-artifact@v7
@@ -250,6 +260,9 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          # A new pubspec.lock starts from the last copy: what did not
+          # change (the audio engine, mostly) is not compiled again.
+          restore-keys: hooks-${{ github.job }}-${{ env.FLUTTER_VERSION }}-
       - run: flutter pub get
       # GitHub's Linux runners let the emulator use the processor's
       # virtualisation (KVM) once allowed.
@@ -258,6 +271,13 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # The app with its test is built while the emulator below is
+      # installed and starts (about a minute and a half), instead of after:
+      # flutter test then finds it built and only installs it. Its output
+      # goes to a file, so that the step does not wait for it.
+      - name: Build the app for the emulator, meanwhile
+        run: |
+          (flutter build apk --debug --target-platform android-x64 -t integration_test/app_test.dart > prebuild.log 2>&1; echo $? > prebuild.status) > /dev/null 2>&1 &
       # Android 14 (the Galaxy S20 FE's generation), with sound: the default
       # options would start it without (-noaudio) and the engine would fail.
       # Nobody is there to answer Android's questions: while flutter test
@@ -277,5 +297,8 @@ jobs:
           # The loop that allows is stopped, and holds no output open, when
           # the test ends: otherwise the step waits for it after the
           # emulator is gone.
+          # It waits for the build above first; if that failed, flutter test
+          # builds again and says why.
           script: |
+            sh -c 'while [ ! -f prebuild.status ]; do sleep 2; done; echo "Built meanwhile, status $(cat prebuild.status)"; tail -n 3 prebuild.log'
             sh -c '(while true; do adb shell pm grant com.luigir86.low_end android.permission.RECORD_AUDIO 2>/dev/null; adb shell pm grant com.luigir86.low_end android.permission.POST_NOTIFICATIONS 2>/dev/null; sleep 1; done) >/dev/null 2>&1 & allow=$!; flutter test integration_test/app_test.dart -d emulator-5554 --reporter expanded; status=$?; kill $allow; exit $status'
