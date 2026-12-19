@@ -1246,6 +1246,12 @@ class AppActions {
         'progression_step': drone.voicing == DroneVoicing.progression
             ? drone.step
             : null,
+        // In a bar of two chords, which one plays: 1 or 2 (RF-ARM-21).
+        'progression_half':
+            drone.voicing == DroneVoicing.progression &&
+                drone.splits(drone.step)
+            ? drone.half + 1
+            : null,
         'start_bar': drone.startBar + 1,
         'audio_failed': drone.audioFailed,
       },

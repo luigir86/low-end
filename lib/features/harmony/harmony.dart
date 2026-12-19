@@ -204,6 +204,15 @@ class Giro {
 
   int get length => bars.length;
 
+  /// Every chord in the order it sounds: a bar's, then its second half's.
+  Iterable<GiroChord> get chords sync* {
+    for (final (bar, chord) in bars.indexed) {
+      yield chord;
+      final second = secondHalf(bar);
+      if (second != null) yield second;
+    }
+  }
+
   @override
   bool operator ==(Object other) =>
       other is Giro &&

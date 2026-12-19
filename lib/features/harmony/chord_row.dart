@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -135,16 +137,35 @@ class _ChordRowState extends State<ChordRow> {
         !drone.goingToBar &&
         playing == from + ChordRow.perLine - 1;
 
+    // The chord a bar changes to halfway through (RF-ARM-21), or null.
+    ({String sign, String words, String numeral})? second(int bar) {
+      final chord = drone.secondHalfChord(bar);
+      final step = drone.music.giro.secondHalf(bar);
+      if (chord == null || step == null) return null;
+      final root = spell(chord.root, drone.secondHalfLetter(bar), widget.names);
+      return (
+        sign: chordSign(chord, root),
+        words: chordSymbol(chord, root, widget.names),
+        numeral: step.numeral,
+      );
+    }
+
     Widget cell(int bar) {
       if (bar >= steps.length) return const SizedBox.shrink();
       final lit = bar == playing;
       final written = name(bar);
+      final two = second(bar);
       return _BarCell(
         key: ChordRow.barKey(bar),
         sign: written.sign,
         numeral: steps[bar].numeral,
-        label: '${l10n.barOfBars(bar + 1, steps.length)}, ${written.words}',
+        second: two == null ? null : (sign: two.sign, numeral: two.numeral),
+        label:
+            '${l10n.barOfBars(bar + 1, steps.length)}, ${written.words}'
+            '${two == null ? '' : ' ${l10n.chordRowThen} ${two.words}'}',
         lit: lit,
+        // In a bar of two chords, only the half heard is lit.
+        litHalf: lit && two != null ? drone.heardHalf : null,
         // The bar it starts from, stopped or playing, so that stopping holds
         // no surprise; a bar touched while it plays becomes it at once (the
         // music goes there on the bar line). A new style carries on to the
@@ -152,7 +173,14 @@ class _ChordRowState extends State<ChordRow> {
         start: active && bar == drone.startBar,
         // The same chord as the bar before, inside the line: the repeat
         // sign, as on a lead sheet; the bar playing still shows its name.
-        repeat: bar > from && !lit && name(bar - 1).sign == written.sign,
+        // A bar of two chords is always written out, as is the bar after
+        // one.
+        repeat:
+            bar > from &&
+            !lit &&
+            two == null &&
+            !drone.splits(bar - 1) &&
+            name(bar - 1).sign == written.sign,
         // The number of the line's first bar, as at the start of each line
         // of a score; none for the first line, which plainly starts at bar
         // 1 (a progression of four bars then shows none).
@@ -229,14 +257,18 @@ class _ChordRowState extends State<ChordRow> {
 
 /// One bar of the row: the chord above, its Roman numeral under it, each
 /// always in its own place; bronze while it plays, a bronze edge on the bar
-/// the progression starts from.
+/// the progression starts from. A bar of two chords is split in two halves,
+/// each with its chord, as a lead sheet writes it: only the half heard is
+/// bronze, the edge goes round the whole bar.
 class _BarCell extends StatelessWidget {
   const _BarCell({
     super.key,
     required this.sign,
     required this.numeral,
+    this.second,
     required this.label,
     required this.lit,
+    this.litHalf,
     required this.start,
     required this.repeat,
     required this.number,
@@ -247,11 +279,17 @@ class _BarCell extends StatelessWidget {
   final String sign;
   final String numeral;
 
+  /// The chord of the second half of a bar of two, or null.
+  final ({String sign, String numeral})? second;
+
   /// The bar and its chord, for screen readers.
   final String label;
 
   /// The bar playing.
   final bool lit;
+
+  /// In a bar of two chords playing, the half heard: 0 or 1.
+  final int? litHalf;
 
   /// The bar the progression starts from.
   final bool start;
@@ -293,7 +331,9 @@ class _BarCell extends StatelessWidget {
         duration: motion,
         curve: Easing.standard,
         decoration: ShapeDecoration(
-          color: lit ? colors.activeFill : scheme.outlineVariant,
+          color: lit && second == null
+              ? colors.activeFill
+              : scheme.outlineVariant,
           shape: shape,
         ),
         child: Material(
@@ -304,37 +344,46 @@ class _BarCell extends StatelessWidget {
             onTap: onTap,
             child: Stack(
               children: [
-                Positioned.fill(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 12, 6, 2),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            repeat ? ChordRow.simile : sign,
-                            style: title?.copyWith(
-                              color: repeat ? soft : ink,
-                              fontSize: repeat
-                                  ? 1.4 * (title.fontSize ?? 16)
-                                  : null,
-                              fontWeight: lit ? FontWeight.w700 : null,
-                              height: 1.2,
+                if (second case final second?)
+                  Positioned.fill(
+                    child: _Halves(
+                      chords: [(sign: sign, numeral: numeral), second],
+                      lit: litHalf,
+                      motion: motion,
+                    ),
+                  )
+                else
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 12, 6, 2),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              repeat ? ChordRow.simile : sign,
+                              style: title?.copyWith(
+                                color: repeat ? soft : ink,
+                                fontSize: repeat
+                                    ? 1.4 * (title.fontSize ?? 16)
+                                    : null,
+                                fontWeight: lit ? FontWeight.w700 : null,
+                                height: 1.2,
+                              ),
                             ),
-                          ),
-                          Text(
-                            numeral,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: soft,
-                              height: 1.1,
+                            Text(
+                              numeral,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: soft,
+                                height: 1.1,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
                 if (number != null)
                   Positioned(
                     left: 6,
@@ -349,6 +398,110 @@ class _BarCell extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The two halves of a bar of two chords, side by side with a thin line
+/// between them. Both names in one size, the size the longer of them fits
+/// in, so that neither looks the more important; the half heard is bronze.
+class _Halves extends StatelessWidget {
+  const _Halves({
+    required this.chords,
+    required this.lit,
+    required this.motion,
+  });
+
+  final List<({String sign, String numeral})> chords;
+
+  /// The half heard, or null when the bar is not playing.
+  final int? lit;
+  final Duration motion;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = LowEndColors.of(context);
+    final scheme = theme.colorScheme;
+    final title = theme.textTheme.titleMedium;
+    final small = theme.textTheme.bodySmall;
+    final scaler = MediaQuery.textScalerOf(context);
+    const sides = 3.0;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final base = title?.fontSize ?? 16;
+        // Measured bold, as the half heard is written, so that lighting up
+        // never changes the size.
+        double widthOf(String text) {
+          final painter = TextPainter(
+            text: TextSpan(
+              text: text,
+              style: title?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            textDirection: TextDirection.ltr,
+            textScaler: scaler,
+            maxLines: 1,
+          )..layout();
+          final width = painter.width;
+          painter.dispose();
+          return width;
+        }
+
+        final room = (box.maxWidth - DialGeometry.edgeWidth) / 2 - 2 * sides;
+        final widest = chords.map((c) => widthOf(c.sign)).reduce(math.max);
+        final scale = widest > room && widest > 0 ? room / widest : 1.0;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (half, chord) in chords.indexed) ...[
+              if (half > 0)
+                SizedBox(
+                  width: DialGeometry.edgeWidth,
+                  child: ColoredBox(color: scheme.outline),
+                ),
+              Expanded(
+                child: AnimatedContainer(
+                  duration: motion,
+                  curve: Easing.standard,
+                  color: half == lit ? colors.activeFill : null,
+                  padding: const EdgeInsets.fromLTRB(sides, 12, sides, 2),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          chord.sign,
+                          maxLines: 1,
+                          style: title?.copyWith(
+                            fontSize: base * scale,
+                            color: half == lit
+                                ? colors.onActiveFill
+                                : scheme.onSurface,
+                            fontWeight: half == lit ? FontWeight.w700 : null,
+                            height: 1.2,
+                          ),
+                        ),
+                        Text(
+                          chord.numeral,
+                          maxLines: 1,
+                          style: small?.copyWith(
+                            fontSize: (small.fontSize ?? 12) * scale,
+                            color: half == lit
+                                ? colors.onActiveFill
+                                : scheme.onSurfaceVariant,
+                            height: 1.1,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }
