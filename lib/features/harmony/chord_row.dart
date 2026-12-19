@@ -337,76 +337,86 @@ class _BarCell extends StatelessWidget {
       value: start ? l10n.chordRowStart : null,
       label: label,
       excludeSemantics: true,
-      child: AnimatedContainer(
-        duration: motion,
-        curve: Easing.standard,
-        decoration: ShapeDecoration(
-          color: lit && second == null
-              ? colors.activeFill
-              : scheme.outlineVariant,
-          shape: shape,
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          shape: shape.copyWith(side: BorderSide.none),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Stack(
-              children: [
-                if (second case final second?)
-                  Positioned.fill(
-                    child: _Halves(
-                      chords: [(sign: sign, numeral: numeral), second],
-                      lit: litHalf,
-                      motion: motion,
-                    ),
-                  )
-                else
-                  Positioned.fill(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(6, 12, 6, 2),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              repeat ? ChordRow.simile : sign,
-                              style: title?.copyWith(
-                                color: repeat ? soft : ink,
-                                fontSize: repeat
-                                    ? 1.4 * (title.fontSize ?? 16)
-                                    : null,
-                                fontWeight: lit ? FontWeight.w700 : null,
-                                height: 1.2,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: AnimatedContainer(
+              duration: motion,
+              curve: Easing.standard,
+              decoration: ShapeDecoration(
+                color: lit && second == null
+                    ? colors.activeFill
+                    : scheme.outlineVariant,
+                shape: shape,
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                shape: shape.copyWith(side: BorderSide.none),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onTap,
+                  child: Stack(
+                    children: [
+                      if (second case final second?)
+                        Positioned.fill(
+                          child: _Halves(
+                            chords: [(sign: sign, numeral: numeral), second],
+                            lit: litHalf,
+                            motion: motion,
+                          ),
+                        )
+                      else
+                        Positioned.fill(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(6, 12, 6, 2),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    repeat ? ChordRow.simile : sign,
+                                    style: title?.copyWith(
+                                      color: repeat ? soft : ink,
+                                      fontSize: repeat
+                                          ? 1.4 * (title.fontSize ?? 16)
+                                          : null,
+                                      fontWeight: lit ? FontWeight.w700 : null,
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                  Text(
+                                    numeral,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: soft,
+                                      height: 1.1,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            Text(
-                              numeral,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: soft,
-                                height: 1.1,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
+                    ],
                   ),
-                if (number != null)
-                  Positioned(
-                    left: 6,
-                    top: 1,
-                    child: Text(
-                      '$number',
-                      style: theme.textTheme.labelSmall?.copyWith(color: soft),
-                    ),
-                  ),
-              ],
+                ),
+              ),
             ),
           ),
-        ),
+          // The bar number on the top corner, a Material badge in the colour
+          // of the edge: over the edge, never over the chords.
+          if (number != null)
+            Positioned(
+              left: 6,
+              top: -7,
+              child: Badge(
+                label: Text('$number'),
+                backgroundColor: scheme.outline,
+                textColor: scheme.surface,
+              ),
+            ),
+        ],
       ),
     );
   }
