@@ -607,17 +607,15 @@ void main() {
         expect(drone.style, DroneStyle.arpeggio);
       });
 
-      test('I Got Rhythm is the Anatole in B♭, one chord a bar in 2/4, '
-          'and the next song gives back 4/4', () {
+      test('I Got Rhythm is Rhythm changes in B♭, two chords a bar in '
+          '4/4 (RF-ARM-21)', () {
         metronome.setSignature(TimeSignature.threeFour);
         apply('I Got Rhythm');
         expect(drone.note.pitchClass, 10);
-        expect(drone.progression, Progression.oneSixTwoFive);
+        expect(drone.progression, Progression.rhythmChanges);
         expect(drone.style, DroneStyle.walking);
-        expect(metronome.signature, TimeSignature.twoFour);
-        expect(metronome.bpm, 120);
-        apply('Tune Up');
         expect(metronome.signature, TimeSignature.fourFour);
+        expect(metronome.bpm, 120);
       });
 
       test('in 2/4 the walking bass plays two notes a chord, the root '

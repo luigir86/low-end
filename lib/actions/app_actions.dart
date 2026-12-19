@@ -661,15 +661,20 @@ class AppActions {
         'twoFiveOne',
         'minorTwoFiveOne',
         'oneSixTwoFive',
+        'rhythmChanges',
         'circleOfFifths',
       ],
       'description':
           'The progression played when voicing is "progression", one chord a '
-          'bar, each 4, 8 or 12 bars long, from the easiest: pop and rock '
+          'bar (two in Rhythm changes), each 4, 8 or 12 bars long, from the '
+          'easiest: pop and rock '
           '(I-vi-IV-V, I-V-vi-IV or the Andalusian cadence, '
           'minor), blues (12-bar blues, minor blues) and jazz (ii-V-I as '
           'Dm7 G7 Cmaj7 A7, minor ii-V-i as Dm7b5 G7b9 Cm7 Cm7, I-VI-ii-V as '
-          'Cmaj7 A7 Dm7 G7, the turnaround of I Got Rhythm, '
+          'Cmaj7 A7 Dm7 G7, the turnaround of I Got Rhythm, Rhythm changes as '
+          'the 8-bar A section of I Got Rhythm with two chords a bar, Cmaj7 '
+          'A7 | Dm7 G7 | Cmaj7 A7 | Dm7 G7 | Cmaj7 C7 | Fmaj7 F#dim | Cmaj7 '
+          'A7 | Dm7 G7, the second chord halfway through the bar in 4/4, '
           'circle of fifths in 8 bars as in Autumn Leaves; the major ii-V-I '
           'and the circle end on a VI7 that turns the loop around, the minor '
           'ii-V-i rests on the i for two bars). I-vi-IV-V, the "giro di Do", is the one '
@@ -730,8 +735,8 @@ class AppActions {
       ],
       'description':
           'An example song, a preset: sets its key, its progression, its '
-          'tempo (the metronome goes to 4/4 at that tempo, 2/4 for I Got '
-          'Rhythm, whose chords change every half bar) and its style on '
+          'tempo (the metronome goes to 4/4 at that tempo; I Got Rhythm plays '
+          'Rhythm changes, two chords a bar) and its style on '
           'the piano (the held tone gives way to it), as touching it in the '
           'list of example songs does: walking for Mr. P.C., Tune Up, I Got '
           'Rhythm and Autumn Leaves, arpeggio for Blue Bossa, held for With '

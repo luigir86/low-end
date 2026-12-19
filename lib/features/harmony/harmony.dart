@@ -99,7 +99,7 @@ class ProgressionStep {
   final String numeral;
 
   /// Steps up the scale from the key, 0 for I, 4 for V: which letter the
-  /// root is written with. A ♭ before the numeral and its case do not count.
+  /// root is written with. A ♭ or a ♯ before the numeral and its case do not count.
   int get degree => const [
     'I',
     'II',
@@ -108,7 +108,7 @@ class ProgressionStep {
     'V',
     'VI',
     'VII',
-  ].indexOf(numeral.replaceAll('♭', '').toUpperCase());
+  ].indexOf(numeral.replaceAll(RegExp('[♭♯]'), '').toUpperCase());
 }
 
 /// One bar of a [Giro]: its chord, as a step up the scale of the key
@@ -327,6 +327,33 @@ enum Progression {
     ProgressionStep(7, ChordQuality.dominant, 'V'),
   ]),
 
+  /// Rhythm changes, the A section of I Got Rhythm: eight bars of two
+  /// chords each, I–VI–ii–V twice a bar, then I I7 | IV ♯iv° | I VI | ii V.
+  /// In B♭: B♭maj7 G7 | Cm7 F7 | B♭maj7 G7 | Cm7 F7 | B♭maj7 B♭7 |
+  /// E♭maj7 E° | B♭maj7 G7 | Cm7 F7 (RF-ARM-21).
+  rhythmChanges(
+    [
+      ProgressionStep(0, ChordQuality.major7, 'I'),
+      ProgressionStep(2, ChordQuality.minor7, 'ii'),
+      ProgressionStep(0, ChordQuality.major7, 'I'),
+      ProgressionStep(2, ChordQuality.minor7, 'ii'),
+      ProgressionStep(0, ChordQuality.major7, 'I'),
+      ProgressionStep(5, ChordQuality.major7, 'IV'),
+      ProgressionStep(0, ChordQuality.major7, 'I'),
+      ProgressionStep(2, ChordQuality.minor7, 'ii'),
+    ],
+    secondHalves: [
+      ProgressionStep(9, ChordQuality.dominant, 'VI'),
+      ProgressionStep(7, ChordQuality.dominant, 'V'),
+      ProgressionStep(9, ChordQuality.dominant, 'VI'),
+      ProgressionStep(7, ChordQuality.dominant, 'V'),
+      ProgressionStep(0, ChordQuality.dominant, 'I'),
+      ProgressionStep(6, ChordQuality.diminished, '♯iv'),
+      ProgressionStep(9, ChordQuality.dominant, 'VI'),
+      ProgressionStep(7, ChordQuality.dominant, 'V'),
+    ],
+  ),
+
   /// Down the circle of fifths, eight bars, as in Autumn Leaves: in C,
   /// Dm7 G7 Cmaj7 Fmaj7 Bm7♭5 E7♭9 Am7 A7, and A7 turns it around to Dm7.
   /// E7♭9 is the V of A minor, so it has the ♭9 of that key.
@@ -341,10 +368,19 @@ enum Progression {
     ProgressionStep(9, ChordQuality.dominant, 'VI'),
   ]);
 
-  const Progression(this.steps, {this.minor = false});
+  const Progression(
+    this.steps, {
+    this.minor = false,
+    this.secondHalves = const [],
+  });
 
-  /// The chords as written here, with their numerals.
+  /// The chords as written here, with their numerals: of each bar, the
+  /// first.
   final List<ProgressionStep> steps;
+
+  /// The chord each bar changes to halfway through, or null (see
+  /// [Giro.secondHalves]); nothing for one chord a bar.
+  final List<ProgressionStep?> secondHalves;
 
   /// The key is minor.
   final bool minor;
@@ -354,9 +390,14 @@ enum Progression {
 
   static final _giros = {
     for (final p in values)
-      p: Giro([
-        for (final s in p.steps) GiroChord(s.degree, s.offset, s.quality),
-      ], minor: p.minor),
+      p: Giro(
+        [for (final s in p.steps) GiroChord(s.degree, s.offset, s.quality)],
+        minor: p.minor,
+        secondHalves: [
+          for (final s in p.secondHalves)
+            s == null ? null : GiroChord(s.degree, s.offset, s.quality),
+        ],
+      ),
   };
 
   /// The section of the menu it is listed in.
@@ -442,8 +483,8 @@ class ExampleSong {
   /// The tempo, counted in the beats of [signature].
   final int bpm;
 
-  /// The metronome's time signature: 4/4, but 2/4 for a song whose chords
-  /// change every half bar, so that each chord still lasts one bar.
+  /// The metronome's time signature, 4/4 for every song of the list: one
+  /// with two chords a bar has them in its giro (RF-ARM-21).
   final TimeSignature signature;
 
   /// How the piano plays it, as the song is played: a jazz standard over
@@ -531,16 +572,14 @@ const exampleSongs = [
     126,
     DroneStyle.arpeggio,
   ),
-  // Two chords a bar in 4/4, so one a bar in 2/4: B♭ G7 Cm7 F7, the first
-  // two bars of the A section, over and over.
+  // The whole A section, two chords a bar (RF-ARM-21).
   ExampleSong(
     'I Got Rhythm',
     'George Gershwin',
     10,
-    Progression.oneSixTwoFive,
+    Progression.rhythmChanges,
     120,
     DroneStyle.walking,
-    signature: TimeSignature.twoFour,
   ),
   ExampleSong(
     'Autumn Leaves',
