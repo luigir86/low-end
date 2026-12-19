@@ -180,6 +180,14 @@ class DroneController extends ChangeNotifier implements SoundSection {
   DroneStyle _style = DroneStyle.beat;
   int _step = 0;
 
+  /// The half of the bar at [_step] heard: 0 for its first, 1 for its second
+  /// when it holds two chords (see HarmonyMusic.splits).
+  int _half = 0;
+
+  /// Whether the next bar timer of the held tone is the change of chord in
+  /// the middle of a bar, not its bar line (see [_scheduleBar]).
+  var _halfNext = false;
+
   /// The bar of the progression the loop playing now starts from: the
   /// [startBar] chosen, or, after a change of style, the bar it came in on
   /// (the progression goes on where it was).
@@ -284,6 +292,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _style = setup.style;
     _continuous = setup.continuous;
     _step = 0;
+    _half = 0;
     _from = 0;
     _next.fromTheTop = true;
     _notify();
@@ -348,6 +357,34 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// The bar of the giro as written of [step], counted from the bar the
   /// loop playing starts from.
   int _bar(int step) => (step + _from) % _music.bars;
+
+  /// The half of the bar playing now (see [step]): 0 for its first, 1 for
+  /// its second when it holds two chords (RF-ARM-21).
+  int get half => _half;
+
+  /// Where in a bar of two chords the second comes in, as a share of the
+  /// bar (see TimeSignature.chordChange): halfway in 4/4, after two beats
+  /// of three in 3/4.
+  double get _changeShare {
+    final signature = _clock.signature;
+    return signature.chordChange / signature.numerator;
+  }
+
+  /// The half of [bar] of the giro as written heard [into] it.
+  int _halfOf(int bar, Duration into) =>
+      _music.splits(bar) && into >= _clock.barLength * _changeShare ? 1 : 0;
+
+  /// Whether [bar] of the progression holds two chords (see
+  /// HarmonyMusic.splits).
+  bool splits(int bar) => _music.splits(bar);
+
+  /// The chord [bar] of the progression changes to halfway through, as it
+  /// sounds; null for a bar of one chord.
+  DroneChord? secondHalfChord(int bar) =>
+      _music.secondHalfChord(bar, held: !usesPiano);
+
+  /// The letter the root of [secondHalfChord] is spelled with.
+  int secondHalfLetter(int bar) => _music.secondHalfLetter(bar);
 
   /// The bar a progression starts from, 0 for the first (RF-ARM-20): the
   /// loop plays from it to the end and round again, as a musician who
@@ -422,6 +459,19 @@ class DroneController extends ChangeNotifier implements SoundSection {
     return (leaving.bar + crossed) % _music.bars;
   }
 
+  /// The half of [leavingBar] heard (see [half]); 0 when nothing waits.
+  int get leavingHalf {
+    final leaving = _leaving, bar = leavingBar;
+    final length = _clock.barLength.inMicroseconds;
+    if (leaving == null || bar == null || length <= 0) return 0;
+    final into = (leaving.into + leaving.clock.elapsed).inMicroseconds % length;
+    return _halfOf(bar, Duration(microseconds: into));
+  }
+
+  /// The half of the bar heard: of [leavingBar] while the progression waits
+  /// to go to another bar, of [step] otherwise.
+  int get heardHalf => leavingBar == null ? _half : leavingHalf;
+
   /// Whether the bar coming in after [leavingBar] is one the player went
   /// to (see [goToBar]), to be shown as such; not for a new style, which
   /// carries on to the bar that follows.
@@ -466,12 +516,19 @@ class DroneController extends ChangeNotifier implements SoundSection {
       final into =
           (leaving.into + leaving.clock.elapsed).inMicroseconds %
           bar.inMicroseconds;
-      void cross(Duration wait) => _crossTimer = Timer(wait, () {
-        if (_disposed || leavingBar == null) return;
-        _notify();
-        cross(bar);
-      });
-      cross(bar - Duration(microseconds: into));
+      // At each bar line of the old loop, and at the change of chord in
+      // the middle of its bars of two.
+      final change = (bar * _changeShare).inMicroseconds;
+      void cross(int into) {
+        final next = into < change ? change : bar.inMicroseconds;
+        _crossTimer = Timer(Duration(microseconds: next - into), () {
+          if (_disposed || leavingBar == null) return;
+          _notify();
+          cross(next == change ? change : 0);
+        });
+      }
+
+      cross(into);
     }
     _notify();
   }
@@ -481,13 +538,17 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// ([leavingBar]); [currentChord] is then the one coming.
   DroneChord? get heardChord {
     final leaving = leavingBar;
-    return leaving == null ? currentChord : barChord(leaving);
+    return leaving == null
+        ? currentChord
+        : _music.chordAt(leaving, held: !usesPiano, half: leavingHalf);
   }
 
   /// The letter the root of [heardChord] is spelled with.
   int get heardRootLetter {
     final leaving = leavingBar;
-    return leaving == null ? rootLetter : barLetter(leaving);
+    return leaving == null
+        ? rootLetter
+        : _music.letterAt(leaving, half: leavingHalf);
   }
 
   /// The root of [heardChord].
@@ -503,7 +564,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   double get a4 => _a4;
 
   /// The chord sounding (or that would sound), or null for the note alone.
-  DroneChord? get currentChord => _chordAt(_step);
+  DroneChord? get currentChord => _chordAt(_step, _half);
 
   /// The Roman numerals of the progression by the pitch class of the root
   /// they stand on (see HarmonyMusic.degreeLabels). The notes they stand on
@@ -513,8 +574,11 @@ class DroneController extends ChangeNotifier implements SoundSection {
 
   /// What sounds at [step], counted from the bar the loop starts from; as
   /// the held tone plays it when the piano does not play.
-  DroneChord? _chordAt(int step) =>
-      _music.chordAt(_music.showsKey ? _bar(step) : 0, held: !usesPiano);
+  DroneChord? _chordAt(int step, [int half = 0]) => _music.chordAt(
+    _music.showsKey ? _bar(step) : 0,
+    held: !usesPiano,
+    half: half,
+  );
 
   /// The letter (0 = C … 6 = B) the key is written with (see
   /// HarmonyMusic.keyLetter).
@@ -522,10 +586,11 @@ class DroneController extends ChangeNotifier implements SoundSection {
 
   /// The letter of the chord root at [step], counted from the bar the loop
   /// starts from (see HarmonyMusic.barLetter).
-  int letterAt(int step) => _music.letterAt(_music.showsKey ? _bar(step) : 0);
+  int letterAt(int step, [int half = 0]) =>
+      _music.letterAt(_music.showsKey ? _bar(step) : 0, half: half);
 
   /// The letter of the root sounding now.
-  int get rootLetter => letterAt(_step);
+  int get rootLetter => letterAt(_step, _half);
 
   /// The black keys that may be written either way, C♯/D♭ and F♯/G♭.
   static const respellable = HarmonyMusic.respellable;
@@ -599,6 +664,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _playing = true;
     _audioFailed = false;
     _step = 0;
+    _half = 0;
     _from = _music.startBar;
     _next.fromTheTop = true;
     _endHandOver();
@@ -764,6 +830,19 @@ class DroneController extends ChangeNotifier implements SoundSection {
     );
   }
 
+  /// Plays [giro] in the place of the progression's own, from its first
+  /// bar: for tests, until a progression of the menu has bars of two
+  /// chords.
+  @visibleForTesting
+  void debugPlayGiro(Giro giro) => _update(
+    () {
+      _music = _music.withGiro(giro);
+      _from = 0;
+    },
+    restart: true,
+    atBarLine: _music.showsKey,
+  );
+
   /// A new style. While a progression plays, it comes in on the next bar
   /// line, on the bar that follows: the progression goes on where it was
   /// (the blues on its seventh bar), not from the top. The bar chosen to
@@ -823,7 +902,10 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _goingToBar = false;
     _crossTimer?.cancel();
     change();
-    if (restart) _step = 0;
+    if (restart) {
+      _step = 0;
+      _half = 0;
+    }
     // Started again: from the bar chosen, unless the music carries on.
     if (restart && from == _From.startBar) _from = _music.startBar;
     if (atBarLine && _playing && _patterned && _soundStarted) {
@@ -864,6 +946,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   void _handOver(_From from) {
     _barTimer?.cancel();
     _step = 0;
+    _half = 0;
     _next.patient = true;
     // The same progression carried on (a new style, another bar of it):
     // the old loop plays on at its level to the bar line, as a band
@@ -920,7 +1003,10 @@ class DroneController extends ChangeNotifier implements SoundSection {
   void _prepareProgression() {
     if (!_music.showsKey || _patterned) return;
     final chords = [
-      for (var i = 0; i < _music.bars; i++) _frequenciesOf(_chordAt(i)),
+      for (var i = 0; i < _music.bars; i++) ...[
+        _frequenciesOf(_chordAt(i)),
+        if (_music.splits(_bar(i))) _frequenciesOf(_chordAt(i, 1)),
+      ],
     ];
     _output
         .prepare([for (final f in chords) (f, _gainsFor(f.length))])
@@ -1003,13 +1089,15 @@ class DroneController extends ChangeNotifier implements SoundSection {
     // Not yet heard: the first chord stays until it is.
     if (!_soundStarted) return;
     final bar = _clock.barLength;
+    // In a bar of two chords (RF-ARM-21), the second comes in here.
+    final change = bar * _changeShare;
     Duration wait;
     if (_patterned) {
       final at = _loopClock.position;
       if (at == null) {
         // Still waiting to come in: the first chord is up on the screen.
         final left = _loopClock.waitLeft ?? Duration.zero;
-        wait = left + bar;
+        wait = left + (_music.splits(_bar(_step)) ? change : bar);
         // Going to another bar: the bar heard till now goes out of the
         // screen when the new one comes in (see [leavingBar]).
         if (_leaving != null) {
@@ -1019,21 +1107,44 @@ class DroneController extends ChangeNotifier implements SoundSection {
           });
         }
       } else {
-        wait =
-            bar -
-            Duration(microseconds: at.inMicroseconds % bar.inMicroseconds);
+        // The next bar line, or the change of chord before it, a little
+        // ahead of now: what is that close counts as passed (see
+        // [_placeAt]).
+        final length = bar.inMicroseconds;
+        final ahead = (at + _early).inMicroseconds;
+        final into = ahead % length;
+        final steps = _music.bars;
+        final next =
+            _music.splits(_bar((ahead ~/ length) % steps)) &&
+                into < change.inMicroseconds
+            ? change.inMicroseconds
+            : length;
+        wait = Duration(microseconds: ahead - into + next) - at;
       }
-      if (wait < const Duration(milliseconds: 40)) wait += bar;
     } else {
       final phase = _clock.barPhase;
-      wait = phase == null ? bar : bar * (1 - phase);
-      // Just after a bar line, wait for the next one rather than cut short
-      // the chord that has only just started.
-      if (wait < const Duration(milliseconds: 150)) wait += bar;
+      final splits = _music.splits(_bar(_step));
+      // Without the metronome the bar lines are this timer's own: a bar
+      // from the last one.
+      final into = phase == null
+          ? (_half == 1 ? change : Duration.zero)
+          : bar * phase;
+      _halfNext = splits && _half == 0 && into < change;
+      wait = (_halfNext ? change : bar) - into;
+      // Just before a bar line, or the change of chord, wait for the next
+      // one rather than cut short the chord that has only just started.
+      if (wait < const Duration(milliseconds: 150)) {
+        if (_halfNext) {
+          _halfNext = false;
+          wait += bar - change;
+        } else {
+          wait += splits ? change : bar;
+          _halfNext = splits;
+        }
+      }
     }
     _barTimer = Timer(wait, () {
       if (!_playing || _disposed) return;
-      final steps = _music.bars;
       // On the piano, the bar the loop is in as it is heard, read from its
       // clock rather than counted: a timer late by more than a bar (a page
       // in the background, a phone held up), or a bar line skipped because
@@ -1041,15 +1152,18 @@ class DroneController extends ChangeNotifier implements SoundSection {
       // shown behind the sound. A timer a little early still counts as on
       // its bar line.
       final at = _patterned ? _loopClock.position : null;
-      _step = at == null
-          ? (_step + 1) % steps
-          : ((at + const Duration(milliseconds: 40)).inMicroseconds ~/
-                    bar.inMicroseconds) %
-                steps;
+      if (at != null) {
+        _placeAt(at + _early);
+      } else if (_halfNext) {
+        _half = 1;
+      } else {
+        _step = (_step + 1) % _music.bars;
+        _half = 0;
+      }
       // The tone or the piano chosen meanwhile takes over here, on from
-      // this bar.
+      // this bar: on its bar line, not at a change of chord inside it.
       final tone = _continuousAtBar;
-      if (tone != null) {
+      if (tone != null && _half == 0) {
         final from = step;
         _update(
           () {
@@ -1067,6 +1181,20 @@ class DroneController extends ChangeNotifier implements SoundSection {
       if (!_patterned) _sync();
       _scheduleBar();
     });
+  }
+
+  /// How early a bar timer may fire and still count as on its bar line.
+  static const _early = Duration(milliseconds: 40);
+
+  /// Puts [step] and [half] where the loop is at [at], read from its clock.
+  void _placeAt(Duration at) {
+    final length = _clock.barLength.inMicroseconds;
+    if (length <= 0) return;
+    _step = (at.inMicroseconds ~/ length) % _music.bars;
+    _half = _halfOf(
+      _bar(_step),
+      Duration(microseconds: at.inMicroseconds % length),
+    );
   }
 
   /// The metronome changed its tempo, its time signature: the
@@ -1190,11 +1318,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
         _handOverClock.stop();
         // The chords shown go back to the one the loop is on.
         final at = _loopClock.position;
-        if (_music.showsKey && at != null) {
-          _step =
-              (at.inMicroseconds ~/ _clock.barLength.inMicroseconds) %
-              chords.length;
-        }
+        if (_music.showsKey && at != null) _placeAt(at);
         _scheduleBar();
       }
       _notify();
@@ -1244,17 +1368,18 @@ class DroneController extends ChangeNotifier implements SoundSection {
       _handOverClock.stop();
     }
     if (!_playing || _disposed || generation != _generation) return;
-    final bar = _clock.barLength;
     // Lined up with the sound as it is heard, as the metronome does.
     _loopClock.heard(started, latency: _outputLatency(), fresh: fromTheTop);
     _soundStarted = true;
     _slowTimer?.cancel();
     if (_music.showsKey) {
       // Waiting for the metronome, the first chord is still to come.
-      _step = started.delay > Duration.zero
-          ? 0
-          : (_loopClock.startedAt.inMicroseconds / bar.inMicroseconds).floor() %
-                chords.length;
+      if (started.delay > Duration.zero) {
+        _step = 0;
+        _half = 0;
+      } else {
+        _placeAt(_loopClock.startedAt);
+      }
       _notify();
       _scheduleBar();
     } else {

@@ -211,6 +211,17 @@ void main() {
     final drone = (result['state']! as Map)['drone'] as Map;
     expect(drone['start_bar'], 3);
     expect(drone['progression_step'], 2);
+    // One chord in the bar: no half to tell.
+    expect(drone['progression_half'], isNull);
+    // A bar of two chords (RF-ARM-21) tells which one plays.
+    actions.drone.debugPlayGiro(
+      Giro(
+        const [GiroChord(0, 0, ChordQuality.major)],
+        secondHalves: const [GiroChord(4, 7, ChordQuality.dominant)],
+      ),
+    );
+    result = await actions.call('get_state');
+    expect(((result['state']! as Map)['drone'] as Map)['progression_half'], 1);
     await actions.call('drone_stop');
   });
 

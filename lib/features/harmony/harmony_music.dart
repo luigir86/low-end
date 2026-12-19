@@ -111,6 +111,18 @@ class HarmonyMusic {
     flats: flats,
   );
 
+  /// [giro] played in the place of the progression's own, from its first
+  /// bar.
+  HarmonyMusic withGiro(Giro giro) => HarmonyMusic(
+    pitchClass: pitchClass,
+    voicing: voicing,
+    chordVoicing: chordVoicing,
+    chord: chord,
+    progression: progression,
+    giro: giro,
+    flats: flats,
+  );
+
   /// [pitchClass] written the other way, C♯ as D♭ and back, if it can be.
   HarmonyMusic respelled(int pitchClass) {
     if (!respellable.contains(pitchClass)) return this;
@@ -145,11 +157,20 @@ class HarmonyMusic {
 
   /// What sounds at [bar] of the giro (see [barChord]): null for the note
   /// alone, the chord on the note in Chord mode, whatever the bar.
-  DroneChord? chordAt(int bar, {bool held = false}) => switch (voicing) {
-    DroneVoicing.root => null,
-    DroneVoicing.chord => (root: pitchClass, quality: chord),
-    DroneVoicing.progression => barChord(bar, held: held),
-  };
+  /// [half] 1: the chord of the second half of a bar of two (see
+  /// [splits]); the bar's only chord in a bar of one.
+  DroneChord? chordAt(int bar, {bool held = false, int half = 0}) =>
+      switch (voicing) {
+        DroneVoicing.root => null,
+        DroneVoicing.chord => (root: pitchClass, quality: chord),
+        DroneVoicing.progression =>
+          half == 1 && splits(bar)
+              ? secondHalfChord(bar, held: held)
+              : barChord(bar, held: held),
+      };
+
+  /// Whether [bar] of a progression holds two chords, one a half.
+  bool splits(int bar) => showsKey && giro.secondHalf(bar) != null;
 
   /// The letter (0 = C … 6 = B) the key is written with: C♯ or D♭, F♯ or
   /// G♭ as chosen (see [respelled]), the usual one for the others.
@@ -164,9 +185,20 @@ class HarmonyMusic {
   /// in C♯ minor, II–V–I is D♯ø G♯7 C♯m, not E♭ø A♭7 C♯m.
   int barLetter(int bar) => (keyLetter + giro.bars[bar].degree) % 7;
 
-  /// The letter of the root at [bar]: [barLetter] in a progression, the
-  /// key's letter otherwise.
-  int letterAt(int bar) => showsKey ? barLetter(bar) : keyLetter;
+  /// The letter the root of the second chord of [bar] is written with, as
+  /// [barLetter]; [barLetter] itself for a bar of one chord.
+  int secondHalfLetter(int bar) {
+    final chord = giro.secondHalf(bar);
+    return chord == null ? barLetter(bar) : (keyLetter + chord.degree) % 7;
+  }
+
+  /// The letter of the root at [bar] ([half] as in [chordAt]): [barLetter]
+  /// in a progression, the key's letter otherwise.
+  int letterAt(int bar, {int half = 0}) => !showsKey
+      ? keyLetter
+      : half == 1
+      ? secondHalfLetter(bar)
+      : barLetter(bar);
 
   static const _majorScale = [0, 2, 4, 5, 7, 9, 11];
   static const _minorScale = [0, 2, 3, 5, 7, 8, 10];
