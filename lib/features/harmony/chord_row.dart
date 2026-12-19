@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/dial.dart';
 import '../../widgets/row_controls.dart';
 import 'drone_controller.dart';
+import 'harmony.dart';
 import 'harmony_names.dart';
 
 /// The chords of the progression under the Harmony circle, four bars at a
@@ -35,8 +36,16 @@ class ChordRow extends StatefulWidget {
   final DroneController drone;
   final NoteNames names;
 
-  /// Bars in a line.
+  /// Chords in a line: four bars of one chord, as a lead sheet writes
+  /// them; in a giro with bars of two chords (RF-ARM-21), two bars, so that
+  /// every chord keeps the room of a whole cell (see [barsPerLine]).
   static const perLine = 4;
+
+  /// Bars in a line of [giro]: [perLine], or half as many when any of its
+  /// bars holds two chords; the bars of one chord then take the room of two
+  /// too, so that the lines keep the bar lines of the giro.
+  static int barsPerLine(Giro giro) =>
+      giro.secondHalves.isEmpty ? perLine : perLine ~/ 2;
 
   /// Marks the row, for tests.
   static const rowKey = Key('chordRow');
@@ -95,16 +104,17 @@ class _ChordRowState extends State<ChordRow> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final steps = drone.music.giro.bars;
+    final perLine = ChordRow.barsPerLine(drone.music.giro);
     final active = drone.voicing == DroneVoicing.progression;
     final playing = active && drone.isPlaying ? _heard : null;
-    final lines = (steps.length + ChordRow.perLine - 1) ~/ ChordRow.perLine;
-    final home = (playing ?? drone.startBar) ~/ ChordRow.perLine;
+    final lines = (steps.length + perLine - 1) ~/ perLine;
+    final home = (playing ?? drone.startBar) ~/ perLine;
     if (_browsed != null &&
         (!active || (playing != null && home != _playingWhenBrowsed))) {
       _browsed = null;
     }
     final line = (_browsed ?? home).clamp(0, lines - 1);
-    final from = line * ChordRow.perLine;
+    final from = line * perLine;
     final motion = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.short4;
@@ -129,13 +139,13 @@ class _ChordRowState extends State<ChordRow> {
     // the next line starts with (the first bar, after the last line), in
     // the place of the right arrow: so a musician reading the line sees
     // where it goes.
-    final next = (from + ChordRow.perLine) % steps.length;
+    final next = (from + perLine) % steps.length;
     final showNext =
         playing != null &&
         lines > 1 &&
         _browsed == null &&
         !drone.goingToBar &&
-        playing == from + ChordRow.perLine - 1;
+        playing == from + perLine - 1;
 
     // The chord a bar changes to halfway through (RF-ARM-21), or null.
     ({String sign, String words, String numeral})? second(int bar) {
@@ -206,7 +216,7 @@ class _ChordRowState extends State<ChordRow> {
                   )
                 : null,
           ),
-          for (var i = 0; i < ChordRow.perLine; i++) ...[
+          for (var i = 0; i < perLine; i++) ...[
             if (i > 0) const SizedBox(width: rowGap),
             Expanded(child: cell(from + i)),
           ],
