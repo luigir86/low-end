@@ -120,6 +120,10 @@ jobs:
           # The open-source GitHub Actions cache, not the commercial one
           # that v6 uses by default.
           cache-provider: basic
+      # Maven Central from Google's copy (.github/gradle/maven-central-mirror.gradle):
+      # Maven Central itself often refuses GitHub's runners (429).
+      - name: Maven Central from Google's copy
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/
       # The C++ audio engine (flutter_soloud's build hook), compiled for
       # arm64, kept between runs: compiled once per pubspec.lock instead of every
       # time. The hook checks its sources by content, so a stale copy is
@@ -252,6 +256,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
+      # Maven Central from Google's copy (.github/gradle/maven-central-mirror.gradle):
+      # Maven Central itself often refuses GitHub's runners (429).
+      - name: Maven Central from Google's copy
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/
       # The C++ audio engine (flutter_soloud's build hook), compiled for the
       # emulator (x86_64), kept between runs: compiled once per pubspec.lock instead of every
       # time. The hook checks its sources by content, so a stale copy is

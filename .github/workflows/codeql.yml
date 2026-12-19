@@ -60,6 +60,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
+      # Maven Central from Google's copy (.github/gradle/maven-central-mirror.gradle):
+      # Maven Central itself often refuses GitHub's runners (429).
+      - if: matrix.build-mode == 'manual'
+        name: Maven Central from Google's copy
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/
       # Writes android/local.properties, the Gradle wrapper and the plugins'
       # settings without building the app.
       - if: matrix.build-mode == 'manual'

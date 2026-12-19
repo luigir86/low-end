@@ -1,0 +1,40 @@
+// CI only (the workflows copy it to ~/.gradle/init.d): Maven Central often
+// answers "429 Too Many Requests" to GitHub's runners, and the build fails.
+// Every Maven Central repository of the build (the app, the Flutter plugins,
+// Flutter's own Gradle plugin) is read from Google's copy of Maven Central
+// instead; Maven Central itself stays last, for a version the copy does not
+// have yet. On the PC the build is unchanged.
+def central = 'https://repo.maven.apache.org/maven2'
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+// The same Maven Central under its other address, so the rewrite skips it.
+def fallback = 'https://repo1.maven.org/maven2/'
+
+def rewrite = { RepositoryHandler repositories ->
+    repositories.withType(MavenArtifactRepository).configureEach { repository ->
+        if (repository.url.toString().startsWith(central)) {
+            repository.url = mirror
+        }
+    }
+}
+
+beforeSettings { settings ->
+    rewrite(settings.pluginManagement.repositories)
+    rewrite(settings.buildscript.repositories)
+    rewrite(settings.dependencyResolutionManagement.repositories)
+}
+
+settingsEvaluated { settings ->
+    if (!settings.pluginManagement.repositories.isEmpty()) {
+        settings.pluginManagement.repositories.maven { url = fallback }
+    }
+}
+
+allprojects { project ->
+    rewrite(project.buildscript.repositories)
+    rewrite(project.repositories)
+    project.afterEvaluate {
+        if (!project.repositories.isEmpty()) {
+            project.repositories.maven { url = fallback }
+        }
+    }
+}
