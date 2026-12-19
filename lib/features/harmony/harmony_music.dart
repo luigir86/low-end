@@ -126,15 +126,22 @@ class HarmonyMusic {
   /// [held]: as the held tone plays it, the 7♭9 without its ♭9, which held
   /// on is a half step that beats against the root and gets in the way of
   /// tuning (the piano plays it whole).
-  DroneChord barChord(int bar, {bool held = false}) {
-    final chord = giro.bars[bar];
-    return (
-      root: (pitchClass + chord.offset) % 12,
-      quality: held && chord.quality == ChordQuality.dominantFlat9
-          ? ChordQuality.dominant
-          : chord.quality,
-    );
+  DroneChord barChord(int bar, {bool held = false}) =>
+      _inKey(giro.bars[bar], held: held);
+
+  /// The chord [bar] of the giro changes to halfway through, in the key
+  /// touched (see [barChord]); null for a bar of one chord.
+  DroneChord? secondHalfChord(int bar, {bool held = false}) {
+    final chord = giro.secondHalf(bar);
+    return chord == null ? null : _inKey(chord, held: held);
   }
+
+  DroneChord _inKey(GiroChord chord, {required bool held}) => (
+    root: (pitchClass + chord.offset) % 12,
+    quality: held && chord.quality == ChordQuality.dominantFlat9
+        ? ChordQuality.dominant
+        : chord.quality,
+  );
 
   /// What sounds at [bar] of the giro (see [barChord]): null for the note
   /// alone, the chord on the note in Chord mode, whatever the bar.
@@ -254,23 +261,36 @@ class HarmonyMusic {
   /// notes close together from C4 up, in one place on the keyboard whatever
   /// the chord, so that from one chord to the next they move as little as
   /// they can, as a pianist's hand does.
-  List<PianoChord> get pianoChords {
+  List<PianoChord> get pianoChords => [
+    if (showsKey)
+      for (var bar = 0; bar < bars; bar++) _voiced(barChord(bar))
+    else
+      _voiced(chordAt(0)),
+  ];
+
+  /// [c] on the piano (see [pianoChords]); null for the note alone, which
+  /// the piano plays as the root.
+  PianoChord _voiced(DroneChord? c) {
     const bass = (rootOctave + 1) * 12;
     const floor = bass + 12;
-    List<int> notes(DroneChord? c) {
-      // A single note: the piano plays the root alone.
-      if (c == null) return [bass + pitchClass];
-      final upper = [
-        for (final s in c.quality.semitones) floor + (c.root + s - floor) % 12,
-      ]..sort();
-      return [bass + c.root, ...upper];
-    }
+    if (c == null) return [bass + pitchClass];
+    final upper = [
+      for (final s in c.quality.semitones) floor + (c.root + s - floor) % 12,
+    ]..sort();
+    return [bass + c.root, ...upper];
+  }
 
+  /// The chords the piano changes to halfway through the bars of
+  /// [pianoChords], voiced as they are; null for a bar of one chord, and
+  /// none outside a progression.
+  List<PianoChord?> get pianoSecondHalves {
+    if (!showsKey) return const [];
     return [
-      if (showsKey)
-        for (var bar = 0; bar < bars; bar++) notes(barChord(bar))
-      else
-        notes(chordAt(0)),
+      for (var bar = 0; bar < giro.secondHalves.length; bar++)
+        switch (secondHalfChord(bar)) {
+          null => null,
+          final c => _voiced(c),
+        },
     ];
   }
 

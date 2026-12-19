@@ -193,8 +193,16 @@ abstract final class WalkingBass {
     for (final m in chord.skip(1)) (m - chord.first) % 12,
   };
 
-  /// The line under [chords], one bar each, in [signature].
-  static List<BassNote> line(List<PianoChord> chords, TimeSignature signature) {
+  /// The line under [chords], one bar each, in [signature]. A bar with a
+  /// chord in [secondHalves] walks each chord over its half of the bar
+  /// (see TimeSignature.chordChange): in 4/4 two notes a chord, a note of
+  /// the chord and one leading into the next, as bassists walk a ii–V of
+  /// two beats each.
+  static List<BassNote> line(
+    List<PianoChord> chords,
+    TimeSignature signature, {
+    List<PianoChord?> secondHalves = const [],
+  }) {
     final random = math.Random(7);
     final beats = beatsOf(signature);
     final bar = signature.beats;
@@ -224,9 +232,41 @@ abstract final class WalkingBass {
 
     var previous = 41; // F2: the middle of the range
     String? lastPattern;
+    // Each chord and the beats it walks over, in pulses from the start of
+    // its bar: the bar's beats, or for a bar with two chords those of each
+    // half (half a beat in 1/1, whose bar is one beat).
+    final spans = <({PianoChord chord, int bar, List<double> at})>[];
+    final whole = [for (final p in beats) p.toDouble()];
+    final change = signature.chordChange;
     for (var b = 0; b < chords.length; b++) {
-      final chord = chords[b];
-      final next = chords[(b + 1) % chords.length];
+      final second = b < secondHalves.length ? secondHalves[b] : null;
+      if (second == null) {
+        spans.add((chord: chords[b], bar: b, at: whole));
+        continue;
+      }
+      final first = [
+        for (final p in whole)
+          if (p < change) p,
+      ];
+      final then = [
+        for (final p in whole)
+          if (p >= change) p,
+      ];
+      spans
+        ..add((chord: chords[b], bar: b, at: first))
+        ..add((chord: second, bar: b, at: then.isEmpty ? [change] : then));
+    }
+    for (var j = 0; j < spans.length; j++) {
+      final span = spans[j];
+      final b = span.bar;
+      final chord = span.chord;
+      final next = spans[(j + 1) % spans.length].chord;
+      final pulses = span.at;
+      // Where the span ends: the next span's first beat in the same bar, or
+      // the end of the bar.
+      final end = j + 1 < spans.length && spans[j + 1].bar == b
+          ? spans[j + 1].at.first
+          : bar.toDouble();
       final root = chord.first % 12;
       final target = next.first % 12;
       final tones = _tones(chord);
@@ -246,7 +286,7 @@ abstract final class WalkingBass {
         if (third == 4 && second == 2) 'blues': [step, 3, 4],
         'half steps down': [-1, -2, -3],
       };
-      final k = beats.length;
+      final k = pulses.length;
       final middle = math.max(0, k - 2);
       List<int>? best;
       String? bestPattern;
@@ -297,18 +337,18 @@ abstract final class WalkingBass {
       final picked = best ?? [_octaves(root).first];
       lastPattern = bestPattern;
       final start = (b * bar).toDouble();
-      double length(int i) =>
-          ((i + 1 < k ? beats[i + 1] : bar) - beats[i]).toDouble();
+      double length(int i) => (i + 1 < k ? pulses[i + 1] : end) - pulses[i];
       // A fill only now and then: mostly at the end of a four-bar phrase,
-      // where the beat is a quarter note.
-      final fill = quarters && k >= 2
+      // where the beat is a quarter note; only where the bar ends.
+      final fill = quarters && k >= 2 && end == bar
           ? (b % 4 == 3
                 ? (random.nextBool() ? 'enclosure' : 'skip')
                 : (random.nextDouble() < 0.12 ? 'skip' : null))
           : null;
       for (var i = 0; i < picked.length; i++) {
-        final at = start + beats[i];
-        final firstBeat = i == 0;
+        final at = start + pulses[i];
+        // The "one" of the bar, plucked firmer than the rest.
+        final firstBeat = i == 0 && pulses[i] == 0;
         final layer = firstBeat || random.nextDouble() < 0.3
             ? BassSamples.firm
             : BassSamples.normal;
@@ -357,10 +397,15 @@ abstract final class WalkingBass {
   /// chord on the one, the one and the three), a new one every bar, the
   /// Charleston again at the start of every four-bar phrase. The notes
   /// above the root only: the bass has it.
+  ///
+  /// A bar with a chord in [secondHalves] has the Charleston, its second
+  /// stroke the second chord, pushed in on the "and" before its half, as
+  /// pianists anticipate a change.
   static List<CompChord> comping(
     List<PianoChord> chords,
-    TimeSignature signature,
-  ) {
+    TimeSignature signature, {
+    List<PianoChord?> secondHalves = const [],
+  }) {
     final random = math.Random(23);
     final beats = beatsOf(signature);
     final k = beats.length;
@@ -394,12 +439,35 @@ abstract final class WalkingBass {
             : names[random.nextInt(names.length)];
       }
       last = name;
-      final upper = [...chord.skip(1)];
-      if (upper.length < 3) {
-        upper.add(60 + (chord.first - 60) % 12);
-      }
-      upper.sort();
+      final upper = _upper(chord);
       final level = math.pow(10, (random.nextDouble() * 2 - 1) * 0.6 / 20);
+      final second = b < secondHalves.length ? secondHalves[b] : null;
+      if (second != null) {
+        // In pulses: the first chord on the one, the second a third of a
+        // beat before the half (see TimeSignature.chordChange).
+        final change = signature.chordChange;
+        final i = beats.lastIndexWhere((p) => p < change);
+        final beat = (i + 1 < k ? beats[i + 1] : bar) - beats[i];
+        final push = math.min(beat / 3, change / 3);
+        final firstLength = math.min(0.7 * pulse(1), change - push);
+        for (final (at, length, notes, onBeat) in [
+          (0.0, firstLength, upper, true),
+          (
+            change - push,
+            math.min(0.7 * beat, bar - change + push),
+            _upper(second),
+            false,
+          ),
+        ]) {
+          out.add((
+            notes: notes,
+            at: b * bar + at,
+            length: math.max(length, 0.25),
+            gain: level * (onBeat ? 1.0 : 0.92),
+          ));
+        }
+        continue;
+      }
       for (final (beat, length) in rhythms[name]!) {
         final at = b * bar + pulse(beat);
         final end = b * bar + pulse(math.min(beat + length, k.toDouble()));
@@ -412,6 +480,14 @@ abstract final class WalkingBass {
       }
     }
     return out;
+  }
+
+  /// The notes of [chord] the piano comps with: those above the root (the
+  /// bass has it), at least three, the root's octave added to a triad.
+  static List<int> _upper(PianoChord chord) {
+    final upper = [...chord.skip(1)];
+    if (upper.length < 3) upper.add(60 + (chord.first - 60) % 12);
+    return upper..sort();
   }
 
   /// [pc] (a pitch class) in every octave of the range.

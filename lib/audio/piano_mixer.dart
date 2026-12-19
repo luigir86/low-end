@@ -21,7 +21,16 @@ typedef PianoLoop = ({
   double a4,
   // The bar the loop starts from (RF-ARM-20), 0 for the first.
   int phase,
+  // The chord of the second half of each bar, null for a bar of one chord
+  // (see PianoSound.render).
+  List<PianoChord?> secondHalves,
 });
+
+/// Every chord [loop] plays: its bars' and their second halves'.
+List<PianoChord> allChords(PianoLoop loop) => [
+  ...loop.chords,
+  ...loop.secondHalves.nonNulls,
+];
 
 /// A loop mixed, as a WAV file, and the gain that kept it under the top
 /// (see PianoSound.loopWav).
@@ -67,8 +76,10 @@ class LocalPianoMixer implements PianoMixer {
   /// once a page is enough.
   static var _roomWarm = false;
 
-  Future<PianoSamples> _samplesFor(PianoLoop loop) =>
-      _library.forChords(loop.chords, bass: loop.style == PianoStyle.walking);
+  Future<PianoSamples> _samplesFor(PianoLoop loop) => _library.forChords(
+    allChords(loop),
+    bass: loop.style == PianoStyle.walking,
+  );
 
   @override
   Future<void> prepare(List<PianoChord> chords, {bool bass = false}) =>
@@ -97,6 +108,7 @@ class LocalPianoMixer implements PianoMixer {
         signature: loop.signature,
         a4: loop.a4,
         phase: loop.phase,
+        secondHalves: loop.secondHalves,
         out: out,
       ),
       work,
@@ -126,6 +138,7 @@ class LocalPianoMixer implements PianoMixer {
         signature: loop.signature,
         a4: loop.a4,
         phase: loop.phase,
+        secondHalves: loop.secondHalves,
         scale: scale,
         position: position,
         out: out,
@@ -149,6 +162,7 @@ MixedLoop mixLoop(PianoSamples samples, PianoLoop loop) => PianoSound.loopWav(
   signature: loop.signature,
   a4: loop.a4,
   phase: loop.phase,
+  secondHalves: loop.secondHalves,
 );
 
 /// The tail of [loop] from [samples] at once (see PianoSound.tailWav).
@@ -165,6 +179,7 @@ Uint8List mixTail(
   signature: loop.signature,
   a4: loop.a4,
   phase: loop.phase,
+  secondHalves: loop.secondHalves,
   scale: scale,
   position: position,
 );
@@ -416,8 +431,10 @@ class IsolatePianoMixer implements PianoMixer {
     }
     final requests = ReceivePort();
     setup.ready.send(requests.sendPort);
-    Future<PianoSamples> samplesFor(PianoLoop loop) =>
-        library.forChords(loop.chords, bass: loop.style == PianoStyle.walking);
+    Future<PianoSamples> samplesFor(PianoLoop loop) => library.forChords(
+      allChords(loop),
+      bass: loop.style == PianoStyle.walking,
+    );
     requests.listen((message) async {
       final (id, request) = message! as (int, Record);
       if (request case ('asset', final int at, final bool ok, final value)) {
