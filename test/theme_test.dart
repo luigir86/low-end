@@ -122,6 +122,9 @@ void main() {
           (e.onActiveFill, e.activeFill),
           (e.navigationInk, e.navigationBackground),
           (e.navigationInk, e.navigationIndicator),
+          // The notice: its message and its action on the ivory.
+          (c.onInverseSurface, c.inverseSurface),
+          (c.inversePrimary, c.inverseSurface),
         ]) {
           expect(contrast(pair.$1, pair.$2), greaterThanOrEqualTo(4.5));
         }
@@ -142,6 +145,14 @@ void main() {
           expect(contrast(verdict, c.surface), greaterThanOrEqualTo(3));
         }
       });
+      test('a notice\'s action stands apart from its message', () {
+        expect(c.inversePrimary, isNot(c.onInverseSurface));
+      });
+
+      test('the waiting circle has the current Material look', () {
+        expect(theme.progressIndicatorTheme.year2023, isFalse);
+      });
+
       test('the Harmony ring keeps its names readable', () {
         // Two inks only: dark on the chord's sand, ivory on the notes
         // that recede and on the giro's notes.

@@ -293,6 +293,10 @@ abstract final class LowEndTheme {
         outline: outline,
         // Keys and beats that are off.
         outlineVariant: shade(0.18),
+        // The action of a notice (ivory, the inverse surface): the accent,
+        // darkened until it reads on the ivory, so "Resume" stands apart
+        // from the message (it fell back to the ebony of the text).
+        inversePrimary: _accentInk(accent, ink),
       ),
       LowEndColors(
         stepFill: p.step ?? shade(0.89),
@@ -447,6 +451,9 @@ abstract final class LowEndTheme {
         backgroundColor: colors.activeFill,
         textColor: colors.onActiveFill,
       ),
+      // The waiting circle as Material draws it today: a gap and a light
+      // track instead of the 2023 ring.
+      progressIndicatorTheme: const ProgressIndicatorThemeData(year2023: false),
       switchTheme: SwitchThemeData(
         // A tick on the thumb when on, as in Android's own settings: the
         // state reads without the colour.
