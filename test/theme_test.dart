@@ -234,9 +234,16 @@ void main() {
         e.bottomNavigationBackground,
       );
       expect(e.bottomNavigationBorder, e.activeFill);
-      // No pill: the open tab is the light colour, clearly brighter than
-      // the others (and its icon is filled).
-      expect(e.bottomNavigationIndicator, Colors.transparent);
+      // A soft pill behind the open tab (20 December 2026): seen on the
+      // ground, while the open icon stays readable on it. The open tab is
+      // also the light colour, clearly brighter than the others (and its
+      // icon is filled).
+      expect(e.bottomNavigationIndicator.a, 1);
+      expect(e.bottomNavigationIndicator, isNot(e.bottomNavigationBackground));
+      expect(
+        contrast(e.bottomNavigationSelectedInk, e.bottomNavigationIndicator),
+        greaterThanOrEqualTo(4.5),
+      );
       expect(
         contrast(e.bottomNavigationSelectedInk, e.bottomNavigationBackground),
         greaterThan(

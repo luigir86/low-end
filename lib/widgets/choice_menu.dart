@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app/style.dart';
+
 /// One line of a [showChoiceMenu]: the [title], and under it a [subtitle]
 /// in the muted ink ("Like Autumn Leaves", the strings of an instrument); a
 /// [leading] picture before them, as the note figures of the metronome. A
@@ -127,7 +129,7 @@ class _ChoiceLineState<T> extends State<_ChoiceLine<T>> {
         decoration: selected
             ? BoxDecoration(
                 color: scheme.primaryContainer,
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(LowEndShape.fieldRadius),
               )
             : null,
         padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
@@ -255,7 +257,9 @@ class ChoiceTile extends StatelessWidget {
         selected: selected,
         selectedColor: scheme.onPrimaryContainer,
         selectedTileColor: scheme.primaryContainer,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(LowEndShape.fieldRadius),
+        ),
         trailing: selected ? const Icon(Icons.check) : null,
         onTap: onTap,
       ),

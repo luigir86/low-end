@@ -45,11 +45,12 @@ class SettingsPage extends StatelessWidget {
             // landscape (the title bar has taken the top).
             padding:
                 MediaQuery.paddingOf(context) +
-                const EdgeInsets.symmetric(vertical: 8),
+                const EdgeInsets.only(top: 8, bottom: 16),
             children: [
               // What the whole app speaks and shows.
               SectionGroup(
                 title: l10n.settingsGeneral,
+                grouped: true,
                 children: [
                   _MenuTile(
                     // The field is taller than a one-line tile: room around it.
@@ -162,6 +163,7 @@ class SettingsPage extends StatelessWidget {
               // Everything the tuner compares with, together.
               SectionGroup(
                 title: l10n.tunerTab,
+                grouped: true,
                 children: [
                   _MenuTile(
                     title: Text(l10n.referencePitch),
@@ -201,40 +203,48 @@ class SettingsPage extends StatelessWidget {
                       onSelected: settings.setInTuneCents,
                     ),
                   ),
-                  ListTile(
-                    title: Text(l10n.transpositionTitle),
-                    subtitle: Text(l10n.transpositionSubtitle),
-                  ),
-                  // The key the instrument's written C sounds; C is concert
-                  // pitch.
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: Semantics(
-                      label: l10n.transpositionTitle,
-                      container: true,
-                      child: SegmentedButton<Transposition>(
-                        key: const Key('transposition'),
-                        showSelectedIcon: false,
-                        segments: [
-                          for (final t in Transposition.values)
-                            ButtonSegment(
-                              value: t,
-                              label: Text(Note(t.key, 4).name(names)),
-                              tooltip: t == Transposition.c
-                                  ? l10n.transpositionConcert
-                                  : null,
-                            ),
-                        ],
-                        selected: {settings.transposition},
-                        onSelectionChanged: (s) =>
-                            settings.setTransposition(s.first),
+                  // One block: the name over its buttons.
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ListTile(
+                        title: Text(l10n.transpositionTitle),
+                        subtitle: Text(l10n.transpositionSubtitle),
                       ),
-                    ),
+                      // The key the instrument's written C sounds; C is concert
+                      // pitch.
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                        child: Semantics(
+                          label: l10n.transpositionTitle,
+                          container: true,
+                          child: SegmentedButton<Transposition>(
+                            key: const Key('transposition'),
+                            showSelectedIcon: false,
+                            segments: [
+                              for (final t in Transposition.values)
+                                ButtonSegment(
+                                  value: t,
+                                  label: Text(Note(t.key, 4).name(names)),
+                                  tooltip: t == Transposition.c
+                                      ? l10n.transpositionConcert
+                                      : null,
+                                ),
+                            ],
+                            selected: {settings.transposition},
+                            onSelectionChanged: (s) =>
+                                settings.setTransposition(s.first),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
               SectionGroup(
                 title: l10n.harmonyTab,
+                grouped: true,
                 children: [
                   _MenuTile(
                     contentPadding: _MenuField.tilePadding,
@@ -264,6 +274,7 @@ class SettingsPage extends StatelessWidget {
               // The guide and the About box.
               SectionGroup(
                 title: l10n.aboutTooltip,
+                grouped: true,
                 children: [
                   ListTile(
                     leading: Icon(
@@ -287,13 +298,14 @@ class SettingsPage extends StatelessWidget {
               // in a window of its own (28 November 2026).
               SectionGroup(
                 title: l10n.appTitle,
+                grouped: true,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     child: Text(l10n.supportText),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     // Side by side; under each other when the text is large.
                     child: Wrap(
                       spacing: 8,
@@ -349,13 +361,14 @@ class SettingsPage extends StatelessWidget {
               // Last, where the app comes from.
               SectionGroup(
                 title: l10n.thanksTitle,
+                grouped: true,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     child: Text(l10n.thanksText),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       // A link out, said by its icon and its words.
@@ -413,7 +426,7 @@ class _MenuTile extends StatelessWidget {
           subtitle: subtitle,
         ),
         Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 24, 8),
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 8),
           child: field,
         ),
       ],
@@ -440,7 +453,7 @@ class _MenuField<T> extends StatelessWidget {
   /// one under the other do not touch. Across, the Material 3 list tile's
   /// own (16 dp before, 24 after), so that every field and switch of the
   /// page ends on the same line.
-  static const tilePadding = EdgeInsetsDirectional.fromSTEB(16, 4, 24, 4);
+  static const tilePadding = EdgeInsetsDirectional.fromSTEB(12, 4, 12, 4);
 
   final String label;
   final double width;
