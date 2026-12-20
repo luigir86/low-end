@@ -435,6 +435,9 @@ class _TabRail extends StatelessWidget {
   }
 }
 
+// PREVIEW ONLY, not for main: '' today, 'labels' or 'pill'.
+const _previewNav = String.fromEnvironment('PREVIEW_NAV');
+
 /// The tabs upright: icons only, in a bar at the bottom.
 class _TabBar extends StatelessWidget {
   const _TabBar({
@@ -492,10 +495,17 @@ class _TabBar extends StatelessWidget {
       child: _gestureBar(
         context,
         (height) => NavigationBar(
-          height: height,
+          height:
+              height +
+              (_previewNav.isEmpty || _previewNav == 'pillonly' ? 0 : 16),
           // The frame paints the ground and the glow under it.
           backgroundColor: Colors.transparent,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+          indicatorColor: _previewNav.startsWith('pill')
+              ? LowEndColors.of(context).navigationIndicator
+              : null,
+          labelBehavior: _previewNav.isEmpty || _previewNav == 'pillonly'
+              ? NavigationDestinationLabelBehavior.alwaysHide
+              : NavigationDestinationLabelBehavior.alwaysShow,
           animationDuration: MediaQuery.disableAnimationsOf(context)
               ? Duration.zero
               : Durations.medium1,

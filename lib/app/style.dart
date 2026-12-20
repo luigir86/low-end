@@ -31,9 +31,15 @@ abstract final class LowEndType {
   static const octaveScale = 0.4;
 
   /// The sizes above in the roles of Material's text theme, which every
-  /// `Text` picks up (see `LowEndTheme`).
+  /// `Text` picks up (see `LowEndTheme`). Every role has one of them, so a
+  /// Material component never falls back to a size of its own (the large
+  /// title of the settings is a headline).
   static const textTheme = TextTheme(
+    displayLarge: TextStyle(fontSize: display),
     displayMedium: TextStyle(fontSize: display),
+    displaySmall: TextStyle(fontSize: display),
+    headlineLarge: TextStyle(fontSize: headline),
+    headlineMedium: TextStyle(fontSize: headline),
     headlineSmall: TextStyle(fontSize: headline),
     titleLarge: TextStyle(fontSize: title),
     titleMedium: TextStyle(fontSize: body),
