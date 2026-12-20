@@ -338,6 +338,9 @@ class _BarCell extends StatelessWidget {
     );
     final title = theme.textTheme.titleMedium;
     final number = this.number;
+    // The fill under the badge: bronze while the bar, or its first half,
+    // plays.
+    final under = lit && (second == null || litHalf == 0);
     return Semantics(
       button: onTap != null,
       selected: lit,
@@ -411,10 +414,9 @@ class _BarCell extends StatelessWidget {
               ),
             ),
           ),
-          // The bar number on the top corner, a Material badge: ivory on
-          // the darkest fill, ringed in the colour of the edge (12:1, where
-          // the sand badge was under 5:1); over the edge, never over the
-          // chords.
+          // The bar number on the top corner, a Material badge in the fill
+          // of the bar and the ink of its chord, ringed in the colour of the
+          // edge: a piece of the bar, over the edge, never over the chords.
           if (number != null)
             Positioned(
               left: 6,
@@ -425,8 +427,10 @@ class _BarCell extends StatelessWidget {
                 ),
                 child: Badge(
                   label: Text('$number'),
-                  backgroundColor: scheme.surfaceContainerHighest,
-                  textColor: scheme.onSurface,
+                  backgroundColor: under
+                      ? colors.activeFill
+                      : scheme.outlineVariant,
+                  textColor: under ? colors.onActiveFill : scheme.onSurface,
                 ),
               ),
             ),
