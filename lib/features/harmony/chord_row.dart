@@ -404,16 +404,23 @@ class _BarCell extends StatelessWidget {
               ),
             ),
           ),
-          // The bar number on the top corner, a Material badge in the colour
-          // of the edge: over the edge, never over the chords.
+          // The bar number on the top corner, a Material badge: ivory on
+          // the darkest fill, ringed in the colour of the edge (12:1, where
+          // the sand badge was under 5:1); over the edge, never over the
+          // chords.
           if (number != null)
             Positioned(
               left: 6,
               top: -7,
-              child: Badge(
-                label: Text('$number'),
-                backgroundColor: scheme.outline,
-                textColor: scheme.surface,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: StadiumBorder(side: BorderSide(color: scheme.outline)),
+                ),
+                child: Badge(
+                  label: Text('$number'),
+                  backgroundColor: scheme.surfaceContainerHighest,
+                  textColor: scheme.onSurface,
+                ),
               ),
             ),
         ],
