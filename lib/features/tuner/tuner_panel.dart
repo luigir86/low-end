@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
@@ -443,33 +444,34 @@ class _StrobeDiscState extends State<_StrobeDisc>
           child: FractionallySizedBox(
             widthFactor: DialGeometry.hubFraction,
             heightFactor: DialGeometry.hubFraction,
-            child: LayoutBuilder(
-              builder: (context, hub) => Stack(
-                children: [
-                  Positioned.fill(child: _listenButton(context, r)),
-                  // The fork's middle at [forkAlign] of the way down from
-                  // the hub's centre to its edge.
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top:
-                        hub.maxHeight / 2 * (1 + forkAlign) -
-                        kMinInteractiveDimension / 2,
-                    child: Center(
-                      child: _forkButton(
-                        context,
-                        // The light's room below the fork, inside the hub.
-                        math.min(
-                          _forkGlow,
-                          hub.maxHeight / 2 * (1 - forkAlign) - 1,
-                        ),
-                      ),
+            child: _listenButton(context, r),
+          ),
+        ),
+        // The fork's middle at [forkAlign] of the way down from the hub's
+        // centre to its edge. It is laid on the dial rather than in the hub,
+        // so that its whole 48 dp target can be touched even where it
+        // crosses the hub's edge on a small phone.
+        LayoutBuilder(
+          builder: (context, dial) {
+            final hub = dial.biggest.shortestSide * DialGeometry.hubFraction;
+            final middle = dial.maxHeight / 2 + hub / 2 * forkAlign;
+            return Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: middle - kMinInteractiveDimension / 2,
+                  child: Center(
+                    child: _forkButton(
+                      context,
+                      // The light's room below the fork, inside the hub.
+                      math.min(_forkGlow, hub / 2 * (1 - forkAlign) - 1),
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
+                ),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -766,8 +768,7 @@ class _NoteDisplay extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  for (final child in children)
-                    FittedBox(fit: BoxFit.scaleDown, child: child),
+                  for (final child in children) _NarrowToFit(child: child),
                 ],
               ),
             ),
@@ -1174,5 +1175,72 @@ class _BalancedText extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// Shrinks its child to the width it is given, as a [FittedBox] does, but
+/// keeps the child's own height: a long line of words grows no shorter, so
+/// the block it stands in scales the same whatever the words say.
+class _NarrowToFit extends SingleChildRenderObjectWidget {
+  const _NarrowToFit({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderNarrowToFit();
+}
+
+class _RenderNarrowToFit extends RenderProxyBox {
+  double _scale = 1;
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(const BoxConstraints(), parentUsesSize: true);
+    final natural = child.size;
+    final width = constraints.maxWidth;
+    _scale = natural.width > width && natural.width > 0
+        ? width / natural.width
+        : 1;
+    size = constraints.constrain(Size(natural.width * _scale, natural.height));
+  }
+
+  Matrix4 get _transform {
+    final child = this.child!;
+    final dx = (size.width - child.size.width * _scale) / 2;
+    final dy = (size.height - child.size.height * _scale) / 2;
+    return Matrix4.translationValues(dx, dy, 0)
+      ..scaleByDouble(_scale, _scale, 1, 1);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final child = this.child;
+    if (child == null) return;
+    layer = context.pushTransform(
+      needsCompositing,
+      offset,
+      _transform,
+      (context, offset) => context.paintChild(child, offset),
+      oldLayer: layer is TransformLayer ? layer as TransformLayer : null,
+    );
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final child = this.child;
+    if (child == null) return false;
+    return result.addWithPaintTransform(
+      transform: _transform,
+      position: position,
+      hitTest: (result, position) => child.hitTest(result, position: position),
+    );
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    transform.multiply(_transform);
   }
 }

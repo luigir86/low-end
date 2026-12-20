@@ -23,10 +23,12 @@ class DialGeometry {
   /// The ring where each section draws its segments, between [ringInner]
   /// and [ringOuter].
   double get ringOuter => radius * 0.97;
-  double get ringInner => radius * 0.64;
+  double get ringInner => radius * 0.55;
 
-  /// The hub as a fraction of the dial: its diameter over the dial's.
-  static const hubFraction = 0.61;
+  /// The hub as a fraction of the dial: its diameter over the dial's. The
+  /// same on every tab (about 85 dp on a 360 dp phone), so that moving
+  /// between them the middle stays the same size.
+  static const hubFraction = 0.52;
 
   /// The plain centre, where the note or the tempo goes.
   double get hub => radius * hubFraction;

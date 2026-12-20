@@ -4,10 +4,10 @@ import 'package:flutter/widgets.dart';
 
 import '../../widgets/dial.dart';
 
-/// The Player's dial: the same circle as every tab, with a thin band
-/// outside the ring for the times of the track, as the metronome keeps its
-/// wheel outside the beats (RF-PLY-03). The ring of the wave sits inside
-/// the band, a little narrower than the other tabs' rings.
+/// The Player's dial: the same circle and the same hub as every tab, with a
+/// thin band outside the ring for the times of the track, as the metronome
+/// keeps its wheel outside the beats (RF-PLY-03). The ring of the wave sits
+/// inside the band, between it and the hub.
 class PlayerDialGeometry extends DialGeometry {
   PlayerDialGeometry(super.size);
 
@@ -25,13 +25,6 @@ class PlayerDialGeometry extends DialGeometry {
   /// Where the band ends towards the ring: the outer edge of the ring.
   @override
   double get ringOuter => radius * 0.97 - band;
-
-  @override
-  double get ringInner => ringOuter - radius * 0.30;
-
-  /// The middle, where the time and the play button are.
-  @override
-  double get hub => ringInner - radius * 0.03;
 }
 
 /// The marks of a track's times on the ring: a number every [major], a

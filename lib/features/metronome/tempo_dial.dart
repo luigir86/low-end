@@ -8,23 +8,23 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/dial.dart';
 import 'metronome_controller.dart';
 
-/// Metronome-only geometry: a thin outer wheel and beats inside it.
-/// The shared dial size and the other sections keep their geometry.
+/// Metronome-only geometry: the ring of every tab split in two, a thin
+/// outer wheel and the beats inside it, round the same hub as every tab.
 class TempoDialGeometry {
   TempoDialGeometry(Size size) : dial = DialGeometry(size);
 
   final DialGeometry dial;
-  // Half the previous 40 dp visual weight; smaller dials stay proportional.
+  // A thin wheel: 15 dp, smaller dials proportional.
   double get outer => dial.ringOuter;
-  double get inner => outer - math.min(20, dial.radius * 0.14);
+  double get inner => outer - math.min(15, dial.radius * 0.10);
 
-  // Dark margins enlarge the drag target without painting a heavy band.
+  // A dark margin enlarges the drag target without painting a heavy band.
   double get hitOuter => dial.radius;
-  double get hitInner => hitOuter - math.min(36, dial.radius * 0.23);
-  double get beatOuter => hitInner - 4;
-  double get beatInner => beatOuter - dial.ringWidth;
+  double get hitInner => beatOuter + 1;
+  double get beatOuter => inner - 5;
+  double get beatInner => dial.ringInner;
   double get beatWidth => beatOuter - beatInner;
-  double get hubRadius => beatInner - 4;
+  double get hubRadius => dial.hub;
   double get hubSize => hubRadius * 1.65;
 
   Path _annulus(double inner, double outer) => Path()

@@ -19,6 +19,10 @@ abstract final class RingShades {
   /// How far the card behind sticks out of the ring, in dp.
   static const card = 18.0;
 
+  /// How far a card is pulled out at most while two of them trade places,
+  /// in dp.
+  static const swapPull = 22.0;
+
   /// How wide the card behind is, against the one in front.
   static const cardWidth = 0.92;
 
@@ -224,7 +228,9 @@ class FifthsPainter extends CustomPainter {
   ) {
     final t = motion.swap.value;
     final (comes, goes) = motion.swapNames;
-    final pull = dial.ringWidth * 0.8;
+    // Pulled out no farther than the row under the dial: on a short screen
+    // the chord row starts a few dp below the tabs.
+    final pull = math.min(dial.ringWidth * 0.8, RingShades.swapPull);
     const peek = RingShades.card;
     final narrow = sweep * RingShades.cardWidth;
     final ink = fill == activeFill
