@@ -96,8 +96,9 @@ class _KeySheet extends StatelessWidget {
           heading(l10n.keySheetTitle(keyName(drone, names))),
           for (final s in steps)
             ListTile(
-              // Each chord has its own numeral: vi for Am7, VI for A7.
-              key: ValueKey('degree-${s.numeral}'),
+              // Each chord has its own row: vi for Am7, VI for A7, and in
+              // Rhythm changes two on I, Cmaj7 and C7.
+              key: ValueKey('degree-${s.numeral}-${s.quality.name}'),
               leading: SizedBox(
                 width: 40,
                 child: Text(
