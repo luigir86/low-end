@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.8.4+33` (name `1.8.4`, versionCode `33`),
+- [ ] `pubspec.yaml`: `version: 1.8.6+35` (name `1.8.6`, versionCode `35`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -113,6 +113,13 @@ marks anything that cannot be confirmed from the code.
       Rhythm changes fixes from the review after #345; store screenshots
       regenerated for the new tab bar) prepared on 2026-12-20 for the
       internal test and production; 1.8.4+33 never promoted.
+      1.8.6+35 (everything in 1.8.5, plus: the same 85 dp centre on all
+      four dials, with the metronome ring, the Player's wave and A-B handles
+      and the tuning fork's touch area fitted around it; page transitions
+      that animate the live pages over an ebony ground, so the phone's
+      wallpaper never shows when opening Settings; store and README
+      screenshots regenerated) prepared on 2026-12-20 for the internal test
+      and production; 1.8.5+34 never promoted.
       Release notes in `store/listing/<locale>/release_notes.txt` are
       written for people coming from 1.8.2.
       The number after `+`
