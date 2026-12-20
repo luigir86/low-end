@@ -279,12 +279,8 @@ class _PlayerDialState extends State<PlayerDial>
     return LayoutBuilder(
       builder: (context, constraints) {
         _size = constraints.biggest;
-        // The middle is smaller than on the other tabs: the times take a
-        // band outside the ring.
-        final geometry = PlayerDialGeometry(_size);
-        final hubFraction = _size.isEmpty
-            ? DialGeometry.hubFraction
-            : geometry.hub / geometry.radius;
+        // The middle is the same as on the other tabs.
+        const hubFraction = DialGeometry.hubFraction;
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -568,8 +564,9 @@ class _Hub extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, box) => Center(
               child: FractionallySizedBox(
-                widthFactor: 0.5 / DialGeometry.hubFraction,
-                heightFactor: 0.5 / DialGeometry.hubFraction,
+                // Clear of the ring and of the A and B grips on it.
+                widthFactor: 0.8,
+                heightFactor: 0.8,
                 child: Center(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -812,7 +809,7 @@ class _PlayheadPainter extends CustomPainter {
 
 /// The radius of a grip on a ring of [dial].
 double gripRadius(DialGeometry dial) =>
-    (dial.ringWidth * 0.24).clamp(10.0, 16.0);
+    (dial.ringWidth * 0.32).clamp(10.0, 13.0);
 
 /// A and B on the ring: a round grip with the letter, solid for the flag the
 /// strip's arrows move, hollow for the other, as on the strip (RF-PLY-08).
