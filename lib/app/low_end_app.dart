@@ -668,8 +668,14 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
 
   Widget _app() => MaterialApp(
     navigatorKey: _navigatorKey,
-    // Notices go at the top, over every page (see NoticeHost).
-    builder: (context, child) => NoticeHost(key: _notices, child: child!),
+    // Notices go at the top, over every page (see NoticeHost). The ground
+    // under every page: Android's page fade (PredictiveBack, FadeForwards)
+    // shows the old and the new page half transparent for a moment, and
+    // where nothing was painted the phone showed its wallpaper.
+    builder: (context, child) => ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: NoticeHost(key: _notices, child: child!),
+    ),
     // Null follows the phone's language.
     locale: _settings.locale,
     onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
