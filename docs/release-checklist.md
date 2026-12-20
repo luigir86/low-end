@@ -106,6 +106,13 @@ marks anything that cannot be confirmed from the code.
       progression and I Got Rhythm in 4/4; flutter_soloud 5.6.1 and
       transitive patches; store descriptions count ten progressions, store
       screenshots regenerated) prepared on 2026-12-20 for the internal test.
+      1.8.5+34 (everything in 1.8.4, plus: Settings and example songs in
+      rounded groups, a dark shadow under the open section's icon in place
+      of the pill, the switch tick, the Settings title at 22, predictive
+      Back, the round waiting circle, a bronze Resume on notices, and three
+      Rhythm changes fixes from the review after #345; store screenshots
+      regenerated for the new tab bar) prepared on 2026-12-20 for the
+      internal test and production; 1.8.4+33 never promoted.
       Release notes in `store/listing/<locale>/release_notes.txt` are
       written for people coming from 1.8.2.
       The number after `+`
