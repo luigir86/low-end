@@ -457,10 +457,33 @@ void main() {
     await tester.pumpAndSettle();
     unawaited(showKeySheet(tester.element(find.byType(HomeShell))));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('degree-vi')), findsOneWidget);
-    expect(find.byKey(const ValueKey('degree-VI')), findsOneWidget);
+    expect(find.byKey(const ValueKey('degree-vi-minor7')), findsOneWidget);
+    expect(find.byKey(const ValueKey('degree-VI-dominant')), findsOneWidget);
     expect(find.text('A−7'), findsOneWidget);
     expect(find.text('A7'), findsOneWidget);
+  });
+
+  testWidgets('the key sheet of Rhythm changes has I for Cmaj7 and for C7 '
+      '(RF-ARM-21)', (tester) async {
+    final scope = await _launch(tester, portrait: true);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.tooltip('Harmony'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    scope.drone
+      ..setPitchClass(0)
+      ..setProgression(Progression.rhythmChanges)
+      ..setVoicing(DroneVoicing.progression);
+    await tester.pumpAndSettle();
+    unawaited(showKeySheet(tester.element(find.byType(HomeShell))));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    // Two rows on I, one per chord, each with a key of its own.
+    expect(find.byKey(const ValueKey('degree-I-major7')), findsOneWidget);
+    expect(find.byKey(const ValueKey('degree-I-dominant')), findsOneWidget);
   });
 
   testWidgets(

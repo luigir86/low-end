@@ -487,7 +487,11 @@ class _Halves extends StatelessWidget {
 
         final room = (box.maxWidth - DialGeometry.edgeWidth) / 2 - 2 * sides;
         final widest = chords.map((c) => widthOf(c.sign)).reduce(math.max);
-        final scale = widest > room && widest > 0 ? room / widest : 1.0;
+        // Never below a tenth of the size, nor at or below zero in a cell
+        // squeezed to almost nothing (a narrow browser window).
+        final scale = widest > room && widest > 0
+            ? math.max(room / widest, 0.1)
+            : 1.0;
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

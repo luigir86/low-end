@@ -1093,6 +1093,9 @@ class DroneController extends ChangeNotifier implements SoundSection {
     final change = bar * _changeShare;
     Duration wait;
     if (_patterned) {
+      // The piano reads the half from its clock: nothing left from the held
+      // tone (see the timer below).
+      _halfNext = false;
       final at = _loopClock.position;
       if (at == null) {
         // Still waiting to come in: the first chord is up on the screen.
@@ -1190,7 +1193,9 @@ class DroneController extends ChangeNotifier implements SoundSection {
   void _placeAt(Duration at) {
     final length = _clock.barLength.inMicroseconds;
     if (length <= 0) return;
-    _step = (at.inMicroseconds ~/ length) % _music.bars;
+    // Rounded down: a loop carried on from its top is heard [latency] late,
+    // so it starts a little before 0, in the last bar (see SoundClock.heard).
+    _step = (at.inMicroseconds / length).floor() % _music.bars;
     _half = _halfOf(
       _bar(_step),
       Duration(microseconds: at.inMicroseconds % length),

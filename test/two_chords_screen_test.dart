@@ -33,6 +33,21 @@ class _Clock extends ChangeNotifier implements BarClock {
   TimeSignature signature = TimeSignature.fourFour;
 }
 
+/// A bar clock whose tempo a test can change.
+class _TempoClock extends ChangeNotifier implements BarClock {
+  @override
+  Duration barLength = const Duration(milliseconds: 400);
+
+  @override
+  double? barPhase;
+
+  @override
+  int soundingBpm = 120;
+
+  @override
+  TimeSignature signature = TimeSignature.fourFour;
+}
+
 double _hz(int pitchClass) =>
     Note(pitchClass, DroneController.rootOctave).frequency();
 
@@ -144,6 +159,41 @@ void main() {
     expect(harmony.currentChord?.root, 9);
     await Future<void>.delayed(const Duration(milliseconds: 200));
     expect((harmony.step, harmony.half), (1, 0));
+    await harmony.stop();
+    harmony.dispose();
+  });
+
+  test('a loop carried on from its top, heard late, shows the last bar, '
+      'not the second half of the first', () async {
+    // A change of tempo carries the loop on (not from the top of the
+    // giro); the silent piano starts it at 0, which, 100 ms late, is
+    // heard while the last bar still sounds.
+    final clock = _TempoClock();
+    final piano = SilentPianoOutput();
+    final harmony =
+        DroneController(
+            output,
+            clock: clock,
+            piano: piano,
+            outputLatency: () => const Duration(milliseconds: 100),
+          )
+          ..setVoicing(DroneVoicing.progression)
+          ..setPitchClass(0)
+          ..debugPlayGiro(_giro);
+    await harmony.start();
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    final plays = piano.plays;
+    clock
+      ..soundingBpm = 100
+      ..barLength = const Duration(milliseconds: 480)
+      ..notifyListeners();
+    for (var i = 0; i < 20 && piano.plays == plays; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    await Future<void>.delayed(Duration.zero);
+    expect(piano.fromTheTop, isFalse);
+    // The last bar (C, one chord), not A7 of the first.
+    expect((harmony.step, harmony.half), (3, 0));
     await harmony.stop();
     harmony.dispose();
   });
