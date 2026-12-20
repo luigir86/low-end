@@ -54,11 +54,13 @@ void main() {
       final idle = theme.navigationBarTheme.iconTheme!.resolve({})!;
       expect(selected.color, colors.bottomNavigationSelectedInk);
       expect(idle.color, colors.bottomNavigationInk);
-      // No pill: the open section is the light colour, its icon filled.
-      expect(
-        theme.navigationBarTheme.indicatorColor,
-        colors.bottomNavigationIndicator,
+      // No pill: the open section is the light colour, its icon filled,
+      // over a dark shadow of itself.
+      expect(theme.navigationBarTheme.indicatorColor, Colors.transparent);
+      final shadows = find.byWidgetPredicate(
+        (w) => w is IconTheme && w.data.color == colors.bottomNavigationShadow,
       );
+      expect(shadows, findsOneWidget);
       expect(
         tester
             .widget<AppBar>(find.byKey(const Key('appFrame')))

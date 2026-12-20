@@ -73,6 +73,9 @@ abstract final class LowEndShape {
   /// or with no system bar: one touch target.
   static const navigationBarHeight = 48.0;
 
+  /// How far the shadow of the open tab's icon falls, down and to the right.
+  static const tabShadowOffset = 3.0;
+
   /// With gesture navigation the bar reaches the bottom edge and its icons
   /// centre in all of it: this much of the bar lies over the thin strip of
   /// the home gesture, which is only swiped, so the band is lower than a

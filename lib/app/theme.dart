@@ -38,7 +38,7 @@ class LowEndColors extends ThemeExtension<LowEndColors> {
     required this.bottomNavigationBackground,
     required this.bottomNavigationInk,
     required this.bottomNavigationSelectedInk,
-    required this.bottomNavigationIndicator,
+    required this.bottomNavigationShadow,
     required this.bottomNavigationBorder,
 
     required this.inTune,
@@ -68,7 +68,9 @@ class LowEndColors extends ThemeExtension<LowEndColors> {
   final Color bottomNavigationBackground;
   final Color bottomNavigationInk;
   final Color bottomNavigationSelectedInk;
-  final Color bottomNavigationIndicator;
+
+  /// The shadow under the open tab's icon.
+  final Color bottomNavigationShadow;
   final Color bottomNavigationBorder;
 
   /// Within a few cents.
@@ -120,7 +122,7 @@ class LowEndColors extends ThemeExtension<LowEndColors> {
     Color? bottomNavigationBackground,
     Color? bottomNavigationInk,
     Color? bottomNavigationSelectedInk,
-    Color? bottomNavigationIndicator,
+    Color? bottomNavigationShadow,
     Color? bottomNavigationBorder,
 
     Color? inTune,
@@ -148,8 +150,8 @@ class LowEndColors extends ThemeExtension<LowEndColors> {
     bottomNavigationInk: bottomNavigationInk ?? this.bottomNavigationInk,
     bottomNavigationSelectedInk:
         bottomNavigationSelectedInk ?? this.bottomNavigationSelectedInk,
-    bottomNavigationIndicator:
-        bottomNavigationIndicator ?? this.bottomNavigationIndicator,
+    bottomNavigationShadow:
+        bottomNavigationShadow ?? this.bottomNavigationShadow,
     bottomNavigationBorder:
         bottomNavigationBorder ?? this.bottomNavigationBorder,
 
@@ -201,9 +203,9 @@ class LowEndColors extends ThemeExtension<LowEndColors> {
         other.bottomNavigationSelectedInk,
         t,
       )!,
-      bottomNavigationIndicator: Color.lerp(
-        bottomNavigationIndicator,
-        other.bottomNavigationIndicator,
+      bottomNavigationShadow: Color.lerp(
+        bottomNavigationShadow,
+        other.bottomNavigationShadow,
         t,
       )!,
       bottomNavigationBorder: Color.lerp(
@@ -316,9 +318,10 @@ abstract final class LowEndTheme {
         bottomNavigationBackground: ground,
         bottomNavigationInk: Color.lerp(ground, navigation, 0.6)!,
         bottomNavigationSelectedInk: navigation,
-        // A soft pill behind the open tab's icon, as Material 3 marks it
-        // (20 December 2026; the names stay off).
-        bottomNavigationIndicator: Color.lerp(ground, Colors.white, 0.18)!,
+        // A dark warm shadow under the open tab's filled icon, a little down
+        // and to the right, as Threads marks it (20 December 2026; it took
+        // the place of the pill, the names stay off).
+        bottomNavigationShadow: Color.lerp(ground, navigation, 0.22)!,
         bottomNavigationBorder: accent,
         // The top of the screen is the ground too, up to the status bar:
         // the accent is carried by the line over the tabs.
@@ -416,7 +419,8 @@ abstract final class LowEndTheme {
           ),
         ),
         backgroundColor: colors.bottomNavigationBackground,
-        indicatorColor: colors.bottomNavigationIndicator,
+        // No pill: the open tab is marked by its shadow.
+        indicatorColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
       ),
       // The tabs in landscape, the same destinations as the bottom
@@ -427,7 +431,8 @@ abstract final class LowEndTheme {
         ),
         unselectedIconTheme: IconThemeData(color: colors.bottomNavigationInk),
         backgroundColor: colors.bottomNavigationBackground,
-        indicatorColor: colors.bottomNavigationIndicator,
+        // No pill: the open tab is marked by its shadow.
+        indicatorColor: Colors.transparent,
         minWidth: LowEndShape.railWidth,
         // The rail has room for the names, in the same inks; it does not
         // take the app's font by itself.

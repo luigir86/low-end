@@ -33,9 +33,11 @@ dell'accento che sfuma verso il fondo per 12 dp (`NavigationEdge`, finisce
 prima delle icone); niente riga sotto le schede né fascia dell'accento in alto,
 dove il fondo arriva fino alla barra di stato (9 novembre 2026). Solo icone: quella aperta è avorio con l'icona piena, le altre grigio caldo
 (più di 4,5:1); il pallino di una sezione che suona è dell'accento, come TAP.
-Dietro l'icona aperta c'è una pillola morbida, l'ebano schiarito del 18%
-(come Material 3 segna la scheda aperta; 20 dicembre 2026), senza nomi sotto
-le icone. Vale per la barra in basso e per il rail in orizzontale.
+Sotto l'icona aperta c'è la sua ombra, una copia grigio-calda scura (ebano
+con il 22% dell'avorio) spostata di 3 dp in basso a destra, come Threads segna
+la scheda aperta (scelta da Luigi il 20 dicembre 2026 al posto della pillola
+di Material 3, provata lo stesso giorno; un'ombra bronzo confondeva), senza
+nomi sotto le icone. Vale per la barra in basso e per il rail in orizzontale.
 
 Calore (9 novembre 2026): con il campo facoltativo `tint` i grigi si mescolano
 da `dark` verso un colore proprio invece che verso `light`; Ebony & Bronze usa
