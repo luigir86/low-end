@@ -322,12 +322,19 @@ class _BarCell extends StatelessWidget {
     final scheme = theme.colorScheme;
     final ink = lit ? colors.onActiveFill : scheme.onSurface;
     final soft = lit ? colors.onActiveFill : scheme.onSurfaceVariant;
+    final edge = start ? 2 * DialGeometry.edgeWidth : DialGeometry.edgeWidth;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(LowEndShape.fieldRadius),
       side: BorderSide(
         color: start ? colors.activeFill : scheme.outline,
-        width: start ? 2 * DialGeometry.edgeWidth : DialGeometry.edgeWidth,
+        width: edge,
       ),
+    );
+    // What is inside the edge (the decoration pads the child by its width):
+    // rounded as the inside of the edge, so that a half lit in bronze fills
+    // the corners as a whole bar does, with no dark wedge.
+    final inside = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(LowEndShape.fieldRadius - edge),
     );
     final title = theme.textTheme.titleMedium;
     final number = this.number;
@@ -352,7 +359,7 @@ class _BarCell extends StatelessWidget {
               ),
               child: Material(
                 type: MaterialType.transparency,
-                shape: shape.copyWith(side: BorderSide.none),
+                shape: inside,
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: onTap,
