@@ -1,8 +1,8 @@
 # Architettura di Low End, com'è oggi
 
-Fotografia di `main` al 4 novembre 2026 (PR #97); righe, test e pacchetti aggiornati al 18 dicembre 2026. Completa [docs/architecture.md](../architecture.md), che resta la guida per chi sviluppa: qui l'accento è su **dipendenze, flussi a runtime e thread**, cioè su ciò che serve per valutare l'architettura.
+Fotografia di `main` al 4 novembre 2026 (PR #97); righe, test e pacchetti aggiornati al 20 dicembre 2026. Completa [docs/architecture.md](../architecture.md), che resta la guida per chi sviluppa: qui l'accento è su **dipendenze, flussi a runtime e thread**, cioè su ciò che serve per valutare l'architettura.
 
-Dimensioni: ~29.400 righe di Dart in `lib/` (esclusi i file generati della traduzione), 89 file di test con ~1.270 test, 14 MB di campioni (pianoforte 9,4 MB, contrabbasso 3,5 MB, violino del diapason 1,2 MB), pacchetti di terze parti a runtime: `flutter_soloud`, `record`, `just_audio`, `audio_service`, `audio_session`, `shared_preferences`, `material_ui`, `intl`, `web`, `clock` (schermo acceso e link aperti con codice nostro dal 17/12/2026).
+Dimensioni: ~30.200 righe di Dart in `lib/` (esclusi i file generati della traduzione), 91 file di test, 14 MB di campioni (pianoforte 9,4 MB, contrabbasso 3,5 MB, violino del diapason 1,2 MB), pacchetti di terze parti a runtime: `flutter_soloud`, `record`, `just_audio`, `audio_service`, `audio_session`, `shared_preferences`, `material_ui`, `intl`, `web`, `clock` (schermo acceso e link aperti con codice nostro dal 17/12/2026).
 
 ## 1. Vista d'insieme
 
@@ -65,16 +65,16 @@ Tre livelli come dice `docs/architecture.md` (schermate → controller → uscit
 | `app/home_shell.dart` | 644 | Schede in basso o rail a sinistra, `PageView` con le quattro sezioni sempre vive (`KeepAlive`, `TickerMode` per quelle fuori schermo), suggerimento di scorrimento |
 | `app/settings.dart` | 477 | Tutte le preferenze in `shared_preferences`, una chiave per valore (18 chiavi; l'Armonia in una sola, JSON), lettura tollerante agli errori; memoria del metronomo, della sezione e dell'Armonia |
 | `features/metronome/metronome_controller.dart` | 446 | Tempo, metro, suddivisione, TAP; genera la battuta (`ClickSound.bar`) e la manda all'uscita; tiene un cronometro per la luce; fa da `BarClock` per l'Armonia |
-| `features/harmony/harmony_music.dart` | 300 | Dal 18/12: **la musica dell'Armonia** come valore immutabile (`HarmonyMusic`): nota, accordo, giro, battuta di partenza, gradi, ortografia ♯/♭, note della tonalità, accordi del pianoforte. Non suona e non conta il tempo |
-| `features/harmony/drone_controller.dart` | 1346 | **Armonia**: suona `HarmonyMusic` (dal 18/12 il modello armonico sta lì); scelta pianoforte o suono tenuto, coda delle modifiche al suono, preparazione e pre-mix del loop, conteggio delle battute del giro, stato d'attesa per l'interfaccia |
-| `features/harmony/harmony.dart` | 509 | Dati: qualità d'accordo (rapporti puri e semitoni), il giro come dato (`Giro`, `GiroChord`, numeri romani ricavati dagli accordi), i giri del menu (`Progression.giro`), sezioni, brani di esempio con JSON |
+| `features/harmony/harmony_music.dart` | 352 | Dal 18/12: **la musica dell'Armonia** come valore immutabile (`HarmonyMusic`): nota, accordo, giro, battuta di partenza, gradi, ortografia ♯/♭, note della tonalità, accordi del pianoforte. Non suona e non conta il tempo |
+| `features/harmony/drone_controller.dart` | 1485 | **Armonia**: suona `HarmonyMusic` (dal 18/12 il modello armonico sta lì); scelta pianoforte o suono tenuto, coda delle modifiche al suono, preparazione e pre-mix del loop, conteggio delle battute del giro, stato d'attesa per l'interfaccia |
+| `features/harmony/harmony.dart` | 592 | Dati: qualità d'accordo (rapporti puri e semitoni), il giro come dato (`Giro`, `GiroChord`, numeri romani ricavati dagli accordi), i giri del menu (`Progression.giro`), sezioni, brani di esempio con JSON |
 | `features/songs/example_song.dart` | 46 | `applySong`: applica un brano chiamando uno per uno i setter di Armonia e Metronomo |
 | `features/harmony/drone_panel.dart` + `drone_key_sheets.dart` | 1137 + 286 | Quadrante delle note, centro con conto alla rovescia e attesa, menu accordo/giro/stile, lista dei brani; anche funzioni di nome (`chordSymbol`, `progressionName`) usate dalla notifica |
 | `features/tuner/tuner_controller.dart` | 229 | Microfono, finestra scorrevole, YIN, mediana delle letture, stato e permessi |
 | `actions/app_actions.dart` | 1401 | Catalogo delle azioni (schema JSON), controllo degli argomenti, esecuzione sui controller, stato completo, parser dei link |
 | `audio/piano_output.dart` | 691 | `PianoLibrary` (lettura e decodifica FLAC, cache delle note), `SoLoudPianoOutput` (mix del loop, pre-mix prima del tocco, coda, tempi di conservazione dei campioni) |
-| `audio/piano_sound.dart` | 1228 | Il mix: colpi, umanizzazione, arpeggi, comping, walking, smorzatori, normalizzazione; versione a passi (`sync*`) per il web; coda |
-| `audio/walking_bass.dart` | 424 | La linea di basso (regole), campioni del contrabbasso |
+| `audio/piano_sound.dart` | 1441 | Il mix: colpi, umanizzazione, arpeggi, comping, walking, smorzatori, normalizzazione; versione a passi (`sync*`) per il web; coda |
+| `audio/walking_bass.dart` | 500 | La linea di basso (regole), campioni del contrabbasso |
 | `audio/bar_loop_player.dart` | 897 | Carica un WAV nel motore e lo suona in loop; sostituzioni: continua, aspetta la stanghetta dell'altro loop, entra sul battito, dissolvenza, coda |
 | `audio/loop_transport.dart` | 212 | Registro dei due loop (uno per l'app, altri nei test): quanto manca alla stanghetta dell'altro, a che punto della battuta è |
 | `audio/loop_engine.dart` | 170 | Dal 5/11 (passo 10): le chiamate a SoLoud dei loop dietro un'interfaccia; il motore finto con il suo orologio è in `test/fake_loop_engine.dart` |

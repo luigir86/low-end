@@ -831,8 +831,8 @@ class DroneController extends ChangeNotifier implements SoundSection {
   }
 
   /// Plays [giro] in the place of the progression's own, from its first
-  /// bar: for tests, until a progression of the menu has bars of two
-  /// chords.
+  /// bar: for tests of giri no menu entry has, such as bars of one and of
+  /// two chords mixed (the shape a personal giro of 1.9 can take).
   @visibleForTesting
   void debugPlayGiro(Giro giro) => _update(
     () {
