@@ -33,9 +33,11 @@ dell'accento che sfuma verso il fondo per 12 dp (`NavigationEdge`, finisce
 prima delle icone); niente riga sotto le schede né fascia dell'accento in alto,
 dove il fondo arriva fino alla barra di stato (9 novembre 2026). Solo icone: quella aperta è avorio con l'icona piena, le altre grigio caldo
 (più di 4,5:1); il pallino di una sezione che suona è dell'accento, come TAP.
-Dietro l'icona aperta c'è una pillola morbida, l'ebano schiarito del 18%
-(come Material 3 segna la scheda aperta; 20 dicembre 2026), senza nomi sotto
-le icone. Vale per la barra in basso e per il rail in orizzontale.
+Sotto l'icona aperta c'è la sua ombra, una copia grigio-calda scura (ebano
+con il 22% dell'avorio) spostata di 3 dp in basso a destra, come Threads segna
+la scheda aperta (scelta da Luigi il 20 dicembre 2026 al posto della pillola
+di Material 3, provata lo stesso giorno; un'ombra bronzo confondeva), senza
+nomi sotto le icone. Vale per la barra in basso e per il rail in orizzontale.
 
 Calore (9 novembre 2026): con il campo facoltativo `tint` i grigi si mescolano
 da `dark` verso un colore proprio invece che verso `light`; Ebony & Bronze usa
@@ -58,6 +60,8 @@ Tutta l'app ha la stessa morbidezza, senza spigoli vivi:
 - **Campi a tendina**: raggio 12 dp (la forma media di Material 3), `LowEndShape.fieldRadius`.
 - **Riga scelta** dei menu e dei fogli (tempo, misura): la stessa fascia bronzo con la spunta, raggio 12 dp come i campi (era 4; 20 dicembre 2026).
 - **Interruttori**: acceso, il cursore porta una spunta bronzo, come nelle impostazioni di Android (20 dicembre 2026).
+- **Cerchio di attesa**: estremità tonde, come lo disegna Material oggi (20 dicembre 2026).
+- **Avvisi**: avorio con il testo in ebano; l'azione («Riprendi») in bronzo scurito fino a leggersi sull'avorio (`inversePrimary`, 20 dicembre 2026).
 - Niente pulsanti che cambiano forma alla pressione e niente animazioni a molla (stile Material 3 Expressive valutato e scartato: troppo giocoso per uno strumento).
 
 ## Contrasti (Ebony & Bronze)

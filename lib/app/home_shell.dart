@@ -424,7 +424,7 @@ class _TabRail extends StatelessWidget {
                 icon: _TabIcon(section: t.section, icon: t.icon),
                 selectedIcon: _TabIcon(
                   section: t.section,
-                  icon: t.selectedIcon,
+                  icon: _ShadowedIcon(icon: t.selectedIcon),
                 ),
                 label: FittedBox(fit: BoxFit.scaleDown, child: Text(t.label)),
               ),
@@ -507,7 +507,7 @@ class _TabBar extends StatelessWidget {
                 icon: _TabIcon(section: t.section, icon: t.icon),
                 selectedIcon: _TabIcon(
                   section: t.section,
-                  icon: t.selectedIcon,
+                  icon: _ShadowedIcon(icon: t.selectedIcon),
                 ),
                 label: t.label,
               ),
@@ -586,6 +586,36 @@ class _SettingsButton extends StatelessWidget {
 /// The icon of a tab, with a dot while its section plays: from the tuner or
 /// the other section, the click, the harmony or the track going on is seen,
 /// not only heard. The tuner's dot is its tuning fork sounding.
+/// The open tab's filled icon over a dark copy of itself, a little down and
+/// to the right: a shadow, as Threads marks its open tab (no pill).
+class _ShadowedIcon extends StatelessWidget {
+  const _ShadowedIcon({required this.icon});
+
+  final Widget icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Transform.translate(
+          offset: const Offset(
+            LowEndShape.tabShadowOffset,
+            LowEndShape.tabShadowOffset,
+          ),
+          child: IconTheme.merge(
+            data: IconThemeData(
+              color: LowEndColors.of(context).bottomNavigationShadow,
+            ),
+            child: icon,
+          ),
+        ),
+        icon,
+      ],
+    );
+  }
+}
+
 class _TabIcon extends StatelessWidget {
   const _TabIcon({required this.section, required this.icon});
 

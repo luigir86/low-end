@@ -122,6 +122,9 @@ void main() {
           (e.onActiveFill, e.activeFill),
           (e.navigationInk, e.navigationBackground),
           (e.navigationInk, e.navigationIndicator),
+          // The notice: its message and its action on the ivory.
+          (c.onInverseSurface, c.inverseSurface),
+          (c.inversePrimary, c.inverseSurface),
         ]) {
           expect(contrast(pair.$1, pair.$2), greaterThanOrEqualTo(4.5));
         }
@@ -142,6 +145,14 @@ void main() {
           expect(contrast(verdict, c.surface), greaterThanOrEqualTo(3));
         }
       });
+      test('a notice\'s action stands apart from its message', () {
+        expect(c.inversePrimary, isNot(c.onInverseSurface));
+      });
+
+      test('the waiting circle has the current Material look', () {
+        expect(theme.progressIndicatorTheme.strokeCap, StrokeCap.round);
+      });
+
       test('the Harmony ring keeps its names readable', () {
         // Two inks only: dark on the chord's sand, ivory on the notes
         // that recede and on the giro's notes.
@@ -190,7 +201,7 @@ void main() {
           x.bottomNavigationBackground,
           x.bottomNavigationInk,
           x.bottomNavigationSelectedInk,
-          x.bottomNavigationIndicator,
+          x.bottomNavigationShadow,
           x.bottomNavigationBorder,
 
           x.inTune,
@@ -234,14 +245,21 @@ void main() {
         e.bottomNavigationBackground,
       );
       expect(e.bottomNavigationBorder, e.activeFill);
-      // A soft pill behind the open tab (20 December 2026): seen on the
-      // ground, while the open icon stays readable on it. The open tab is
-      // also the light colour, clearly brighter than the others (and its
-      // icon is filled).
-      expect(e.bottomNavigationIndicator.a, 1);
-      expect(e.bottomNavigationIndicator, isNot(e.bottomNavigationBackground));
+      // A dark shadow under the open tab's icon (20 December 2026), no
+      // pill: seen on the ground but quieter than the idle icons, so it
+      // reads as a shadow and not as a second icon; the open icon stays
+      // readable over it. The open tab is also the light colour, clearly
+      // brighter than the others (and its icon is filled).
+      expect(theme.navigationBarTheme.indicatorColor, Colors.transparent);
+      expect(theme.navigationRailTheme.indicatorColor, Colors.transparent);
+      expect(e.bottomNavigationShadow.a, 1);
+      expect(e.bottomNavigationShadow, isNot(e.bottomNavigationBackground));
       expect(
-        contrast(e.bottomNavigationSelectedInk, e.bottomNavigationIndicator),
+        contrast(e.bottomNavigationShadow, e.bottomNavigationBackground),
+        lessThan(contrast(e.bottomNavigationInk, e.bottomNavigationBackground)),
+      );
+      expect(
+        contrast(e.bottomNavigationSelectedInk, e.bottomNavigationShadow),
         greaterThanOrEqualTo(4.5),
       );
       expect(
