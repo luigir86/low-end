@@ -312,7 +312,9 @@ abstract final class LowEndTheme {
         bottomNavigationBackground: ground,
         bottomNavigationInk: Color.lerp(ground, navigation, 0.6)!,
         bottomNavigationSelectedInk: navigation,
-        bottomNavigationIndicator: Colors.transparent,
+        // A soft pill behind the open tab's icon, as Material 3 marks it
+        // (20 December 2026; the names stay off).
+        bottomNavigationIndicator: Color.lerp(ground, Colors.white, 0.18)!,
         bottomNavigationBorder: accent,
         // The top of the screen is the ground too, up to the status bar:
         // the accent is carried by the line over the tabs.

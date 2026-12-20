@@ -33,8 +33,9 @@ dell'accento che sfuma verso il fondo per 12 dp (`NavigationEdge`, finisce
 prima delle icone); niente riga sotto le schede né fascia dell'accento in alto,
 dove il fondo arriva fino alla barra di stato (9 novembre 2026). Solo icone: quella aperta è avorio con l'icona piena, le altre grigio caldo
 (più di 4,5:1); il pallino di una sezione che suona è dell'accento, come TAP.
-Vale per la barra in basso e per il rail in orizzontale (dal 9 novembre 2026,
-dopo una barra avorio con pillola).
+Dietro l'icona aperta c'è una pillola morbida, l'ebano schiarito del 18%
+(come Material 3 segna la scheda aperta; 20 dicembre 2026), senza nomi sotto
+le icone. Vale per la barra in basso e per il rail in orizzontale.
 
 Calore (9 novembre 2026): con il campo facoltativo `tint` i grigi si mescolano
 da `dark` verso un colore proprio invece che verso `light`; Ebony & Bronze usa
@@ -55,6 +56,8 @@ Tutta l'app ha la stessa morbidezza, senza spigoli vivi:
 - **Cerchi**: ogni settore (battiti del metronomo, note di Armonia, blocchi dello strobo dell'accordatore) ha gli angoli arrotondati. Il raggio è il 10% dello spessore dell'anello, al massimo 6 dp e al massimo un quinto del lato più corto del settore; gli angoli verso il centro sono il 70% di quelli esterni, perché il bordo interno si legga come un cerchio. Lo spazio tra i settori è 0,06 rad (prima 0,05). `DialGeometry.roundedSegment` in `lib/widgets/dial.dart`.
 - **Pulsanti**: a pillola (`StadiumBorder`), alti come prima.
 - **Campi a tendina**: raggio 12 dp (la forma media di Material 3), `LowEndShape.fieldRadius`.
+- **Riga scelta** dei menu e dei fogli (tempo, misura): la stessa fascia bronzo con la spunta, raggio 12 dp come i campi (era 4; 20 dicembre 2026).
+- **Interruttori**: acceso, il cursore porta una spunta bronzo, come nelle impostazioni di Android (20 dicembre 2026).
 - Niente pulsanti che cambiano forma alla pressione e niente animazioni a molla (stile Material 3 Expressive valutato e scartato: troppo giocoso per uno strumento).
 
 ## Contrasti (Ebony & Bronze)
@@ -66,12 +69,21 @@ Testo ebano sul bronzo 7,5:1; avorio su ebano 15:1; bronzo sul disco 8,3:1; sche
 non scelte sull'ebano circa 6:1; verdetti sull'ebano tra 6,6:1 e 11:1.
 `test/theme_test.dart` controlla entrambi i temi.
 
-## Titoli delle sezioni
+## Sezioni a gruppi
 
-Nelle Impostazioni e nei Brani d'esempio ogni sezione ha il titolo in avorio
-(il colore del testo) sopra un filo bronzo di 1 dp che sfuma nell'ebano, come
-il bordo della barra in basso (`lib/widgets/section_group.dart`). Scelto da
-Luigi il 27/11 al posto della banda bronzo piena con il testo ebano.
+Nelle Impostazioni e nei Brani d'esempio, come nelle impostazioni di Android
+16 (scelto da Luigi il 20 dicembre 2026): il titolo della sezione è in bronzo;
+ogni riga sta su un blocco di `surfaceContainerHighest`, staccato di 2 dp dal
+successivo, con gli angoli di 16 dp alle due estremità del gruppo e di 4 dp fra
+una riga e l'altra; i blocchi rientrano di 12 dp dai bordi e le righe hanno
+12 dp di margine dentro il blocco (`SectionGroup(grouped: true)`,
+`lib/widgets/section_group.dart`). Prima c'era il titolo avorio sopra un filo
+bronzo che sfumava nell'ebano (27/11), che resta disponibile per una lista
+semplice.
+
+Il titolo della pagina delle Impostazioni è a 22 (`titleLarge`), in grassetto:
+fino al 20/12 usciva a 14, perché il suo stile partiva da
+`Typography.material2021().black`, che porta i colori ma non le misure.
 
 ## Icona e avvio
 

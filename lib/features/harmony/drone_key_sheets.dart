@@ -190,6 +190,7 @@ Future<void> showSongsSheet(BuildContext context) {
               for (final section in _songSections())
                 SectionGroup(
                   title: progressionSectionName(l10n, section),
+                  grouped: true,
                   children: [
                     for (final song in exampleSongs)
                       if (song.progression.section == section)
