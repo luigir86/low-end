@@ -451,9 +451,13 @@ abstract final class LowEndTheme {
         backgroundColor: colors.activeFill,
         textColor: colors.onActiveFill,
       ),
-      // The waiting circle as Material draws it today: a gap and a light
-      // track instead of the 2023 ring.
-      progressIndicatorTheme: const ProgressIndicatorThemeData(year2023: false),
+      // The waiting circle as Material draws it today: round ends instead
+      // of the square ones of 2023. (The `year2023` flag would do the same
+      // but is deprecated; our circles spin with no value, so the ends are
+      // all that change.)
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        strokeCap: StrokeCap.round,
+      ),
       switchTheme: SwitchThemeData(
         // A tick on the thumb when on, as in Android's own settings: the
         // state reads without the colour.

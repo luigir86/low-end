@@ -58,6 +58,8 @@ Tutta l'app ha la stessa morbidezza, senza spigoli vivi:
 - **Campi a tendina**: raggio 12 dp (la forma media di Material 3), `LowEndShape.fieldRadius`.
 - **Riga scelta** dei menu e dei fogli (tempo, misura): la stessa fascia bronzo con la spunta, raggio 12 dp come i campi (era 4; 20 dicembre 2026).
 - **Interruttori**: acceso, il cursore porta una spunta bronzo, come nelle impostazioni di Android (20 dicembre 2026).
+- **Cerchio di attesa**: estremità tonde, come lo disegna Material oggi (20 dicembre 2026).
+- **Avvisi**: avorio con il testo in ebano; l'azione («Riprendi») in bronzo scurito fino a leggersi sull'avorio (`inversePrimary`, 20 dicembre 2026).
 - Niente pulsanti che cambiano forma alla pressione e niente animazioni a molla (stile Material 3 Expressive valutato e scartato: troppo giocoso per uno strumento).
 
 ## Contrasti (Ebony & Bronze)

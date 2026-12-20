@@ -150,7 +150,7 @@ void main() {
       });
 
       test('the waiting circle has the current Material look', () {
-        expect(theme.progressIndicatorTheme.year2023, isFalse);
+        expect(theme.progressIndicatorTheme.strokeCap, StrokeCap.round);
       });
 
       test('the Harmony ring keeps its names readable', () {
