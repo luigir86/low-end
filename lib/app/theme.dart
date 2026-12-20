@@ -378,6 +378,20 @@ abstract final class LowEndTheme {
         floatingLabelStyle: TextStyle(fontSize: LowEndType.small / 0.75),
       ),
       scaffoldBackgroundColor: scheme.surface,
+      // Android's page transition (the predictive back one, which fades
+      // forwards on a tap) without pictures of the pages: on Luigi's phone,
+      // opening Settings right after a back gesture showed two empty frames
+      // (the wallpaper) and then the main page small in the top left corner
+      // growing back (20 December 2026). The pages are simple enough to
+      // animate live. The other platforms keep Material's defaults.
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          ...const PageTransitionsTheme().builders,
+          TargetPlatform.android: const PredictiveBackPageTransitionsBuilder(
+            allowSnapshotting: false,
+          ),
+        },
+      ),
       extensions: [colors],
       appBarTheme: AppBarTheme(
         // Otherwise a page with a title bar paints the navigation bar black.

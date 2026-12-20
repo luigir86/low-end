@@ -78,4 +78,16 @@ void main() {
     expect(lowest, everyElement(255));
     debugDefaultTargetPlatformOverride = null;
   });
+
+  test('Android page transitions animate the live pages, not pictures', () {
+    final builder =
+        LowEndTheme.dark.pageTransitionsTheme.builders[TargetPlatform.android]!
+            as PredictiveBackPageTransitionsBuilder;
+    expect(builder.allowSnapshotting, isFalse);
+    // The other platforms keep Material's defaults.
+    expect(
+      LowEndTheme.dark.pageTransitionsTheme.builders[TargetPlatform.iOS],
+      const PageTransitionsTheme().builders[TargetPlatform.iOS],
+    );
+  });
 }
