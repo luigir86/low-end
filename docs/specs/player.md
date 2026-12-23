@@ -12,7 +12,7 @@ Il terzo tab di Low End: un brano proprio, rallentato senza cambiare intonazione
 4. **Segna inizio → Segna fine → Loop attivo** (seconda riga, a sinistra, pieno d'accento come TAP, con il cerchio A o B, come la maniglia sul toro, finché si segna): il primo tocco segna A dove si sente, il secondo B; il passaggio si ripete subito da A. Lo stesso pulsante poi spegne e riaccende il loop ("Riattiva loop"); A e B restano.
 5. La **striscia** (prima riga) mostra la forma d'onda dritta: il brano intero finché il passaggio non è completo, poi il passaggio con un margine per parte. Le due aste si trascinano per rifinire (al centesimo); un'asta tenuta contro un bordo allarga la striscia da quella parte finché il dito resta lì; il tocco altrove sposta l'ascolto. La striscia ha tutta la riga. Il pulsante **Nuovo passaggio** (icona nella seconda riga, tra il pulsante del passaggio e Velocità, sempre al suo posto, spento finché non c'è A o B) cancella A e B.
 6. **Velocità** (seconda riga, a destra): un tocco apre una lista corta, 50, 60, 70, 75, 80, 85, 90, 95, 100, 110, 125%. Diversa da 100% il valore e il bordo sono nell'accento. Le azioni accettano ogni valore intero dal 50 al 125.
-7. **REC** (terza riga, il pallino rosso accanto a Traccia) registra dal microfono; **Stop** (al posto di REC) apre la ripresa nel Player per riascoltarla, la **X** (*Rimuovi*) la butta. Con una ripresa aperta il campo ne dice la durata e accanto a REC compaiono **Salva** e **Condividi**; scartata con la **X** nel campo, torna la traccia che si stava studiando con passaggio e velocità. Una ripresa non salvata scartata si riprende per 5 secondi con **Annulla**, nella riga stessa (non in un avviso sopra i comandi); REC o un'altra traccia sopra una ripresa non salvata chiedono prima.
+7. **REC** (terza riga, il pallino rosso accanto a Traccia) registra dal microfono; **Stop** (al posto di REC) apre la ripresa nel Player per riascoltarla, la **X** (*Rimuovi*), nel campo, la butta. REC, sempre ultimo a destra, non si sposta mai (chiesto da Luigi il 23/12). Con una ripresa aperta il campo ne dice la durata e tra il campo e REC compaiono **Salva** e **Condividi**; scartata con la **X** nel campo, torna la traccia che si stava studiando con passaggio e velocità. Una ripresa non salvata scartata si riprende per 5 secondi con **Annulla**, nella riga stessa (non in un avviso sopra i comandi); REC o un'altra traccia sopra una ripresa non salvata chiedono prima.
 
 ## 2. La schermata
 
@@ -24,7 +24,7 @@ Stesso `DialLayout` degli altri tab: quadrante con il centro allineato tra i qua
 | Centro | Cartella e "Scegli una traccia" | Titolo/autore, tempo, durata, play/pausa | Tempo della ripresa |
 | Prima riga | Vuota, o l'errore del file | Striscia, a tutta riga | Inattiva |
 | Seconda riga | Spenta | Pulsante del passaggio, Nuovo passaggio (spento senza A né B), Velocità | Inattiva |
-| Terza riga | Traccia e REC | Traccia (con la X Rimuovi quando c'è qualcosa) e REC; con una ripresa: durata, REC, Salva, Condividi; per 5 s dopo aver scartato una ripresa non salvata: "Registrazione scartata" e Annulla | Campo Registrazione con pallino e tempo, Stop, X Rimuovi |
+| Terza riga | Traccia e REC | Traccia (con la X Rimuovi quando c'è qualcosa) e REC; con una ripresa: durata, Salva, Condividi, REC; per 5 s dopo aver scartato una ripresa non salvata: "Registrazione scartata" e Annulla | Campo Registrazione con pallino, tempo e X Rimuovi; Stop al posto di REC |
 
 ### 2.1 Forma dei controlli (revisione 5)
 

@@ -402,11 +402,18 @@ void main() {
     );
     final theme = Theme.of(tester.element(rec));
     expect(dot.color, theme.colorScheme.error);
+    // REC, Stop and REC again are in the very same place: nothing moves.
+    final place = tester.getRect(rec);
     await tester.tap(rec);
     await tester.pump();
     await tester.pump();
     expect(mic.recording, isNotNull);
     expect(find.byKey(const Key('takeStop')), findsOne);
+    expect(tester.getRect(find.byKey(const Key('takeStop'))), place);
+    expect(
+      tester.getRect(find.byKey(const Key('takeDiscard'))).right,
+      lessThan(place.left),
+    );
     // The ring draws the take in red as it is recorded.
     expect(
       find.byWidgetPredicate(
@@ -430,7 +437,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(mic.takes, 1);
-    // The take's row: save, share, delete.
+    expect(tester.getRect(rec), place);
+    // The take's row: save, share.
     expect(find.tooltip('Save'), findsOne);
     expect(find.tooltip('Share'), findsOne);
     final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
