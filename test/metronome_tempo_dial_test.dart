@@ -137,6 +137,9 @@ void main() {
     'wheel remains painted after signature changes and repeated captures',
     (tester) async {
       final scope = await _open(tester);
+      final wood = Theme.of(
+        tester.element(find.byKey(const Key('metronomeTempoDial'))),
+      ).colorScheme.secondaryContainer;
       Future<void> checkPaint() async {
         final point = _point(tester, math.pi / 2 + math.pi / 96);
         final boundary = tester.renderObject<RenderRepaintBoundary>(
@@ -150,8 +153,8 @@ void main() {
           final pixel = (point.dy.floor() * image.width + point.dx.floor()) * 4;
           expect(
             data.getUint8(pixel),
-            greaterThan(130),
-            reason: 'the light outer band must remain visible',
+            closeTo((wood.r * 255).round(), 3),
+            reason: 'the outer band must remain visible',
           );
           image.dispose();
         });

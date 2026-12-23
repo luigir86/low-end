@@ -97,7 +97,7 @@ If you **unplug the headphones** (or a Bluetooth headset goes away), the sound s
 
 ## How it looks
 
-Ebony and bronze: the whole screen is ebony, with the settings gear in the top right. The bottom bar has icons only, under a thin bronze line that fades into the ebony: the open section's icon is filled and ivory, the others are dimmer, and an ivory dot marks a section that is playing, even from another tab. Sideways, the column of tabs on the left is ebony too and keeps the names. The tuner has no playing dot. Circle centres and control backgrounds stay dark. The tempo wheel has ticks only; drag it or use the separate −/+ buttons. What you touch is bronze (the buttons, the wheel); what is active is ivory (the first beat, the note and the bar sounding, a button or a switch that is on). Tuner feedback combines sage, honey and terracotta with symbols and words.
+Ebony and bronze: the whole screen is ebony, with the settings gear in the top right. The bottom bar has icons only, under a thin bronze line that fades into the ebony: the open section's icon is filled and ivory, the others are dimmer, and an ivory dot marks a section that is playing, even from another tab. Sideways, the column of tabs on the left is ebony too and keeps the names. The tuner has no playing dot. Circle centres and control backgrounds stay dark. The tempo wheel has ticks only; drag it or use the separate −/+ buttons. The wheel is dark wood with light notches. What you touch is bronze (the buttons; only an edge on the ones that stay on, while they are off); what is active is ivory (the first beat, the note and the bar sounding, a button or a switch that is on). Tuner feedback combines sage, honey and terracotta with symbols and words.
 
 ## Questions and problems
 

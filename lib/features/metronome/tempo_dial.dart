@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/dial.dart';
 import 'metronome_controller.dart';
@@ -130,6 +129,7 @@ class _MetronomeTempoDialState extends State<MetronomeTempoDial> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
     final metronome = widget.metronome;
     final increase = metronome.bpm < metronome.maxTempo;
@@ -160,8 +160,10 @@ class _MetronomeTempoDialState extends State<MetronomeTempoDial> {
               IgnorePointer(
                 child: CustomPaint(
                   painter: _TempoPainter(
-                    fill: LowEndColors.of(context).pressFill,
-                    ink: LowEndColors.of(context).onPressFill,
+                    // Dark wood with light notches: there to be turned, and
+                    // quieter than the beats inside it.
+                    fill: scheme.secondaryContainer,
+                    ink: scheme.onSecondaryContainer,
                     rotation: _rotation,
                   ),
                 ),
@@ -246,7 +248,7 @@ class _TempoPainter extends CustomPainter {
     canvas.drawPath(geometry.band, Paint()..color = fill);
     final tick = Paint()
       ..color = ink
-      ..strokeWidth = 1.2;
+      ..strokeWidth = 1.5;
     for (var i = 0; i < 48; i++) {
       final angle = i * math.pi / 24 + rotation;
       final direction = Offset(math.sin(angle), -math.cos(angle));

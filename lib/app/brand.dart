@@ -23,8 +23,8 @@ final class BrandPalette {
   /// The launcher icon and every startup surface (Android, web, Flutter).
   final Color brand;
 
-  /// What is there to be touched: buttons, the metronome's wheel, the
-  /// Player's wave, and the small accents (titles, the line of the tabs).
+  /// What is there to be touched: buttons, the Player's wave, and the small
+  /// accents (titles, the line of the tabs).
   final Color accent;
 
   /// The ground of every screen; the dial's disc is a little darker.

@@ -12,7 +12,7 @@ Un tema è un `BrandPalette` in `lib/app/brand.dart`, fatto di quattro colori:
 | Ruolo | Rosso (7 novembre) | Ebony & Bronze (attivo) |
 | --- | --- | --- |
 | `brand`: fondo di icona e avvio | Rosso FFM `#A6282C` | Ebano caldo `#18140F` |
-| `accent`: tutto quello che si tocca (pulsanti, ghiera, onda del Player), titoli, riga delle schede | Rosso FFM `#A6282C` | Bronzo `#D4A373` |
+| `accent`: tutto quello che si tocca (pulsanti, onda del Player), titoli, riga delle schede | Rosso FFM `#A6282C` | Bronzo `#D4A373` |
 | `dark`: fondo delle schermate | Antracite `#242424` | Ebano caldo `#18140F` |
 | `light`: scheda aperta, quello che è attivo (in versione calda, vedi sotto), leone | Grigio chiaro `#ECECE9` | Avorio `#F1E8D5` |
 
@@ -30,7 +30,7 @@ tutta l'app:
 
 - **Bronzo (`pressFill`): quello che si tocca.** Tutti i pulsanti che fanno una
   cosa (TAP, −, +, matita, stile, brani, Segna inizio e fine, condividi, quelli
-  delle Impostazioni), la ghiera del tempo, l'onda del Player, le maniglie A e B
+  delle Impostazioni), l'onda del Player, le maniglie A e B
   con il loop spento. Anche i piccoli accenti: titoli delle sezioni, icone
   d'invito nei cerchi, puntino della tonica, riga sopra le schede, la velocità
   del Player diversa da 100%.
@@ -42,11 +42,15 @@ tutta l'app:
   altri battiti e le altre note dell'accordo. È più scuro e caldo: l'avorio
   soltanto spento sembrava grigio.
 - **Pulsante a due stati** (il diapason, il loop del Player quando il passaggio
-  c'è): spento è bronzo scuro (`secondaryContainer`, `#593F2A` circa) e tondo;
+  c'è): spento ha solo il bordo e l'icona bronzo, ed è tondo;
   acceso è avorio e squadrato. Lo stato si legge dal colore, dalla forma e dal
   lettore dello schermo ("acceso/spento").
-- REC resta solo bordato: il puntino terracotta non si leggerebbe su un
-  riempimento. Lo Stop della registrazione resta terracotta.
+- **REC** è come un pulsante a due stati spento: solo bordo bronzo, con il
+  puntino terracotta. Mentre registra al suo posto c'è lo Stop, terracotta e
+  squadrato (Luigi, dopo la prova sul telefono del 23 dicembre).
+- **La ghiera del tempo** è legno scuro (`secondaryContainer`, `#5A4632`) con le
+  tacche chiare: bronzo sul telefono attirava più dei battiti (Luigi, stesso
+  giorno).
 
 `LowEndBrand.palette` è l'unico punto di scelta; nessuna impostazione per chi usa
 l'app. `LowEndTheme.forPalette` ricava tutto il resto in `lib/app/theme.dart`:
@@ -70,7 +74,7 @@ da `dark` verso un colore proprio invece che verso `light`; Ebony & Bronze usa
 la sabbia `#E3C9A6` (avorio con il 40% di bronzo), così bordi, riempimenti
 scuri, testo attenuato e strobo a riposo sembrano legno e sabbia, non grigio.
 Il testo è un bianco avorio `#F2E9DA`, l'errore e il REC sono terracotta
-`#E8735F`, la forma d'onda del Player è bronzo come la ghiera (avorio fino al 23 dicembre). Lo strobo a
+`#E8735F`, la forma d'onda del Player è bronzo (avorio fino al 23 dicembre). Lo strobo a
 riposo resta molto meno saturo dei verdetti.
 
 Restano uguali in ogni tema: i colori del verdetto dell'accordatore (salvia
@@ -93,9 +97,9 @@ Tutta l'app ha la stessa morbidezza, senza spigoli vivi:
 ## Contrasti (Ebony & Bronze)
 
 Il primo battito e la fondamentale si staccano dagli altri di circa 1,75:1 (con
-bronzo e sabbia era 1,08:1), oltre che per la larghezza e il grassetto. Un
-pulsante a due stati spento si stacca dal fondo solo di circa 2:1: lo identificano
-l'icona e il testo, molto più chiari.
+bronzo e sabbia era 1,08:1), oltre che per la larghezza e il grassetto. La
+ghiera si stacca dal fondo solo di circa 2:1: la identificano le tacche chiare,
+più di 7:1 sul legno.
 
 Testo ebano sul bronzo 7,5:1; avorio su ebano 15:1; bronzo sul disco 8,3:1; schede
 non scelte sull'ebano circa 6:1; verdetti sull'ebano tra 6,6:1 e 11:1.

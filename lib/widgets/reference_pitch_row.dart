@@ -133,7 +133,7 @@ class _ForkButton extends StatelessWidget {
           sounding: on,
           color: on
               ? LowEndColors.of(context).onActiveFill
-              : Theme.of(context).colorScheme.onSecondaryContainer,
+              : LowEndColors.of(context).pressFill,
         ),
       );
     },

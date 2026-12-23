@@ -156,6 +156,8 @@ class _RecordingRowState extends State<RecordingRow>
                     onPressed: started ? recording.finish : null,
                     style: FilledButton.styleFrom(
                       sizeVariant: ButtonSizeVariant.medium,
+                      // Square, as a toggle that is on: it is recording.
+                      shapeVariant: ButtonShapeVariant.square,
                       backgroundColor: theme.colorScheme.error,
                       foregroundColor: theme.colorScheme.onError,
                       padding: const EdgeInsets.symmetric(

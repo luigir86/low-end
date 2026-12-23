@@ -342,9 +342,12 @@ void main() {
     expect(contrast(e.activeFill, c.secondary), greaterThanOrEqualTo(1.7));
     // The second ivory is warm, not a grey.
     expect(HSLColor.fromColor(c.secondary).saturation, greaterThan(0.25));
-    // A toggle off is neither a button to press nor one that is on.
-    expect(contrast(e.pressFill, c.secondaryContainer), greaterThan(3));
-    expect(contrast(e.activeFill, c.secondaryContainer), greaterThan(3));
+    // The wheel: dark wood, quieter than any beat, its notches light.
+    expect(contrast(c.secondary, c.secondaryContainer), greaterThan(3));
+    expect(
+      contrast(c.onSecondaryContainer, c.secondaryContainer),
+      greaterThanOrEqualTo(7),
+    );
   });
 
   test('bronze and FFM red keep their values and choose readable ink', () {

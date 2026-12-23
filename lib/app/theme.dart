@@ -100,8 +100,9 @@ class LowEndColors extends ThemeExtension<LowEndColors> {
   /// first.
   final Color beatWeak;
 
-  /// What is there to be touched: every button, the metronome's tempo wheel
-  /// and the Player's wave; also the small accents (titles, invitations).
+  /// What is there to be touched: every button and the Player's wave; also
+  /// the small accents (titles, invitations). The metronome's wheel is the
+  /// quieter `secondaryContainer`, a dark wood.
   final Color pressFill;
   final Color onPressFill;
 
@@ -265,8 +266,8 @@ abstract final class LowEndTheme {
     final active = p.active ?? p.light;
     final onActive = _readableOn(active);
     final chord = p.activeSoft ?? Color.lerp(p.dark, active, 0.7)!;
-    // A toggle that is off: the accent sunk into the ground.
-    final toggleOff = Color.lerp(p.dark, accent, 0.35)!;
+    // The metronome's wheel, a dark wood: the accent sunk into the ground.
+    final wood = Color.lerp(p.dark, accent, 0.35)!;
     final navigation = p.light;
     final onAccent = _readableOn(accent);
     return _build(
@@ -279,7 +280,7 @@ abstract final class LowEndTheme {
         onPrimaryContainer: onActive,
         secondary: chord,
         onSecondary: _readableOn(chord),
-        secondaryContainer: toggleOff,
+        secondaryContainer: wood,
         onSecondaryContainer: ink,
         error: Palette.error,
         onError: ground,
@@ -515,24 +516,6 @@ abstract final class LowEndTheme {
           backgroundColor: colors.pressFill,
           foregroundColor: colors.onPressFill,
         ),
-      ),
-      // Every outlined button alike: the ink of the text, a border that
-      // reads on the disc, and both dimmed at the end of a range.
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        variant: StyleVariant.material3Expressive,
-        style:
-            OutlinedButton.styleFrom(
-              foregroundColor: scheme.onSurface,
-              disabledForegroundColor: scheme.onSurface.withValues(alpha: 0.38),
-            ).copyWith(
-              side: WidgetStateProperty.resolveWith(
-                (states) => BorderSide(
-                  color: states.contains(WidgetState.disabled)
-                      ? scheme.outlineVariant
-                      : scheme.outline,
-                ),
-              ),
-            ),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(

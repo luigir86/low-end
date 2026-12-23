@@ -283,13 +283,13 @@ void main() {
           )
           .style!;
       final colors = LowEndColors.of(tester.element(fork));
-      final off = Theme.of(tester.element(fork)).colorScheme.secondaryContainer;
       final label = find.bySemanticsLabel(RegExp('^Tuning fork, '));
       Tristate toggled() =>
           tester.getSemantics(label).flagsCollection.isToggled;
 
       // Told by colour, by shape and to a screen reader.
-      expect(style().backgroundColor!.resolve({}), off);
+      expect(style().backgroundColor!.resolve({}), Colors.transparent);
+      expect(style().side!.resolve({})!.color, colors.pressFill);
       expect(style().shapeVariant, ButtonShapeVariant.round);
       expect(toggled(), Tristate.isFalse);
       await app.tapFork();

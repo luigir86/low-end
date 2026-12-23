@@ -173,7 +173,7 @@ const rowGap = 8.0;
 /// can be touched, round, and square while it is pressed (Material 3
 /// Expressive). With [onPressed] null it is dimmed (the end of a range).
 ///
-/// With [toggled] it is a switch rather than an action: dark and round while
+/// With [toggled] it is a switch rather than an action: only an edge while
 /// off, in the colour of what is active and square while on, so that the
 /// state is told by the shape as well as by the colour.
 class RowButton extends StatelessWidget {
@@ -193,7 +193,8 @@ class RowButton extends StatelessWidget {
   /// Null for a plain button.
   final bool? toggled;
 
-  /// Only the edge: REC, whose red dot would not read on a fill.
+  /// Only the edge, as a toggle that is off: REC, which turns into the Stop
+  /// of the recording.
   final bool outlined;
 
   @override
@@ -217,49 +218,51 @@ class RowButton extends StatelessWidget {
     );
     final theme = Theme.of(context);
     final colors = LowEndColors.of(context);
-    final (fill, ink) = switch (toggled) {
-      null => (colors.pressFill, colors.onPressFill),
-      true => (colors.activeFill, colors.onActiveFill),
-      false => (
-        theme.colorScheme.secondaryContainer,
-        theme.colorScheme.onSecondaryContainer,
-      ),
-    };
-    final shape = toggled ?? false
-        ? ButtonShapeVariant.square
-        : ButtonShapeVariant.round;
-    final still = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : null;
-    final Widget button = outlined
-        ? OutlinedButton(
-            onPressed: onPressed,
-            style: OutlinedButton.styleFrom(
-              sizeVariant: ButtonSizeVariant.medium,
-              textStyle: theme.textTheme.labelLarge,
-              padding: padding,
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              animationDuration: still,
-            ),
-            child: named,
-          )
-        : FilledButton(
-            onPressed: onPressed,
-            style: FilledButton.styleFrom(
-              // Material's own shapes for a button of this height.
-              sizeVariant: ButtonSizeVariant.medium,
-              shapeVariant: shape,
-              textStyle: theme.textTheme.labelLarge,
-              backgroundColor: fill,
-              foregroundColor: ink,
-              padding: padding,
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              animationDuration: still,
-            ),
-            child: named,
-          );
+    final on = toggled ?? false;
+    final edged = outlined || toggled == false;
+    final button = FilledButton(
+      onPressed: onPressed,
+      style:
+          FilledButton.styleFrom(
+            // Material's own shapes for a button of this height.
+            sizeVariant: ButtonSizeVariant.medium,
+            shapeVariant: on
+                ? ButtonShapeVariant.square
+                : ButtonShapeVariant.round,
+            textStyle: theme.textTheme.labelLarge,
+            backgroundColor: edged
+                ? Colors.transparent
+                : on
+                ? colors.activeFill
+                : colors.pressFill,
+            foregroundColor: edged
+                ? colors.pressFill
+                : on
+                ? colors.onActiveFill
+                : colors.onPressFill,
+            disabledBackgroundColor: edged ? Colors.transparent : null,
+            // No shadow under the pointer behind a button you see through.
+            elevation: edged ? 0 : null,
+            padding: padding,
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            animationDuration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : null,
+          ).copyWith(
+            side: edged
+                ? WidgetStateProperty.resolveWith(
+                    (states) => BorderSide(
+                      width: 1.5,
+                      color: states.contains(WidgetState.disabled)
+                          ? theme.colorScheme.outlineVariant
+                          : colors.pressFill,
+                    ),
+                  )
+                : null,
+          ),
+      child: named,
+    );
     return tooltip == null
         ? button
         : Tooltip(message: tooltip, excludeFromSemantics: true, child: button);

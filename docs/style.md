@@ -9,7 +9,7 @@ The metronome, the harmony and the tuner do different things, but they must look
 - The dial is the same size, in the same place, on all three tabs; its middle is the button and says the state in the same two sizes (display, then caption).
 - Under it, the same three rows. The first holds the tempo-dial hint on the metronome and the chord row on Harmony (`ChordRow`, empty in Chord mode), so that their controls sit lower, near the thumb, and holds the cents scale on the tuner, next to the strobe. The second is the same on every tab, fields with their name on the border (`LabeledField`): on the metronome two side by side, Time signature and Subdivision (what fills the beat, note figures drawn by `NoteIcon`: a quarter, two eighths beamed, a beamed triplet under a 3, four sixteenths beamed, and the swung ones with the word "Swing" beside them); on the harmony Mode (Chord or Progression, from a menu that says what each does); on the tuner the Instrument field (`LabeledField`, Chromatic first in its menu, like the note alone in the chord menu). The third is the row of controls: TAP over half the row with −, + and the pencil on the metronome; the chord or progression menu and the options on the harmony; the reference A on the tuner.
 - The row of controls is built from the same pieces everywhere (`lib/widgets/row_controls.dart`): a **field with its name on the border** (the reference A, the chord or progression menu; `LabeledField(showLabel: false)` hides the name on the border but keeps it for screen readers), **buttons** (`RowButton`: TAP, −, +) and an **icon button** at the end (the sound options, the pencil), or at the start (`RowIconButton(leads: true)`: the example songs before the progression menu). A new control is made from these; if none fits, change them for everyone.
-- **Bronze is for the touch, ivory for what is active** (23 December 2026; [the rule in full](specs/tema-ebano-bronzo.md)). A button that does one thing is filled in `pressFill`, round, and squares off while it is pressed. A button with two states (`RowButton(toggled: …)`: the tuning fork, the Player's loop once there is a passage) is dark (`secondaryContainer`) and round while off, `activeFill` and square while on, and says its state to a screen reader. REC alone is outlined (`RowButton(outlined: true)`). The pairs keep the contrast checked by `theme_test.dart` and `accessibility_test.dart`.
+- **Bronze is for the touch, ivory for what is active** (23 December 2026; [the rule in full](specs/tema-ebano-bronzo.md)). A button that does one thing is filled in `pressFill`, round, and squares off while it is pressed. A button with two states (`RowButton(toggled: …)`: the tuning fork, the Player's loop once there is a passage) has only a bronze edge and is round while off, `activeFill` and square while on, and says its state to a screen reader. REC has the same edge (`RowButton(outlined: true)`) and turns into a square terracotta Stop while it records. The pairs keep the contrast checked by `theme_test.dart` and `accessibility_test.dart`.
 - − and + step a value; a touch on the field, or on the metronome's pencil, types it or chooses from a list. Where holding − or + runs the value (the metronome's tempo), the chips have no tooltip, which a hold would open: their name is a semantics label. A touch counts as a hold after `kLongPressTimeout`, like every long press on the phone.
 
 ## Type
@@ -46,9 +46,10 @@ The app is always dark. Its colours come from one four-colour palette (`BrandPal
 | Meaning | Theme role |
 | --- | --- |
 | Small accent text/icons | `ColorScheme.primary`, light enough for text contrast |
-| What is touched: buttons, tempo wheel, Player's wave; titles and small accents | `LowEndColors.pressFill` / `onPressFill` |
+| What is touched: buttons, Player's wave; titles and small accents | `LowEndColors.pressFill` / `onPressFill` |
 | What is active: harmony root and bar sounding, a toggle that is on, the passage looping | `LowEndColors.activeFill` / `onActiveFill` |
-| A toggle that is off | `secondaryContainer` / `onSecondaryContainer` |
+| A toggle that is off, REC | only the edge and the ink, in `pressFill` |
+| The metronome's wheel (dark wood) and its notches | `secondaryContainer` / `onSecondaryContainer` |
 | Other chord notes and lit beats | `secondary`; the first beat is `downbeat` and remains wider |
 | Chosen menu row / selected segmented controls | `primaryContainer` / `onPrimaryContainer` |
 | Inactive segments / borders | `outlineVariant` / `outline` |
@@ -104,8 +105,8 @@ Three gestures, each with one component, so a choice looks the same wherever it 
 
 ## Metronome tempo dial (RF-MET-09)
 
-A thin annular band in the colour of the buttons (`pressFill`) outside the beat
-ring, separated by a dark gap, with dark grip ticks and directional signs. It is a relative jog wheel:
+A thin annular band of dark wood (`secondaryContainer`) outside the beat
+ring, separated by a dark gap, with light grip ticks and directional signs. It is a relative jog wheel:
 no numeric scale, thumb or absolute progress arc. Its visible width is at most 15 dp; the adjacent dark margin enlarges the
 interactive band to about 24 dp, without overlapping the beats or hub.
 The beats fill the rest of the ring, round the same hub as every tab.
