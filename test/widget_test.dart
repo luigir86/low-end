@@ -133,8 +133,13 @@ void main() {
     final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
     expect(scope.navigation.section, AppSection.metronome);
 
-    // Swipe on the empty top of the page, away from the dial.
-    await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
+    // From the middle of the dial: on the metronome's ring a drag turns the
+    // wheel.
+    await tester.fling(
+      find.byKey(DialLayout.dialKey),
+      const Offset(-400, 0),
+      1000,
+    );
     await tester.pumpAndSettle();
     expect(scope.navigation.section, AppSection.drone);
     await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);

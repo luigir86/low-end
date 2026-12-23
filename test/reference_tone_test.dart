@@ -22,8 +22,6 @@ import 'package:low_end/widgets/reference_pitch_row.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'material_ui_finders.dart';
-
 /// A tone output that cannot play.
 class _BrokenToneOutput extends SilentToneOutput {
   @override
@@ -125,7 +123,7 @@ void main() {
     expect(app.harmony.frequencies, isEmpty);
 
     // − retunes it while it sounds.
-    await tester.tap(find.tooltip('Lower the reference A'));
+    await tester.tap(find.bySemanticsLabel('Lower the reference A'));
     await app.settle();
     expect(app.fork.frequencies, [439]);
 

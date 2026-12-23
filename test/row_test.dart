@@ -139,12 +139,12 @@ void main() {
     ) async {
       final scope = await openTuner(tester);
       expect(scope.settings.a4, 440);
-      await tester.tap(find.tooltip('Raise the reference A'));
+      await tester.tap(find.bySemanticsLabel('Raise the reference A'));
       await tester.pump();
       expect(scope.settings.a4, 441);
-      await tester.tap(find.tooltip('Lower the reference A'));
+      await tester.tap(find.bySemanticsLabel('Lower the reference A'));
       await tester.pump();
-      await tester.tap(find.tooltip('Lower the reference A'));
+      await tester.tap(find.bySemanticsLabel('Lower the reference A'));
       await tester.pump();
       expect(scope.settings.a4, 439);
       expect(find.text('439 Hz'), findsWidgets);
@@ -167,14 +167,47 @@ void main() {
       final scope = await openTuner(tester);
       scope.settings.setReferencePitch(432);
       await tester.pump();
-      await tester.tap(find.tooltip('Raise the reference A'));
+      await tester.tap(find.bySemanticsLabel('Raise the reference A'));
       await tester.pump();
       expect(scope.settings.a4, 433);
       scope.settings.setReferencePitch(430);
       await tester.pump();
-      await tester.tap(find.tooltip('Lower the reference A'));
+      await tester.tap(find.bySemanticsLabel('Lower the reference A'));
       await tester.pump();
       expect(scope.settings.a4, 429);
+    });
+
+    testWidgets('− and + run while held, then by fives, and stop at the ends', (
+      tester,
+    ) async {
+      final scope = await openTuner(tester);
+      final settings = scope.settings;
+      final seen = <double>[];
+      settings.addListener(() => seen.add(settings.a4));
+      final hold = await tester.startGesture(
+        tester.getCenter(find.bySemanticsLabel('Lower the reference A')),
+      );
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await hold.up();
+      await tester.pump();
+      // By ones first, then on the multiples of 5, down to the lowest.
+      expect(seen.take(3), [439, 438, 437]);
+      expect(seen.skip(seen.length - 3), [425, 420, 415]);
+      // Letting go is not one more step, and nothing runs on.
+      await tester.pump(const Duration(seconds: 1));
+      expect(settings.a4, 415);
+
+      settings.setReferencePitch(440);
+      await tester.pump();
+      final up = await tester.startGesture(
+        tester.getCenter(find.bySemanticsLabel('Raise the reference A')),
+      );
+      await tester.pump(const Duration(milliseconds: 510));
+      await up.up();
+      await tester.pump(const Duration(seconds: 1));
+      expect(settings.a4, 441);
     });
 
     testWidgets('the field also takes a typed pitch, kept in range', (

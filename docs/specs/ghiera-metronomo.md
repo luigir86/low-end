@@ -7,6 +7,21 @@ La prima versione interna (PR #138) era visivamente troppo tozza. Questa
 revisione sostituisce la posizione e lo spessore della fascia, conservandone
 la regolazione relativa e tutte le protezioni dei gesti.
 
+**Revisione 4 — più larga e da tutta la corona** (23 dicembre 2026, dopo la
+prova di Luigi sul telefono). Nella revisione 3 l'area sensibile era di circa
+24 dp: il dito che mirava alla ghiera finiva spesso sui battiti e cambiava
+sezione. Dove le parti sotto dicono altro, vale questo:
+
+- si trascina da qualunque punto della corona fuori dal centro. Sulla fascia
+  il gesto è della ghiera subito; sui battiti dopo 8 dp di movimento, prima
+  dei 18 dp con cui le pagine prenderebbero lo swipe. Un tocco sui battiti
+  avvia e ferma come prima. Lo swipe tra le sezioni resta dal centro e fuori
+  dal quadrante;
+- la fascia è larga fino a **22 dp** (era 15), legno scuro, zigrinata come il
+  bordo di una manopola: 120 righe uguali, una per BPM. I battiti sono 7 dp più
+  sottili;
+- alternative mostrate a Luigi: righe a gruppi, e solo tacche senza fascia.
+
 ## Problema e scelta
 
 Un musicista trova lenta la regolazione con − e + e propone passi di 5 BPM.

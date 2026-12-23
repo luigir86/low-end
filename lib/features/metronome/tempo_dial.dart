@@ -7,19 +7,25 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/dial.dart';
 import 'metronome_controller.dart';
 
-/// Metronome-only geometry: the ring of every tab split in two, a thin
+/// Metronome-only geometry: the ring of every tab split in two, an
 /// outer wheel and the beats inside it, round the same hub as every tab.
 class TempoDialGeometry {
   TempoDialGeometry(Size size) : dial = DialGeometry(size);
 
   final DialGeometry dial;
-  // A thin wheel: 15 dp, smaller dials proportional.
+  // Wide enough to look like something to take hold of: 22 dp, smaller dials
+  // proportional.
   double get outer => dial.ringOuter;
-  double get inner => outer - math.min(15, dial.radius * 0.10);
+  double get inner => outer - math.min(22, dial.radius * 0.135);
 
-  // A dark margin enlarges the drag target without painting a heavy band.
+  // The wheel can be dragged from anywhere outside the hub: a finger that
+  // aims at the rim often lands on the beats, and must not change section.
   double get hitOuter => dial.radius;
-  double get hitInner => beatOuter + 1;
+  double get hitInner => hubRadius;
+
+  /// From here out a touch belongs to the wheel at once. Nearer the centre
+  /// it is on the beats: a tap starts and stops, only a drag turns.
+  double get wheelInner => beatOuter + 1;
   double get beatOuter => inner - 5;
   double get beatInner => dial.ringInner;
   double get beatWidth => beatOuter - beatInner;
@@ -33,6 +39,8 @@ class TempoDialGeometry {
 
   Path get band => _annulus(inner, outer);
   Path get hitBand => _annulus(hitInner, hitOuter);
+
+  bool onWheel(Offset local) => (local - dial.center).distance >= wheelInner;
 }
 
 /// RF-MET-09: an endless relative jog wheel, not an absolute circular slider.
@@ -160,8 +168,8 @@ class _MetronomeTempoDialState extends State<MetronomeTempoDial> {
               IgnorePointer(
                 child: CustomPaint(
                   painter: _TempoPainter(
-                    // Dark wood with light notches: there to be turned, and
-                    // quieter than the beats inside it.
+                    // Dark wood, milled all round like the edge of a knob:
+                    // there to be turned, and quieter than the beats inside.
                     fill: scheme.secondaryContainer,
                     ink: scheme.onSecondaryContainer,
                     rotation: _rotation,
@@ -172,12 +180,14 @@ class _MetronomeTempoDialState extends State<MetronomeTempoDial> {
                 key: const Key('metronomeTempoDial'),
                 clipper: const _BandClipper(),
                 child: RawGestureDetector(
-                  behavior: HitTestBehavior.opaque,
+                  // The beats underneath still get their taps.
+                  behavior: HitTestBehavior.translucent,
                   excludeFromSemantics: true,
                   gestures: {
                     _TempoPan: GestureRecognizerFactoryWithHandlers<_TempoPan>(
                       _TempoPan.new,
                       (drag) => drag
+                        ..onWheel = TempoDialGeometry(_size).onWheel
                         ..onDown = _down
                         ..onUpdate = _update
                         ..onEnd = ((_) => _end())
@@ -195,10 +205,25 @@ class _MetronomeTempoDialState extends State<MetronomeTempoDial> {
   }
 }
 
-/// Wins before page/landscape swipes, only where the band was hit. One finger
-/// owns the gesture; extra pointers do not become a centroid or a new origin.
+/// Wins before page/landscape swipes. On the wheel it takes the touch at once;
+/// on the beats it waits for the finger to move, so that a tap stays a tap. One
+/// finger owns the gesture; extra pointers do not become a centroid or a new
+/// origin.
 class _TempoPan extends PanGestureRecognizer {
+  /// Whether a touch at this local position is on the wheel itself.
+  bool Function(Offset local) onWheel = (_) => true;
+
+  /// How far a finger moves on the beats before it turns the wheel: less than
+  /// the 18 dp after which the pages would take it.
+  static const _slop = 8.0;
+
   int? _pointer;
+
+  @override
+  bool hasSufficientGlobalDistanceToAccept(
+    PointerDeviceKind pointerDeviceKind,
+    double? deviceTouchSlop,
+  ) => globalDistanceMoved.abs() > _slop;
 
   @override
   bool isPointerAllowed(PointerEvent event) =>
@@ -208,7 +233,9 @@ class _TempoPan extends PanGestureRecognizer {
   void addAllowedPointer(PointerDownEvent event) {
     _pointer = event.pointer;
     super.addAllowedPointer(event);
-    resolvePointer(event.pointer, GestureDisposition.accepted);
+    if (onWheel(event.localPosition)) {
+      resolvePointer(event.pointer, GestureDisposition.accepted);
+    }
   }
 
   @override
@@ -239,24 +266,27 @@ class _TempoPainter extends CustomPainter {
   final Color ink;
   final double rotation;
 
+  /// One ridge for each BPM of a turn: the wheel moves by a ridge, the tempo
+  /// by one.
+  static const _ridges = 120;
+
   @override
   void paint(Canvas canvas, Size size) {
     final geometry = TempoDialGeometry(size);
     final center = geometry.dial.center;
-    final radius = (geometry.inner + geometry.outer) / 2;
     final width = geometry.outer - geometry.inner;
     canvas.drawPath(geometry.band, Paint()..color = fill);
-    final tick = Paint()
-      ..color = ink
-      ..strokeWidth = 1.5;
-    for (var i = 0; i < 48; i++) {
-      final angle = i * math.pi / 24 + rotation;
+    final ridge = Paint()
+      ..color = ink.withValues(alpha: 0.55)
+      ..strokeWidth = width / 11
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < _ridges; i++) {
+      final angle = i * 2 * math.pi / _ridges + rotation;
       final direction = Offset(math.sin(angle), -math.cos(angle));
-      final length = width * (i % 4 == 0 ? 0.38 : 0.22);
       canvas.drawLine(
-        center + direction * (radius - length / 2),
-        center + direction * (radius + length / 2),
-        tick,
+        center + direction * (geometry.inner + width * 0.23),
+        center + direction * (geometry.outer - width * 0.23),
+        ridge,
       );
     }
   }

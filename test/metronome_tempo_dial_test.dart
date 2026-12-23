@@ -80,17 +80,18 @@ Future<void> _turn(
 void main() {
   group('RF-MET-09 revision 2 geometry', () {
     for (final diameter in [160.0, 200.0, 320.0, 420.0]) {
-      test('thin outer paint and separate generous hit area at $diameter', () {
+      test('outer paint, and a hit area as deep as the ring at $diameter', () {
         final g = TempoDialGeometry(Size.square(diameter));
         final oldInner = math.max(
           g.dial.ringInner - 4 - 40,
           g.dial.radius * 0.31,
         );
         expect(g.outer, g.dial.ringOuter);
-        expect(g.outer - g.inner, lessThanOrEqualTo(20));
-        expect(g.hitOuter - g.hitInner, greaterThan(g.outer - g.inner));
+        expect(g.outer - g.inner, lessThanOrEqualTo(22));
+        expect(g.wheelInner, greaterThan(g.beatOuter));
         expect(g.hitOuter, lessThanOrEqualTo(g.dial.radius));
-        expect(g.hitInner, greaterThan(g.beatOuter));
+        expect(g.hitInner, lessThan(g.beatInner));
+        expect(g.hitInner, greaterThanOrEqualTo(g.hubRadius));
         expect(g.hubRadius, lessThan(g.beatInner));
         expect(g.hubRadius, greaterThanOrEqualTo(oldInner));
       });
@@ -102,7 +103,7 @@ void main() {
   ) async {
     final scope = await _open(tester);
     final g = TempoDialGeometry(tester.getSize(_dial));
-    final radius = (g.hitInner + g.inner) / 2;
+    final radius = (g.wheelInner + g.inner) / 2;
     expect(g.band.contains(g.dial.center + Offset(radius, 0)), isFalse);
     await _turn(tester, math.pi / 2, radius: radius);
     expect(scope.metronome.bpm, 110);
@@ -141,7 +142,7 @@ void main() {
         tester.element(find.byKey(const Key('metronomeTempoDial'))),
       ).colorScheme.secondaryContainer;
       Future<void> checkPaint() async {
-        final point = _point(tester, math.pi / 2 + math.pi / 96);
+        final point = _point(tester, math.pi / 2 + math.pi / 120);
         final boundary = tester.renderObject<RenderRepaintBoundary>(
           find.byKey(const Key('metronomeCapture')),
         );
@@ -369,7 +370,29 @@ void main() {
     });
   }
 
-  testWidgets('swiping outside the band still changes section', (tester) async {
+  for (final landscape in [false, true]) {
+    testWidgets('a drag begun on the beats turns the wheel ($landscape)', (
+      tester,
+    ) async {
+      final scope = await _open(tester, landscape: landscape);
+      final g = TempoDialGeometry(tester.getSize(_dial));
+      final radius = (g.beatInner + g.beatOuter) / 2;
+      await _turn(tester, math.pi / 2, radius: radius);
+      expect(scope.metronome.bpm, 110);
+      expect(scope.metronome.isPlaying, isFalse);
+      // A quick straight swipe there does not change section either.
+      await tester.flingFrom(
+        _point(tester, 0, radius: radius),
+        landscape ? const Offset(0, 150) : const Offset(-150, 0),
+        2000,
+      );
+      await tester.pumpAndSettle();
+      expect(scope.navigation.section, AppSection.metronome);
+      expect(scope.metronome.isPlaying, isFalse);
+    });
+  }
+
+  testWidgets('swiping outside the ring still changes section', (tester) async {
     final scope = await _open(tester);
     final rect = tester.getRect(find.byKey(DialLayout.dialKey));
     await tester.dragFrom(rect.center, const Offset(-250, 0));

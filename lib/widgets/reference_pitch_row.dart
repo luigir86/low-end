@@ -10,6 +10,7 @@ import 'choice_menu.dart';
 import 'number_sheet.dart';
 import 'row_controls.dart';
 import 'section_icons.dart';
+import 'step_button.dart';
 
 /// The reference A, also in the settings, at hand on the tuner: a field with
 /// its name on the border, − and + to step through the hertz from 415 to
@@ -24,6 +25,10 @@ class ReferencePitchRow extends StatelessWidget {
   /// The standard pitches offered by the field: baroque, Verdi's, concert
   /// pitch and the orchestras'.
   static const standard = [415.0, 432.0, 440.0, 442.0];
+
+  /// The range is 30 Hz, a tenth of the tempo's: a held − or + goes by fives
+  /// after about a second, or it would reach the end by ones.
+  static const _fivesAfter = Duration(seconds: 1);
 
   /// The names of the [standard] pitches, under them in the lists.
   static Map<double, String> standardNames(AppLocalizations l10n) => {
@@ -41,7 +46,19 @@ class ReferencePitchRow extends StatelessWidget {
       listenable: settings,
       builder: (context, _) {
         final a4 = settings.a4;
-        void step(double delta) => settings.setReferencePitch(a4 + delta);
+        // Held, by fives it goes to the next multiple of 5, as the tempo does.
+        void step(int direction, [int unit = 1]) {
+          final now = settings.a4.round();
+          final target = direction > 0
+              ? (now ~/ unit + 1) * unit
+              : (now - 1) ~/ unit * unit;
+          final hz = target.toDouble().clamp(
+            minReferencePitch,
+            maxReferencePitch,
+          );
+          if (hz != settings.a4) settings.setReferencePitch(hz);
+        }
+
         return Row(
           children: [
             Expanded(
@@ -53,16 +70,20 @@ class ReferencePitchRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: rowGap),
-            RowButton(
-              label: const Icon(Icons.remove, size: 24),
+            StepButton(
+              icon: Icons.remove,
               tooltip: l10n.lowerPitch,
-              onPressed: a4 > minReferencePitch ? () => step(-1) : null,
+              onStep: a4 > minReferencePitch ? () => step(-1) : null,
+              onHold: (unit) => step(-1, unit),
+              fivesAfter: _fivesAfter,
             ),
             const SizedBox(width: rowGap),
-            RowButton(
-              label: const Icon(Icons.add, size: 24),
+            StepButton(
+              icon: Icons.add,
               tooltip: l10n.higherPitch,
-              onPressed: a4 < maxReferencePitch ? () => step(1) : null,
+              onStep: a4 < maxReferencePitch ? () => step(1) : null,
+              onHold: (unit) => step(1, unit),
+              fivesAfter: _fivesAfter,
             ),
             const SizedBox(width: rowGap),
             _ForkButton(

@@ -9,7 +9,7 @@ import 'row_controls.dart';
 /// A chip of the − + pair that steps by one when tapped. Held, it keeps
 /// going by one, faster and faster, and after a couple of seconds by fives
 /// (to the next multiple of 5), until it is let go. The tempo of the
-/// metronome uses it, and so does the Player to move the ends of a loop.
+/// metronome uses it, and so does the reference A of the tuner.
 /// [onHold] is told the unit, 1 and then 5, and each user decides what it
 /// stands for.
 class StepButton extends StatefulWidget {
@@ -20,6 +20,7 @@ class StepButton extends StatefulWidget {
     required this.tooltip,
     required this.onStep,
     required this.onHold,
+    this.fivesAfter = const Duration(milliseconds: 2400),
   }) : assert(icon != null || label != null);
 
   /// What is drawn in the chip: an icon, or, to say more than an icon can,
@@ -43,8 +44,9 @@ class StepButton extends StatefulWidget {
   static const _firstEvery = 200;
   static const _fastestEvery = 50;
 
-  /// How long the steps of 1 last before they become steps of 5.
-  static const _fivesAfter = Duration(milliseconds: 2400);
+  /// How long the steps of 1 last before they become steps of 5: sooner where
+  /// the whole range is short.
+  final Duration fivesAfter;
   static const _fivesEvery = Duration(milliseconds: 140);
 
   @override
@@ -77,7 +79,7 @@ class _StepButtonState extends State<StepButton> {
   void _tick() {
     if (!mounted || widget.onStep == null) return _stop();
     final Duration next;
-    if (_held < StepButton._fivesAfter) {
+    if (_held < widget.fivesAfter) {
       widget.onHold(1);
       next = Duration(milliseconds: _every.round());
       // Each step comes a little sooner than the last.
