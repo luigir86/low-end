@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// How a scale in the first row under the circle is drawn, the same for the
 /// tempo of the metronome and the cents of the tuner: ticks that stand on a
-/// thin axis, their numbers under it, and a mark with a round head over them.
+/// thin axis, their numbers under it, and a mark over them, a drop.
 abstract final class ScaleLook {
   /// Where the ticks stand, from the top of the row.
   static const base = 31.0;
@@ -15,8 +15,9 @@ abstract final class ScaleLook {
   static const middle = 14.0;
   static const small = 8.0;
 
-  /// The radius of the mark's head.
-  static const head = 6.0;
+  /// The mark's round head: its radius, and where its centre is.
+  static const head = 8.0;
+  static const headY = 5.0;
 
   /// The height of the scale: as the text grows, so do the numbers.
   static double height(TextScaler scaler) {
@@ -59,12 +60,21 @@ abstract final class ScaleLook {
     painter.dispose();
   }
 
+  /// A drop, as the pin of a map: its tip is on the axis, at the exact value.
   static void mark(Canvas canvas, double x, Color color) {
-    final paint = Paint()..color = color;
-    canvas.drawRRect(
-      RRect.fromLTRBR(x - 2, head, x + 2, base + 3, const Radius.circular(2)),
-      paint,
+    const tip = base + 2;
+    canvas.drawPath(
+      Path()
+        ..moveTo(x - head, headY)
+        ..arcToPoint(
+          Offset(x + head, headY),
+          radius: const Radius.circular(head),
+        )
+        ..cubicTo(x + head, 12, x + 1.6, 22, x + 0.7, tip - 0.6)
+        ..quadraticBezierTo(x, tip + 0.6, x - 0.7, tip - 0.6)
+        ..cubicTo(x - 1.6, 22, x - head, 12, x - head, headY)
+        ..close(),
+      Paint()..color = color,
     );
-    canvas.drawCircle(Offset(x, head), head, paint);
   }
 }

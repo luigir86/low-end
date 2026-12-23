@@ -847,12 +847,10 @@ class _NoteName extends StatelessWidget {
 /// The cents in the first row under the dial: the same scale as the tempo's
 /// on the metronome ([ScaleLook]), with ten ticks from a number to the next,
 /// so one every 2.5 cents. The ends fade because a string can be further off.
-/// Here the scale is still and the mark moves to the note. The axis takes the
-/// verdict's colour from 0 to the mark, so the length of that stretch says how
-/// far off the note is even to a player who cannot tell the colours apart. The
-/// strobe shows the same thing by turning, which is hard to read at a glance,
-/// and this by position, which is not. Which side is flat and which sharp, the
-/// signs say here and the words in the middle of the dial.
+/// Here the scale is still and the mark moves to the note, in the verdict's
+/// colour. The strobe shows the same thing by turning, which is hard to read
+/// at a glance, and this by position, which is not. Which side is flat and
+/// which sharp, the signs say here and the words in the middle of the dial.
 class _CentsBar extends StatelessWidget {
   const _CentsBar({
     required this.reading,
@@ -960,18 +958,7 @@ class _CentsScalePainter extends CustomPainter {
     }
     final c = cents;
     if (c == null) return;
-    final at = centsOnScale(c) * size.width;
-    // The axis in the mark's colour from 0 to the mark, however short.
-    canvas.drawRect(
-      Rect.fromLTRB(
-        math.min(x(0), at),
-        ScaleLook.base - 2,
-        math.max(x(0), at),
-        ScaleLook.base + 2,
-      ),
-      Paint()..color = needle,
-    );
-    ScaleLook.mark(canvas, at, needle);
+    ScaleLook.mark(canvas, centsOnScale(c) * size.width, needle);
   }
 
   @override

@@ -80,7 +80,7 @@ Fuori dallo scopo, per decisione presa: libreria PDF e conversione in MusicXML/M
 
 | Codice | Requisito | Stato | Test |
 | --- | --- | --- | --- |
-| RF-ACC-01 | Cromatico: si suona una nota e compare, senza scegliere la corda. Strobo circolare con la nota al centro, scala dei cent sotto, disegnata come la scala del tempo del Metronomo (chiesto da Luigi il 23/12, da confermare: stesse tacche, dieci tra un numero e l'altro, una ogni 2,5 cent, numeri a 0, ±25 e ±50, stesso segno con la testa tonda, asse colorato da 0 al segno, estremi sfumati perché una corda può essere anche oltre 50); qui la scala sta ferma e si muove il segno. | ✓ | `tuner_test` |
+| RF-ACC-01 | Cromatico: si suona una nota e compare, senza scegliere la corda. Strobo circolare con la nota al centro, scala dei cent sotto, disegnata come la scala del tempo del Metronomo (chiesto da Luigi il 23/12, da confermare: stesse tacche, dieci tra un numero e l'altro, una ogni 2,5 cent, numeri a 0, ±25 e ±50, stessa goccia piena con la punta sull'asse e nessuna riga colorata, scelta da Luigi il 23/12 tra quattro, estremi sfumati perché una corda può essere anche oltre 50); qui la scala sta ferma e si muove la goccia. | ✓ | `tuner_test` |
 | RF-ACC-02 | Rilevamento YIN da 28 a 2800 Hz; con il basso scelto fino a 700 Hz (scarta voci e fruscio). | ✓ | `pitch_detector_test`, `bass_support_test`, `review/pitch_review_test` |
 | RF-ACC-03 | Campo Strumento: cromatico, chitarra, basso, ukulele, violino, viola, violoncello, con il numero di corda. Predefinito **chitarra** (scelta voluta), poi l'ultimo scelto. | ✓ | `review/settings_review_test` |
 | RF-ACC-04 | Strumenti traspositori (Si♭, Mi♭, Fa) in impostazioni: l'accordatore cromatico mostra la nota scritta. | ✓ | `tuner_transposition_test` |
