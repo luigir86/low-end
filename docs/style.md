@@ -46,7 +46,7 @@ The app is always dark. Its colours come from one four-colour palette (`BrandPal
 | Meaning | Theme role |
 | --- | --- |
 | Small accent text/icons | `ColorScheme.primary`, light enough for text contrast |
-| What is touched: buttons, Player's wave; titles and small accents | `LowEndColors.pressFill` / `onPressFill` |
+| What is touched: buttons; titles and small accents | `LowEndColors.pressFill` / `onPressFill` |
 | What is active: harmony root and bar sounding, a toggle that is on, the passage looping | `LowEndColors.activeFill` / `onActiveFill` |
 | A toggle that is off, REC | only the edge and the ink, in `pressFill` |
 | Other chord notes and lit beats | `secondary`; the first beat is `downbeat` and remains wider |

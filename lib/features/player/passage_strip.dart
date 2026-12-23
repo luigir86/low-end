@@ -8,7 +8,6 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/style.dart';
-import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/row_controls.dart' show rowLineHeight;
 import 'clock_text.dart';
@@ -342,7 +341,7 @@ class _PassageStripState extends State<PassageStrip>
                             fill: theme.colorScheme.outlineVariant,
                             outline: theme.colorScheme.outline,
                             tick: theme.colorScheme.onSurfaceVariant,
-                            wave: LowEndColors.of(context).pressFill,
+                            wave: theme.colorScheme.secondary,
                             startLabel: a == null ? '' : 'A ${_clock(a, l10n)}',
                             endLabel: b == null ? '' : '${_clock(b, l10n)} B',
                             textScaler: scale,
@@ -487,7 +486,7 @@ class _StripPainter extends CustomPainter {
       canvas.drawRect(
         Rect.fromLTRB(x(start!), inset, x(end!), size.height - inset),
         Paint()
-          ..color = colors.primary.withValues(alpha: looping ? 0.28 : 0.08),
+          ..color = colors.primary.withValues(alpha: looping ? 0.14 : 0.08),
       );
     }
 

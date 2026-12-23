@@ -314,7 +314,7 @@ class _PlayerDialState extends State<PlayerDial>
                         painter: RingWave(
                           peaks: peaks,
                           window: window,
-                          color: LowEndColors.of(context).pressFill,
+                          color: Theme.of(context).colorScheme.secondary,
                           passage: loopOn ? (stretch.$1!, stretch.$2!) : null,
                           passageColor: LowEndColors.of(context).activeFill,
                         ),

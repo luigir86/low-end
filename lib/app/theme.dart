@@ -100,8 +100,8 @@ class LowEndColors extends ThemeExtension<LowEndColors> {
   /// first.
   final Color beatWeak;
 
-  /// What is there to be touched: every button and the Player's wave; also
-  /// the small accents (titles, invitations).
+  /// What is there to be touched: every button; also the small accents
+  /// (titles, invitations).
   final Color pressFill;
   final Color onPressFill;
 

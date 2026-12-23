@@ -393,6 +393,9 @@ class _RingPainter extends CustomPainter {
         startAngle: b * slice + start,
         sweep: slice - start - end,
         color: color,
+        // A beat is much larger than a note of the Harmony circle: a wider
+        // corner looks as soft as theirs (Luigi, 23 December 2026).
+        corner: 9,
         border: colors.outline,
       );
     }

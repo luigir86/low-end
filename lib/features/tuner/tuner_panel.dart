@@ -530,6 +530,8 @@ class _DiscPainter extends CustomPainter {
           inner: band == 0 ? split + bandGap / 2 : dial.ringInner,
           outer: band == 0 ? dial.ringOuter : split - bandGap / 2,
           border: edge,
+          // The softness of the Harmony circle, on a small block.
+          corner: 5,
         );
       }
     }

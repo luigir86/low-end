@@ -336,6 +336,7 @@ class _ControlRow extends StatelessWidget {
         // beside the track, so that the strip has its whole row.
         RowButton(
           key: PlayerPanel.newPassageKey,
+          outlined: true,
           tooltip: l10n.playerNewPassage,
           label: const Icon(Icons.deselect, size: 24),
           onPressed: player.loopStart != null || player.loopEnd != null
