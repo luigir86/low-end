@@ -139,7 +139,7 @@ test('a take played to its end then loops between A and B', async () => {
   await tap(/^Mark start$/);
   await waitFor('the end of the take', () => find(/^Play$/), 15000);
   await tap(/^Mark end$/);
-  await waitFor('the passage', () => find(/^Loop active$/), 5000);
+  await waitFor('the passage', () => find(/^Loop active$/, { role: 'switch' }), 5000);
   const end = await find(/^End /, { role: null });
   const b = Number(/(\d+):(\d+\.\d+)/.exec(end.label).slice(1).reduce((m, s) => m * 60 + Number(s), 0));
   await tap(/^Play$/);
