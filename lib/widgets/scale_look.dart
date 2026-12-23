@@ -59,17 +59,12 @@ abstract final class ScaleLook {
     painter.dispose();
   }
 
-  static void mark(
-    Canvas canvas,
-    double x,
-    Color color, {
-    double radius = head,
-  }) {
+  static void mark(Canvas canvas, double x, Color color) {
     final paint = Paint()..color = color;
     canvas.drawRRect(
       RRect.fromLTRBR(x - 2, head, x + 2, base + 3, const Radius.circular(2)),
       paint,
     );
-    canvas.drawCircle(Offset(x, head), radius, paint);
+    canvas.drawCircle(Offset(x, head), head, paint);
   }
 }

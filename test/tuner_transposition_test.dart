@@ -116,18 +116,11 @@ void main() {
   });
 
   test('the mark on the cents scale stops at 60 cents off', () {
-    expect(centsOnScale(-35), 0.25);
+    expect(centsOnScale(-37.5), 0.25);
     expect(centsOnScale(0), 0.5);
-    expect(centsOnScale(35), 0.75);
+    expect(centsOnScale(37.5), 0.75);
     expect(centsOnScale(-80), centsOnScale(-60));
     expect(centsOnScale(80), centsOnScale(60));
-  });
-
-  test('the head of the mark on the scale grows towards 0 cents', () {
-    expect(centsDotRadius(0), 8);
-    expect(centsDotRadius(-25), 6.5);
-    expect(centsDotRadius(50), 5);
-    expect(centsDotRadius(-80), 5);
   });
 
   test('close and far off differ by their arrows, not only by colour', () {

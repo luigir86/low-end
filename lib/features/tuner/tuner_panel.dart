@@ -844,17 +844,15 @@ class _NoteName extends StatelessWidget {
   }
 }
 
-/// The cents, 50 flat to 50 sharp, in the first row under the dial: a scale
-/// drawn as the tempo's on the metronome ([ScaleLook]), with a tick every 5
-/// cents, numbers at 0, ±25 and ±50, ends that fade because
-/// a string can be further off, and the edges of the in-tune zone
-/// ([tolerance]) a little taller. Here the scale is still and the mark moves
-/// to the note; its head grows as it nears 0. The axis takes the verdict's
-/// colour from 0 to the mark, so the length of that stretch says how far off
-/// the note is even to a player who cannot tell the colours apart. The strobe
-/// shows the same thing by turning, which is hard to read at a glance, and this
-/// by position, which is not. Which side is flat and which sharp, the signs
-/// say here and the words in the middle of the dial.
+/// The cents in the first row under the dial: the same scale as the tempo's
+/// on the metronome ([ScaleLook]), with ten ticks from a number to the next,
+/// so one every 2.5 cents. The ends fade because a string can be further off.
+/// Here the scale is still and the mark moves to the note. The axis takes the
+/// verdict's colour from 0 to the mark, so the length of that stretch says how
+/// far off the note is even to a player who cannot tell the colours apart. The
+/// strobe shows the same thing by turning, which is hard to read at a glance,
+/// and this by position, which is not. Which side is flat and which sharp, the
+/// signs say here and the words in the middle of the dial.
 class _CentsBar extends StatelessWidget {
   const _CentsBar({
     required this.reading,
@@ -890,7 +888,6 @@ class _CentsBar extends StatelessWidget {
           tick: scheme.onSurfaceVariant,
           minorTick: scheme.outline,
           axis: scheme.outlineVariant,
-          tolerance: tolerance,
           style: theme.textTheme.bodyMedium!.copyWith(
             color: scheme.onSurfaceVariant,
           ),
@@ -902,17 +899,12 @@ class _CentsBar extends StatelessWidget {
 }
 
 /// The cents at each end of the scale, where it has faded away.
-const _centsReach = 70;
+const _centsReach = 75;
 
 /// Where the mark for [cents] falls on the scale, from 0 to 1. A string can be
 /// more than 50 cents off: the mark stops at 60, before the scale fades away.
 double centsOnScale(double cents) =>
     0.5 + cents.clamp(-60, 60) / (2 * _centsReach);
-
-/// The radius of the mark's head on the scale: 5 at 50 cents off or further,
-/// growing to 8 at 0.
-double centsDotRadius(double cents) =>
-    5 + 3 * (1 - cents.abs().clamp(0, 50) / 50);
 
 class _CentsScalePainter extends CustomPainter {
   _CentsScalePainter({
@@ -921,7 +913,6 @@ class _CentsScalePainter extends CustomPainter {
     required this.tick,
     required this.minorTick,
     required this.axis,
-    required this.tolerance,
     required this.style,
     required this.scaler,
   });
@@ -931,42 +922,41 @@ class _CentsScalePainter extends CustomPainter {
   final Color tick;
   final Color minorTick;
   final Color axis;
-  final double tolerance;
   final TextStyle style;
   final TextScaler scaler;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const step = 5;
+    // Ten ticks from a number to the next, as from 80 to 90 BPM.
+    const step = 2.5;
+    const last = _centsReach ~/ step;
     double x(num c) => (0.5 + c / (2 * _centsReach)) * size.width;
-    for (var c = -_centsReach; c <= _centsReach; c += step) {
-      final alpha = ScaleLook.shown(x(c), size.width);
+    for (var i = -last; i <= last; i++) {
+      final here = x(i * step);
+      final alpha = ScaleLook.shown(here, size.width);
       Color faded(Color color) => color.withValues(alpha: color.a * alpha);
-      if (c < _centsReach) {
-        ScaleLook.axis(canvas, x(c), x(c + step), faded(axis));
+      if (i < last) {
+        ScaleLook.axis(canvas, here, x((i + 1) * step), faded(axis));
       }
-      final numbered = c % 25 == 0;
+      final ten = i % 10 == 0;
+      final five = i % 5 == 0;
       ScaleLook.tick(
         canvas,
-        x(c),
-        numbered ? ScaleLook.tall : ScaleLook.small,
-        faded(numbered ? tick : minorTick),
+        here,
+        ten ? ScaleLook.tall : (five ? ScaleLook.middle : ScaleLook.small),
+        faded(five ? tick : minorTick),
       );
-      if (!numbered) continue;
+      if (!ten) continue;
+      final c = (i * step).round();
       // A real minus sign: the hyphen is too short next to the plus.
       final text = c > 0 ? '+$c' : (c < 0 ? '−${-c}' : '0');
       ScaleLook.number(
         canvas,
-        x(c),
+        here,
         text,
-        // Read in full even where the ticks begin to fade.
-        style,
+        style.copyWith(color: faded(style.color!)),
         scaler,
       );
-    }
-    // The in-tune zone.
-    for (final c in [-tolerance, tolerance]) {
-      ScaleLook.tick(canvas, x(c), ScaleLook.middle, tick);
     }
     final c = cents;
     if (c == null) return;
@@ -981,7 +971,7 @@ class _CentsScalePainter extends CustomPainter {
       ),
       Paint()..color = needle,
     );
-    ScaleLook.mark(canvas, at, needle, radius: centsDotRadius(c));
+    ScaleLook.mark(canvas, at, needle);
   }
 
   @override
@@ -991,7 +981,6 @@ class _CentsScalePainter extends CustomPainter {
       old.tick != tick ||
       old.minorTick != minorTick ||
       old.axis != axis ||
-      old.tolerance != tolerance ||
       old.style != style ||
       old.scaler != scaler;
 }
