@@ -55,30 +55,24 @@ class MetronomeScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(
-                  child: StepButton(
-                    icon: Icons.remove,
-                    tooltip: l10n.slower,
-                    onStep: metronome.bpm > MetronomeController.minBpm
-                        ? () => metronome.step(-1)
-                        : null,
-                    onHold: (unit) => metronome.nudge(-1, unit),
-                    wide: true,
-                  ),
+                StepButton(
+                  icon: Icons.remove,
+                  tooltip: l10n.slower,
+                  onStep: metronome.bpm > MetronomeController.minBpm
+                      ? () => metronome.step(-1)
+                      : null,
+                  onHold: (unit) => metronome.nudge(-1, unit),
                 ),
                 const SizedBox(width: rowGap),
-                Expanded(flex: 2, child: _TapButton(metronome: metronome)),
+                Expanded(child: _TapButton(metronome: metronome)),
                 const SizedBox(width: rowGap),
-                Expanded(
-                  child: StepButton(
-                    icon: Icons.add,
-                    tooltip: l10n.faster,
-                    onStep: metronome.bpm < metronome.maxTempo
-                        ? () => metronome.step(1)
-                        : null,
-                    onHold: (unit) => metronome.nudge(1, unit),
-                    wide: true,
-                  ),
+                StepButton(
+                  icon: Icons.add,
+                  tooltip: l10n.faster,
+                  onStep: metronome.bpm < metronome.maxTempo
+                      ? () => metronome.step(1)
+                      : null,
+                  onHold: (unit) => metronome.nudge(1, unit),
                 ),
               ],
             ),
