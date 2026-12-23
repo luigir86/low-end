@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  browser, find, goTo, iphone, openApp, probe, sessionIs, sleep, soundAfter, tap, waitFor,
+  browser, find, goTo, iphone, openApp, probe, sessionIs, setSite, sleep, soundAfter, tap, waitFor,
 } from './app.mjs';
 
 test('opens without errors, its sound set as music', async () => {
@@ -93,13 +93,19 @@ test('a sound cut by the phone offers Resume, which plays again', async () => {
 });
 
 test('the first opening sounds at once, and is not reloaded under the sound', async () => {
+  // The worker waits until the sound has started: coming in just as the test
+  // touches the note, it reloaded the page (as it should) and the touch was
+  // lost, now and then.
+  await setSite({ holdWorker: 1 });
   await openApp({ firstOpening: true });
   await goTo('Harmony');
   await soundAfter(() => tap(/^Play A\n/));
   // The page would reload itself once its worker is in, unless a sound has
   // started: this one must go on.
   await browser.run(() => { window.__iphoneSamePage = true; });
-  await sleep(8000);
+  await setSite({ holdWorker: 0 });
+  await waitFor('the worker in', () => browser.run(() => !!navigator.serviceWorker.controller), 60000);
+  await sleep(3000);
   assert.equal(await browser.run(() => window.__iphoneSamePage === true), true, 'the page reloaded while it played');
   assert.deepEqual((await probe()).errors, []);
 });

@@ -8,7 +8,9 @@
 // The tests turn the site's state from outside the browser:
 //   /__site?offline=1  every request fails, as with no network (0 back on);
 //   /__site?version=2  a new version is published: its worker has a new
-//                      version name, and index.html says it is version 2.
+//                      version name, and index.html says it is version 2;
+//   /__site?holdWorker=1  sw.js is not answered until holdWorker=0, so that a
+//                      test can play before the service worker is in.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,13 +25,21 @@ const types = {
   '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png',
   '.flac': 'audio/flac', '.wav': 'audio/wav', '.otf': 'font/otf', '.ttf': 'font/ttf',
 };
-const site = { offline: false, version: 1 };
+const site = { offline: false, version: 1, holdWorker: false };
+let held = [];
 
-http.createServer((req, res) => {
+http.createServer(function serve(req, res) {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname === '/__site') {
     if (url.searchParams.has('offline')) site.offline = url.searchParams.get('offline') === '1';
     if (url.searchParams.has('version')) site.version = Number(url.searchParams.get('version'));
+    if (url.searchParams.has('holdWorker')) {
+      site.holdWorker = url.searchParams.get('holdWorker') === '1';
+      if (!site.holdWorker) {
+        for (const answer of held) answer();
+        held = [];
+      }
+    }
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify(site));
   }
@@ -41,6 +51,10 @@ http.createServer((req, res) => {
   if (!url.pathname.startsWith('/low-end/')) {
     res.writeHead(302, { Location: '/low-end/' });
     return res.end();
+  }
+  if (site.holdWorker && url.pathname === '/low-end/sw.js') {
+    held.push(() => serve(req, res));
+    return;
   }
   let file = decodeURIComponent(url.pathname.slice('/low-end/'.length)) || 'index.html';
   if (file.endsWith('/')) file += 'index.html';
