@@ -165,7 +165,8 @@ class RecordingController extends ChangeNotifier {
 
   /// Stops the recording. The take opens in the Player, ready to be heard
   /// from its start; with [discard] it is thrown away and the Player stays
-  /// as it was.
+  /// as it was, but for a few seconds it can be brought back
+  /// ([PlayerController.undoDiscard]).
   Future<void> finish({bool discard = false}) async {
     if (!active || _ending) return;
     _ending = true;
@@ -177,13 +178,17 @@ class RecordingController extends ChangeNotifier {
     try {
       await _startup;
       if (_started) {
-        if (discard || _disposed) {
+        if (_disposed) {
           await _recorder.cancel();
         } else {
           final take = await _recorder.stop();
           final now = DateTime.now();
           take.fileName = nameTake?.call(now) ?? 'Take${++_takesKept}';
-          await player.open(take);
+          if (discard) {
+            player.offerUndo(take);
+          } else {
+            await player.open(take);
+          }
         }
       }
     } catch (error) {

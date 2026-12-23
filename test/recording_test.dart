@@ -109,7 +109,7 @@ void main() {
       expect(player.setup?.loopStart, _s(10));
     });
 
-    test('a kept take is named by nameTake, a discarded one is not', () async {
+    test('every take is named by nameTake, a discarded one too', () async {
       final names = <DateTime>[];
       final named = RecordingController(
         recorder,
@@ -122,13 +122,13 @@ void main() {
       addTearDown(named.dispose);
       await named.start();
       await named.finish(discard: true);
-      expect(names, isEmpty);
+      expect(player.track, _song);
       await named.start();
       await named.finish();
       final take = player.track! as RecordedTrack;
-      expect(take.fileName, 'Take1_9_nov_2026');
-      expect(take.exportName, 'Take1_9_nov_2026.m4a');
-      expect(player.title, 'Take1_9_nov_2026');
+      expect(take.fileName, 'Take2_9_nov_2026');
+      expect(take.exportName, 'Take2_9_nov_2026.m4a');
+      expect(player.title, 'Take2_9_nov_2026');
       player.renameTake('Scales in C');
       expect(take.exportName, 'Scales in C.m4a');
       expect(player.title, 'Scales in C');
@@ -192,10 +192,19 @@ void main() {
       await study();
       await recording.start();
       await recording.finish(discard: true);
-      expect(recorder.cancelled, 1);
       expect(player.track, _song);
       expect(player.speed, 70);
       expect(player.looping, isTrue);
+      // For a few seconds it can be brought back, over the track.
+      final take = player.discarded;
+      expect(take, isNotNull);
+      await player.undoDiscard();
+      expect(player.track, same(take));
+      await recording.start();
+      await recording.finish(discard: true);
+      final second = player.discarded;
+      player.dismissUndo();
+      expect(files.released, contains(second));
     });
 
     test('without the microphone nothing records and it says why', () async {

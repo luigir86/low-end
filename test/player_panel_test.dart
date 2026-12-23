@@ -118,6 +118,11 @@ void main() {
       await screen.settle();
       expect(screen.player.track, same(_song));
       expect(screen.player.position, at);
+      // Thrown away while recording, the take can be brought back for a few
+      // seconds; a touch on the field lets it go.
+      expect(find.byKey(DiscardedRow.undoKey), findsOneWidget);
+      screen.player.dismissUndo();
+      await screen.settle();
       await tester.tap(find.tooltip('Record'));
       await screen.settle();
       await tester.tap(find.tooltip('Stop'));
@@ -137,7 +142,7 @@ void main() {
       );
       expect(
         field.controller!.text,
-        matches(RegExp(r'^Take1_\d+_[a-z]+_\d{4}$')),
+        matches(RegExp(r'^Take2_\d+_[a-z]+_\d{4}$')),
       );
       expect(find.text('.m4a'), findsOneWidget);
       await tester.enterText(find.byKey(TakeNameDialog.nameKey), 'Bass: line');
