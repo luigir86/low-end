@@ -13,9 +13,9 @@ import 'section_icons.dart';
 import 'step_button.dart';
 
 /// The reference A, also in the settings, at hand on the tuner: a field with
-/// its name on the border, − and + to step through the hertz from 415 to
-/// 445, and the tuning fork, a toggle that sounds the pitch beside it. A touch
-/// on the field types a pitch or chooses one of the standard ones. The same
+/// its name on the border with, beside it, the tuning fork, a toggle that
+/// sounds that pitch, between − and + to step through the hertz from 415 to 445.
+/// A touch on the field types a pitch or chooses one of the standard ones. The same
 /// pieces as the rows of the metronome and the harmony.
 class ReferencePitchRow extends StatelessWidget {
   const ReferencePitchRow({super.key, required this.tone});
@@ -61,15 +61,7 @@ class ReferencePitchRow extends StatelessWidget {
 
         return Row(
           children: [
-            Expanded(
-              child: LabeledField(
-                label: l10n.referencePitch,
-                value: '${a4.round()} Hz',
-                fitValue: true,
-                onTap: () => _choose(context),
-              ),
-            ),
-            const SizedBox(width: rowGap),
+            // − and + at the ends, as on the metronome.
             StepButton(
               icon: Icons.remove,
               tooltip: l10n.lowerPitch,
@@ -78,12 +70,13 @@ class ReferencePitchRow extends StatelessWidget {
               fivesAfter: _fivesAfter,
             ),
             const SizedBox(width: rowGap),
-            StepButton(
-              icon: Icons.add,
-              tooltip: l10n.higherPitch,
-              onStep: a4 < maxReferencePitch ? () => step(1) : null,
-              onHold: (unit) => step(1, unit),
-              fivesAfter: _fivesAfter,
+            Expanded(
+              child: LabeledField(
+                label: l10n.referencePitch,
+                value: '${a4.round()} Hz',
+                fitValue: true,
+                onTap: () => _choose(context),
+              ),
             ),
             const SizedBox(width: rowGap),
             _ForkButton(
@@ -95,6 +88,14 @@ class ReferencePitchRow extends StatelessWidget {
                 ).name(settings.noteNames(Localizations.localeOf(context))),
                 '${a4.round()}',
               ),
+            ),
+            const SizedBox(width: rowGap),
+            StepButton(
+              icon: Icons.add,
+              tooltip: l10n.higherPitch,
+              onStep: a4 < maxReferencePitch ? () => step(1) : null,
+              onHold: (unit) => step(1, unit),
+              fivesAfter: _fivesAfter,
             ),
           ],
         );
