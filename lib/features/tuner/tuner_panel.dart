@@ -959,7 +959,8 @@ class _CentsScalePainter extends CustomPainter {
         canvas,
         x(c),
         text,
-        style.copyWith(color: faded(style.color!)),
+        // Read in full even where the ticks begin to fade.
+        style,
         scaler,
       );
     }
