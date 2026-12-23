@@ -117,7 +117,19 @@ void main() {
     expect(find.bySemanticsLabel('Faster'), findsOneWidget);
     expect(find.bySemanticsLabel('Slower'), findsOneWidget);
     names.dispose();
-    expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+    // The tempo is typed in Harmony's field: here the scale, − and + do.
+    expect(find.byIcon(Icons.edit_outlined), findsNothing);
+    // TAP in the middle, under the mark of the scale.
+    final row = tester.getRect(find.byKey(const Key('metronomeTempoScale')));
+    Finder chip(Finder inside) =>
+        find.ancestor(of: inside, matching: find.byType(FilledButton));
+    final tap = tester.getRect(chip(find.text('TAP')));
+    final minus = tester.getRect(chip(find.byIcon(Icons.remove)));
+    final plus = tester.getRect(chip(find.byIcon(Icons.add)));
+    expect(tap.center.dx, closeTo(row.center.dx, 0.5));
+    expect(minus.width, closeTo(plus.width, 0.5));
+    expect(minus.right, lessThan(tap.left));
+    expect(plus.left, greaterThan(tap.right));
     expect(scope.metronome.bpm, 80);
   });
 

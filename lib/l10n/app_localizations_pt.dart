@@ -88,11 +88,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get metronomeHint => 'Toque para iniciar';
 
   @override
-  String get tempoDial => 'Anel de andamento';
+  String get tempoScale => 'Escala de andamento';
 
   @override
-  String get tempoDialHint =>
-      'Arraste no sentido horário para acelerar o andamento; no anti-horário para desacelerar';
+  String get tempoScaleHint =>
+      'Arraste para a esquerda para acelerar o andamento e para a direita para desacelerar';
 
   @override
   String bpmValue(String bpm) {

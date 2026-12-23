@@ -16,18 +16,16 @@ import '../../widgets/step_button.dart';
 import 'metronome_controller.dart';
 import 'note_icon.dart';
 import 'subdivision.dart';
-import 'tempo_dial.dart';
-import 'tempo_dialog.dart';
+import 'tempo_scale.dart';
 import 'time_signature.dart';
 
 /// The metronome: a ring with one segment per beat of the bar (4 in 4/4,
 /// 6 in 6/8, and so on) lights up clockwise from 12 o'clock, with the "one"
-/// in its own colour, and the tempo in the middle. A thin outer jog wheel
-/// adjusts tempo independently of the inner beat ring and start/stop hub.
+/// in its own colour, and the tempo in the middle.
 /// In bars felt in groups (6/8) wider gaps split the groups, and a bar of one beat is a single
-/// segment that flashes. Touching the ring starts and stops it; below it, a
-/// row like the harmony's that chooses the bar (the time signature and what
-/// fills each beat), and one for the tempo: TAP, − + and a pencil to type it.
+/// segment that flashes. Touching the circle starts and stops it; below it, the
+/// tempo as a scale to drag ([TempoScale]), a row like the harmony's that chooses the bar (the time signature and what
+/// fills each beat), and one for the tempo: TAP between − and +.
 class MetronomeScreen extends StatelessWidget {
   const MetronomeScreen({super.key});
 
@@ -40,9 +38,10 @@ class MetronomeScreen extends StatelessWidget {
       listenable: metronome,
       builder: (context, _) => DialLayout(
         dial: _BeatRing(metronome: metronome),
+        header: TempoScale(metronome: metronome),
         // The upper row, two fields like the tuner's, chooses the bar: the time
         // signature and what fills each beat. The second only sets the tempo:
-        // TAP, − + and the pencil.
+        // TAP, under the mark of the scale, between − and +.
         upper: Row(
           key: const Key('barSwitch'),
           children: [
@@ -56,29 +55,30 @@ class MetronomeScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: _TapButton(metronome: metronome)),
-                const SizedBox(width: rowGap),
-                StepButton(
-                  icon: Icons.remove,
-                  tooltip: l10n.slower,
-                  onStep: metronome.bpm > MetronomeController.minBpm
-                      ? () => metronome.step(-1)
-                      : null,
-                  onHold: (unit) => metronome.nudge(-1, unit),
+                Expanded(
+                  child: StepButton(
+                    icon: Icons.remove,
+                    tooltip: l10n.slower,
+                    onStep: metronome.bpm > MetronomeController.minBpm
+                        ? () => metronome.step(-1)
+                        : null,
+                    onHold: (unit) => metronome.nudge(-1, unit),
+                    wide: true,
+                  ),
                 ),
                 const SizedBox(width: rowGap),
-                StepButton(
-                  icon: Icons.add,
-                  tooltip: l10n.faster,
-                  onStep: metronome.bpm < metronome.maxTempo
-                      ? () => metronome.step(1)
-                      : null,
-                  onHold: (unit) => metronome.nudge(1, unit),
-                ),
-                RowIconButton(
-                  icon: Icons.edit_outlined,
-                  tooltip: l10n.setTempo,
-                  onPressed: () => showTempoDialog(context, metronome),
+                Expanded(flex: 2, child: _TapButton(metronome: metronome)),
+                const SizedBox(width: rowGap),
+                Expanded(
+                  child: StepButton(
+                    icon: Icons.add,
+                    tooltip: l10n.faster,
+                    onStep: metronome.bpm < metronome.maxTempo
+                        ? () => metronome.step(1)
+                        : null,
+                    onHold: (unit) => metronome.nudge(1, unit),
+                    wide: true,
+                  ),
                 ),
               ],
             ),
@@ -221,12 +221,12 @@ class _BeatRingState extends State<_BeatRing>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final geometry = TempoDialGeometry(constraints.biggest);
+        final hub = DialGeometry(constraints.biggest).hub;
         return Stack(
           fit: StackFit.expand,
           children: [
-            // Preserve the beat-ring tap and swipe behaviour. Its
-            // accessible button is the centre, above the tempo slider.
+            // The ring starts and stops too; its accessible button is the
+            // centre.
             ExcludeSemantics(
               child: Material(
                 type: MaterialType.transparency,
@@ -248,10 +248,9 @@ class _BeatRingState extends State<_BeatRing>
                 ),
               ),
             ),
-            MetronomeTempoDial(metronome: metronome),
             Center(
               child: SizedBox.square(
-                dimension: geometry.hubRadius * 2,
+                dimension: hub * 2,
                 child: Semantics(
                   button: true,
                   label: playing ? l10n.metronomeStop : l10n.metronomeStart,
@@ -269,7 +268,7 @@ class _BeatRingState extends State<_BeatRing>
                         onTap: toggle,
                         child: Center(
                           child: SizedBox.square(
-                            dimension: geometry.hubSize,
+                            dimension: hub * 1.65,
                             child: ValueListenableBuilder<int>(
                               valueListenable: _hubFrame,
                               builder: (context, _, _) => FittedBox(
@@ -337,8 +336,10 @@ class _RingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final geometry = TempoDialGeometry(size);
-    final dial = geometry.dial;
+    final dial = DialGeometry(size);
+    // The beats fill the ring, less the room for the push of the lit one.
+    final width = (dial.ringOuter - dial.ringInner) / (1 + push);
+    final outer = dial.ringInner + width;
     final beat = metronome.beat;
     final count = signature.beats;
     final slice = 2 * math.pi / count;
@@ -393,8 +394,8 @@ class _RingPainter extends CustomPainter {
       }
       dial.paintSegment(
         canvas,
-        inner: geometry.beatInner + geometry.beatWidth * (lit ? 0.12 : 0.22),
-        outer: geometry.beatOuter + geometry.beatWidth * (lit ? pushed : -0.08),
+        inner: dial.ringInner + width * (lit ? 0.12 : 0.22),
+        outer: outer + width * (lit ? pushed : -0.08),
         startAngle: b * slice + start,
         sweep: slice - start - end,
         color: color,

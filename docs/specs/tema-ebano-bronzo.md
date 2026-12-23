@@ -29,7 +29,7 @@ Scelto da Luigi dopo quattro prove a confronto ("Prova4"). Una regola sola per
 tutta l'app:
 
 - **Bronzo (`pressFill`): quello che si tocca.** Tutti i pulsanti che fanno una
-  cosa (TAP, −, +, matita, stile, brani, Segna inizio e fine, condividi, quelli
+  cosa (TAP, −, +, stile, brani, Segna inizio e fine, condividi, quelli
   delle Impostazioni), l'onda del Player, le maniglie A e B
   con il loop spento. Anche i piccoli accenti: titoli delle sezioni, icone
   d'invito nei cerchi, puntino della tonica, riga sopra le schede, la velocità
@@ -48,9 +48,9 @@ tutta l'app:
 - **REC** è come un pulsante a due stati spento: solo bordo bronzo, con il
   puntino terracotta. Mentre registra al suo posto c'è lo Stop, terracotta e
   squadrato (Luigi, dopo la prova sul telefono del 23 dicembre).
-- **La ghiera del tempo** è legno scuro (`secondaryContainer`, `#5A4632`) con le
-  tacche chiare: bronzo sul telefono attirava più dei battiti (Luigi, stesso
-  giorno).
+- **La scala del tempo** ha le tacche nei colori del testo e dei bordi e il
+  segno fermo bronzo. Ha preso il posto della ghiera, provata in bronzo e in
+  legno scuro sul telefono (Luigi, 23 dicembre).
 
 `LowEndBrand.palette` è l'unico punto di scelta; nessuna impostazione per chi usa
 l'app. `LowEndTheme.forPalette` ricava tutto il resto in `lib/app/theme.dart`:
@@ -97,9 +97,7 @@ Tutta l'app ha la stessa morbidezza, senza spigoli vivi:
 ## Contrasti (Ebony & Bronze)
 
 Il primo battito e la fondamentale si staccano dagli altri di circa 1,75:1 (con
-bronzo e sabbia era 1,08:1), oltre che per la larghezza e il grassetto. La
-ghiera si stacca dal fondo solo di circa 2:1: la identificano le tacche chiare,
-più di 7:1 sul legno.
+bronzo e sabbia era 1,08:1), oltre che per la larghezza e il grassetto.
 
 Testo ebano sul bronzo 7,5:1; avorio su ebano 15:1; bronzo sul disco 8,3:1; schede
 non scelte sull'ebano circa 6:1; verdetti sull'ebano tra 6,6:1 e 11:1.

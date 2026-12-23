@@ -253,17 +253,17 @@ abstract class AppLocalizations {
   /// **'Tap to start'**
   String get metronomeHint;
 
-  /// No description provided for @tempoDial.
+  /// No description provided for @tempoScale.
   ///
   /// In en, this message translates to:
-  /// **'Tempo ring'**
-  String get tempoDial;
+  /// **'Tempo scale'**
+  String get tempoScale;
 
-  /// No description provided for @tempoDialHint.
+  /// No description provided for @tempoScaleHint.
   ///
   /// In en, this message translates to:
-  /// **'Drag clockwise to increase the tempo; counterclockwise to decrease it'**
-  String get tempoDialHint;
+  /// **'Drag left to increase the tempo, right to decrease it'**
+  String get tempoScaleHint;
 
   /// No description provided for @bpmValue.
   ///

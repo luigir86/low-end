@@ -88,11 +88,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get metronomeHint => 'Tocca per avviare';
 
   @override
-  String get tempoDial => 'Ghiera del tempo';
+  String get tempoScale => 'Scala del tempo';
 
   @override
-  String get tempoDialHint =>
-      'Trascina in senso orario per aumentare il tempo; antiorario per diminuirlo';
+  String get tempoScaleHint =>
+      'Trascina a sinistra per aumentare il tempo, a destra per diminuirlo';
 
   @override
   String bpmValue(String bpm) {

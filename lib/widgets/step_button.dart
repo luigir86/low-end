@@ -21,6 +21,7 @@ class StepButton extends StatefulWidget {
     required this.onStep,
     required this.onHold,
     this.fivesAfter = const Duration(milliseconds: 2400),
+    this.wide = false,
   }) : assert(icon != null || label != null);
 
   /// What is drawn in the chip: an icon, or, to say more than an icon can,
@@ -47,6 +48,9 @@ class StepButton extends StatefulWidget {
   /// How long the steps of 1 last before they become steps of 5: sooner where
   /// the whole range is short.
   final Duration fivesAfter;
+
+  /// Fills the width it is given, instead of being as wide as its icon.
+  final bool wide;
   static const _fivesEvery = Duration(milliseconds: 140);
 
   @override
@@ -119,18 +123,25 @@ class _StepButtonState extends State<StepButton> {
           _stop();
           _holding = false;
         },
-        child: RowButton(
-          label: widget.label ?? Icon(widget.icon, size: 24),
-          // A tap steps by one; the end of a hold has already stepped.
-          onPressed: onStep == null
-              ? null
-              : () {
-                  if (_holding) {
-                    _holding = false;
-                    return;
-                  }
-                  onStep();
-                },
+        child: LayoutBuilder(
+          builder: (context, box) => RowButton(
+            label: SizedBox(
+              width: widget.wide
+                  ? math.max(0, box.maxWidth - rowButtonInset)
+                  : null,
+              child: widget.label ?? Icon(widget.icon, size: 24),
+            ),
+            // A tap steps by one; the end of a hold has already stepped.
+            onPressed: onStep == null
+                ? null
+                : () {
+                    if (_holding) {
+                      _holding = false;
+                      return;
+                    }
+                    onStep();
+                  },
+          ),
         ),
       ),
     );

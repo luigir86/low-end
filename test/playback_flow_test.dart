@@ -18,7 +18,6 @@ import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/audio/track_files.dart';
 import 'package:low_end/audio/track_output.dart';
-import 'package:low_end/widgets/dial.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -242,7 +241,7 @@ void main() {
     // but reading the piano would hold the slide up in a browser.
     final width = tester.getSize(find.byType(PageView)).width;
     final gesture = await tester.startGesture(
-      tester.getCenter(find.byKey(DialLayout.dialKey)),
+      tester.getCenter(find.byType(PageView)),
     );
     for (var i = 0; i < 7; i++) {
       await gesture.moveBy(Offset(-width * 0.1, 0));
@@ -445,21 +444,13 @@ void main() {
     ) async {
       final settings = AppSettings()..setGesturesLocked(true);
       final app = await _open(tester, settings: settings);
-      await tester.fling(
-        find.byKey(DialLayout.dialKey),
-        const Offset(-400, 0),
-        1000,
-      );
+      await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
       await app.settle();
       expect(app.scope.navigation.section, AppSection.metronome);
 
       settings.setGesturesLocked(false);
       await app.settle();
-      await tester.fling(
-        find.byKey(DialLayout.dialKey),
-        const Offset(-400, 0),
-        1000,
-      );
+      await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
       await app.settle();
       expect(app.scope.navigation.section, AppSection.drone);
     });

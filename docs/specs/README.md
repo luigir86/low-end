@@ -20,4 +20,4 @@ Questa cartella è il punto di partenza per lavorare "spec-driven": prima si scr
 Stato dei requisiti: **✓** realizzato e coperto da test automatici; **◐** realizzato ma verificato solo a mano o in parte; **○** non realizzato o da verificare sul telefono; **?** da chiarire con Luigi.
 
 - [Temi a quattro colori](tema-ebano-bronzo.md): Ebony & Bronze attivo, Rosso disponibile; interfaccia, icone e avvio dalla stessa costante. Le note superate sul tema sono nell'[archivio](../archivio/README.md).
-- [Ghiera del metronomo](ghiera-metronomo.md): regolazione rapida dei BPM con una fascia esterna chiara e sottile (revisione 2) (RF-MET-09).
+- [Scala del tempo del metronomo](ghiera-metronomo.md): regolazione rapida dei BPM con una scala da trascinare (revisione 5); la storia della ghiera che c'era prima (RF-MET-09).

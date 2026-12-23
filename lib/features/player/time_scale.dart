@@ -6,7 +6,7 @@ import '../../widgets/dial.dart';
 
 /// The Player's dial: the same circle and the same hub as every tab, with a
 /// thin band outside the ring for the times of the track, as the metronome
-/// keeps its wheel outside the beats (RF-PLY-03). The ring of the wave sits
+/// once kept a wheel there (RF-PLY-03). The ring of the wave sits
 /// inside the band, between it and the hub.
 class PlayerDialGeometry extends DialGeometry {
   PlayerDialGeometry(super.size);

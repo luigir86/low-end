@@ -7,20 +7,24 @@ La prima versione interna (PR #138) era visivamente troppo tozza. Questa
 revisione sostituisce la posizione e lo spessore della fascia, conservandone
 la regolazione relativa e tutte le protezioni dei gesti.
 
-**Revisione 4 — più larga e da tutta la corona** (23 dicembre 2026, dopo la
-prova di Luigi sul telefono). Nella revisione 3 l'area sensibile era di circa
-24 dp: il dito che mirava alla ghiera finiva spesso sui battiti e cambiava
-sezione. Dove le parti sotto dicono altro, vale questo:
+**Revisione 5 — una scala al posto della ghiera** (23 dicembre 2026). Vale
+questa; tutto il resto della pagina è storia. Sul telefono la ghiera era
+difficile da prendere (24 dp sul bordo: il dito finiva sui battiti e cambiava
+sezione), non piaceva e non tutti capivano che si girasse. Provate e scartate lo
+stesso giorno: bronzo, legno scuro, zigrinata e trascinabile da tutta la corona
+(revisione 4), realistica in metallo o legno, di nuovo avorio, una linea sottile
+con una maniglia. Luigi ha proposto una linea da trascinare come quella
+dell'accordatore:
 
-- si trascina da qualunque punto della corona fuori dal centro. Sulla fascia
-  il gesto è della ghiera subito; sui battiti dopo 8 dp di movimento, prima
-  dei 18 dp con cui le pagine prenderebbero lo swipe. Un tocco sui battiti
-  avvia e ferma come prima. Lo swipe tra le sezioni resta dal centro e fuori
-  dal quadrante;
-- la fascia è larga fino a **22 dp** (era 15), legno scuro, zigrinata come il
-  bordo di una manopola: 120 righe uguali, una per BPM. I battiti sono 7 dp più
-  sottili;
-- alternative mostrate a Luigi: righe a gruppi, e solo tacche senza fascia.
+- sta nella prima riga sotto il cerchio, che nel Metronomo era vuota: niente si
+  sposta, anche su un telefono piccolo;
+- il segno resta fermo al centro e la scala scorre sotto il dito (7 dp per BPM),
+  con i numeri ogni 10; un lancio copre i salti grandi;
+- prende il trascinamento orizzontale dopo 6 dp, prima dei 18 delle pagine; quello
+  verticale resta allo schermo che scorre;
+- i battiti tornano su tutta la corona, dove lo swipe cambia di nuovo sezione;
+- la matita è tolta e TAP sta tra − e + (idea di Luigi, da provare): un tempo
+  preciso si scrive dal campo Tempo dell'Armonia.
 
 ## Problema e scelta
 

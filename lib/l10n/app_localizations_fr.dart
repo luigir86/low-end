@@ -88,11 +88,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get metronomeHint => 'Touchez pour lancer';
 
   @override
-  String get tempoDial => 'Anneau du tempo';
+  String get tempoScale => 'Échelle du tempo';
 
   @override
-  String get tempoDialHint =>
-      'Glissez dans le sens horaire pour augmenter le tempo ; antihoraire pour le réduire';
+  String get tempoScaleHint =>
+      'Glissez vers la gauche pour augmenter le tempo, vers la droite pour le réduire';
 
   @override
   String bpmValue(String bpm) {

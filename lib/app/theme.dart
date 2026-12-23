@@ -101,8 +101,7 @@ class LowEndColors extends ThemeExtension<LowEndColors> {
   final Color beatWeak;
 
   /// What is there to be touched: every button and the Player's wave; also
-  /// the small accents (titles, invitations). The metronome's wheel is the
-  /// quieter `secondaryContainer`, a dark wood.
+  /// the small accents (titles, invitations).
   final Color pressFill;
   final Color onPressFill;
 
@@ -266,8 +265,6 @@ abstract final class LowEndTheme {
     final active = p.active ?? p.light;
     final onActive = _readableOn(active);
     final chord = p.activeSoft ?? Color.lerp(p.dark, active, 0.7)!;
-    // The metronome's wheel, a dark wood: the accent sunk into the ground.
-    final wood = Color.lerp(p.dark, accent, 0.35)!;
     final navigation = p.light;
     final onAccent = _readableOn(accent);
     return _build(
@@ -280,8 +277,8 @@ abstract final class LowEndTheme {
         onPrimaryContainer: onActive,
         secondary: chord,
         onSecondary: _readableOn(chord),
-        secondaryContainer: wood,
-        onSecondaryContainer: ink,
+        secondaryContainer: active,
+        onSecondaryContainer: onActive,
         error: Palette.error,
         onError: ground,
         surface: ground,

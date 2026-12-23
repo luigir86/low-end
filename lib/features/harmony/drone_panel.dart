@@ -891,7 +891,7 @@ class _VoicingSwitch extends StatelessWidget {
 }
 
 /// The tempo Harmony plays at, which is the metronome's: "♩ = 80". A touch
-/// opens the same sheet as the metronome's pencil, so the sound changes once,
+/// opens a sheet to type it or choose one, so the sound changes once,
 /// on OK, and not at every step of the way.
 class _TempoField extends StatelessWidget {
   const _TempoField();

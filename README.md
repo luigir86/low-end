@@ -26,7 +26,7 @@ The four tabs are **Metronome**, **Harmony**, **Player** and **Tuner**, and the 
 
 ### Metronome
 
-- Tempo from 30 to 250 BPM (up to 400 in 7/8, where it counts eighths): drag the tempo ring at the edge of the circle (clockwise faster, counterclockwise slower; a quarter turn is 30 BPM), touch the pencil to type it, touch − or + to move by one or hold them to run, or tap TAP. The tempo has its Italian name under it (Andante, Allegro…).
+- Tempo from 30 to 250 BPM (up to 400 in 7/8, where it counts eighths): drag the scale under the circle (left faster, right slower; a throw runs on), touch − or + to move by one or hold them to run, or tap TAP. The tempo has its Italian name under it (Andante, Allegro…).
 - Time signatures 1/1 (one click a bar), 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 and 12/8, with the beats grouped the way you count them.
 - A ring that lights up beat by beat (the downbeat marked; each lit beat gives a small push outwards, not with reduced motion) and a short, dry woodblock-like click (higher on the downbeat). The second row under the dial has two fields: the time signature, and a menu of what fills each beat (quarter notes, eighths, triplets, sixteenths, and swung eighths and sixteenths, played long-short as MuseScore plays "Swing"). The time signature list also has a click on 2 and 4 only. The audio engine loops a whole bar, so the time stays steady.
 - Tempo, time signature, subdivision and the click on 2 and 4 are kept for the next launch.
@@ -37,7 +37,7 @@ The four tabs are **Metronome**, **Harmony**, **Player** and **Tuner**, and the 
 - Under the strobe, a cents scale shows how far off the note is: a dot on an axis numbered at 0, ±25 and ±50, with two short marks at the edges of the in-tune zone; the dot grows as it nears 0 and the axis is coloured from 0 to the dot. In tune is sage green, close straw yellow, far off brick red, always with words and arrows too (one arrow when close, two when far off), so colour is never the only cue.
 - Finds the note with the YIN algorithm ([`lib/audio/pitch_detector.dart`](lib/audio/pitch_detector.dart)), from 28 to 2800 Hz (700 Hz with the bass chosen): from the lowest strings to the top of the violin and the flute. For B♭, E♭ and F instruments it can name the written note.
 - The instrument menu switches from Chromatic to the strings of guitar, violin, viola, cello, ukulele or bass, with the string number shown.
-- Reference A under the dial: − and + move by one hertz, the pencil types it or picks 415, 432, 440 or 442 Hz.
+- Reference A under the dial: − and + move by one hertz or run while held; touch the number to type it or pick 415, 432, 440 or 442 Hz.
 - A small tuning fork in the lower part of the dial sounds the reference A, held, to tune by ear: a real violin's open A string, as the first violin gives it to the orchestra; touch it again to stop. While it sounds the microphone is off, and the metronome, the harmony and the Player pause.
 - It listens only while it is on screen (and you can pause it from the middle of the dial). Coming to the tuner stops nothing: if the metronome or the harmony is playing, the tuner waits, and touching its dial pauses them (touch their dial again to bring them back), so the microphone hears only your instrument.
 
