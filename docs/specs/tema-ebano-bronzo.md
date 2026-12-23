@@ -29,8 +29,8 @@ Scelto da Luigi dopo quattro prove a confronto ("Prova4"). Una regola sola per
 tutta l'app:
 
 - **Bronzo (`pressFill`): quello che si tocca.** Tutti i pulsanti che fanno una
-  cosa (TAP, −, +, stile, brani, Segna inizio e fine, condividi, quelli
-  delle Impostazioni), l'onda del Player, le maniglie A e B
+  cosa (TAP, −, +, stile, brani, condividi, quelli
+  delle Impostazioni), le maniglie A e B
   con il loop spento. Anche i piccoli accenti: titoli delle sezioni, icone
   d'invito nei cerchi, puntino della tonica, riga sopra le schede, la velocità
   del Player diversa da 100%.
@@ -39,12 +39,13 @@ tutta l'app:
   riga scelta dei menu, il passaggio A-B mentre gira, gli interruttori accesi, il
   pallino di una sezione che suona.
 - **Secondo avorio (`secondary`): attivo accanto alla cosa principale.** Gli
-  altri battiti e le altre note dell'accordo. È più scuro e caldo: l'avorio
+  altri battiti, le altre note dell'accordo e l'onda del Player. È più scuro e caldo: l'avorio
   soltanto spento sembrava grigio.
-- **Pulsante a due stati** (il diapason, il loop del Player quando il passaggio
-  c'è): spento ha solo il bordo e l'icona bronzo, ed è tondo;
+- **Pulsante a due stati** (il diapason, il loop del Player): spento ha solo il bordo e l'icona bronzo, ed è tondo;
   acceso è avorio e squadrato. Lo stato si legge dal colore, dalla forma e dal
-  lettore dello schermo ("acceso/spento").
+  lettore dello schermo ("acceso/spento"). Il loop ha anche uno stato a metà,
+  con A segnata e B da segnare: bordo avorio, squadrato, ancora vuoto (Luigi,
+  24 dicembre).
 - **REC** è come un pulsante a due stati spento: solo bordo bronzo, con il
   puntino terracotta. Mentre registra al suo posto c'è lo Stop, terracotta e
   squadrato (Luigi, dopo la prova sul telefono del 23 dicembre).

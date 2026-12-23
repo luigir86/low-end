@@ -184,6 +184,7 @@ class RowButton extends StatelessWidget {
     this.onPressed,
     this.toggled,
     this.outlined = false,
+    this.halfway = false,
   });
 
   final Widget label;
@@ -196,6 +197,11 @@ class RowButton extends StatelessWidget {
   /// Only the edge, as a toggle that is off: REC, which turns into the Stop
   /// of the recording.
   final bool outlined;
+
+  /// A switch that is half set: the passage with its A marked and B still to
+  /// come. Already square and in the colour of what is active, but only an
+  /// edge until it is on.
+  final bool halfway;
 
   @override
   Widget build(BuildContext context) {
@@ -219,14 +225,15 @@ class RowButton extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = LowEndColors.of(context);
     final on = toggled ?? false;
-    final edged = outlined || toggled == false;
+    final edged = outlined || halfway || toggled == false;
+    final edge = halfway ? colors.activeFill : colors.pressFill;
     final button = FilledButton(
       onPressed: onPressed,
       style:
           FilledButton.styleFrom(
             // Material's own shapes for a button of this height.
             sizeVariant: ButtonSizeVariant.medium,
-            shapeVariant: on
+            shapeVariant: on || halfway
                 ? ButtonShapeVariant.square
                 : ButtonShapeVariant.round,
             textStyle: theme.textTheme.labelLarge,
@@ -236,7 +243,7 @@ class RowButton extends StatelessWidget {
                 ? colors.activeFill
                 : colors.pressFill,
             foregroundColor: edged
-                ? colors.pressFill
+                ? edge
                 : on
                 ? colors.onActiveFill
                 : colors.onPressFill,
@@ -256,7 +263,7 @@ class RowButton extends StatelessWidget {
                       width: 1.5,
                       color: states.contains(WidgetState.disabled)
                           ? theme.colorScheme.outlineVariant
-                          : colors.pressFill,
+                          : edge,
                     ),
                   )
                 : null,

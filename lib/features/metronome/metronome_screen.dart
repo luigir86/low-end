@@ -137,15 +137,13 @@ class _BeatRingState extends State<_BeatRing>
       _hubFrame.value++;
     }
     // A bar of one beat has a single segment: it flashes on the beat and
-    // fades, so that the beat is seen. Any other lit beat gives a small
-    // push outwards on its click, and settles (not with animations off).
+    // fades, so that the beat is seen. Any other lit beat only changes
+    // colour: nothing moves.
     final since = metronome.sinceBeat;
     final flashing =
         since != null &&
-        (metronome.beatsPerBar == 1
-            ? since < _RingPainter.flashTime(metronome)
-            : !MediaQuery.disableAnimationsOf(context) &&
-                  since < _RingPainter.pushTime(metronome));
+        metronome.beatsPerBar == 1 &&
+        since < _RingPainter.flashTime(metronome);
     if (flashing && beat == _lastBeat) _ringFrame.value++;
     // Between two beats nothing moves: no frames until just before the
     // next one, which saves the battery (and, in a browser, redrawing the
@@ -235,7 +233,6 @@ class _BeatRingState extends State<_BeatRing>
                         frame: _ringFrame,
                         colors: theme.colorScheme,
                         beats: LowEndColors.of(context),
-                        still: MediaQuery.disableAnimationsOf(context),
                       ),
                     ),
                   ),
@@ -295,11 +292,7 @@ class _RingPainter extends CustomPainter {
     required ValueNotifier<int> frame,
     required this.colors,
     required this.beats,
-    required this.still,
   }) : super(repaint: frame);
-
-  /// Animations are off: the lit beat gives no push.
-  final bool still;
 
   final MetronomeController metronome;
 
@@ -316,14 +309,6 @@ class _RingPainter extends CustomPainter {
   static double _decay(MetronomeController metronome) =>
       math.min(0.12, metronome.pulseLength.inMicroseconds / 3e6);
 
-  /// After this long the push of a lit beat is gone: no more frames.
-  static Duration pushTime(MetronomeController metronome) =>
-      Duration(microseconds: (_decay(metronome) * 3e6).round());
-
-  /// How far a lit beat pushes outwards on its click, over the band's
-  /// width; it settles back as the flash of a one-beat bar fades.
-  static const push = 0.07;
-
   /// After this long the flash is invisible: no more frames.
   static Duration flashTime(MetronomeController metronome) =>
       Duration(microseconds: (_decay(metronome) * 6e6).round());
@@ -331,9 +316,6 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final dial = DialGeometry(size);
-    // The beats fill the ring, less the room for the push of the lit one.
-    final width = (dial.ringOuter - dial.ringInner) / (1 + push);
-    final outer = dial.ringInner + width;
     final beat = metronome.beat;
     final count = signature.beats;
     final slice = 2 * math.pi / count;
@@ -375,21 +357,13 @@ class _RingPainter extends CustomPainter {
         // than the "one", as the chord's notes are than its root.
         color = colors.secondary;
       }
-      // Every lit beat is wider, into the ring's margins: it stands out by
-      // its shape as well as by its colour (the "one" alone until 9
-      // December 2026). On its click it pushes a little further out and
-      // settles.
-      final lit = b == beat && count > 1 && !metronome.isSilent(b);
-      var pushed = 0.0;
-      if (lit && !still) {
-        final since = metronome.sinceBeat ?? Duration.zero;
-        pushed =
-            push * math.exp(-since.inMicroseconds / 1e6 / _decay(metronome));
-      }
+      // Every beat fills the ring, as the notes of the Harmony circle do,
+      // and keeps its size when it is lit: the colour tells it (Luigi, 24
+      // December 2026; it grew and gave a small push until then).
       dial.paintSegment(
         canvas,
-        inner: dial.ringInner + width * (lit ? 0.12 : 0.22),
-        outer: outer + width * (lit ? pushed : -0.08),
+        inner: dial.ringInner + 2,
+        outer: dial.ringOuter - 2,
         startAngle: b * slice + start,
         sweep: slice - start - end,
         color: color,
@@ -406,8 +380,7 @@ class _RingPainter extends CustomPainter {
       old.metronome != metronome ||
       old.signature != signature ||
       old.colors != colors ||
-      old.beats != beats ||
-      old.still != still;
+      old.beats != beats;
 }
 
 /// What the hub shows: the tempo, or, while the click waits for the piano's

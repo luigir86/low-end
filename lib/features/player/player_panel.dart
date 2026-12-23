@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/notice.dart';
-import '../../app/theme.dart';
 import '../../audio/audio_scope.dart';
 import '../../audio/recorded_track.dart';
 import '../../audio/track_output.dart';
@@ -299,11 +298,15 @@ class _ControlRow extends StatelessWidget {
       children: [
         Expanded(
           flex: 2,
-          // An action while it marks a point; once there is a passage, a
-          // toggle: on while the loop plays.
+          // A switch, as the tuning fork and REC: only an edge while off,
+          // halfway once A is marked, ivory and square while the loop plays.
+          // To a screen reader it is an action while it marks a point, and a
+          // toggle once there is a passage.
           child: RowButton(
             key: PlayerPanel.loopSwitchKey,
             toggled: player.hasLoop ? active : null,
+            outlined: capturing,
+            halfway: pending,
             onPressed: enabled ? player.captureOrToggle : null,
             label: Row(
               mainAxisSize: MainAxisSize.min,
@@ -362,7 +365,7 @@ class _ControlRow extends StatelessWidget {
   }
 }
 
-/// A circle with its [letter] in the colour of the button it sits in, so
+/// A circle with its [letter] in the colour behind the button it sits in, so
 /// that the letter looks cut out of the circle: the button says which point
 /// a touch sets, drawn like the handle that then appears on the ring.
 class LetterBadge extends StatelessWidget {
@@ -382,10 +385,10 @@ class LetterBadge extends StatelessWidget {
         painter: _LetterBadgePainter(
           letter: letter,
           ink: ink,
-          // Painted in the button's colour, not erased with a clear blend:
+          // Painted in the colour behind the button, not erased with a clear blend:
           // on Android (Impeller) a cleared glyph clears its whole box and
           // the letter became a square.
-          hole: LowEndColors.of(context).pressFill,
+          hole: Theme.of(context).colorScheme.surface,
           style: Theme.of(context).textTheme.labelLarge,
         ),
       ),
