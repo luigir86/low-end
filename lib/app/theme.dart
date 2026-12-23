@@ -49,12 +49,12 @@ class LowEndColors extends ThemeExtension<LowEndColors> {
     required this.beatReceded,
     required this.beatSilent,
     required this.beatWeak,
-    required this.stepFill,
-    required this.onStepFill,
-    this.filledSteps = false,
+    required this.pressFill,
+    required this.onPressFill,
   });
 
-  /// Semantic fills and ink, independent of the readable Material accent.
+  /// What is active: the first beat, the note sounding, a toggle that is on,
+  /// the choice taken. Never a plain button: that is [pressFill].
   final Color activeFill;
   final Color onActiveFill;
   final Color strobeIdle;
@@ -100,11 +100,10 @@ class LowEndColors extends ThemeExtension<LowEndColors> {
   /// first.
   final Color beatWeak;
 
-  /// Numeric adjustment buttons, independently of transport buttons, and the
-  /// metronome's tempo wheel (both change the tempo).
-  final Color stepFill;
-  final Color onStepFill;
-  final bool filledSteps;
+  /// What is there to be touched: every button, the metronome's tempo wheel
+  /// and the Player's wave; also the small accents (titles, invitations).
+  final Color pressFill;
+  final Color onPressFill;
 
   static LowEndColors of(BuildContext context) =>
       Theme.of(context).extension<LowEndColors>()!;
@@ -133,9 +132,8 @@ class LowEndColors extends ThemeExtension<LowEndColors> {
     Color? beatReceded,
     Color? beatSilent,
     Color? beatWeak,
-    Color? stepFill,
-    Color? onStepFill,
-    bool? filledSteps,
+    Color? pressFill,
+    Color? onPressFill,
   }) => LowEndColors(
     activeFill: activeFill ?? this.activeFill,
     onActiveFill: onActiveFill ?? this.onActiveFill,
@@ -163,9 +161,8 @@ class LowEndColors extends ThemeExtension<LowEndColors> {
     beatReceded: beatReceded ?? this.beatReceded,
     beatSilent: beatSilent ?? this.beatSilent,
     beatWeak: beatWeak ?? this.beatWeak,
-    stepFill: stepFill ?? this.stepFill,
-    onStepFill: onStepFill ?? this.onStepFill,
-    filledSteps: filledSteps ?? this.filledSteps,
+    pressFill: pressFill ?? this.pressFill,
+    onPressFill: onPressFill ?? this.onPressFill,
   );
 
   @override
@@ -222,9 +219,8 @@ class LowEndColors extends ThemeExtension<LowEndColors> {
       beatReceded: Color.lerp(beatReceded, other.beatReceded, t)!,
       beatSilent: Color.lerp(beatSilent, other.beatSilent, t)!,
       beatWeak: Color.lerp(beatWeak, other.beatWeak, t)!,
-      stepFill: Color.lerp(stepFill, other.stepFill, t)!,
-      onStepFill: Color.lerp(onStepFill, other.onStepFill, t)!,
-      filledSteps: t < 0.5 ? filledSteps : other.filledSteps,
+      pressFill: Color.lerp(pressFill, other.pressFill, t)!,
+      onPressFill: Color.lerp(onPressFill, other.onPressFill, t)!,
     );
   }
 }
@@ -233,9 +229,6 @@ abstract final class LowEndTheme {
   static final dark = forPalette(LowEndBrand.palette);
 
   static const radius = LowEndShape.radius;
-
-  /// The neutral grey of the strobe, also used to soften the accent.
-  static const _grey = Color(0xFF999999);
 
   /// The status bar and the navigation bar: see-through, the app drawn
   /// under them from edge to edge, light icons on the dark screen. The same on
@@ -265,9 +258,15 @@ abstract final class LowEndTheme {
     const ink = Palette.inkOnDark;
     // Borders: 3 : 1 on the disc.
     final outline = shade(0.585);
-    // Soften the accent with a neutral grey (so it keeps its hue) for chord
-    // tones and ordinary beats, keeping their fill visible against the dial.
-    final chord = _accentInk(Color.lerp(accent, _grey, 0.3)!, disc, 3);
+    // One rule for the whole app (Luigi, 23 December 2026): the accent is
+    // what can be touched, the light colour is what is active. The first
+    // beat and the root in full, the other beats and notes in a second,
+    // darker light.
+    final active = p.active ?? p.light;
+    final onActive = _readableOn(active);
+    final chord = p.activeSoft ?? Color.lerp(p.dark, active, 0.7)!;
+    // A toggle that is off: the accent sunk into the ground.
+    final toggleOff = Color.lerp(p.dark, accent, 0.35)!;
     final navigation = p.light;
     final onAccent = _readableOn(accent);
     return _build(
@@ -276,12 +275,12 @@ abstract final class LowEndTheme {
         // Readable Material text; action fills use the shared accent.
         primary: ink,
         onPrimary: ground,
-        primaryContainer: accent,
-        onPrimaryContainer: onAccent,
+        primaryContainer: active,
+        onPrimaryContainer: onActive,
         secondary: chord,
         onSecondary: _readableOn(chord),
-        secondaryContainer: accent,
-        onSecondaryContainer: onAccent,
+        secondaryContainer: toggleOff,
+        onSecondaryContainer: ink,
         error: Palette.error,
         onError: ground,
         surface: ground,
@@ -301,11 +300,10 @@ abstract final class LowEndTheme {
         inversePrimary: _accentInk(accent, ink),
       ),
       LowEndColors(
-        stepFill: p.step ?? shade(0.89),
-        onStepFill: ground,
-        filledSteps: true,
-        activeFill: accent,
-        onActiveFill: onAccent,
+        pressFill: accent,
+        onPressFill: onAccent,
+        activeFill: active,
+        onActiveFill: onActive,
         // The strobe at rest is a quiet grey of the palette, far from the
         // saturated verdict colours.
         strobeIdle: shade(0.5),
@@ -334,7 +332,7 @@ abstract final class LowEndTheme {
         close: Palette.close,
         off: Palette.off,
         disc: disc,
-        downbeat: accent,
+        downbeat: active,
         beatReceded: Color.lerp(disc, ground, 0.6)!,
         beatSilent: Color.alphaBlend(chord.withValues(alpha: 0.35), disc),
         beatWeak: Color.alphaBlend(chord.withValues(alpha: 0.6), disc),
@@ -353,7 +351,8 @@ abstract final class LowEndTheme {
         accent: accent,
         dark: base.dark,
         light: base.light,
-        step: base.step,
+        active: base.active,
+        activeSoft: base.activeSoft,
         tint: base.tint,
       ),
     );
@@ -363,8 +362,6 @@ abstract final class LowEndTheme {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
     );
-    // Buttons are pills, at the same height as before (10 December 2026).
-    const pill = StadiumBorder();
     return ThemeData(
       // Edwin (SIL OFL), the text font of MuseScore, bundled in assets/fonts;
       // it has the ♭ and ♯. The ♩, which it lacks, comes from Noto Music.
@@ -464,8 +461,8 @@ abstract final class LowEndTheme {
           color: colors.bottomNavigationInk,
         ),
       ),
-      // The dot on the tab of a section that is playing: the accent, not
-      // the red of an error.
+      // The dot on the tab of a section that is playing: the colour of what
+      // is active, not the red of an error.
       badgeTheme: BadgeThemeData(
         backgroundColor: colors.activeFill,
         textColor: colors.onActiveFill,
@@ -509,19 +506,22 @@ abstract final class LowEndTheme {
         elevation: 3,
         menuPadding: const EdgeInsets.symmetric(vertical: 8),
       ),
+      // Buttons are pills that square off while they are pressed, as in
+      // Material 3 Expressive (Luigi, 23 December 2026); a toggle stays
+      // square while it is on (`RowButton`). The shapes are Material's own.
       filledButtonTheme: FilledButtonThemeData(
+        variant: StyleVariant.material3Expressive,
         style: FilledButton.styleFrom(
-          shape: pill,
-          backgroundColor: colors.filledSteps ? colors.activeFill : null,
-          foregroundColor: colors.filledSteps ? colors.onActiveFill : null,
+          backgroundColor: colors.pressFill,
+          foregroundColor: colors.onPressFill,
         ),
       ),
       // Every outlined button alike: the ink of the text, a border that
       // reads on the disc, and both dimmed at the end of a range.
       outlinedButtonTheme: OutlinedButtonThemeData(
+        variant: StyleVariant.material3Expressive,
         style:
             OutlinedButton.styleFrom(
-              shape: pill,
               foregroundColor: scheme.onSurface,
               disabledForegroundColor: scheme.onSurface.withValues(alpha: 0.38),
             ).copyWith(

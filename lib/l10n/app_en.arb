@@ -105,7 +105,6 @@
   "referencePitch": "Reference A",
   "lowerPitch": "Lower the reference A",
   "higherPitch": "Raise the reference A",
-  "choosePitch": "Choose a standard reference A",
   "pitchBaroque": "Baroque",
   "pitchVerdi": "Verdi",
   "pitchConcert": "Standard pitch",
@@ -219,7 +218,7 @@
   "tunerIdleHint": "Tuner paused: tap Listen",
   "tuningForkLabel": "Tuning fork, {note} {hz} Hz",
   "@tuningForkLabel": {
-    "description": "The small tuning fork near the bottom of the middle of the tuner's circle, for screen readers and its tooltip: it sounds the reference A, held, for tuning by ear. note is A in the note names chosen (A, La); hz the reference frequency, such as 440.",
+    "description": "The tuning fork at the end of the reference A row of the tuner, a toggle, for screen readers and its tooltip: it sounds the reference A, held, for tuning by ear. note is A in the note names chosen (A, La); hz the reference frequency, such as 440.",
     "placeholders": {
       "note": {
         "type": "String"
@@ -481,7 +480,7 @@
   "legendIntervals": "In Chord mode, in the middle, each note of the chord has its role under it: 1 the root, 3 the third, 5 the fifth, ♭7 the minor seventh.",
   "legendTab": "Two notes can be written with a sharp or a flat: under them a second card peeks out of the circle. Touch it to bring it to the front and write the note the other way; it plays nothing.",
   "@legendTab": {"description": "In the Harmony legend: the second card that peeks out of the circle under C♯ and F♯ (or D♭ and G♭); touching it swaps how they are written."},
-  "legendBars": "Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the bronze one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has a bronze outline. The middle of the circle starts and stops it; the arrows show the other bars.",
+  "legendBars": "Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the ivory one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has an ivory outline. The middle of the circle starts and stops it; the arrows show the other bars.",
   "songsTitle": "Example songs",
   "songsSubtitle": "Sets the key, the progression, the tempo and the style in one tap",
   "tunerHeld": "Holding the last note",

@@ -433,12 +433,6 @@ abstract class AppLocalizations {
   /// **'Raise the reference A'**
   String get higherPitch;
 
-  /// No description provided for @choosePitch.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a standard reference A'**
-  String get choosePitch;
-
   /// No description provided for @pitchBaroque.
   ///
   /// In en, this message translates to:
@@ -637,7 +631,7 @@ abstract class AppLocalizations {
   /// **'Tuner paused: tap Listen'**
   String get tunerIdleHint;
 
-  /// The small tuning fork near the bottom of the middle of the tuner's circle, for screen readers and its tooltip: it sounds the reference A, held, for tuning by ear. note is A in the note names chosen (A, La); hz the reference frequency, such as 440.
+  /// The tuning fork at the end of the reference A row of the tuner, a toggle, for screen readers and its tooltip: it sounds the reference A, held, for tuning by ear. note is A in the note names chosen (A, La); hz the reference frequency, such as 440.
   ///
   /// In en, this message translates to:
   /// **'Tuning fork, {note} {hz} Hz'**
@@ -1306,7 +1300,7 @@ abstract class AppLocalizations {
   /// No description provided for @legendBars.
   ///
   /// In en, this message translates to:
-  /// **'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the bronze one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has a bronze outline. The middle of the circle starts and stops it; the arrows show the other bars.'**
+  /// **'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the ivory one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has an ivory outline. The middle of the circle starts and stops it; the arrows show the other bars.'**
   String get legendBars;
 
   /// No description provided for @songsTitle.

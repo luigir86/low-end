@@ -9,8 +9,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../widgets/dial.dart';
 
-/// The colours of the ring's segments, shared with the legend: bronze for
-/// the root sounding, sand for the rest of its chord, and two neutrals.
+/// The colours of the ring's segments, shared with the legend: ivory for
+/// the root sounding, a second ivory for the rest of its chord, and two neutrals.
 abstract final class RingShades {
   /// A note that recedes into the disc.
   static Color receded(ColorScheme colors, Color disc) =>
@@ -47,7 +47,7 @@ abstract interface class RingMotion {
 }
 
 /// The ring of twelve segments: the root playing lit, the rest of a chord
-/// in a second colour, all of it edged in ivory; under C♯ and F♯, the tab
+/// in a second ivory; under C♯ and F♯, the tab
 /// of the card with their other name.
 class FifthsPainter extends CustomPainter {
   FifthsPainter({
@@ -65,6 +65,7 @@ class FifthsPainter extends CustomPainter {
     required this.colors,
     required this.disc,
     required this.activeFill,
+    required this.tonicMark,
   }) : super(repaint: motion.swap);
 
   final RingMotion motion;
@@ -77,7 +78,7 @@ class FifthsPainter extends CustomPainter {
   final List<int> order;
   final int? playing;
 
-  /// The other notes of the chord sounding, in sand.
+  /// The other notes of the chord sounding, in the softer active colour.
   final Set<int> chord;
 
   /// The notes that recede into the disc (still there to be touched).
@@ -92,6 +93,9 @@ class FifthsPainter extends CustomPainter {
   final ColorScheme colors;
   final Color disc;
   final Color activeFill;
+
+  /// The tonic's dot on a note that is not sounding.
+  final Color tonicMark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -128,7 +132,7 @@ class FifthsPainter extends CustomPainter {
       _front(canvas, dial, pc, angle - sweep / 2, sweep, fill);
       if (pc == tonic) {
         // On the segment's axis, near the outer edge, away from the name,
-        // as an hour mark on a clock; in the dark ink on bronze and sand.
+        // as an hour mark on a clock; in the dark ink on the notes sounding.
         canvas.drawCircle(
           _at(dial, angle, dial.ringOuter - RingShades.tonicDotInset),
           RingShades.tonicDot,
@@ -137,14 +141,14 @@ class FifthsPainter extends CustomPainter {
                 ? onActiveFill
                 : fill == colors.secondary
                 ? colors.onSecondary
-                : activeFill,
+                : tonicMark,
         );
       }
     }
   }
 
-  /// The segment of [pc] with its edges: ivory while it sounds, bronze
-  /// round the chord chosen while nothing sounds.
+  /// The segment of [pc] with its edge; a wider one, in the colour of what
+  /// is active, round the note chosen while nothing sounds.
   void _front(
     Canvas canvas,
     DialGeometry dial,
@@ -288,11 +292,12 @@ class FifthsPainter extends CustomPainter {
       old.colors != colors ||
       old.disc != disc ||
       old.activeFill != activeFill ||
+      old.tonicMark != tonicMark ||
       old.onActiveFill != onActiveFill ||
       old.nameStyle != nameStyle ||
       old.textScaler != textScaler;
 }
 
 /// The touch area and name of one segment; the segment itself is painted
-/// by [FifthsPainter]. One name only, in one of two inks: dark on bronze
-/// and sand, ivory on the rest; bold for the root sounding.
+/// by [FifthsPainter]. One name only, in one of two inks: dark on the
+/// notes sounding, ivory on the rest; bold for the root sounding.

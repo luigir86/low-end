@@ -643,11 +643,37 @@ class _TabIcon extends StatelessWidget {
         };
         return Semantics(
           value: playing ? AppLocalizations.of(context).sectionPlaying : null,
-          child: Badge(isLabelVisible: playing, child: icon),
+          child: Badge(
+            isLabelVisible: playing,
+            // An ivory dot ringed in the ground, to stand off the ivory icon
+            // of the open tab.
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            padding: const EdgeInsets.all(2),
+            largeSize: 10,
+            offset: const Offset(5, -4),
+            label: const _PlayingDot(),
+            child: icon,
+          ),
         );
       },
     );
   }
+}
+
+/// The dot of a section that is playing.
+class _PlayingDot extends StatelessWidget {
+  const _PlayingDot();
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 6,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Theme.of(context).badgeTheme.backgroundColor,
+      ),
+    ),
+  );
 }
 
 /// Keeps a section alive while it is off screen (its state, and the

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/notice.dart';
+import '../../app/theme.dart';
 import '../../audio/audio_scope.dart';
 import '../../audio/recorded_track.dart';
 import '../../audio/track_output.dart';
@@ -113,6 +114,7 @@ class _PlayerPanelState extends State<PlayerPanel>
         );
         final rec = RowButton(
           key: PlayerPanel.recordKey,
+          outlined: true,
           tooltip: strings.takeRecord,
           onPressed: () async {
             if (player.track is RecordedTrack &&
@@ -297,38 +299,34 @@ class _ControlRow extends StatelessWidget {
       children: [
         Expanded(
           flex: 2,
-          child: Semantics(
+          // An action while it marks a point; once there is a passage, a
+          // toggle: on while the loop plays.
+          child: RowButton(
+            key: PlayerPanel.loopSwitchKey,
             toggled: player.hasLoop ? active : null,
-            // The same shape and height as every button of the rows: filled
-            // in the accent, like TAP, while it marks a flag or the loop
-            // plays; outlined when the loop is off.
-            child: RowButton(
-              key: PlayerPanel.loopSwitchKey,
-              filled: active || capturing,
-              onPressed: enabled ? player.captureOrToggle : null,
-              label: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (capturing)
-                    // The point it sets, with its letter, as the handle on
-                    // the ring.
-                    LetterBadge(pending ? 'B' : 'A')
-                  else
-                    const Icon(Icons.repeat, size: 20),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      // One line, as tall as the field beside it; a screen
-                      // reader still says it whole.
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+            onPressed: enabled ? player.captureOrToggle : null,
+            label: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (capturing)
+                  // The point it sets, with its letter, as the handle on
+                  // the ring.
+                  LetterBadge(pending ? 'B' : 'A')
+                else
+                  const Icon(Icons.repeat, size: 20),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    // One line, as tall as the field beside it; a screen
+                    // reader still says it whole.
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -386,7 +384,7 @@ class LetterBadge extends StatelessWidget {
           // Painted in the button's colour, not erased with a clear blend:
           // on Android (Impeller) a cleared glyph clears its whole box and
           // the letter became a square.
-          hole: RowButton.fillOf(context),
+          hole: LowEndColors.of(context).pressFill,
           style: Theme.of(context).textTheme.labelLarge,
         ),
       ),

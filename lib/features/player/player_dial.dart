@@ -314,7 +314,7 @@ class _PlayerDialState extends State<PlayerDial>
                         painter: RingWave(
                           peaks: peaks,
                           window: window,
-                          color: LowEndColors.of(context).stepFill,
+                          color: LowEndColors.of(context).pressFill,
                           passage: loopOn ? (stretch.$1!, stretch.$2!) : null,
                           passageColor: LowEndColors.of(context).activeFill,
                         ),
@@ -330,9 +330,11 @@ class _PlayerDialState extends State<PlayerDial>
                   player.loopStart,
                   player.loopEnd,
                   _position,
-                  loopOn || !player.hasLoop
+                  loopOn
                       ? LowEndColors.of(context).activeFill
-                      : theme.colorScheme.outline,
+                      : player.hasLoop
+                      ? theme.colorScheme.outline
+                      : LowEndColors.of(context).pressFill,
                 ),
               ),
             // The take as it is recorded, and where the recording is.
@@ -370,7 +372,7 @@ class _PlayerDialState extends State<PlayerDial>
                   start: player.loopStart,
                   end: player.loopEnd,
                   active: player.activeEdge,
-                  colors: FlagColors.of(theme),
+                  colors: FlagColors.of(theme, looping: loopOn),
                 ),
               ),
             // The ring, as a slider for screen readers; a touch on it moves
@@ -496,7 +498,7 @@ class _Hub extends StatelessWidget {
           Icon(
             Icons.folder_open,
             size: 32,
-            color: LowEndColors.of(context).activeFill,
+            color: LowEndColors.of(context).pressFill,
           ),
           Text(l10n.playerChoose, style: muted, textAlign: TextAlign.center),
         ],

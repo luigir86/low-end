@@ -155,6 +155,7 @@ class _RecordingRowState extends State<RecordingRow>
                     key: const Key('takeStop'),
                     onPressed: started ? recording.finish : null,
                     style: FilledButton.styleFrom(
+                      sizeVariant: ButtonSizeVariant.medium,
                       backgroundColor: theme.colorScheme.error,
                       foregroundColor: theme.colorScheme.onError,
                       padding: const EdgeInsets.symmetric(
@@ -297,7 +298,6 @@ class DiscardedRow extends StatelessWidget {
         const SizedBox(width: rowGap),
         RowButton(
           key: undoKey,
-          filled: true,
           onPressed: player.undoDiscard,
           label: Text(strings.takeUndo),
         ),

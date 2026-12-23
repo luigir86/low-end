@@ -37,7 +37,7 @@ class SectionGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final accent = LowEndColors.of(context).activeFill;
+    final accent = LowEndColors.of(context).pressFill;
     if (grouped) return _grouped(theme, accent);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

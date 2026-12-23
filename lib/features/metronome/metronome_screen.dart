@@ -697,8 +697,6 @@ class _TapButtonState extends State<_TapButton> {
           builder: (context, box) => RowButton(
             // The tap is counted by the Listener; this only shows the ripple.
             onPressed: () {},
-            // Coloured: the one chip of the row that is a button to press.
-            filled: true,
             label: SizedBox(
               // Less the button's own padding.
               width: math.max(0, box.maxWidth - rowButtonInset),
@@ -707,7 +705,7 @@ class _TapButtonState extends State<_TapButton> {
                   'TAP',
                   style: rowButtonStyle(
                     context,
-                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    color: LowEndColors.of(context).onPressFill,
                   )?.copyWith(letterSpacing: 1),
                 ),
               ),

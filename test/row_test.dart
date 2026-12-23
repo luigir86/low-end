@@ -122,6 +122,11 @@ void main() {
   });
 
   group('the reference A on the tuner', () {
+    Finder field() => find.descendant(
+      of: find.byType(ReferencePitchRow),
+      matching: find.byType(LabeledField),
+    );
+
     Future<AudioScope> openTuner(WidgetTester tester) async {
       final scope = await _pump(tester, AppSettings());
       await tester.tap(find.tooltip('Tuner'));
@@ -172,25 +177,25 @@ void main() {
       expect(scope.settings.a4, 429);
     });
 
-    testWidgets('the pencil also takes a typed pitch, kept in range', (
+    testWidgets('the field also takes a typed pitch, kept in range', (
       tester,
     ) async {
       final scope = await openTuner(tester);
-      await tester.tap(find.tooltip('Choose a standard reference A'));
+      await tester.tap(field());
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('pitchField')), '437');
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect(scope.settings.a4, 437);
 
-      await tester.tap(find.tooltip('Choose a standard reference A'));
+      await tester.tap(field());
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('pitchField')), '999');
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect(scope.settings.a4, 445);
 
-      await tester.tap(find.tooltip('Choose a standard reference A'));
+      await tester.tap(field());
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('pitchField')), '');
       await tester.tap(find.text('OK'));
@@ -198,9 +203,9 @@ void main() {
       expect(scope.settings.a4, 445);
     });
 
-    testWidgets('the pencil offers the four standard pitches', (tester) async {
+    testWidgets('the field offers the four standard pitches', (tester) async {
       final scope = await openTuner(tester);
-      await tester.tap(find.tooltip('Choose a standard reference A'));
+      await tester.tap(field());
       await tester.pumpAndSettle();
       for (final hz in ['415', '432', '440', '442']) {
         expect(find.text('$hz Hz'), findsWidgets);

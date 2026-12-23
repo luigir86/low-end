@@ -945,7 +945,7 @@ void main() {
       );
       expect(
         value.style?.color,
-        LowEndColors.of(tester.element(find.text('70%'))).activeFill,
+        LowEndColors.of(tester.element(find.text('70%'))).pressFill,
       );
     });
 

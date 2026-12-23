@@ -22,7 +22,7 @@ includere una schermata renderizzata dal codice.
 
 ## Aspetto e comportamento
 
-- Fascia grigio chiaro opaco, tacche scure, centro scuro e BPM leggibili.
+- Fascia grigio chiaro opaco (avorio dal 9 novembre, bronzo dal 23 dicembre 2026, come tutto quello che si tocca), tacche scure, centro scuro e BPM leggibili.
   Colori ricavati dal tema anche in Wood & Brass, senza nuove impostazioni.
   Il rosso resta un segnale dei battiti, non la posizione della ghiera.
 - La ghiera è l'anello più esterno: tratto visibile fino a **20 dp**, contro

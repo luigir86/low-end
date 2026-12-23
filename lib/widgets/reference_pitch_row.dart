@@ -1,20 +1,27 @@
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
+import '../app/theme.dart';
 import '../audio/audio_scope.dart';
 import '../audio/pitch.dart';
+import '../features/tuner/reference_tone.dart';
 import '../l10n/app_localizations.dart';
 import 'choice_menu.dart';
 import 'number_sheet.dart';
 import 'row_controls.dart';
+import 'section_icons.dart';
 
 /// The reference A, also in the settings, at hand on the tuner: a field with
 /// its name on the border, − and + to step through the hertz from 415 to
-/// 445, and a pencil to type a pitch or choose one of the standard ones. The
-/// same pieces as the rows of the metronome and the harmony.
+/// 445, and the tuning fork, a toggle that sounds the pitch beside it. A touch
+/// on the field types a pitch or chooses one of the standard ones. The same
+/// pieces as the rows of the metronome and the harmony.
 class ReferencePitchRow extends StatelessWidget {
-  const ReferencePitchRow({super.key});
+  const ReferencePitchRow({super.key, required this.tone});
 
-  /// The standard pitches offered by the pencil: baroque, Verdi's, concert
+  final ReferenceTone tone;
+
+  /// The standard pitches offered by the field: baroque, Verdi's, concert
   /// pitch and the orchestras'.
   static const standard = [415.0, 432.0, 440.0, 442.0];
 
@@ -47,22 +54,26 @@ class ReferencePitchRow extends StatelessWidget {
             ),
             const SizedBox(width: rowGap),
             RowButton(
-              adjustment: true,
               label: const Icon(Icons.remove, size: 24),
               tooltip: l10n.lowerPitch,
               onPressed: a4 > minReferencePitch ? () => step(-1) : null,
             ),
             const SizedBox(width: rowGap),
             RowButton(
-              adjustment: true,
               label: const Icon(Icons.add, size: 24),
               tooltip: l10n.higherPitch,
               onPressed: a4 < maxReferencePitch ? () => step(1) : null,
             ),
-            RowIconButton(
-              icon: Icons.edit_outlined,
-              tooltip: l10n.choosePitch,
-              onPressed: () => _choose(context),
+            const SizedBox(width: rowGap),
+            _ForkButton(
+              tone: tone,
+              label: l10n.tuningForkLabel(
+                const Note(
+                  9,
+                  4,
+                ).name(settings.noteNames(Localizations.localeOf(context))),
+                '${a4.round()}',
+              ),
             ),
           ],
         );
@@ -94,4 +105,37 @@ class ReferencePitchRow extends StatelessWidget {
     );
     if (hz != null) settings.setReferencePitch(hz.toDouble());
   }
+}
+
+/// The tuning fork: it plays the reference A until touched again, and its
+/// lines breathe while it does.
+class _ForkButton extends StatelessWidget {
+  const _ForkButton({required this.tone, required this.label});
+
+  final ReferenceTone tone;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: tone,
+    builder: (context, _) {
+      final on = tone.isPlaying;
+      return RowButton(
+        key: const Key('tuningFork'),
+        tooltip: label,
+        toggled: on,
+        onPressed: () {
+          HapticFeedback.lightImpact();
+          tone.toggle();
+        },
+        label: SoundingFork(
+          size: 24,
+          sounding: on,
+          color: on
+              ? LowEndColors.of(context).onActiveFill
+              : Theme.of(context).colorScheme.onSecondaryContainer,
+        ),
+      );
+    },
+  );
 }

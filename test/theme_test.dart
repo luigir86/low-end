@@ -34,7 +34,8 @@ void main() {
     expect(LowEndBrand.red.startup, LowEndBrand.red.dark);
     // Since 9 November the tabs sit on the ground in every palette.
     expect(e.bottomNavigationBackground, c.surface);
-    expect(e.activeFill, LowEndBrand.ffmRed);
+    expect(e.pressFill, LowEndBrand.ffmRed);
+    expect(e.activeFill, LowEndBrand.red.light);
   });
 
   test('Ebony & Bronze uses the four approved colours', () {
@@ -49,8 +50,8 @@ void main() {
     expect(theme.colorScheme.surface, p.dark);
     // Ebony ink on bronze buttons; the tabs on ebony, the open one ivory.
     expect(e.bottomNavigationBackground, p.dark);
-    expect(e.onActiveFill, Palette.inkOnLight);
-    expect(contrast(e.onActiveFill, p.accent), greaterThanOrEqualTo(4.5));
+    expect(e.onPressFill, Palette.inkOnLight);
+    expect(contrast(e.onPressFill, p.accent), greaterThanOrEqualTo(4.5));
     expect(e.bottomNavigationSelectedInk, p.light);
     expect(
       contrast(e.bottomNavigationSelectedInk, p.dark),
@@ -120,6 +121,7 @@ void main() {
           (c.onPrimaryContainer, c.primaryContainer),
           (c.onSecondaryContainer, c.secondaryContainer),
           (e.onActiveFill, e.activeFill),
+          (e.onPressFill, e.pressFill),
           (e.navigationInk, e.navigationBackground),
           (e.navigationInk, e.navigationIndicator),
           // The notice: its message and its action on the ivory.
@@ -184,8 +186,7 @@ void main() {
         expect(e.off, isNot(e.activeFill));
         expect(e.downbeat, e.activeFill);
         expect(contrast(c.outline, e.disc), greaterThanOrEqualTo(3));
-        expect(contrast(e.onStepFill, e.stepFill), greaterThanOrEqualTo(4.5));
-        expect(e.filledSteps, isTrue);
+        expect(contrast(e.onPressFill, e.pressFill), greaterThanOrEqualTo(4.5));
         expect(e.strobeInner, isNot(e.off));
       });
       test('extension copies and interpolates all semantic roles', () {
@@ -212,11 +213,10 @@ void main() {
           x.beatReceded,
           x.beatSilent,
           x.beatWeak,
-          x.stepFill,
-          x.onStepFill,
+          x.pressFill,
+          x.onPressFill,
         ];
         expect(roles(e.copyWith()), roles(e));
-        expect(e.copyWith().filledSteps, e.filledSteps);
         final other = LowEndTheme.forPalette(
           palette == LowEndBrand.red
               ? LowEndBrand.ebonyAndBronze
@@ -238,13 +238,14 @@ void main() {
       final theme = LowEndTheme.dark;
       final c = theme.colorScheme;
       final e = theme.extension<LowEndColors>()!;
-      expect(c.primaryContainer, LowEndBrand.accent);
-      expect(e.activeFill, c.primaryContainer);
+      expect(e.pressFill, LowEndBrand.accent);
+      expect(c.primaryContainer, e.activeFill);
+      expect(e.activeFill, isNot(e.pressFill));
       expect(
         theme.navigationBarTheme.backgroundColor,
         e.bottomNavigationBackground,
       );
-      expect(e.bottomNavigationBorder, e.activeFill);
+      expect(e.bottomNavigationBorder, e.pressFill);
       // A dark shadow under the open tab's icon (20 December 2026), no
       // pill: seen on the ground but quieter than the idle icons, so it
       // reads as a shadow and not as a second icon; the open icon stays
@@ -304,25 +305,20 @@ void main() {
       expect(c.surface, base.surface);
       expect(c.surfaceContainerHighest, base.surfaceContainerHighest);
       expect(c.outline, base.outline);
-      expect(e.stepFill, red.extension<LowEndColors>()!.stepFill);
-      expect(e.activeFill, accent);
-      expect(e.downbeat, accent);
-      for (final shade in [c.secondary, e.beatWeak, e.beatSilent]) {
-        final hsl = HSLColor.fromColor(shade);
-        expect(hsl.saturation, greaterThan(0.05));
-        final delta = (hsl.hue - HSLColor.fromColor(accent).hue).abs();
-        expect(math.min(delta, 360 - delta), lessThan(5));
-      }
-      expect(c.secondary, isNot(accent));
+      // Only what is touched takes the accent; what is active does not.
+      final own = red.extension<LowEndColors>()!;
+      expect(e.pressFill, accent);
+      expect(e.activeFill, own.activeFill);
+      expect(e.downbeat, own.activeFill);
+      expect(c.secondary, base.secondary);
       expect(contrast(c.secondary, e.disc), greaterThanOrEqualTo(3));
-      expect(c.primaryContainer, accent);
+      expect(c.primaryContainer, own.activeFill);
       expect(e.navigationBackground, c.surface);
       expect(e.bottomNavigationBorder, accent);
-      expect(theme.badgeTheme.backgroundColor, accent);
+      expect(theme.badgeTheme.backgroundColor, own.activeFill);
       for (final pair in [
-        (e.onActiveFill, accent),
+        (e.onPressFill, accent),
         (c.onSecondary, c.secondary),
-        (c.onPrimaryContainer, accent),
         (e.navigationInk, e.navigationIndicator),
         (e.bottomNavigationSelectedInk, e.bottomNavigationBackground),
       ]) {
@@ -334,11 +330,21 @@ void main() {
     });
   }
 
-  test('Ebony & Bronze keeps a warm ivory on -/+ and the wheel', () {
-    final e = LowEndTheme.forPalette(LowEndBrand.ebonyAndBronze)
-        .extension<LowEndColors>()!;
-    expect(_hex(e.stepFill), '#EDDEC6');
-    expect(contrast(e.onStepFill, e.stepFill), greaterThanOrEqualTo(7));
+  test('bronze is for the touch, ivory for what is active', () {
+    final theme = LowEndTheme.forPalette(LowEndBrand.ebonyAndBronze);
+    final c = theme.colorScheme;
+    final e = theme.extension<LowEndColors>()!;
+    expect(_hex(e.pressFill), '#D4A373');
+    expect(_hex(e.activeFill), '#EDDEC6');
+    expect(contrast(e.onActiveFill, e.activeFill), greaterThanOrEqualTo(7));
+    // The first beat and the root stand out from the others by more than
+    // their width: bronze and sand were 1.08 apart.
+    expect(contrast(e.activeFill, c.secondary), greaterThanOrEqualTo(1.7));
+    // The second ivory is warm, not a grey.
+    expect(HSLColor.fromColor(c.secondary).saturation, greaterThan(0.25));
+    // A toggle off is neither a button to press nor one that is on.
+    expect(contrast(e.pressFill, c.secondaryContainer), greaterThan(3));
+    expect(contrast(e.activeFill, c.secondaryContainer), greaterThan(3));
   });
 
   test('bronze and FFM red keep their values and choose readable ink', () {
@@ -346,9 +352,9 @@ void main() {
     expect(_hex(LowEndBrand.bronze), '#D4A373');
     final bronze = LowEndTheme.withAccent(LowEndBrand.bronze)
         .extension<LowEndColors>()!;
-    expect(bronze.onActiveFill, Palette.inkOnLight);
+    expect(bronze.onPressFill, Palette.inkOnLight);
     final red = LowEndTheme.withAccent(LowEndBrand.ffmRed)
         .extension<LowEndColors>()!;
-    expect(red.onActiveFill, Palette.inkOnDark);
+    expect(red.onPressFill, Palette.inkOnDark);
   });
 }

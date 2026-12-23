@@ -192,9 +192,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get higherPitch => 'Raise the reference A';
 
   @override
-  String get choosePitch => 'Choose a standard reference A';
-
-  @override
   String get pitchBaroque => 'Baroque';
 
   @override
@@ -691,7 +688,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the bronze one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has a bronze outline. The middle of the circle starts and stops it; the arrows show the other bars.';
+      'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the ivory one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has an ivory outline. The middle of the circle starts and stops it; the arrows show the other bars.';
 
   @override
   String get songsTitle => 'Example songs';

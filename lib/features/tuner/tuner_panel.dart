@@ -19,7 +19,6 @@ import '../../widgets/choice_menu.dart';
 import '../../widgets/dial.dart';
 import '../../widgets/reference_pitch_row.dart';
 import '../../widgets/row_controls.dart';
-import '../../widgets/section_icons.dart';
 import 'reference_tone.dart';
 import 'tuner_controller.dart';
 import 'tuner_reading.dart';
@@ -122,12 +121,6 @@ class _TunerPanelState extends State<TunerPanel> {
             numbering: settings.octaveNumbering,
             transposition: transposition,
             onToggle: _tuner.toggle,
-            toneOn: _tone.isPlaying,
-            toneLabel: l10n.tuningForkLabel(
-              const Note(9, 4).name(names),
-              '${settings.a4.round()}',
-            ),
-            onTone: _tone.toggle,
           ),
           // The cents scale sits in the first row, next to the strobe, which the
           // other tabs leave empty. Announced by screen readers, e.g. when the
@@ -175,7 +168,8 @@ class _TunerPanelState extends State<TunerPanel> {
           // Listening starts and stops from the middle of the dial, like the
           // other two tabs; the last row is the reference A, in the same
           // pieces as the rows of the metronome and the harmony.
-          lower: const ReferencePitchRow(),
+          // The tuning fork ends the row, beside the pitch it plays.
+          lower: ReferencePitchRow(tone: _tone),
         );
       },
     );
@@ -305,9 +299,6 @@ class _StrobeDisc extends StatefulWidget {
     required this.numbering,
     required this.transposition,
     required this.onToggle,
-    required this.toneOn,
-    required this.toneLabel,
-    required this.onTone,
   });
 
   final TunerReading? reading;
@@ -329,13 +320,6 @@ class _StrobeDisc extends StatefulWidget {
 
   /// Touching the middle pauses or resumes listening.
   final VoidCallback onToggle;
-
-  /// The tuning fork, small near the bottom of the middle, sounds the
-  /// reference A: [toneOn] while it does, [toneLabel] its name for screen
-  /// readers ("Tuning fork, A 440 Hz"), [onTone] starts or stops it.
-  final bool toneOn;
-  final String toneLabel;
-  final VoidCallback onTone;
 
   @override
   State<_StrobeDisc> createState() => _StrobeDiscState();
@@ -438,8 +422,7 @@ class _StrobeDiscState extends State<_StrobeDisc>
           ),
         ),
         // The hub is the button that starts and stops listening, as on the
-        // other two dials, with the note in its middle as ever; the tuning
-        // fork sits small near its lower edge, a button of its own.
+        // other two dials, with the note in its middle.
         Center(
           child: FractionallySizedBox(
             widthFactor: DialGeometry.hubFraction,
@@ -447,39 +430,9 @@ class _StrobeDiscState extends State<_StrobeDisc>
             child: _listenButton(context, r),
           ),
         ),
-        // The fork's middle at [forkAlign] of the way down from the hub's
-        // centre to its edge. It is laid on the dial rather than in the hub,
-        // so that its whole 48 dp target can be touched even where it
-        // crosses the hub's edge on a small phone.
-        LayoutBuilder(
-          builder: (context, dial) {
-            final hub = dial.biggest.shortestSide * DialGeometry.hubFraction;
-            final middle = dial.maxHeight / 2 + hub / 2 * forkAlign;
-            return Stack(
-              children: [
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: middle - kMinInteractiveDimension / 2,
-                  child: Center(
-                    child: _forkButton(
-                      context,
-                      // The light's room below the fork, inside the hub.
-                      math.min(_forkGlow, hub / 2 * (1 - forkAlign) - 1),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
       ],
     );
   }
-
-  /// Where the fork's middle sits in the hub, from its centre (0) to its
-  /// lower edge (1): below the block of the note, inside the hub's edge.
-  static const forkAlign = 0.8;
 
   /// The hub: listening starts and stops here, and the note heard shows in
   /// its middle.
@@ -499,16 +452,11 @@ class _StrobeDiscState extends State<_StrobeDisc>
         },
         child: LayoutBuilder(
           builder: (context, hub) {
-            // The block of the note keeps its middle and its width; it only
-            // stops above the fork, which large text would otherwise reach
-            // (the block then shrinks to fit, as it does for long words).
             final size = hub.maxWidth * 0.5 / DialGeometry.hubFraction;
-            final aboveFork =
-                2 * (hub.maxHeight / 2 * forkAlign - _forkIcon / 2 - 2);
             return Center(
               child: SizedBox(
                 width: size,
-                height: math.min(size, aboveFork),
+                height: size,
                 child: _NoteDisplay(
                   reading: r,
                   held: widget.held,
@@ -526,61 +474,6 @@ class _StrobeDiscState extends State<_StrobeDisc>
       ),
     ),
   );
-
-  /// The size of the fork's picture.
-  static const _forkIcon = 28.0;
-
-  /// The round light of a touch on the fork, at most: it stays inside the
-  /// hub, whose edge is only 15 to 20 dp below the fork's middle (the 48 dp
-  /// grey ripple of before was cut flat by it, 30 November 2026).
-  static const _forkGlow = 18.0;
-
-  /// The tuning fork, small near the hub's lower edge: bronze while silent,
-  /// ivory with breathing lines while it sounds. A touch shows only a small
-  /// round bronze light around it, inside the hub. The ring stays still while it
-  /// sounds, since the microphone is off.
-  Widget _forkButton(BuildContext context, double glow) {
-    final theme = Theme.of(context);
-    final on = widget.toneOn;
-    return Semantics(
-      button: true,
-      toggled: on,
-      label: widget.toneLabel,
-      child: Tooltip(
-        message: widget.toneLabel,
-        excludeFromSemantics: true,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkResponse(
-            key: const Key('tuningFork'),
-            radius: glow,
-            highlightShape: BoxShape.circle,
-            highlightColor: LowEndColors.of(context).activeFill
-                .withValues(alpha: .16),
-            // Only the round light: the default ripple fills the square of
-            // the button.
-            splashFactory: NoSplash.splashFactory,
-            onTap: () {
-              HapticFeedback.lightImpact();
-              widget.onTone();
-            },
-            child: SizedBox.square(
-              dimension: kMinInteractiveDimension,
-              child: Center(
-                child: SoundingFork(
-                  size: _forkIcon,
-                  sounding: on,
-                  color: on
-                      ? theme.colorScheme.onSurface
-                      : LowEndColors.of(context).activeFill,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _DiscPainter extends CustomPainter {
@@ -780,7 +673,7 @@ class _NoteDisplay extends StatelessWidget {
       // Paused: what touching the middle does, in the words and sizes of the
       // metronome's "Allegro" and "Tap to start".
       final children = [
-        Icon(Icons.mic, size: 32, color: LowEndColors.of(context).activeFill),
+        Icon(Icons.mic, size: 32, color: LowEndColors.of(context).pressFill),
         Text(l10n.startListening, style: muted, textAlign: TextAlign.center),
         // Something sounds: touching will pause it, and the player is told
         // before, not after. It wraps on two lines inside the hub rather

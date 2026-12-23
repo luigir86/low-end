@@ -192,9 +192,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get higherPitch => 'Monter le La de référence';
 
   @override
-  String get choosePitch => 'Choisir un La de référence standard';
-
-  @override
   String get pitchBaroque => 'Baroque';
 
   @override
@@ -694,7 +691,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Sous le cercle, les accords de la progression quatre mesures à la fois, comme sur une grille, chacun avec son chiffre romain : celui en bronze est la mesure qui sonne. Touchez une mesure pour choisir où la progression commence (pendant qu\'elle joue, elle y va à la barre de mesure suivante) : cette mesure a un contour bronze. Le centre du cercle la lance et l\'arrête ; les flèches montrent les autres.';
+      'Sous le cercle, les accords de la progression quatre mesures à la fois, comme sur une grille, chacun avec son chiffre romain : celui en ivoire est la mesure qui sonne. Touchez une mesure pour choisir où la progression commence (pendant qu\'elle joue, elle y va à la barre de mesure suivante) : cette mesure a un contour ivoire. Le centre du cercle la lance et l\'arrête ; les flèches montrent les autres.';
 
   @override
   String get songsTitle => 'Morceaux d’exemple';

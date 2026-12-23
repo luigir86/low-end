@@ -104,7 +104,7 @@ class LabeledField extends StatelessWidget {
                         Radius.circular(LowEndShape.fieldRadius),
                       ),
                       borderSide: BorderSide(
-                        color: LowEndColors.of(context).activeFill,
+                        color: LowEndColors.of(context).pressFill,
                       ),
                     )
                   : null,
@@ -132,7 +132,7 @@ class LabeledField extends StatelessWidget {
       overflow: fitValue ? TextOverflow.visible : TextOverflow.ellipsis,
       softWrap: false,
       style: theme.textTheme.bodyLarge?.copyWith(
-        color: accent ? LowEndColors.of(context).activeFill : null,
+        color: accent ? LowEndColors.of(context).pressFill : null,
       ),
     );
     if (!fitValue) return text;
@@ -169,34 +169,32 @@ const rowButtonInset = 24.0;
 /// every row of every section.
 const rowGap = 8.0;
 
-/// A button of the row: TAP, − and + on the metronome and the tuner. A
-/// Material button, outlined; with [filled] a tonal one, to say that it is
-/// the button to press (TAP), unlike the ones that only step a value.
-/// With [onPressed] null it is dimmed (the end of a range).
+/// A button of the row: TAP, −, +, the pencil. Filled in the colour of what
+/// can be touched, round, and square while it is pressed (Material 3
+/// Expressive). With [onPressed] null it is dimmed (the end of a range).
+///
+/// With [toggled] it is a switch rather than an action: dark and round while
+/// off, in the colour of what is active and square while on, so that the
+/// state is told by the shape as well as by the colour.
 class RowButton extends StatelessWidget {
   const RowButton({
     super.key,
     required this.label,
     this.tooltip,
     this.onPressed,
-    this.filled = false,
-    this.adjustment = false,
+    this.toggled,
+    this.outlined = false,
   });
 
   final Widget label;
   final String? tooltip;
   final VoidCallback? onPressed;
-  final bool filled;
-  final bool adjustment;
 
-  /// The colour of a [filled] button: what a mark drawn on it uses to look
-  /// cut out of its own ink.
-  static Color fillOf(BuildContext context) {
-    final colors = LowEndColors.of(context);
-    return colors.filledSteps
-        ? colors.activeFill
-        : Theme.of(context).colorScheme.secondaryContainer;
-  }
+  /// Null for a plain button.
+  final bool? toggled;
+
+  /// Only the edge: REC, whose red dot would not read on a fill.
+  final bool outlined;
 
   @override
   Widget build(BuildContext context) {
@@ -208,38 +206,57 @@ class RowButton extends StatelessWidget {
       ),
       child: Center(widthFactor: 1, child: label),
     );
-    // What a screen reader says: the tooltip is the name of an icon.
-    final named = tooltip == null
+    // What a screen reader says: the tooltip is the name of an icon, and a
+    // toggle is on or off.
+    final named = tooltip == null && toggled == null
         ? content
-        : Semantics(label: tooltip, child: content);
+        : Semantics(label: tooltip, toggled: toggled, child: content);
     const padding = EdgeInsets.symmetric(
       horizontal: rowButtonInset / 2,
       vertical: rowButtonPadding,
     );
+    final theme = Theme.of(context);
     final colors = LowEndColors.of(context);
-    final pale = adjustment && colors.filledSteps;
-    final Widget button = filled || pale
-        ? FilledButton.tonal(
+    final (fill, ink) = switch (toggled) {
+      null => (colors.pressFill, colors.onPressFill),
+      true => (colors.activeFill, colors.onActiveFill),
+      false => (
+        theme.colorScheme.secondaryContainer,
+        theme.colorScheme.onSecondaryContainer,
+      ),
+    };
+    final shape = toggled ?? false
+        ? ButtonShapeVariant.square
+        : ButtonShapeVariant.round;
+    final still = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : null;
+    final Widget button = outlined
+        ? OutlinedButton(
             onPressed: onPressed,
-            style: FilledButton.styleFrom(
-              backgroundColor: pale ? colors.stepFill : fillOf(context),
-              foregroundColor: pale
-                  ? colors.onStepFill
-                  : colors.filledSteps
-                  ? colors.onActiveFill
-                  : Theme.of(context).colorScheme.onSecondaryContainer,
+            style: OutlinedButton.styleFrom(
+              sizeVariant: ButtonSizeVariant.medium,
+              textStyle: theme.textTheme.labelLarge,
               padding: padding,
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              animationDuration: still,
             ),
             child: named,
           )
-        : OutlinedButton(
+        : FilledButton(
             onPressed: onPressed,
-            style: OutlinedButton.styleFrom(
+            style: FilledButton.styleFrom(
+              // Material's own shapes for a button of this height.
+              sizeVariant: ButtonSizeVariant.medium,
+              shapeVariant: shape,
+              textStyle: theme.textTheme.labelLarge,
+              backgroundColor: fill,
+              foregroundColor: ink,
               padding: padding,
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              animationDuration: still,
             ),
             child: named,
           );
@@ -268,7 +285,6 @@ class RowIconButton extends StatelessWidget {
     required this.tooltip,
     required this.onPressed,
     this.leads = false,
-    this.filled = true,
   }) : assert((icon == null) != (picture == null));
 
   /// A Material icon, or else a [picture] of the size of one.
@@ -277,7 +293,6 @@ class RowIconButton extends StatelessWidget {
   final String tooltip;
   final VoidCallback onPressed;
   final bool leads;
-  final bool filled;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -285,15 +300,12 @@ class RowIconButton extends StatelessWidget {
         ? const EdgeInsetsDirectional.only(end: rowGap)
         : const EdgeInsetsDirectional.only(start: rowGap),
     child: RowButton(
-      filled: filled && LowEndColors.of(context).filledSteps,
       // The size and ink of an icon of the row, not the smaller one a
       // button gives its icons.
       label: IconTheme.merge(
         data: IconThemeData(
           size: 24,
-          color: filled && LowEndColors.of(context).filledSteps
-              ? LowEndColors.of(context).onActiveFill
-              : Theme.of(context).colorScheme.onSurface,
+          color: LowEndColors.of(context).onPressFill,
         ),
         child: picture ?? Icon(icon),
       ),

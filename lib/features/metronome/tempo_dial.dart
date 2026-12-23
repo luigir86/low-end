@@ -130,7 +130,6 @@ class _MetronomeTempoDialState extends State<MetronomeTempoDial> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
     final metronome = widget.metronome;
     final increase = metronome.bpm < metronome.maxTempo;
@@ -161,8 +160,8 @@ class _MetronomeTempoDialState extends State<MetronomeTempoDial> {
               IgnorePointer(
                 child: CustomPaint(
                   painter: _TempoPainter(
-                    fill: LowEndColors.of(context).stepFill,
-                    ink: colors.surface,
+                    fill: LowEndColors.of(context).pressFill,
+                    ink: LowEndColors.of(context).onPressFill,
                     rotation: _rotation,
                   ),
                 ),

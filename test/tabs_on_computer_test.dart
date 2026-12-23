@@ -42,7 +42,7 @@ void main() {
   }
 
   testWidgets(
-    'the tabs on the ground keep an accent playing dot on another tab',
+    'the tabs on the ground keep an ivory playing dot on another tab',
     (tester) async {
       final navigation = await open(tester, const Size(900, 1600));
       final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
@@ -79,11 +79,13 @@ void main() {
       expect(dot, findsOneWidget);
       final badge = tester.widget<Badge>(dot);
       expect(badge.isLabelVisible, isTrue);
-      // The accent, as TAP: it reads on the dark bar.
-      expect(
-        badge.backgroundColor ?? theme.badgeTheme.backgroundColor,
-        colors.activeFill,
+      // The colour of what is active, ringed in the ground so that it reads
+      // on the ivory icon of the open tab too.
+      expect(badge.backgroundColor, theme.colorScheme.surface);
+      final fill = tester.widget<DecoratedBox>(
+        find.descendant(of: dot, matching: find.byType(DecoratedBox)).last,
       );
+      expect((fill.decoration as BoxDecoration).color, colors.activeFill);
       final tuner = find.byWidgetPredicate(
         (w) => w is NavigationDestination && w.label == 'Tuner',
       );
@@ -142,7 +144,7 @@ void main() {
     // 8 dp of the screen's ground, then the line over the tabs.
     expect(barRect.top - rect.top, 8 + LowEndShape.navigationLine);
     expect(edge.side, NavigationEdgeSide.top);
-    expect(edge.accent, colors.activeFill);
+    expect(edge.accent, colors.pressFill);
     expect(edge.ground, colors.bottomNavigationBackground);
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).backgroundColor,

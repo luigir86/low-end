@@ -23,13 +23,18 @@ class FlagColors {
     required this.style,
   });
 
-  factory FlagColors.of(ThemeData theme) => FlagColors(
-    primary: theme.extension<LowEndColors>()!.activeFill,
-    onPrimary: theme.extension<LowEndColors>()!.onActiveFill,
-    surface: theme.colorScheme.surface,
-    trace: theme.colorScheme.onSurfaceVariant,
-    style: theme.textTheme.labelLarge,
-  );
+  /// With [looping] the passage is active, and so are its flags; otherwise
+  /// they are only there to be dragged.
+  factory FlagColors.of(ThemeData theme, {required bool looping}) {
+    final colors = theme.extension<LowEndColors>()!;
+    return FlagColors(
+      primary: looping ? colors.activeFill : colors.pressFill,
+      onPrimary: looping ? colors.onActiveFill : colors.onPressFill,
+      surface: theme.colorScheme.surface,
+      trace: theme.colorScheme.onSurfaceVariant,
+      style: theme.textTheme.labelLarge,
+    );
+  }
 
   final Color primary;
   final Color onPrimary;
