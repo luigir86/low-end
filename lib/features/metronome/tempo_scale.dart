@@ -228,17 +228,13 @@ class _ScalePainter extends CustomPainter {
     final middle = size.width / 2;
     final at = position.value;
     double x(num bpm) => middle + (bpm - at) * step;
-    // Everything fades towards the ends: the scale goes on past them.
-    double shown(double x) =>
-        ((middle - (x - middle).abs()) / (size.width * 0.2)).clamp(0.0, 1.0);
-
     const from = MetronomeController.minBpm;
     final reach = (middle / step).ceil();
     final first = math.max(from, at.floor() - reach);
     final last = math.min(max, at.ceil() + reach);
     for (var bpm = first; bpm <= last; bpm++) {
       final here = x(bpm);
-      final alpha = shown(here);
+      final alpha = ScaleLook.shown(here, size.width);
       if (alpha == 0) continue;
       Color faded(Color color) => color.withValues(alpha: color.a * alpha);
       if (bpm < last) ScaleLook.axis(canvas, here, here + step, faded(axis));

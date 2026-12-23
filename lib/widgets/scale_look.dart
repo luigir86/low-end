@@ -24,6 +24,11 @@ abstract final class ScaleLook {
     return grown > 60 ? grown : 60;
   }
 
+  /// How much of the scale shows at [x] of [width]: it fades towards the ends,
+  /// because it goes on past them.
+  static double shown(double x, double width) =>
+      ((width / 2 - (x - width / 2).abs()) / (width * 0.2)).clamp(0.0, 1.0);
+
   static void axis(Canvas canvas, double from, double to, Color color) =>
       canvas.drawRect(
         Rect.fromLTRB(from, base - 1, to, base + 1),

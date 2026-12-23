@@ -115,15 +115,15 @@ void main() {
     }
   });
 
-  test('the cents scale runs from 50 flat to 50 sharp, clamped', () {
-    expect(centsOnScale(-50), 0);
+  test('the mark on the cents scale stops at 60 cents off', () {
+    expect(centsOnScale(-35), 0.25);
     expect(centsOnScale(0), 0.5);
-    expect(centsOnScale(25), 0.75);
-    expect(centsOnScale(-80), 0);
-    expect(centsOnScale(80), 1);
+    expect(centsOnScale(35), 0.75);
+    expect(centsOnScale(-80), centsOnScale(-60));
+    expect(centsOnScale(80), centsOnScale(60));
   });
 
-  test('the dot on the scale grows to twice its size at 0 cents', () {
+  test('the head of the mark on the scale grows towards 0 cents', () {
     expect(centsDotRadius(0), 8);
     expect(centsDotRadius(-25), 6.5);
     expect(centsDotRadius(50), 5);
