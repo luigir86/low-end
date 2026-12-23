@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/scale_look.dart';
 import 'metronome_controller.dart';
 
 /// RF-MET-09: the tempo as a scale that slides under the finger, behind a
@@ -170,10 +171,7 @@ class _TempoScaleState extends State<TempoScale>
             },
             child: RepaintBoundary(
               child: CustomPaint(
-                size: Size(
-                  double.infinity,
-                  math.max(60, _ScalePainter.numbersTop + scaler.scale(22)),
-                ),
+                size: Size(double.infinity, ScaleLook.height(scaler)),
                 painter: _ScalePainter(
                   position: _position,
                   max: _metronome.maxTempo,
@@ -224,10 +222,6 @@ class _ScalePainter extends CustomPainter {
   final TextStyle style;
   final TextScaler scaler;
 
-  /// Where the ticks stand, and the numbers under them.
-  static const _base = 31.0;
-  static const numbersTop = _base + 4;
-
   @override
   void paint(Canvas canvas, Size size) {
     const step = TempoScale.bpmWidth;
@@ -242,56 +236,31 @@ class _ScalePainter extends CustomPainter {
     final reach = (middle / step).ceil();
     final first = math.max(from, at.floor() - reach);
     final last = math.min(max, at.ceil() + reach);
-    final paint = Paint();
     for (var bpm = first; bpm <= last; bpm++) {
       final here = x(bpm);
       final alpha = shown(here);
       if (alpha == 0) continue;
-      if (bpm < last) {
-        canvas.drawRect(
-          Rect.fromLTRB(here, _base - 1, here + step, _base + 1),
-          paint..color = axis.withValues(alpha: axis.a * alpha),
-        );
-      }
+      Color faded(Color color) => color.withValues(alpha: color.a * alpha);
+      if (bpm < last) ScaleLook.axis(canvas, here, here + step, faded(axis));
       final ten = bpm % 10 == 0;
       final five = bpm % 5 == 0;
-      final color = five ? tick : minorTick;
-      final half = ten ? 1.0 : 0.75;
-      canvas.drawRect(
-        Rect.fromLTRB(
-          here - half,
-          _base - (ten ? 20 : (five ? 14 : 8)),
-          here + half,
-          _base + 1,
-        ),
-        paint..color = color.withValues(alpha: color.a * alpha),
+      ScaleLook.tick(
+        canvas,
+        here,
+        ten ? ScaleLook.tall : (five ? ScaleLook.middle : ScaleLook.small),
+        faded(five ? tick : minorTick),
       );
       if (!ten) continue;
-      final number = TextPainter(
-        text: TextSpan(
-          text: '$bpm',
-          style: style.copyWith(
-            color: style.color!.withValues(alpha: style.color!.a * alpha),
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-      )..layout();
-      number.paint(canvas, Offset(here - number.width / 2, numbersTop));
-      number.dispose();
+      ScaleLook.number(
+        canvas,
+        here,
+        '$bpm',
+        style.copyWith(color: faded(style.color!)),
+        scaler,
+      );
     }
     // The mark that stays still.
-    canvas.drawRRect(
-      RRect.fromLTRBR(
-        middle - 2,
-        6,
-        middle + 2,
-        _base + 3,
-        const Radius.circular(2),
-      ),
-      paint..color = mark,
-    );
-    canvas.drawCircle(Offset(middle, 6), 6, paint);
+    ScaleLook.mark(canvas, middle, mark);
   }
 
   @override

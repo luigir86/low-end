@@ -138,7 +138,7 @@ void main() {
     // allTabs leaves the tuner open; check it first, then go back.
     final tuner = tabs[3];
     await tester.pumpAndSettle();
-    final hint = tester.getRect(find.text('Cents').last);
+    final hint = tester.getRect(find.byKey(const Key('centsScale')).last);
     expect(hint.center.dy, inInclusiveRange(tuner[1].top, tuner[1].bottom));
     expect(
       tester.getRect(find.text('Chromatic').last).center.dy,

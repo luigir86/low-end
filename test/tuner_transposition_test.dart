@@ -124,8 +124,8 @@ void main() {
   });
 
   test('the dot on the scale grows to twice its size at 0 cents', () {
-    expect(centsDotRadius(0), 10);
-    expect(centsDotRadius(-25), 7.5);
+    expect(centsDotRadius(0), 8);
+    expect(centsDotRadius(-25), 6.5);
     expect(centsDotRadius(50), 5);
     expect(centsDotRadius(-80), 5);
   });

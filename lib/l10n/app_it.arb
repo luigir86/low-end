@@ -96,7 +96,6 @@
   "inTune": "Intonato",
   "flat": "Calante",
   "sharp": "Crescente",
-  "centsTitle": "Cent",
   "centsValue": "{cents} cent",
   "settingsTitle": "Impostazioni",
   "settingsGeneral": "Generale",

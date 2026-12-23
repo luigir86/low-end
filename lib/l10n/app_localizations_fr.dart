@@ -339,9 +339,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sharp => 'Trop haut';
 
   @override
-  String get centsTitle => 'Cents';
-
-  @override
   String centsValue(String cents) {
     return '$cents cents';
   }

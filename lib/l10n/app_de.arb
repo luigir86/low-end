@@ -96,7 +96,6 @@
   "inTune": "Gestimmt",
   "flat": "Zu tief",
   "sharp": "Zu hoch",
-  "centsTitle": "Cent",
   "centsValue": "{cents} Cent",
   "settingsTitle": "Einstellungen",
   "settingsGeneral": "Allgemein",

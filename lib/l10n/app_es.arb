@@ -96,7 +96,6 @@
   "inTune": "Afinado",
   "flat": "Grave",
   "sharp": "Agudo",
-  "centsTitle": "Cents",
   "centsValue": "{cents} cents",
   "settingsTitle": "Ajustes",
   "settingsGeneral": "General",
