@@ -114,15 +114,17 @@ void main() {
       await screen.settle();
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.byKey(DialLayout.rowKeys.last), findsOneWidget);
+      // The X while recording asks first; the recording goes on under the
+      // question.
       await tester.tap(find.tooltip('Remove'));
+      await screen.settle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('Delete the recording?'), findsOneWidget);
+      expect(find.tooltip('Stop'), findsOneWidget);
+      await tester.tap(find.byKey(deleteKey));
       await screen.settle();
       expect(screen.player.track, same(_song));
       expect(screen.player.position, at);
-      // Thrown away while recording, the take can be brought back for a few
-      // seconds; a touch on the field lets it go.
-      expect(find.byKey(DiscardedRow.undoKey), findsOneWidget);
-      screen.player.dismissUndo();
-      await screen.settle();
       await tester.tap(find.tooltip('Record'));
       await screen.settle();
       await tester.tap(find.tooltip('Stop'));
@@ -167,7 +169,7 @@ void main() {
       );
       await tester.tap(find.byKey(PlayerPanel.trackFieldKey));
       await screen.settle();
-      await tester.tap(find.text('Keep'));
+      await tester.tap(find.text('Cancel'));
       await screen.settle();
       expect(find.text('Temporary'), findsOneWidget);
       await tester.tap(find.tooltip('Save'));
@@ -183,12 +185,12 @@ void main() {
       final take = screen.player.track;
       await tester.tap(find.tooltip('Remove'));
       await screen.settle();
-      // The track studied before the take comes back; a saved take needs
-      // no Undo.
+      // The track studied before the take comes back; a saved take goes
+      // without a question.
+      expect(find.byType(AlertDialog), findsNothing);
       expect(screen.player.track, _song);
       expect(screen.files.released, contains(take));
       expect(screen.files.released, isNot(contains(_song)));
-      expect(find.byKey(DiscardedRow.undoKey), findsNothing);
       // A second X empties the Player, and the file is no longer
       // remembered.
       await tester.tap(find.tooltip('Remove'));
@@ -211,6 +213,8 @@ void main() {
       await tester.tap(find.tooltip('Record'));
       await screen.settle();
       await tester.tap(find.tooltip('Remove'));
+      await screen.settle();
+      await tester.tap(find.byKey(deleteKey));
       permission.complete(true);
       await screen.settle();
       expect(recorder.starts, 0);
@@ -220,8 +224,8 @@ void main() {
     },
   );
 
-  testWidgets('an unsaved take discarded can be brought back in its own '
-      'row, and REC over it asks first', (tester) async {
+  testWidgets('a take not saved goes only after a question: the X, REC and '
+      'another track ask first', (tester) async {
     final screen = await _open(tester);
     await screen.player.open(_song);
     await screen.settle();
@@ -230,59 +234,56 @@ void main() {
     await tester.tap(find.tooltip('Stop'));
     await screen.settle();
     final take = screen.player.track;
-    // REC on a take not saved would replace it: it asks.
-    await tester.tap(find.tooltip('Record'));
-    await screen.settle();
-    expect(find.byType(AlertDialog), findsOneWidget);
-    await tester.tap(find.text('Keep'));
-    await screen.settle();
-    expect(screen.player.track, same(take));
+    for (final target in [
+      find.tooltip('Record'),
+      find.tooltip('Remove'),
+      find.byKey(PlayerPanel.trackFieldKey),
+    ]) {
+      await tester.tap(target);
+      await screen.settle();
+      expect(find.text('Delete the recording?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await screen.settle();
+      expect(screen.player.track, same(take));
+      expect(find.tooltip('Stop'), findsNothing);
+    }
     await tester.tap(find.tooltip('Remove'));
+    await screen.settle();
+    await tester.tap(find.byKey(deleteKey));
     await screen.settle();
     expect(screen.player.track, _song);
-    // Said in the track row, not in a notice over the controls.
-    expect(find.byKey(const Key('notice')), findsNothing);
-    expect(find.text('Recording discarded'), findsOneWidget);
-    // The file stays while Undo can still bring the take back.
-    expect(screen.files.released, isNot(contains(take)));
-    await tester.tap(find.byKey(DiscardedRow.undoKey));
-    await screen.settle();
-    expect(screen.player.track, same(take));
-    expect(find.text('Recording discarded'), findsNothing);
-    expect(screen.files.released, isNot(contains(take)));
-    // Discarded again and left alone: the row comes back by itself, and
-    // only then is the file let go.
-    await tester.tap(find.tooltip('Remove'));
-    await screen.settle();
-    expect(find.text('Recording discarded'), findsOneWidget);
-    await tester.pump(PlayerController.undoTime);
-    await screen.settle();
-    expect(find.text('Recording discarded'), findsNothing);
     expect(screen.files.released, contains(take));
-    expect(screen.player.track, _song);
-    expect(find.byKey(PlayerPanel.trackFieldKey), findsOneWidget);
+    // Nothing over the controls.
+    expect(find.byKey(const Key('notice')), findsNothing);
   });
 
-  testWidgets('beside Undo, REC stays in its place and records at once', (
-    tester,
-  ) async {
+  testWidgets('Save and Share are always in their place, off without a take, '
+      'and REC never moves', (tester) async {
     final screen = await _open(tester);
     final rec = find.byKey(PlayerPanel.recordKey);
     final place = tester.getRect(rec);
+    RowButton button(Key key) => tester.widget<RowButton>(find.byKey(key));
+    Rect where(Key key) => tester.getRect(find.byKey(key));
+    final save = where(saveKey);
+    final share = where(shareKey);
+    expect(button(saveKey).onPressed, isNull);
+    expect(button(shareKey).onPressed, isNull);
+    await screen.player.open(_song);
+    await screen.settle();
+    expect(button(saveKey).onPressed, isNull);
     await tester.tap(rec);
     await screen.settle();
-    await tester.tap(find.tooltip('Remove'));
+    expect(where(saveKey), save);
+    expect(where(shareKey), share);
+    expect(button(saveKey).onPressed, isNull);
+    expect(tester.getRect(find.byKey(const Key('takeStop'))), place);
+    await tester.tap(find.byKey(const Key('takeStop')));
     await screen.settle();
-    final take = screen.player.discarded;
-    expect(take, isNotNull);
-    expect(find.byKey(DiscardedRow.undoKey), findsOneWidget);
+    expect(where(saveKey), save);
+    expect(where(shareKey), share);
+    expect(button(saveKey).onPressed, isNotNull);
+    expect(button(shareKey).onPressed, isNotNull);
     expect(tester.getRect(rec), place);
-    await tester.tap(rec);
-    await screen.settle();
-    expect(find.tooltip('Stop'), findsOneWidget);
-    // The take before is let go.
-    expect(screen.player.discarded, isNull);
-    expect(screen.files.released, contains(take));
   });
 
   testWidgets('while recording, nothing of the track under it is shown', (
@@ -296,20 +297,22 @@ void main() {
       const Duration(seconds: 20),
     );
     await screen.settle();
-    expect(find.text('Loop active'), findsOneWidget);
+    expect(find.tooltip('Loop active'), findsOneWidget);
     expect(find.text('70%'), findsOneWidget);
     await tester.tap(find.tooltip('Record'));
     await screen.settle();
     PassageStrip strip() => tester.widget(find.byType(PassageStrip));
     expect(strip().empty, isTrue);
-    expect(find.text('Loop active'), findsNothing);
-    expect(find.text('Mark start'), findsOneWidget);
+    expect(find.tooltip('Loop active'), findsNothing);
+    expect(find.tooltip('Mark start'), findsOneWidget);
     expect(find.text('100%'), findsOneWidget);
     // Thrown away: the track is back as it was.
     await tester.tap(find.tooltip('Remove'));
     await screen.settle();
+    await tester.tap(find.byKey(deleteKey));
+    await screen.settle();
     expect(strip().empty, isFalse);
-    expect(find.text('Loop active'), findsOneWidget);
+    expect(find.tooltip('Loop active'), findsOneWidget);
     expect(find.text('70%'), findsOneWidget);
   });
 
@@ -326,7 +329,7 @@ void main() {
     expect(screen.player.isPlaying, isFalse);
     expect(screen.player.setup, isNull);
     expect(screen.files.released, contains(_song));
-    expect(find.byKey(DiscardedRow.undoKey), findsNothing);
+    expect(find.byType(AlertDialog), findsNothing);
     expect(find.tooltip('Remove'), findsNothing);
   });
 
@@ -689,18 +692,18 @@ void main() {
       // Always in its place, off until a flag is set.
       expect(enabled(tester, PlayerPanel.newPassageKey), isFalse);
       await screen.player.seek(a);
-      await tester.tap(find.text('Mark start'));
+      await tester.tap(find.tooltip('Mark start'));
       await screen.settle();
       expect(screen.player.loopStart, a);
       await screen.player.seek(b);
-      await tester.tap(find.text('Mark end'));
+      await tester.tap(find.tooltip('Mark end'));
       await screen.settle();
       expect(screen.player.loopEnd, b);
-      await tester.tap(find.text('Loop active'));
+      await tester.tap(find.tooltip('Loop active'));
       await screen.settle();
       expect(screen.player.looping, isFalse);
       expect(screen.player.loopStart, a);
-      await tester.tap(find.text('Resume loop'));
+      await tester.tap(find.tooltip('Resume loop'));
       await screen.settle();
       expect(screen.player.looping, isTrue);
       expect(dialRect(tester), dial);
@@ -709,7 +712,7 @@ void main() {
       await screen.settle();
       expect(screen.player.loopStart, isNull);
       expect(screen.player.loopEnd, isNull);
-      expect(find.text('Mark start'), findsOneWidget);
+      expect(find.tooltip('Mark start'), findsOneWidget);
     });
 
     testWidgets('dragging a pole of the strip moves that flag, without '
@@ -840,7 +843,7 @@ void main() {
       expect(fill(), Colors.transparent);
       expect(edge(), colors.pressFill);
       expect(look().halfway, isFalse);
-      await tester.tap(find.text('Mark start'));
+      await tester.tap(find.tooltip('Mark start'));
       await screen.settle();
       // A marked, B to come: still an edge, in the colour of what is active.
       expect(flag().letter, 'B');

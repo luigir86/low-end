@@ -101,14 +101,18 @@ class _PlayerPanelState extends State<PlayerPanel>
           label: label,
           value: value ?? player.title ?? strings.playerChoose,
           onTap: () async {
-            if (player.track is RecordedTrack &&
-                !await confirmReplace(context, player.track)) {
-              return;
-            }
+            if (!await confirmDelete(context, player.track)) return;
             await player.pick();
           },
-          // Scarta: empties the Player, a take as well as a file.
-          onClear: player.track == null ? null : player.close,
+          // Scarta: empties the Player, a take as well as a file; a take not
+          // saved only after a yes.
+          onClear: player.track == null
+              ? null
+              : () async {
+                  if (await confirmDelete(context, player.track)) {
+                    await player.close();
+                  }
+                },
           clearTooltip: strings.takeDiscard,
         );
         final rec = RowButton(
@@ -116,10 +120,7 @@ class _PlayerPanelState extends State<PlayerPanel>
           outlined: true,
           tooltip: strings.takeRecord,
           onPressed: () async {
-            if (player.track is RecordedTrack &&
-                !await confirmReplace(context, player.track)) {
-              return;
-            }
+            if (!await confirmDelete(context, player.track)) return;
             if (!context.mounted) return;
             await recorder.start();
           },
@@ -153,8 +154,6 @@ class _PlayerPanelState extends State<PlayerPanel>
           ),
           lower: recording
               ? RecordingRow(recording: recorder)
-              : player.discarded != null
-              ? DiscardedRow(player: player, record: rec)
               : track is RecordedTrack
               ? TakeActions(
                   key: ValueKey(track.uri),
@@ -167,7 +166,7 @@ class _PlayerPanelState extends State<PlayerPanel>
               : Row(
                   children: [
                     Expanded(child: source(strings.playerTrack)),
-                    const SizedBox(width: rowGap),
+                    ...takeButtons(context),
                     rec,
                   ],
                 ),
@@ -176,6 +175,10 @@ class _PlayerPanelState extends State<PlayerPanel>
     );
   }
 }
+
+/// The passage button: as wide as two buttons of the row and the gap
+/// between them.
+const loopSwitchWidth = 2 * kMinInteractiveDimension + rowGap;
 
 /// Show file errors in the space normally occupied by the waveform.
 class _FirstRow extends StatelessWidget {
@@ -293,14 +296,18 @@ class _ControlRow extends StatelessWidget {
     final enabled = ready && player.duration >= PlayerController.minLoop;
     return Row(
       children: [
-        Expanded(
-          flex: 2,
-          // A switch, as the tuning fork and REC: only an edge while off,
-          // halfway once A is marked, ivory and square while the loop plays.
-          // To a screen reader it is an action while it marks a point, and a
-          // toggle once there is a passage.
+        // A switch, as the tuning fork and REC: only an edge while off,
+        // halfway once A is marked, ivory and square while the loop plays.
+        // As wide as two buttons, with no words: the loop sign, and beside
+        // it the letter of the point a touch sets, drawn like its handle on
+        // the ring. To a screen reader it is an action while it marks a
+        // point, and a toggle once there is a passage; its tooltip and its
+        // name say what a touch does.
+        SizedBox(
+          width: loopSwitchWidth,
           child: RowButton(
             key: PlayerPanel.loopSwitchKey,
+            tooltip: label,
             toggled: hasLoop ? active : null,
             outlined: capturing,
             halfway: pending,
@@ -308,24 +315,11 @@ class _ControlRow extends StatelessWidget {
             label: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (capturing)
-                  // The point it sets, with its letter, as the handle on
-                  // the ring.
-                  LetterBadge(pending ? 'B' : 'A')
-                else
-                  const Icon(Icons.repeat, size: 20),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    // One line, as tall as the field beside it; a screen
-                    // reader still says it whole.
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                const Icon(Icons.repeat, size: 24),
+                if (capturing) ...[
+                  const SizedBox(width: 6),
+                  LetterBadge(pending ? 'B' : 'A'),
+                ],
               ],
             ),
           ),

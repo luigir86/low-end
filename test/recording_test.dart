@@ -2,6 +2,8 @@
 // the track being studied, and the actions for assistants. No microphone:
 // FakeTakeRecorder stands for it.
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/actions/app_actions.dart';
 import 'package:low_end/app/app_navigation.dart';
@@ -131,20 +133,17 @@ void main() {
       expect(take.fileName, 'Take1_9_nov_2026');
       expect(take.exportName, 'Take1_9_nov_2026.m4a');
       expect(player.title, 'Take1_9_nov_2026');
-      // Brought back, it takes the next one.
+      // Another thrown away takes none either: the next kept is the second.
       await named.start();
       await named.finish(discard: true);
       expect(names, hasLength(1));
-      await player.undoDiscard();
-      expect((player.track! as RecordedTrack).fileName, 'Take2_9_nov_2026');
-      expect(names, hasLength(2));
       await named.start();
       await named.finish();
-      final third = player.track! as RecordedTrack;
-      expect(third.fileName, 'Take3_9_nov_2026');
+      final second = player.track! as RecordedTrack;
+      expect(second.fileName, 'Take2_9_nov_2026');
       expect(take.fileName, 'Take1_9_nov_2026');
       player.renameTake('Scales in C');
-      expect(third.exportName, 'Scales in C.m4a');
+      expect(second.exportName, 'Scales in C.m4a');
       expect(player.title, 'Scales in C');
     });
 
@@ -209,16 +208,30 @@ void main() {
       expect(player.track, _song);
       expect(player.speed, 70);
       expect(player.looping, isTrue);
-      // For a few seconds it can be brought back, over the track.
-      final take = player.discarded;
-      expect(take, isNotNull);
-      await player.undoDiscard();
-      expect(player.track, same(take));
+      // Gone for good: the recorder deleted it.
+      expect(recorder.cancelled, 1);
+      expect(recorder.takes, 0);
+    });
+
+    test('the question of the X lets the recording go on under it', () async {
       await recording.start();
-      await recording.finish(discard: true);
-      final second = player.discarded;
-      player.dismissUndo();
-      expect(files.released, contains(second));
+      final answer = Completer<bool>();
+      final asked = recording.discardIf(() => answer.future);
+      // A question covers the Player: the recording does not stop for it.
+      navigation.setCovered(true);
+      await pumpEventQueue();
+      expect(recording.status, RecordingStatus.recording);
+      answer.complete(false);
+      await asked;
+      // No: it goes on, until what covers the Player counts again.
+      navigation.setCovered(false);
+      await pumpEventQueue();
+      expect(recording.status, RecordingStatus.recording);
+      final again = recording.discardIf(() async => true);
+      await again;
+      expect(recording.active, isFalse);
+      expect(recorder.cancelled, 1);
+      expect(player.track, _song);
     });
 
     test('without the microphone nothing records and it says why', () async {
@@ -366,28 +379,15 @@ void main() {
       expect(player.track, _song);
     });
 
-    test('player_close discards the take, then the file; undo brings the '
-        'take back', () async {
+    test('player_close deletes the take, then closes the file', () async {
       await actions.call('player_record');
       await actions.call('player_record_stop');
       final take = player.track;
-      expect(
-        await actions.call('player_close_undo'),
-        containsPair('ok', false),
-      );
       expect(await actions.call('player_close'), containsPair('ok', true));
       expect(player.track, _song);
-      expect(player.discarded, same(take));
-      expect(await actions.call('player_close_undo'), containsPair('ok', true));
-      expect(player.track, same(take));
-      expect(player.discarded, isNull);
-      expect(files.released, isNot(contains(take)));
-      await actions.call('player_close');
-      await actions.call('player_close');
-      // Another close lets the discarded take go at once.
       expect(files.released, contains(take));
+      await actions.call('player_close');
       expect(player.track, isNull);
-      expect(player.discarded, isNull);
       expect(await actions.call('player_close'), containsPair('ok', false));
     });
 

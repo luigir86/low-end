@@ -388,14 +388,9 @@ class AppActions {
           'Empties the Player, like the X beside the track name. A file is '
           'closed and no longer remembered (it stays on the phone). A take '
           'goes, and the track it was recorded over comes back with its '
-          'speed and passage; a take not saved can be brought back with '
-          'player_close_undo for 5 seconds, then its file is deleted.',
-    ),
-    const AppAction(
-      name: 'player_close_undo',
-      description:
-          'Brings back the take not saved that player_close (or the X) has '
-          'just discarded, within 5 seconds.',
+          'speed and passage. A take not saved is deleted and cannot be '
+          'brought back: in the app the X asks first, so ask the person '
+          'before closing one.',
     ),
     const AppAction(
       name: 'player_record',
@@ -411,8 +406,8 @@ class AppActions {
           'Stops recording. The take opens in the Player from its start, '
           'over the track that was open; that track comes back, with its '
           'speed and passage, when the take is deleted. With discard the '
-          'take is thrown away (player_close_undo brings it back within 5 '
-          'seconds). A kept take is named after its number that '
+          'take is deleted, with no way back (in the app the X asks first). '
+          'A kept take is named after its number that '
           'day and the date (Take1_9_nov_2026, in the app language). Saving '
           "or sharing a take is left to the person, through the phone's own "
           'windows, after a window where its name can be changed.',
@@ -933,11 +928,6 @@ class AppActions {
         }
         if (player.track == null) throw ActionError('The Player is empty.');
         await player.close();
-      case 'player_close_undo':
-        if (player.discarded == null) {
-          throw ActionError('No discarded take to bring back.');
-        }
-        await player.undoDiscard();
       case 'player_record':
         final rec = _requireRecording();
         if (rec.active) throw ActionError('A take is already recording.');

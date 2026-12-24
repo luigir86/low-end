@@ -348,10 +348,11 @@ void main() {
     });
   });
 
-  group('the passage button says its step whole', () {
-    // The button shares its row with New passage and Speed: at the
-    // usual text size its words fit in every language, portrait and
-    // landscape.
+  group('the track row keeps the name whole beside Save, Share and REC', () {
+    // The passage button has no words (the loop sign and A or B), so that
+    // Save and Share can always stay in the last row: the track's name
+    // still fits there, at the usual text size, in every language,
+    // portrait and landscape, at every step of the passage.
     setUpAll(() async {
       // The app's own font, as on the phone: the words are measured in it.
       final edwin = FontLoader('Edwin')
@@ -388,11 +389,11 @@ void main() {
           await tester.pumpAndSettle();
           Future<void> expectWhole(String step) async {
             await tester.pumpAndSettle();
-            final label = find.descendant(
-              of: find.byKey(PlayerPanel.loopSwitchKey),
-              matching: find.byType(Text),
+            final name = find.descendant(
+              of: find.byKey(PlayerPanel.trackFieldKey),
+              matching: find.text('Blue Bossa'),
             );
-            final paragraph = tester.renderObject(label) as RenderParagraph;
+            final paragraph = tester.renderObject(name) as RenderParagraph;
             expect(paragraph.didExceedMaxLines, isFalse, reason: step);
             expect(tester.takeException(), isNull, reason: step);
           }

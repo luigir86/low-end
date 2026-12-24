@@ -14,21 +14,24 @@ import 'player_controller.dart';
 import 'recording_controller.dart';
 import 'take_name.dart';
 
-Future<bool> confirmReplace(BuildContext context, TrackRef? track) async {
-  if (track is! RecordedTrack || track.saved) return true;
+/// Asks whether to delete a take that is not saved: the one being
+/// recorded, or the one open when the X, REC or another track would throw
+/// it away (RF-PLY-21). Answers true for Delete.
+Future<bool> askDelete(BuildContext context) async {
   final strings = AppLocalizations.of(context);
   return await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(strings.takeReplaceQuestion),
+          title: Text(strings.takeDeleteQuestion),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: Text(strings.takeKeep),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
             ),
             TextButton(
+              key: deleteKey,
               onPressed: () => Navigator.pop(context, true),
-              child: Text(strings.takeReplace),
+              child: Text(strings.takeDelete),
             ),
           ],
         ),
@@ -36,9 +39,49 @@ Future<bool> confirmReplace(BuildContext context, TrackRef? track) async {
       false;
 }
 
+/// The Delete button of [askDelete].
+const deleteKey = Key('takeDelete');
+
+/// [askDelete], only when [track] is a take not saved: a file or a saved
+/// take goes without a question.
+Future<bool> confirmDelete(BuildContext context, TrackRef? track) async {
+  if (track is! RecordedTrack || track.saved) return true;
+  return askDelete(context);
+}
+
+/// Save and Share, always in their place between the track and REC (or
+/// Stop): off until a take is open, so that nothing in the row moves.
+List<Widget> takeButtons(
+  BuildContext context, {
+  VoidCallback? onSave,
+  VoidCallback? onShare,
+}) {
+  final strings = AppLocalizations.of(context);
+  return [
+    const SizedBox(width: rowGap),
+    RowButton(
+      key: saveKey,
+      tooltip: strings.takeSave,
+      onPressed: onSave,
+      label: const Icon(Icons.save_outlined, size: 24),
+    ),
+    const SizedBox(width: rowGap),
+    RowButton(
+      key: shareKey,
+      tooltip: strings.takeShare,
+      onPressed: onShare,
+      label: const Icon(Icons.share_outlined, size: 24),
+    ),
+    const SizedBox(width: rowGap),
+  ];
+}
+
+const saveKey = Key('takeSave');
+const shareKey = Key('takeShare');
+
 /// The track row while recording: the red dot and the time with Discard in
-/// the field, where the track has its own, and Stop in REC's place
-/// (RF-PLY-20). The recording itself is [RecordingController].
+/// the field, where the track has its own, Save and Share off, and Stop in
+/// REC's place (RF-PLY-20). The recording itself is [RecordingController].
 class RecordingRow extends StatefulWidget {
   const RecordingRow({required this.recording, super.key});
   final RecordingController recording;
@@ -162,7 +205,8 @@ class _RecordingRowState extends State<RecordingRow>
                         tooltip: strings.takeDiscard,
                         onPressed: ending
                             ? null
-                            : () => recording.finish(discard: true),
+                            : () =>
+                                  recording.discardIf(() => askDelete(context)),
                         icon: const Icon(Icons.close),
                       ),
                     ),
@@ -170,7 +214,7 @@ class _RecordingRowState extends State<RecordingRow>
                 ],
               ),
             ),
-            const SizedBox(width: rowGap),
+            ...takeButtons(context),
             Tooltip(
               message: strings.takeStop,
               excludeFromSemantics: true,
@@ -275,64 +319,13 @@ class _TakeActionsState extends State<TakeActions> {
             ),
           ),
         ),
-        const SizedBox(width: rowGap),
-        RowButton(
-          tooltip: strings.takeSave,
-          onPressed: busy || saved ? null : () => export(false),
-          label: const Icon(Icons.save_outlined, size: 24),
+        ...takeButtons(
+          context,
+          onSave: busy || saved ? null : () => export(false),
+          onShare: busy ? null : () => export(true),
         ),
-        const SizedBox(width: rowGap),
-        RowButton(
-          tooltip: strings.takeShare,
-          onPressed: busy ? null : () => export(true),
-          label: const Icon(Icons.share_outlined, size: 24),
-        ),
-        const SizedBox(width: rowGap),
         // Last, as with no take and while recording: REC never moves.
         IgnorePointer(ignoring: busy, child: widget.record),
-      ],
-    );
-  }
-}
-
-/// The track row for a few seconds after a take not saved was discarded
-/// with the X: what happened, and Undo, in the row itself rather than in a
-/// notice over the controls. A touch on the field lets the take go now, and
-/// REC, always in its place, records another at once.
-class DiscardedRow extends StatelessWidget {
-  const DiscardedRow({required this.player, required this.record, super.key});
-  final PlayerController player;
-
-  /// The REC button, at the end of the row as always.
-  final Widget record;
-
-  static const undoKey = Key('takeUndo');
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    return Row(
-      children: [
-        Expanded(
-          child: Semantics(
-            liveRegion: true,
-            child: LabeledField(
-              label: strings.takeRecording,
-              value: strings.takeDeleted,
-              fitValue: true,
-              onTap: player.dismissUndo,
-            ),
-          ),
-        ),
-        const SizedBox(width: rowGap),
-        RowButton(
-          key: undoKey,
-          tooltip: strings.takeUndo,
-          onPressed: player.undoDiscard,
-          label: const Icon(Icons.undo, size: 24),
-        ),
-        const SizedBox(width: rowGap),
-        record,
       ],
     );
   }

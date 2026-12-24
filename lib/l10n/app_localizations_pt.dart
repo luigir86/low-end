@@ -16,12 +16,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get takeRecord => 'Gravar';
 
   @override
-  String get takeDeleted => 'Gravação descartada';
-
-  @override
-  String get takeUndo => 'Desfazer';
-
-  @override
   String get takeStop => 'Parar';
 
   @override
@@ -37,13 +31,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get takeShare => 'Compartilhar';
 
   @override
-  String get takeReplaceQuestion => 'Substituir a gravação temporária?';
+  String get takeDeleteQuestion => 'Excluir a gravação?';
 
   @override
-  String get takeKeep => 'Manter';
-
-  @override
-  String get takeReplace => 'Substituir';
+  String get takeDelete => 'Excluir';
 
   @override
   String get takeError => 'A operação de áudio falhou. Tente de novo.';
