@@ -135,14 +135,15 @@ void main() {
       expect(screen.player.setup?.track, _song);
       await tester.tap(find.tooltip('Share'));
       await screen.settle();
-      // The take is named after its number that day and the date, and
-      // the name can be changed before it goes.
+      // The take is named after its number that day and the date (the one
+      // discarded while recording took none), and the name can be changed
+      // before it goes.
       final field = tester.widget<TextField>(
         find.byKey(TakeNameDialog.nameKey),
       );
       expect(
         field.controller!.text,
-        matches(RegExp(r'^Take2_\d+_[a-z]+_\d{4}$')),
+        matches(RegExp(r'^Take1_\d+_[a-z]+_\d{4}$')),
       );
       expect(find.text('.m4a'), findsOneWidget);
       await tester.enterText(find.byKey(TakeNameDialog.nameKey), 'Bass: line');

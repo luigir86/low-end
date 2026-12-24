@@ -169,7 +169,7 @@ const rowButtonInset = 24.0;
 /// every row of every section.
 const rowGap = 8.0;
 
-/// A button of the row: TAP, −, +, the pencil. Filled in the colour of what
+/// A button of the row: TAP, −, +. Filled in the colour of what
 /// can be touched, round, and square while it is pressed (Material 3
 /// Expressive). With [onPressed] null it is dimmed (the end of a range).
 ///
@@ -283,7 +283,7 @@ TextStyle? rowButtonStyle(BuildContext context, {Color? color}) =>
       color: color ?? Theme.of(context).colorScheme.onSurface,
     );
 
-/// The button at the end of the row (the pencil, the sound options): boxed
+/// The icon button of a row (the example songs, the style): boxed
 /// like the buttons beside it, with its icon in the ink of their text, so
 /// that the row is a line of equal blocks. The gap before it is its own, or the gap after it when it
 /// [leads] the row (the example songs).

@@ -109,7 +109,7 @@ void main() {
       expect(player.setup?.loopStart, _s(10));
     });
 
-    test('every take is named by nameTake, a discarded one too', () async {
+    test('every kept take is named by nameTake, a discarded one only if brought back', () async {
       final names = <DateTime>[];
       final named = RecordingController(
         recorder,
@@ -123,14 +123,28 @@ void main() {
       await named.start();
       await named.finish(discard: true);
       expect(player.track, _song);
+      // Thrown away while recording, it takes no number.
+      expect(names, isEmpty);
       await named.start();
       await named.finish();
       final take = player.track! as RecordedTrack;
-      expect(take.fileName, 'Take2_9_nov_2026');
-      expect(take.exportName, 'Take2_9_nov_2026.m4a');
-      expect(player.title, 'Take2_9_nov_2026');
+      expect(take.fileName, 'Take1_9_nov_2026');
+      expect(take.exportName, 'Take1_9_nov_2026.m4a');
+      expect(player.title, 'Take1_9_nov_2026');
+      // Brought back, it takes the next one.
+      await named.start();
+      await named.finish(discard: true);
+      expect(names, hasLength(1));
+      await player.undoDiscard();
+      expect((player.track! as RecordedTrack).fileName, 'Take2_9_nov_2026');
+      expect(names, hasLength(2));
+      await named.start();
+      await named.finish();
+      final third = player.track! as RecordedTrack;
+      expect(third.fileName, 'Take3_9_nov_2026');
+      expect(take.fileName, 'Take1_9_nov_2026');
       player.renameTake('Scales in C');
-      expect(take.exportName, 'Scales in C.m4a');
+      expect(third.exportName, 'Scales in C.m4a');
       expect(player.title, 'Scales in C');
     });
 

@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.8.7+36` (name `1.8.7`, versionCode `36`),
+- [ ] `pubspec.yaml`: `version: 1.8.8+37` (name `1.8.8`, versionCode `37`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -123,9 +123,18 @@ marks anything that cannot be confirmed from the code.
       1.8.7+36 (everything in 1.8.6, plus: predictive Back turned off again,
       because opening Settings still blanked the whole window on Luigi's
       Samsung; release notes no longer name it) prepared on 2026-12-21 for
-      the internal test and production; 1.8.6+35 never promoted.
+      the internal test and production; 1.8.6+35 never promoted; in
+      production from 21 December.
+      1.8.8+37 (bronze for the touch, ivory for what is active; a tempo
+      scale to drag instead of the metronome's wheel, TAP between − and +;
+      the tuning fork in the reference A row, − and + that run while held;
+      REC that stays in place and an X while recording that can be undone;
+      Roman numerals of the chord row at 4.5 : 1; predictive Back off on
+      Android 16 too; Flutter 3.50.4; store and README screenshots
+      regenerated) prepared on 2026-12-24 for the internal test and
+      production.
       Release notes in `store/listing/<locale>/release_notes.txt` are
-      written for people coming from 1.8.2.
+      written for people coming from 1.8.7.
       The number after `+`
       must grow with every upload to Play.
 - [ ] Target SDK: `flutter.targetSdkVersion` (36 with the current Flutter

@@ -47,7 +47,7 @@ cd android && ./gradlew :app:testDebugUnitTest   # Kotlin tests (Robolectric), a
 
 - `lib/l10n/app_localizations*.dart` are generated: change the `.arb` and run `flutter gen-l10n`, never edit them by hand.
 - Widgets come from `package:material_ui` (not `flutter/material.dart`); tests find tooltips with `find.tooltip` (test/material_ui_finders.dart), because `find.byTooltip` only knows the old Material Tooltip.
-- The workflows pin Flutter 3.50.3 (`flutter-version` in .github/workflows) and build with JDK 21; the PC must match both.
+- The workflows pin Flutter 3.50.4 (`flutter-version` in .github/workflows) and build with JDK 21; the PC must match both.
 - Kotlin stays on 2.4.x (`android/settings.gradle.kts`): 2.5.0 breaks the CodeQL workflow. CodeQL's GitHub "Default setup" must stay off (it clashes with `codeql.yml`).
 
 ## On Luigi's Windows PC

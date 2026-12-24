@@ -169,6 +169,12 @@ void main() {
           contrast(c.onSurface, c.outlineVariant),
           greaterThanOrEqualTo(4.5),
         );
+        // The Roman numerals of the chord row, in the quiet ink on the
+        // fill of a bar not playing (were 4.47 : 1 until 24 December 2026).
+        expect(
+          contrast(c.onSurfaceVariant, c.outlineVariant),
+          greaterThanOrEqualTo(4.5),
+        );
         // The ivory edge of the notes sounding stands out from the disc.
         expect(contrast(c.onSurface, e.disc), greaterThanOrEqualTo(3));
       });
