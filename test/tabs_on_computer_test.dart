@@ -79,7 +79,7 @@ void main() {
       expect(dot, findsOneWidget);
       final badge = tester.widget<Badge>(dot);
       expect(badge.isLabelVisible, isTrue);
-      // The colour of what is active, ringed in the ground so that it reads
+      // Bronze, ringed in the ground so that it reads
       // on the ivory icon of the open tab too.
       expect(badge.backgroundColor, theme.colorScheme.surface);
       final fill = tester.widget<DecoratedBox>(
