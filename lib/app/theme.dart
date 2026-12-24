@@ -283,7 +283,7 @@ abstract final class LowEndTheme {
         onError: ground,
         surface: ground,
         onSurface: ink,
-        onSurfaceVariant: shade(0.74),
+        onSurfaceVariant: shade(0.76),
         surfaceContainerLowest: p.startup,
         surfaceContainerLow: shade(0.02),
         surfaceContainer: shade(0.02),

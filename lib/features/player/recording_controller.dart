@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/app_navigation.dart';
+import '../../audio/recorded_track.dart';
 import '../../audio/take_recorder.dart';
 import 'player_controller.dart';
 import 'track_peaks.dart';
@@ -160,6 +161,10 @@ class RecordingController extends ChangeNotifier {
     }
   }
 
+  void _name(RecordedTrack take) {
+    take.fileName = nameTake?.call(DateTime.now()) ?? 'Take${++_takesKept}';
+  }
+
   void _fail(RecordingProblem problem) {
     _problems.add(problem);
     _reset();
@@ -184,11 +189,11 @@ class RecordingController extends ChangeNotifier {
           await _recorder.cancel();
         } else {
           final take = await _recorder.stop();
-          final now = DateTime.now();
-          take.fileName = nameTake?.call(now) ?? 'Take${++_takesKept}';
+          // A take thrown away takes its number only if it is brought back.
           if (discard) {
-            player.offerUndo(take);
+            player.offerUndo(take, name: _name);
           } else {
+            _name(take);
             await player.open(take);
           }
         }

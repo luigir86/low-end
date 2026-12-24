@@ -20,11 +20,13 @@
         android:localeConfig="@xml/locales_config"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:allowBackup="false">
-        <!-- No android:enableOnBackInvokedCallback (predictive Back), on and
-             off on 20/21 December 2026: with it, Luigi's Samsung blanked the
-             whole window when Settings opened (the wallpaper, then the app
-             drawn small in the top left corner, growing back). -->
+        android:allowBackup="false"
+        android:enableOnBackInvokedCallback="false">
+        <!-- Predictive Back stays off (on and off on 20/21 December 2026):
+             with it, Luigi's Samsung blanked the whole window when Settings
+             opened (the wallpaper, then the app drawn small in the top left
+             corner, growing back). Leaving the flag out is not enough: on
+             Android 16, for an app targeting SDK 36, it is on by default. -->
         <provider
             android:name=".TakeProvider"
             android:authorities="${applicationId}.takes"

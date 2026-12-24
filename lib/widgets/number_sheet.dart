@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../app/style.dart';
 import 'choice_menu.dart';
 
-/// The one sheet for typing a number, opened by the pencil of a row: the
-/// tempo, the reference A. A sheet from the bottom, titled like the other
+/// The one sheet for typing a number, opened by touching the field of a
+/// row: Harmony's tempo, the reference A. A sheet from the bottom, titled like the other
 /// sheets, with the number to type, the range under it, the usual values to
 /// touch (the [shortcuts], the [current] one ticked like in a menu) and OK.
 /// The keyboard opens only when the number is touched, so the sheet rises

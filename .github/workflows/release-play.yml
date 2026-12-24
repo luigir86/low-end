@@ -44,7 +44,7 @@ jobs:
         with:
           channel: stable
           # The Flutter the app is tested with (CLAUDE.md, ci.yml).
-          flutter-version: 3.50.3
+          flutter-version: 3.50.4
           cache: true
       # v6.5.0, pinned to its commit (see above).
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb

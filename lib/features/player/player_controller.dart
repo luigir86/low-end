@@ -112,6 +112,10 @@ class PlayerController extends ChangeNotifier implements SoundSection {
   RecordedTrack? _discarded;
   Timer? _undoTimer;
 
+  /// Names [_discarded] when it is brought back, for a take thrown away
+  /// while it was being recorded: it takes its number only if it is kept.
+  void Function(RecordedTrack take)? _nameOnUndo;
+
   /// How long a discarded take can be brought back.
   static const undoTime = Duration(seconds: 5);
 
@@ -424,6 +428,9 @@ class PlayerController extends ChangeNotifier implements SoundSection {
     _undoTimer?.cancel();
     _undoTimer = null;
     _discarded = null;
+    final name = _nameOnUndo;
+    _nameOnUndo = null;
+    name?.call(take);
     await open(take);
   }
 
@@ -435,14 +442,16 @@ class PlayerController extends ChangeNotifier implements SoundSection {
   }
 
   /// Keeps for [undoTime] a take thrown away while it was being recorded:
-  /// [undoDiscard] opens it, over the track that is open.
-  void offerUndo(RecordedTrack take) {
+  /// [undoDiscard] opens it, over the track that is open, after [name] has
+  /// given it its name.
+  void offerUndo(RecordedTrack take, {void Function(RecordedTrack)? name}) {
     if (_disposed) {
       releaseRecording(take);
       return;
     }
     _forgetDiscarded();
     _discarded = take;
+    _nameOnUndo = name;
     _undoTimer = Timer(undoTime, dismissUndo);
     notifyListeners();
   }
@@ -452,6 +461,7 @@ class PlayerController extends ChangeNotifier implements SoundSection {
     _undoTimer = null;
     final take = _discarded;
     _discarded = null;
+    _nameOnUndo = null;
     if (take != null) releaseRecording(take);
   }
 
