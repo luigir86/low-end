@@ -130,4 +130,9 @@ abstract final class LowEndBrand {
   static const mark = 'assets/brand/mark.png';
   static const splashExtent = 288.0;
   static const transition = Duration(milliseconds: 180);
+
+  /// How long the lion stays whole at startup on a holiday, before it fades.
+  /// About half of it goes under Android's own splash, which is still
+  /// leaving: what is seen is about two tenths of a second.
+  static const festiveHold = Duration(milliseconds: 400);
 }
