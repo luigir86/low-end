@@ -121,6 +121,19 @@ void main() {
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.text('Delete the recording?'), findsOneWidget);
       expect(find.tooltip('Stop'), findsOneWidget);
+      // Delete in the colour of errors, readable on the dialog.
+      final scheme = Theme.of(tester.element(find.byKey(deleteKey)))
+          .colorScheme;
+      final ink = tester
+          .widget<TextButton>(find.byKey(deleteKey))
+          .style!
+          .foregroundColor!
+          .resolve({})!;
+      expect(ink, scheme.error);
+      final back = scheme.surfaceContainerHigh;
+      final hi = math.max(ink.computeLuminance(), back.computeLuminance());
+      final lo = math.min(ink.computeLuminance(), back.computeLuminance());
+      expect((hi + 0.05) / (lo + 0.05), greaterThanOrEqualTo(4.5));
       await tester.tap(find.byKey(deleteKey));
       await screen.settle();
       expect(screen.player.track, same(_song));

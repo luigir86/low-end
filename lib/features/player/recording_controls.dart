@@ -28,8 +28,12 @@ Future<bool> askDelete(BuildContext context) async {
               onPressed: () => Navigator.pop(context, false),
               child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
             ),
+            // In the colour of errors and REC: this one deletes.
             TextButton(
               key: deleteKey,
+              style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
+              ),
               onPressed: () => Navigator.pop(context, true),
               child: Text(strings.takeDelete),
             ),
