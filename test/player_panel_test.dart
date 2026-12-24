@@ -257,32 +257,29 @@ void main() {
     expect(find.byKey(const Key('notice')), findsNothing);
   });
 
-  testWidgets('Save and Share are always in their place, off without a take, '
-      'and REC never moves', (tester) async {
+  testWidgets('Save and Share come only with a take, between the field and '
+      'REC, and REC never moves', (tester) async {
     final screen = await _open(tester);
     final rec = find.byKey(PlayerPanel.recordKey);
     final place = tester.getRect(rec);
     RowButton button(Key key) => tester.widget<RowButton>(find.byKey(key));
-    Rect where(Key key) => tester.getRect(find.byKey(key));
-    final save = where(saveKey);
-    final share = where(shareKey);
-    expect(button(saveKey).onPressed, isNull);
-    expect(button(shareKey).onPressed, isNull);
+    expect(find.byKey(saveKey), findsNothing);
+    expect(find.byKey(shareKey), findsNothing);
     await screen.player.open(_song);
     await screen.settle();
-    expect(button(saveKey).onPressed, isNull);
+    expect(find.byKey(saveKey), findsNothing);
     await tester.tap(rec);
     await screen.settle();
-    expect(where(saveKey), save);
-    expect(where(shareKey), share);
-    expect(button(saveKey).onPressed, isNull);
+    expect(find.byKey(saveKey), findsNothing);
+    expect(find.byKey(shareKey), findsNothing);
     expect(tester.getRect(find.byKey(const Key('takeStop'))), place);
     await tester.tap(find.byKey(const Key('takeStop')));
     await screen.settle();
-    expect(where(saveKey), save);
-    expect(where(shareKey), share);
     expect(button(saveKey).onPressed, isNotNull);
     expect(button(shareKey).onPressed, isNotNull);
+    final field = tester.getRect(find.byType(InputDecorator).last);
+    expect(tester.getRect(find.byKey(saveKey)).left, greaterThan(field.right));
+    expect(tester.getRect(find.byKey(shareKey)).right, lessThan(place.left));
     expect(tester.getRect(rec), place);
   });
 

@@ -166,7 +166,7 @@ class _PlayerPanelState extends State<PlayerPanel>
               : Row(
                   children: [
                     Expanded(child: source(strings.playerTrack)),
-                    ...takeButtons(context),
+                    const SizedBox(width: rowGap),
                     rec,
                   ],
                 ),

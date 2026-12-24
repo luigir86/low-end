@@ -348,11 +348,10 @@ void main() {
     });
   });
 
-  group('the track row keeps the name whole beside Save, Share and REC', () {
-    // The passage button has no words (the loop sign and A or B), so that
-    // Save and Share can always stay in the last row: the track's name
-    // still fits there, at the usual text size, in every language,
-    // portrait and landscape, at every step of the passage.
+  group('the track row keeps the name whole beside REC', () {
+    // The passage button has no words (the loop sign and A or B); the
+    // track's name fits beside REC at the usual text size, in every
+    // language, portrait and landscape, at every step of the passage.
     setUpAll(() async {
       // The app's own font, as on the phone: the words are measured in it.
       final edwin = FontLoader('Edwin')

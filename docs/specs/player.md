@@ -24,7 +24,7 @@ Stesso `DialLayout` degli altri tab: quadrante con il centro allineato tra i qua
 | Centro | Cartella e "Scegli una traccia" | Titolo/autore, tempo, durata, play/pausa | Tempo della ripresa |
 | Prima riga | Vuota, o l'errore del file | Striscia, a tutta riga | Inattiva |
 | Seconda riga | Spenta | Pulsante del passaggio, Nuovo passaggio (spento senza A né B), Velocità | Inattiva |
-| Terza riga | Traccia, Salva e Condividi spenti, REC | Traccia (con la X Rimuovi quando c'è qualcosa), Salva e Condividi (accesi solo con una ripresa), REC | Campo Registrazione con pallino, tempo e X Rimuovi; Salva e Condividi spenti; Stop al posto di REC |
+| Terza riga | Traccia, REC | Traccia (con la X Rimuovi quando c'è qualcosa), Salva e Condividi solo con una ripresa, REC | Campo Registrazione con pallino, tempo e X Rimuovi; Stop al posto di REC |
 
 ### 2.1 Forma dei controlli (revisione 5)
 
@@ -32,7 +32,7 @@ Dopo la prova di Luigi del 9/11 (REC e "Segna inizio" più bassi del campo accan
 
 - Ogni controllo delle righe è alto 56 dp come i campi e ogni pulsante è un `RowButton` (rettangolo arrotondato del tema, come − / + e TAP); le icone sono larghe 48 dp, con nome per TalkBack e suggerimento.
 - Il pulsante del passaggio è pieno d'accento come TAP mentre si segna (cerchio con A o B, come la maniglia sul toro) e con il loop attivo, solo bordato con "Riattiva loop" (cambiato il 9/11 su richiesta di Luigi: prima era pallido come − / +).
-- Nuovo passaggio sta nella seconda riga, subito dopo il pulsante del passaggio e prima di Velocità (scelta di Luigi del 9/11: la striscia prende tutta la prima riga, più simmetrica). Accanto al pulsante che segna A e B si legge come "cancella il passaggio"; prima, attaccato a Velocità, sembrava "torna a 100%". Dal 24/12 il pulsante del passaggio non ha più parole (simbolo del loop con A o B), largo come due pulsanti: lo spazio liberato tiene Salva e Condividi sempre al loro posto nella terza riga.
+- Nuovo passaggio sta nella seconda riga, subito dopo il pulsante del passaggio e prima di Velocità (scelta di Luigi del 9/11: la striscia prende tutta la prima riga, più simmetrica). Accanto al pulsante che segna A e B si legge come "cancella il passaggio"; prima, attaccato a Velocità, sembrava "torna a 100%". Dal 24/12 il pulsante del passaggio non ha più parole (simbolo del loop con A o B), largo come due pulsanti: Salva e Condividi, provati sempre visibili e spenti, compaiono di nuovo solo dopo lo Stop (Luigi, 24/12): REC resta fermo a destra, si stringe solo il campo.
 - Restano sempre al loro posto Nuovo passaggio e REC; Salva e Condividi compaiono solo con una ripresa (scelta di Luigi). Elimina è stato sostituito il 10/11 dalla X Rimuovi nel campo Traccia, sempre visibile con un file o una ripresa (RF-PLY-21). Il campo della ripresa mostra la durata, che entra anche a 360 dp e nella colonna in orizzontale.
 - Anteprime: `preview/player-controlli/` nella cartella del progetto.
 

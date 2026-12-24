@@ -49,8 +49,8 @@ Future<bool> confirmDelete(BuildContext context, TrackRef? track) async {
   return askDelete(context);
 }
 
-/// Save and Share, always in their place between the track and REC (or
-/// Stop): off until a take is open, so that nothing in the row moves.
+/// Save and Share, between the take and REC: only with a take open, so
+/// that the track's name has the row to itself and nothing is shown off.
 List<Widget> takeButtons(
   BuildContext context, {
   VoidCallback? onSave,
@@ -80,7 +80,7 @@ const saveKey = Key('takeSave');
 const shareKey = Key('takeShare');
 
 /// The track row while recording: the red dot and the time with Discard in
-/// the field, where the track has its own, Save and Share off, and Stop in
+/// the field, where the track has its own, and Stop in
 /// REC's place (RF-PLY-20). The recording itself is [RecordingController].
 class RecordingRow extends StatefulWidget {
   const RecordingRow({required this.recording, super.key});
@@ -214,7 +214,7 @@ class _RecordingRowState extends State<RecordingRow>
                 ],
               ),
             ),
-            ...takeButtons(context),
+            const SizedBox(width: rowGap),
             Tooltip(
               message: strings.takeStop,
               excludeFromSemantics: true,
