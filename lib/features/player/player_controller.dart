@@ -107,24 +107,9 @@ class PlayerController extends ChangeNotifier implements SoundSection {
   /// is open, and back when the take is removed (RF-PLY-20).
   PlayerSetup? _beforeTake;
 
-  /// A take not saved, just discarded with the X: for [undoTime] it can be
-  /// opened again with [undoDiscard]; then its file is let go.
-  RecordedTrack? _discarded;
-  Timer? _undoTimer;
-
-  /// Names [_discarded] when it is brought back, for a take thrown away
-  /// while it was being recorded: it takes its number only if it is kept.
-  void Function(RecordedTrack take)? _nameOnUndo;
-
-  /// How long a discarded take can be brought back.
-  static const undoTime = Duration(seconds: 5);
-
   /// The title and the artist in the tags of the file (RF-PLY-14).
   String? _title;
   String? _artist;
-
-  /// The take just discarded, while it can still be brought back.
-  RecordedTrack? get discarded => _discarded;
 
   /// The track chosen, until it is replaced or fails.
   TrackRef? get track => _track;
@@ -214,7 +199,6 @@ class PlayerController extends ChangeNotifier implements SoundSection {
   /// removed. A problem leaves the Player empty and says why in [problem].
   Future<void> open(TrackRef track) async {
     final generation = ++_generation;
-    _forgetDiscarded();
     final old = _track;
     // The reading of the last track stops before the system is asked for
     // another: a cancel arriving after would close the new one.
@@ -401,85 +385,33 @@ class PlayerController extends ChangeNotifier implements SoundSection {
 
   /// Empties the Player: the X beside the track's name (RF-PLY-21). A file
   /// is closed and no longer remembered (it stays on the phone); a take
-  /// goes as with [removeRecording], the track under it coming back, and
-  /// one not saved can be brought back for [undoTime] with [undoDiscard].
+  /// goes as with [removeRecording], the track under it coming back. The
+  /// screen asks first when the take is not saved.
   Future<void> close() async {
     final track = _track;
     if (track == null) return;
     if (track is RecordedTrack) {
-      final keep = !track.saved;
-      await removeRecording(track, keepFile: keep);
-      if (keep && !_disposed && !identical(_track, track)) offerUndo(track);
+      await removeRecording(track);
       return;
     }
     await stop();
     if (_disposed || !identical(_track, track)) return;
     ++_generation;
     _settle?.cancel();
-    _forgetDiscarded();
     _clearTrack(null);
     notifyListeners();
   }
 
-  /// Opens again the take just discarded, over the track it was over.
-  Future<void> undoDiscard() async {
-    final take = _discarded;
-    if (take == null) return;
-    _undoTimer?.cancel();
-    _undoTimer = null;
-    _discarded = null;
-    final name = _nameOnUndo;
-    _nameOnUndo = null;
-    name?.call(take);
-    await open(take);
-  }
-
-  /// Lets the discarded take go at once, before [undoTime] is over.
-  void dismissUndo() {
-    if (_discarded == null) return;
-    _forgetDiscarded();
-    notifyListeners();
-  }
-
-  /// Keeps for [undoTime] a take thrown away while it was being recorded:
-  /// [undoDiscard] opens it, over the track that is open, after [name] has
-  /// given it its name.
-  void offerUndo(RecordedTrack take, {void Function(RecordedTrack)? name}) {
-    if (_disposed) {
-      releaseRecording(take);
-      return;
-    }
-    _forgetDiscarded();
-    _discarded = take;
-    _nameOnUndo = name;
-    _undoTimer = Timer(undoTime, dismissUndo);
-    notifyListeners();
-  }
-
-  void _forgetDiscarded() {
-    _undoTimer?.cancel();
-    _undoTimer = null;
-    final take = _discarded;
-    _discarded = null;
-    _nameOnUndo = null;
-    if (take != null) releaseRecording(take);
-  }
-
   /// Removes the take open (its temporary file is deleted; a copy already
   /// saved stays) and brings back the track that was being studied under
-  /// it, with its speed and passage (RF-PLY-20). With [keepFile] the
-  /// temporary file stays, so that the take can be opened again (Undo);
-  /// [releaseRecording] lets it go once it is no longer wanted.
-  Future<void> removeRecording(
-    RecordedTrack take, {
-    bool keepFile = false,
-  }) async {
+  /// it, with its speed and passage (RF-PLY-20).
+  Future<void> removeRecording(RecordedTrack take) async {
     if (!identical(_track, take)) return;
     await stop();
     if (_disposed || !identical(_track, take)) return;
     ++_generation;
     _settle?.cancel();
-    _clearTrack(null, release: !keepFile);
+    _clearTrack(null);
     _backToTrack();
     notifyListeners();
   }
@@ -491,13 +423,6 @@ class PlayerController extends ChangeNotifier implements SoundSection {
     if (take is! RecordedTrack || take.fileName == name) return;
     take.fileName = name;
     notifyListeners();
-  }
-
-  /// Lets go of the file of a take removed with `keepFile`, unless it has
-  /// been opened again in the meantime.
-  void releaseRecording(RecordedTrack take) {
-    if (identical(_track, take)) return;
-    unawaited(_files.release(take));
   }
 
   /// A take that cannot be played also gives the track back.
@@ -528,9 +453,9 @@ class PlayerController extends ChangeNotifier implements SoundSection {
     }
   }
 
-  void _clearTrack(TrackProblem? problem, {bool release = true}) {
+  void _clearTrack(TrackProblem? problem) {
     final failed = _track;
-    if (failed != null && release) unawaited(_files.release(failed));
+    if (failed != null) unawaited(_files.release(failed));
     _stopReadingPeaks();
     _loaded = false;
     _title = _artist = null;
@@ -794,9 +719,6 @@ class PlayerController extends ChangeNotifier implements SoundSection {
   @override
   void dispose() {
     _disposed = true;
-    _undoTimer?.cancel();
-    final discarded = _discarded;
-    if (discarded != null) unawaited(_files.release(discarded));
     _settle?.cancel();
     _stopReadingPeaks();
     _events.cancel();

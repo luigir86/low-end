@@ -28,7 +28,7 @@ class FestiveSplashTest {
             Triple(Triple(2026, 12, 23), null, "Christmas Eve's eve"),
             Triple(Triple(2026, 12, 24), Festivity.CHRISTMAS, ""),
             Triple(Triple(2026, 12, 26), Festivity.CHRISTMAS, ""),
-            Triple(Triple(2026, 12, 27), null, ""),
+            Triple(Triple(2026, 12, 29), Festivity.CHRISTMAS, ""),
             Triple(Triple(2026, 12, 30), null, ""),
             Triple(Triple(2026, 12, 31), Festivity.NEW_YEAR, ""),
             Triple(Triple(2027, 1, 1), Festivity.NEW_YEAR, ""),

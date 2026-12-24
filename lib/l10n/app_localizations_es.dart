@@ -16,12 +16,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get takeRecord => 'Grabar';
 
   @override
-  String get takeDeleted => 'Grabación descartada';
-
-  @override
-  String get takeUndo => 'Deshacer';
-
-  @override
   String get takeStop => 'Detener';
 
   @override
@@ -37,13 +31,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get takeShare => 'Compartir';
 
   @override
-  String get takeReplaceQuestion => '¿Reemplazar la grabación temporal?';
+  String get takeDeleteQuestion => '¿Eliminar la grabación?';
 
   @override
-  String get takeKeep => 'Conservar';
-
-  @override
-  String get takeReplace => 'Reemplazar';
+  String get takeDelete => 'Eliminar';
 
   @override
   String get takeError =>

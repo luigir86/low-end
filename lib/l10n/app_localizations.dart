@@ -115,18 +115,6 @@ abstract class AppLocalizations {
   /// **'Record'**
   String get takeRecord;
 
-  /// No description provided for @takeDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording discarded'**
-  String get takeDeleted;
-
-  /// No description provided for @takeUndo.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get takeUndo;
-
   /// No description provided for @takeStop.
   ///
   /// In en, this message translates to:
@@ -157,23 +145,17 @@ abstract class AppLocalizations {
   /// **'Share'**
   String get takeShare;
 
-  /// No description provided for @takeReplaceQuestion.
+  /// No description provided for @takeDeleteQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Replace the temporary recording?'**
-  String get takeReplaceQuestion;
+  /// **'Delete the recording?'**
+  String get takeDeleteQuestion;
 
-  /// No description provided for @takeKeep.
+  /// No description provided for @takeDelete.
   ///
   /// In en, this message translates to:
-  /// **'Keep'**
-  String get takeKeep;
-
-  /// No description provided for @takeReplace.
-  ///
-  /// In en, this message translates to:
-  /// **'Replace'**
-  String get takeReplace;
+  /// **'Delete'**
+  String get takeDelete;
 
   /// No description provided for @takeError.
   ///

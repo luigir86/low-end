@@ -16,12 +16,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get takeRecord => 'Registra';
 
   @override
-  String get takeDeleted => 'Registrazione scartata';
-
-  @override
-  String get takeUndo => 'Annulla';
-
-  @override
   String get takeStop => 'Stop';
 
   @override
@@ -37,13 +31,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get takeShare => 'Condividi';
 
   @override
-  String get takeReplaceQuestion => 'Sostituire la registrazione temporanea?';
+  String get takeDeleteQuestion => 'Eliminare la registrazione?';
 
   @override
-  String get takeKeep => 'Conserva';
-
-  @override
-  String get takeReplace => 'Sostituisci';
+  String get takeDelete => 'Elimina';
 
   @override
   String get takeError => 'Operazione audio non riuscita. Riprova.';

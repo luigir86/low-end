@@ -68,6 +68,9 @@ class RecordingController extends ChangeNotifier {
   TrackPeaks? _levels;
   Future<void>? _startup;
   var _started = false;
+
+  /// True while [discardIf] waits for its answer.
+  var _asking = false;
   var _ending = false;
   var _disposed = false;
 
@@ -92,11 +95,9 @@ class RecordingController extends ChangeNotifier {
   Stream<RecordingProblem> get problems => _problems.stream;
 
   /// Starts recording a take into a temporary file named after the time.
-  /// Pauses the Player first. Does nothing if a recording is under way. A
-  /// take just discarded can no longer be brought back.
+  /// Pauses the Player first. Does nothing if a recording is under way.
   Future<void> start() {
     if (active || _disposed) return Future.value();
-    player.dismissUndo();
     _status = RecordingStatus.starting;
     _started = _ending = false;
     _elapsed.value = Duration.zero;
@@ -170,10 +171,25 @@ class RecordingController extends ChangeNotifier {
     _reset();
   }
 
+  /// The X while recording: [ask] puts the question (delete the take?)
+  /// while the recording goes on under it; a yes throws the take away.
+  Future<void> discardIf(Future<bool> Function() ask) async {
+    if (!active || _ending || _asking) return;
+    _asking = true;
+    bool yes;
+    try {
+      yes = await ask();
+    } finally {
+      _asking = false;
+    }
+    // No: the recording goes on. The page under the question is told it
+    // is uncovered a frame later, so it is not looked at here.
+    if (yes && !_disposed) await finish(discard: true);
+  }
+
   /// Stops the recording. The take opens in the Player, ready to be heard
   /// from its start; with [discard] it is thrown away and the Player stays
-  /// as it was, but for a few seconds it can be brought back
-  /// ([PlayerController.undoDiscard]).
+  /// as it was.
   Future<void> finish({bool discard = false}) async {
     if (!active || _ending) return;
     _ending = true;
@@ -185,17 +201,13 @@ class RecordingController extends ChangeNotifier {
     try {
       await _startup;
       if (_started) {
-        if (_disposed) {
+        if (discard || _disposed) {
           await _recorder.cancel();
         } else {
           final take = await _recorder.stop();
-          // A take thrown away takes its number only if it is brought back.
-          if (discard) {
-            player.offerUndo(take, name: _name);
-          } else {
-            _name(take);
-            await player.open(take);
-          }
+          // A take thrown away takes no number.
+          _name(take);
+          await player.open(take);
         }
       }
     } catch (error) {
@@ -221,7 +233,10 @@ class RecordingController extends ChangeNotifier {
 
   void _checkVisible() {
     final nav = navigation!;
-    if (nav.section != AppSection.player || nav.covered) unawaited(finish());
+    // The question of [discardIf] covers the Player without hiding it.
+    if (nav.section != AppSection.player || (nav.covered && !_asking)) {
+      unawaited(finish());
+    }
   }
 
   void _checkPlayer() {

@@ -44,9 +44,9 @@ tutta l'app:
   soltanto spento sembrava grigio.
 - **Pulsante a due stati** (il diapason, il loop del Player): spento ha solo il bordo e l'icona bronzo, ed è tondo;
   acceso è avorio e squadrato. Lo stato si legge dal colore, dalla forma e dal
-  lettore dello schermo ("acceso/spento"). Il loop ha anche uno stato a metà,
-  con A segnata e B da segnare: bordo avorio, squadrato, ancora vuoto (Luigi,
-  24 dicembre).
+  lettore dello schermo ("acceso/spento"). Il loop resta col bordo bronzo,
+  tondo, anche con A segnata e B da segnare: avorio solo quando il loop è
+  acceso (Luigi, 24 dicembre, dopo aver provato un bordo avorio a metà strada).
 - **REC** è come un pulsante a due stati spento: solo bordo bronzo, con il
   puntino terracotta. Mentre registra al suo posto c'è lo Stop, terracotta e
   squadrato (Luigi, dopo la prova sul telefono del 23 dicembre).

@@ -16,12 +16,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get takeRecord => 'Record';
 
   @override
-  String get takeDeleted => 'Recording discarded';
-
-  @override
-  String get takeUndo => 'Undo';
-
-  @override
   String get takeStop => 'Stop';
 
   @override
@@ -37,13 +31,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get takeShare => 'Share';
 
   @override
-  String get takeReplaceQuestion => 'Replace the temporary recording?';
+  String get takeDeleteQuestion => 'Delete the recording?';
 
   @override
-  String get takeKeep => 'Keep';
-
-  @override
-  String get takeReplace => 'Replace';
+  String get takeDelete => 'Delete';
 
   @override
   String get takeError => 'Audio operation failed. Try again.';

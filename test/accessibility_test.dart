@@ -140,10 +140,10 @@ void main() {
         await tester.tap(find.byKey(const Key('playerHub')));
         await tester.pump(const Duration(milliseconds: 300));
         await expectAccessible(tester);
-        expect(find.text('Mark start'), findsOneWidget);
+        expect(find.tooltip('Mark start'), findsOneWidget);
         _customAction(tester, 'Mark the start here');
         await tester.pump(const Duration(milliseconds: 300));
-        expect(find.text('Mark end'), findsOneWidget);
+        expect(find.tooltip('Mark end'), findsOneWidget);
         final dial = tester.getRect(find.byKey(DialLayout.dialKey));
         final geometry = DialGeometry(dial.size);
         await tester.tapAt(
@@ -152,7 +152,7 @@ void main() {
               Offset(geometry.ringInner + geometry.ringWidth / 2, 0),
         );
         await tester.pump(const Duration(milliseconds: 300));
-        await tester.tap(find.text('Mark end'));
+        await tester.tap(find.tooltip('Mark end'));
         await tester.pump(const Duration(milliseconds: 600));
         // The button turns on, its text fading to the new colour (0.2 s).
         await tester.pump(const Duration(milliseconds: 300));
