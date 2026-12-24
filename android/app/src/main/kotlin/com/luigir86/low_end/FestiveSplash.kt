@@ -52,7 +52,7 @@ object FestiveSplash {
             month == 2 && day == 13 -> Festivity.VALENTINE
             fromEaster == 0L || fromEaster == 1L -> Festivity.EASTER
             month == 10 && day >= 30 -> Festivity.HALLOWEEN
-            month == 12 && day in 24..26 -> Festivity.CHRISTMAS
+            month == 12 && day in 24..29 -> Festivity.CHRISTMAS
             else -> null
         }
     }

@@ -26,7 +26,7 @@ void main() {
       (DateTime(2026, 12, 23, 23, 59), null),
       (DateTime(2026, 12, 24), Festivity.christmas),
       (DateTime(2026, 12, 26, 23, 59), Festivity.christmas),
-      (DateTime(2026, 12, 27), null),
+      (DateTime(2026, 12, 29, 23, 59), Festivity.christmas),
       (DateTime(2026, 12, 30), null),
       (DateTime(2026, 12, 31), Festivity.newYear),
       (DateTime(2027, 1, 1, 23, 59), Festivity.newYear),

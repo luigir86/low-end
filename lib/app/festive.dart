@@ -23,7 +23,8 @@ enum Festivity {
   /// 30 and 31 October: a pumpkin.
   halloween,
 
-  /// 24 to 26 December: the Santa hat.
+  /// 24 to 29 December: the Santa hat (Luigi, 24 December 2026: it was
+  /// 24 to 26).
   christmas,
 }
 
@@ -67,7 +68,7 @@ Festivity? festivityOn(DateTime now) {
   if (month == 2 && day == 13) return Festivity.valentine;
   if (fromEaster == 0 || fromEaster == 1) return Festivity.easter;
   if (month == 10 && day >= 30) return Festivity.halloween;
-  if (month == 12 && day >= 24 && day <= 26) return Festivity.christmas;
+  if (month == 12 && day >= 24 && day <= 29) return Festivity.christmas;
   return null;
 }
 

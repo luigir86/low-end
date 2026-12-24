@@ -59,7 +59,7 @@
       else if (month === 2 && day === 13) name = 'valentine';
       else if (fromEaster === 0 || fromEaster === 1) name = 'easter';
       else if (month === 10 && day >= 30) name = 'halloween';
-      else if (month === 12 && day >= 24 && day <= 26) name = 'christmas';
+      else if (month === 12 && day >= 24 && day <= 29) name = 'christmas';
       if (name) document.querySelector('#loading img').src = 'brand-mark-' + name + '.png';
     })();
   </script>
