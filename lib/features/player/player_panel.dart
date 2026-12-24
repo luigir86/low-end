@@ -28,6 +28,7 @@ class PlayerPanel extends StatefulWidget {
   /// Keys for the speed, loop control and file error.
   static const speedFieldKey = Key('playerSpeed');
   static const loopSwitchKey = Key('playerLoop');
+  static const loopWordsKey = Key('playerLoopWords');
   static const messageKey = Key('playerMessage');
   static const recordKey = Key('playerRecord');
   static const newPassageKey = Key('playerNewPassage');
@@ -176,9 +177,9 @@ class _PlayerPanelState extends State<PlayerPanel>
   }
 }
 
-/// The passage button: as wide as two buttons of the row and the gap
+/// The passage button: as wide as three buttons of the row and the gaps
 /// between them.
-const loopSwitchWidth = 2 * kMinInteractiveDimension + rowGap;
+const loopSwitchWidth = 3 * kMinInteractiveDimension + 2 * rowGap;
 
 /// Show file errors in the space normally occupied by the waveform.
 class _FirstRow extends StatelessWidget {
@@ -299,11 +300,11 @@ class _ControlRow extends StatelessWidget {
         // A switch, as the tuning fork and REC: only a bronze edge while off
         // and while A and B are marked, ivory and square only while the loop
         // plays, so that ivory says one thing: the loop is on.
-        // As wide as two buttons, with no words: the loop sign, and beside
-        // it the letter of the point a touch sets, drawn like its handle on
-        // the ring. To a screen reader it is an action while it marks a
-        // point, and a toggle once there is a passage; its tooltip and its
-        // name say what a touch does.
+        // As wide as three buttons, with what a touch does: the letter of
+        // the point it sets, drawn like its handle on the ring, or the loop
+        // sign once there is a passage, and the words beside it. To a screen
+        // reader it is an action while it marks a point, and a toggle once
+        // there is a passage.
         SizedBox(
           width: loopSwitchWidth,
           child: RowButton(
@@ -315,11 +316,19 @@ class _ControlRow extends StatelessWidget {
             label: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.repeat, size: 24),
-                if (capturing) ...[
-                  const SizedBox(width: 6),
-                  LetterBadge(pending ? 'B' : 'A'),
-                ],
+                if (capturing)
+                  LetterBadge(pending ? 'B' : 'A')
+                else
+                  const Icon(Icons.repeat, size: 24),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    label,
+                    key: PlayerPanel.loopWordsKey,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
           ),

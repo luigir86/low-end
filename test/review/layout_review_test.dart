@@ -348,10 +348,11 @@ void main() {
     });
   });
 
-  group('the track row keeps the name whole beside REC', () {
-    // The passage button has no words (the loop sign and A or B); the
-    // track's name fits beside REC at the usual text size, in every
-    // language, portrait and landscape, at every step of the passage.
+  group('the passage button and the track row keep their words whole', () {
+    // The passage button, as wide as three buttons, says its step in words
+    // beside A, B or the loop sign; those words and the track's name beside
+    // REC fit at the usual text size, in every language, portrait and
+    // landscape, at every step of the passage.
     setUpAll(() async {
       // The app's own font, as on the phone: the words are measured in it.
       final edwin = FontLoader('Edwin')
@@ -394,6 +395,11 @@ void main() {
             );
             final paragraph = tester.renderObject(name) as RenderParagraph;
             expect(paragraph.didExceedMaxLines, isFalse, reason: step);
+            // The words of the passage button, also whole.
+            final words = tester.renderObject(
+              find.byKey(PlayerPanel.loopWordsKey),
+            ) as RenderParagraph;
+            expect(words.didExceedMaxLines, isFalse, reason: '$step words');
             expect(tester.takeException(), isNull, reason: step);
           }
 
