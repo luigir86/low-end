@@ -45,8 +45,8 @@ The four tabs are **Metronome**, **Harmony**, **Player** and **Tuner**, and the 
 
 - Plays a track of your own (MP3, M4A, WAV, FLAC; Ogg and Opus on Android) chosen with the phone's file chooser, with no permission asked. The ring is the clock of the whole track, with its waveform; touch it to move.
 - Speed from 50 to 125% without changing the pitch, from a short list (50, 60, 70, 75, 80, 85, 90, 95, 100, 110, 125%): 95% is there for the last run-throughs before full speed.
-- Loop a passage with two taps (**Mark start**, **Mark end**) while it plays; drag its two lines on the waveform strip to refine it. The loop button is a switch: ivory while the passage repeats.
-- **REC** records you from the microphone over the click if you like; Stop takes its place, and the X in the track field throws the take away (Undo brings it back for five seconds). The take opens in the Player to listen back, and can be saved or shared. The track you were studying comes back when the take is deleted.
+- Loop a passage with two taps (**Mark start**, **Mark end**) while it plays; drag its two lines on the waveform strip to refine it. The loop button says each step and is a switch: ivory only while the passage repeats.
+- **REC** records you from the microphone over the click if you like; Stop takes its place, and the X in the track field asks *Delete the recording?* before throwing the take away. Save and Share appear beside REC after Stop. The take opens in the Player to listen back, and can be saved or shared. The track you were studying comes back when the take is deleted.
 - Track, speed and passage are kept for the next launch.
 
 ### Settings
