@@ -814,49 +814,50 @@ void main() {
       expect(screen.player.loopStart, a);
     });
 
-    testWidgets('the passage button is a switch: edge, halfway, on, off', (
-      tester,
-    ) async {
-      final screen = await track(tester);
-      final button = find.byKey(PlayerPanel.loopSwitchKey);
-      expect(
-        find.descendant(of: button, matching: find.byType(FilledButton)),
-        findsOneWidget,
-      );
-      LetterBadge flag() => tester.widget<LetterBadge>(
-        find.descendant(of: button, matching: find.byType(LetterBadge)),
-      );
-      RowButton look() => tester.widget<RowButton>(button);
-      ButtonStyle style() => tester
-          .widget<FilledButton>(
-            find.descendant(of: button, matching: find.byType(FilledButton)),
-          )
-          .style!;
-      Color? fill() => style().backgroundColor!.resolve({});
-      Color? edge() => style().side?.resolve({})?.color;
-      final colors = LowEndColors.of(tester.element(button));
-      // Nothing marked: only the edge, in the colour of what can be touched.
-      expect(flag().letter, 'A');
-      expect(fill(), Colors.transparent);
-      expect(edge(), colors.pressFill);
-      expect(look().halfway, isFalse);
-      await tester.tap(find.tooltip('Mark start'));
-      await screen.settle();
-      // A marked, B to come: still an edge, in the colour of what is active.
-      expect(flag().letter, 'B');
-      expect(fill(), Colors.transparent);
-      expect(edge(), colors.activeFill);
-      expect(look().halfway, isTrue);
-      await screen.player.setLoop(a, b);
-      await screen.settle();
-      expect(fill(), colors.activeFill);
-      expect(look().toggled, isTrue);
-      await tester.tap(button);
-      await screen.settle();
-      expect(fill(), Colors.transparent);
-      expect(edge(), colors.pressFill);
-      expect(look().toggled, isFalse);
-    });
+    testWidgets(
+      'the passage button is a switch: bronze edge until the loop is on',
+      (tester) async {
+        final screen = await track(tester);
+        final button = find.byKey(PlayerPanel.loopSwitchKey);
+        expect(
+          find.descendant(of: button, matching: find.byType(FilledButton)),
+          findsOneWidget,
+        );
+        LetterBadge flag() => tester.widget<LetterBadge>(
+          find.descendant(of: button, matching: find.byType(LetterBadge)),
+        );
+        RowButton look() => tester.widget<RowButton>(button);
+        ButtonStyle style() => tester
+            .widget<FilledButton>(
+              find.descendant(of: button, matching: find.byType(FilledButton)),
+            )
+            .style!;
+        Color? fill() => style().backgroundColor!.resolve({});
+        Color? edge() => style().side?.resolve({})?.color;
+        final colors = LowEndColors.of(tester.element(button));
+        // Nothing marked: only the edge, in the colour of what can be touched.
+        expect(flag().letter, 'A');
+        expect(fill(), Colors.transparent);
+        expect(edge(), colors.pressFill);
+        await tester.tap(find.tooltip('Mark start'));
+        await screen.settle();
+        // A marked, B to come: the same bronze edge, only the letter changes;
+        // ivory is only for the loop that is on.
+        expect(flag().letter, 'B');
+        expect(fill(), Colors.transparent);
+        expect(edge(), colors.pressFill);
+        expect(look().toggled, isNull);
+        await screen.player.setLoop(a, b);
+        await screen.settle();
+        expect(fill(), colors.activeFill);
+        expect(look().toggled, isTrue);
+        await tester.tap(button);
+        await screen.settle();
+        expect(fill(), Colors.transparent);
+        expect(edge(), colors.pressFill);
+        expect(look().toggled, isFalse);
+      },
+    );
 
     testWidgets('the letter is painted, not erased: no clear layer', (
       tester,

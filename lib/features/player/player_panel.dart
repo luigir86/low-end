@@ -296,8 +296,9 @@ class _ControlRow extends StatelessWidget {
     final enabled = ready && player.duration >= PlayerController.minLoop;
     return Row(
       children: [
-        // A switch, as the tuning fork and REC: only an edge while off,
-        // halfway once A is marked, ivory and square while the loop plays.
+        // A switch, as the tuning fork and REC: only a bronze edge while off
+        // and while A and B are marked, ivory and square only while the loop
+        // plays, so that ivory says one thing: the loop is on.
         // As wide as two buttons, with no words: the loop sign, and beside
         // it the letter of the point a touch sets, drawn like its handle on
         // the ring. To a screen reader it is an action while it marks a
@@ -310,7 +311,6 @@ class _ControlRow extends StatelessWidget {
             tooltip: label,
             toggled: hasLoop ? active : null,
             outlined: capturing,
-            halfway: pending,
             onPressed: enabled ? player.captureOrToggle : null,
             label: Row(
               mainAxisSize: MainAxisSize.min,
