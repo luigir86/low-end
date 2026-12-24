@@ -321,12 +321,15 @@ class _ControlRow extends StatelessWidget {
                 else
                   const Icon(Icons.repeat, size: 24),
                 const SizedBox(width: 8),
+                // Already the button's name (its tooltip): not said twice.
                 Flexible(
-                  child: Text(
-                    label,
-                    key: PlayerPanel.loopWordsKey,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: ExcludeSemantics(
+                    child: Text(
+                      label,
+                      key: PlayerPanel.loopWordsKey,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ],
