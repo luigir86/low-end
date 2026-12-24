@@ -8,7 +8,6 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/style.dart';
-import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/row_controls.dart' show rowLineHeight;
 import 'clock_text.dart';
@@ -21,9 +20,12 @@ import 'track_peaks.dart';
 /// A full-track waveform that zooms to the marked passage (RF-PLY-17).
 /// Drag a handle to refine an endpoint or tap the waveform to seek.
 class PassageStrip extends StatefulWidget {
-  const PassageStrip({super.key, required this.player});
+  const PassageStrip({super.key, required this.player, this.empty = false});
 
   final PlayerController player;
+
+  /// Drawn as with no track open: while a take is being recorded.
+  final bool empty;
 
   /// Marks the strip, for tests.
   static const stripKey = Key('playerStrip');
@@ -123,6 +125,9 @@ class _PassageStripState extends State<PassageStrip>
     _position.dispose();
     super.dispose();
   }
+
+  /// Where the listening point is drawn on an empty strip.
+  static final _start = ValueNotifier(Duration.zero);
 
   void _read() => _position.value = widget.player.position;
 
@@ -307,7 +312,11 @@ class _PassageStripState extends State<PassageStrip>
     final scale = MediaQuery.textScalerOf(context);
     // With large text the flags grow and the strip with them.
     final height = math.max(PassageStrip.height, 2 * scale.scale(20) + 24);
-    final a = player.loopStart, b = player.loopEnd;
+    final empty = widget.empty;
+    final a = empty ? null : player.loopStart;
+    final b = empty ? null : player.loopEnd;
+    final peaks = empty ? null : player.peaks;
+    final looping = !empty && player.looping;
     return SizedBox(
       key: PassageStrip.stripKey,
       width: double.infinity,
@@ -321,29 +330,31 @@ class _PassageStripState extends State<PassageStrip>
               AnimatedBuilder(
                 animation: _morph,
                 builder: (context, _) {
-                  final window = _window;
+                  final window = empty
+                      ? RingWindow.whole(Duration.zero)
+                      : _window;
                   return RepaintBoundary(
                     child: ExcludeSemantics(
                       child: ListenableBuilder(
-                        listenable: player.peaks ?? _position,
+                        listenable: peaks ?? _position,
                         builder: (context, _) => CustomPaint(
                           size: Size(constraints.maxWidth, height),
                           painter: _StripPainter(
                             window: window,
-                            peaks: player.peaks,
+                            peaks: peaks,
                             start: a,
                             end: b,
                             active: player.activeEdge,
-                            looping: player.looping,
-                            colors: FlagColors.of(theme),
+                            looping: looping,
+                            colors: FlagColors.of(theme, looping: looping),
                             fill: theme.colorScheme.outlineVariant,
                             outline: theme.colorScheme.outline,
                             tick: theme.colorScheme.onSurfaceVariant,
-                            wave: LowEndColors.of(context).stepFill,
+                            wave: theme.colorScheme.secondary,
                             startLabel: a == null ? '' : 'A ${_clock(a, l10n)}',
                             endLabel: b == null ? '' : '${_clock(b, l10n)} B',
                             textScaler: scale,
-                            peaksVersion: player.peaks?.version ?? 0,
+                            peaksVersion: peaks?.version ?? 0,
                           ),
                         ),
                       ),
@@ -357,8 +368,10 @@ class _PassageStripState extends State<PassageStrip>
                     animation: _morph,
                     builder: (context, _) => CustomPaint(
                       painter: _CursorPainter(
-                        position: _position,
-                        window: _window,
+                        position: empty ? _start : _position,
+                        window: empty
+                            ? RingWindow.whole(Duration.zero)
+                            : _window,
                         margin: PassageStrip.margin,
                         color: theme.colorScheme.onSurface,
                         outline: theme.colorScheme.surface,
@@ -484,7 +497,7 @@ class _StripPainter extends CustomPainter {
       canvas.drawRect(
         Rect.fromLTRB(x(start!), inset, x(end!), size.height - inset),
         Paint()
-          ..color = colors.primary.withValues(alpha: looping ? 0.28 : 0.08),
+          ..color = colors.primary.withValues(alpha: looping ? 0.14 : 0.08),
       );
     }
 

@@ -23,7 +23,7 @@ void main() {
     );
     handle.dispose();
     // The title is not painted on a fill of the accent any more.
-    final fill = LowEndColors.of(tester.element(find.text('Blues'))).activeFill;
+    final fill = LowEndColors.of(tester.element(find.text('Blues'))).pressFill;
     expect(
       find.ancestor(
         of: find.text('Blues'),
@@ -61,7 +61,7 @@ void main() {
     handle.dispose();
     // The title in the accent, readable on the ground.
     final accent = LowEndColors.of(tester.element(find.text('Generale')))
-        .activeFill;
+        .pressFill;
     expect(tester.widget<Text>(find.text('Generale')).style?.color, accent);
 
     BorderRadius corners(String line) {

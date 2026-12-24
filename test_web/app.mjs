@@ -66,7 +66,7 @@ before(async () => {
 after(() => server?.kill());
 
 afterEach(async (t) => {
-  await setSite({ offline: 0, version: 1 });
+  await setSite({ offline: 0, version: 1, holdWorker: 0 });
   if (!browser) return;
   if (shots && t.passed === false) {
     fs.mkdirSync(shots, { recursive: true });

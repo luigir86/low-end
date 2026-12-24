@@ -13,7 +13,8 @@ final class BrandPalette {
     required this.dark,
     required this.light,
     Color? mark,
-    this.step,
+    this.active,
+    this.activeSoft,
     this.tint,
   }) : mark = mark ?? light;
 
@@ -22,21 +23,27 @@ final class BrandPalette {
   /// The launcher icon and every startup surface (Android, web, Flutter).
   final Color brand;
 
-  /// Active fills: TAP, selections, the first beat, the landscape rail.
+  /// What is there to be touched: buttons, the Player's wave, and the small
+  /// accents (titles, the line of the tabs).
   final Color accent;
 
   /// The ground of every screen; the dial's disc is a little darker.
   final Color dark;
 
-  /// The bottom bar and the numeric +/− buttons.
+  /// The open tab and, unless [active] says otherwise, whatever is active.
   final Color light;
 
   /// The lion; the light colour unless a palette keeps its own.
   final Color mark;
 
-  /// The −/+ buttons and the metronome's wheel, when a palette keeps its
-  /// own; otherwise the light colour dimmed a little towards the dark one.
-  final Color? step;
+  /// What is active now: the first beat, the note sounding, the bar playing,
+  /// a toggle that is on, the choice taken; [light] unless a palette keeps
+  /// its own.
+  final Color? active;
+
+  /// What is active beside the main thing: the other beats, the other notes
+  /// of a chord. Otherwise [active] dimmed towards [dark].
+  final Color? activeSoft;
 
   /// The colour the greys (borders, dark fills, the strobe at rest, muted
   /// text) are mixed towards from [dark], when a palette keeps its own;
@@ -81,6 +88,11 @@ abstract final class LowEndBrand {
   /// ivory dimmed towards it looked grey, and less glaring than ivory.
   static const warmIvory = Color(0xFFEDDEC6);
 
+  /// A second ivory, darker and warm (23 December 2026): the beats after the
+  /// first and the other notes of a chord. Ivory simply dimmed towards the
+  /// ebony looked grey.
+  static const softIvory = Color(0xFFBFA782);
+
   /// Ivory with 40% of bronze: the greys of Ebony & Bronze lean to it, so
   /// borders and dark fills read as wood and sand rather than grey.
   static const sand = Color(0xFFE3C9A6);
@@ -103,7 +115,8 @@ abstract final class LowEndBrand {
     dark: ebony,
     light: ivory,
     mark: warmIvory,
-    step: warmIvory,
+    active: warmIvory,
+    activeSoft: softIvory,
     tint: sand,
   );
 
@@ -117,4 +130,9 @@ abstract final class LowEndBrand {
   static const mark = 'assets/brand/mark.png';
   static const splashExtent = 288.0;
   static const transition = Duration(milliseconds: 180);
+
+  /// How long the lion stays whole at startup on a holiday, before it fades.
+  /// About half of it goes under Android's own splash, which is still
+  /// leaving: what is seen is about two tenths of a second.
+  static const festiveHold = Duration(milliseconds: 400);
 }

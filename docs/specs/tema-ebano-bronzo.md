@@ -12,15 +12,47 @@ Un tema è un `BrandPalette` in `lib/app/brand.dart`, fatto di quattro colori:
 | Ruolo | Rosso (7 novembre) | Ebony & Bronze (attivo) |
 | --- | --- | --- |
 | `brand`: fondo di icona e avvio | Rosso FFM `#A6282C` | Ebano caldo `#18140F` |
-| `accent`: TAP, selezioni, primo battito, rail | Rosso FFM `#A6282C` | Bronzo `#D4A373` |
+| `accent`: tutto quello che si tocca (pulsanti, onda del Player), titoli, riga delle schede | Rosso FFM `#A6282C` | Bronzo `#D4A373` |
 | `dark`: fondo delle schermate | Antracite `#242424` | Ebano caldo `#18140F` |
-| `light`: scheda aperta della barra in basso, pulsanti +/− e ghiera (in versione calda, vedi sotto), leone | Grigio chiaro `#ECECE9` | Avorio `#F1E8D5` |
+| `light`: scheda aperta, quello che è attivo (in versione calda, vedi sotto), leone | Grigio chiaro `#ECECE9` | Avorio `#F1E8D5` |
 
 Il leone usa il colore chiaro; in Ebony & Bronze l'avorio caldo `#EDDEC6` (`mark`). L'ebano è un po' più caldo di un nero neutro (`#18140F`, era `#141312` fino al 9 novembre 2026); icona e immagine dello store hanno dietro il leone un alone morbido dell'accento (`glow`, `glowMid`), anche nell'icona adattiva Android (`drawable/ic_launcher_tile.xml`). Il tema rosso conserva il suo leone avorio
 `#FFF5E3` con il campo facoltativo `mark` (il quinto colore, solo dove serve).
-Allo stesso modo il campo facoltativo `step` dà a +/− e alla ghiera un colore
-proprio: Ebony & Bronze usa l'avorio caldo `#EDDEC6` (avorio con il 15% di
-bronzo, 9 novembre 2026); senza `step` è `light` all'89% verso `dark`.
+Allo stesso modo il campo facoltativo `active` dà un colore proprio a quello che
+è attivo: Ebony & Bronze usa l'avorio caldo `#EDDEC6` (avorio con il 15% di
+bronzo); senza `active` è `light`. `activeSoft` è il secondo avorio, `#BFA782`;
+senza, è `active` al 70% verso `dark`.
+
+## Bronzo si tocca, avorio è attivo (23 dicembre 2026)
+
+Scelto da Luigi dopo quattro prove a confronto ("Prova4"). Una regola sola per
+tutta l'app:
+
+- **Bronzo (`pressFill`): quello che si tocca.** Tutti i pulsanti che fanno una
+  cosa (TAP, −, +, stile, brani, condividi, quelli
+  delle Impostazioni), le maniglie A e B
+  con il loop spento. Anche i piccoli accenti: titoli delle sezioni, icone
+  d'invito nei cerchi, puntino della tonica, riga sopra le schede, la velocità
+  del Player diversa da 100%.
+- **Avorio (`activeFill`): quello che è attivo.** Il primo battito, la
+  fondamentale e la battuta che suonano, la nota o la battuta scelta (bordo), la
+  riga scelta dei menu, il passaggio A-B mentre gira, gli interruttori accesi. Il
+  pallino di una sezione che suona invece è bronzo: sull'icona avorio della
+  scheda aperta l'avorio si perdeva.
+- **Secondo avorio (`secondary`): attivo accanto alla cosa principale.** Gli
+  altri battiti, le altre note dell'accordo e l'onda del Player. È più scuro e caldo: l'avorio
+  soltanto spento sembrava grigio.
+- **Pulsante a due stati** (il diapason, il loop del Player): spento ha solo il bordo e l'icona bronzo, ed è tondo;
+  acceso è avorio e squadrato. Lo stato si legge dal colore, dalla forma e dal
+  lettore dello schermo ("acceso/spento"). Il loop ha anche uno stato a metà,
+  con A segnata e B da segnare: bordo avorio, squadrato, ancora vuoto (Luigi,
+  24 dicembre).
+- **REC** è come un pulsante a due stati spento: solo bordo bronzo, con il
+  puntino terracotta. Mentre registra al suo posto c'è lo Stop, terracotta e
+  squadrato (Luigi, dopo la prova sul telefono del 23 dicembre).
+- **La scala del tempo** ha le tacche nei colori del testo e dei bordi e il
+  segno fermo bronzo. Ha preso il posto della ghiera, provata in bronzo e in
+  legno scuro sul telefono (Luigi, 23 dicembre).
 
 `LowEndBrand.palette` è l'unico punto di scelta; nessuna impostazione per chi usa
 l'app. `LowEndTheme.forPalette` ricava tutto il resto in `lib/app/theme.dart`:
@@ -32,7 +64,7 @@ ebano sul bronzo. Le schede stanno sul fondo (ebano), sotto una sola riga sottil
 dell'accento che sfuma verso il fondo per 12 dp (`NavigationEdge`, finisce
 prima delle icone); niente riga sotto le schede né fascia dell'accento in alto,
 dove il fondo arriva fino alla barra di stato (9 novembre 2026). Solo icone: quella aperta è avorio con l'icona piena, le altre grigio caldo
-(più di 4,5:1); il pallino di una sezione che suona è dell'accento, come TAP.
+(più di 4,5:1); il pallino di una sezione che suona è bronzo con un anello di ebano, per staccarsi dall'icona aperta, che è avorio (Luigi, 24 dicembre 2026, dopo averlo provato avorio sul telefono).
 Sotto l'icona aperta c'è la sua ombra, una copia grigio-calda scura (ebano
 con il 22% dell'avorio) spostata di 3 dp in basso a destra, come Threads segna
 la scheda aperta (scelta da Luigi il 20 dicembre 2026 al posto della pillola
@@ -44,7 +76,7 @@ da `dark` verso un colore proprio invece che verso `light`; Ebony & Bronze usa
 la sabbia `#E3C9A6` (avorio con il 40% di bronzo), così bordi, riempimenti
 scuri, testo attenuato e strobo a riposo sembrano legno e sabbia, non grigio.
 Il testo è un bianco avorio `#F2E9DA`, l'errore e il REC sono terracotta
-`#E8735F`, la forma d'onda del Player ha l'avorio caldo di +/−. Lo strobo a
+`#E8735F`, la forma d'onda del Player è bronzo (avorio fino al 23 dicembre). Lo strobo a
 riposo resta molto meno saturo dei verdetti.
 
 Restano uguali in ogni tema: i colori del verdetto dell'accordatore (salvia
@@ -56,18 +88,18 @@ forme, misure e disposizione.
 Tutta l'app ha la stessa morbidezza, senza spigoli vivi:
 
 - **Cerchi**: ogni settore (battiti del metronomo, note di Armonia, blocchi dello strobo dell'accordatore) ha gli angoli arrotondati. Il raggio è il 10% dello spessore dell'anello, al massimo 6 dp e al massimo un quinto del lato più corto del settore; gli angoli verso il centro sono il 70% di quelli esterni, perché il bordo interno si legga come un cerchio. Lo spazio tra i settori è 0,06 rad (prima 0,05). `DialGeometry.roundedSegment` in `lib/widgets/dial.dart`.
-- **Pulsanti**: a pillola (`StadiumBorder`), alti come prima.
+- **Pulsanti**: a pillola, alti come prima; mentre sono premuti si squadrano, come in Material 3 Expressive, con le forme di Material (`StyleVariant.material3Expressive`, misura media: raggio 12 dp premuto, 16 dp per un pulsante a due stati acceso). Deciso da Luigi il 23 dicembre 2026; il 10 dicembre era stato scartato.
 - **Campi a tendina**: raggio 12 dp (la forma media di Material 3), `LowEndShape.fieldRadius`.
-- **Riga scelta** dei menu e dei fogli (tempo, misura): la stessa fascia bronzo con la spunta, raggio 12 dp come i campi (era 4; 20 dicembre 2026).
-- **Interruttori**: acceso, il cursore porta una spunta bronzo, come nelle impostazioni di Android (20 dicembre 2026).
+- **Riga scelta** dei menu e dei fogli (tempo, misura): la stessa fascia avorio con la spunta, raggio 12 dp come i campi (era 4; 20 dicembre 2026).
+- **Interruttori**: acceso, il cursore porta una spunta avorio, come nelle impostazioni di Android (20 dicembre 2026).
 - **Cerchio di attesa**: estremità tonde, come lo disegna Material oggi (20 dicembre 2026).
 - **Avvisi**: avorio con il testo in ebano; l'azione («Riprendi») in bronzo scurito fino a leggersi sull'avorio (`inversePrimary`, 20 dicembre 2026).
-- Niente pulsanti che cambiano forma alla pressione e niente animazioni a molla (stile Material 3 Expressive valutato e scartato: troppo giocoso per uno strumento).
+- Niente animazioni a molla e niente pulsanti più alti: di Material 3 Expressive c'è solo il cambio di forma.
 
 ## Contrasti (Ebony & Bronze)
 
-La ghiera del metronomo ha l'avorio caldo dei pulsanti +/− (`stepFill`,
-`#EDDEC6`): ghiera e +/− cambiano entrambi il tempo; tacche e segni ebano 14:1.
+Il primo battito e la fondamentale si staccano dagli altri di circa 1,75:1 (con
+bronzo e sabbia era 1,08:1), oltre che per la larghezza e il grassetto.
 
 Testo ebano sul bronzo 7,5:1; avorio su ebano 15:1; bronzo sul disco 8,3:1; schede
 non scelte sull'ebano circa 6:1; verdetti sull'ebano tra 6,6:1 e 11:1.

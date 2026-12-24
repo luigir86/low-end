@@ -405,7 +405,7 @@ class PlayerController extends ChangeNotifier implements SoundSection {
     if (track is RecordedTrack) {
       final keep = !track.saved;
       await removeRecording(track, keepFile: keep);
-      if (keep && !_disposed && !identical(_track, track)) _offerUndo(track);
+      if (keep && !_disposed && !identical(_track, track)) offerUndo(track);
       return;
     }
     await stop();
@@ -434,7 +434,13 @@ class PlayerController extends ChangeNotifier implements SoundSection {
     notifyListeners();
   }
 
-  void _offerUndo(RecordedTrack take) {
+  /// Keeps for [undoTime] a take thrown away while it was being recorded:
+  /// [undoDiscard] opens it, over the track that is open.
+  void offerUndo(RecordedTrack take) {
+    if (_disposed) {
+      releaseRecording(take);
+      return;
+    }
     _forgetDiscarded();
     _discarded = take;
     _undoTimer = Timer(undoTime, dismissUndo);

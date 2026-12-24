@@ -10,7 +10,7 @@ ARMONIA: IL TUO PIANISTA
 • Avviata mentre il click suona, entra alla battuta dopo, con un conto alla rovescia. Cambia brano o stile mentre suona: il nuovo entra sull'"uno" successivo, come in una band.
 
 METRONOMO
-• Tempo da 30 a 250 BPM: gira la ghiera esterna, scrivilo con la matita, tieni premuto − o + per farlo scorrere, oppure usa TAP.
+• Tempo da 30 a 250 BPM: trascina la scala, tieni premuto − o + per farlo scorrere, oppure usa TAP.
 • Misure 1/1, 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 e 12/8, con i tempi raggruppati come si contano.
 • Un cerchio che si accende tempo per tempo e un click breve e secco. Suddivisioni in crome, terzine, semicrome e swing, oppure il click solo su 2 e 4.
 

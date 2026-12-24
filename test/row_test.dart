@@ -117,11 +117,28 @@ void main() {
     expect(find.bySemanticsLabel('Faster'), findsOneWidget);
     expect(find.bySemanticsLabel('Slower'), findsOneWidget);
     names.dispose();
-    expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+    // The tempo is typed in Harmony's field: here the scale, − and + do.
+    expect(find.byIcon(Icons.edit_outlined), findsNothing);
+    // TAP in the middle, under the mark of the scale.
+    final row = tester.getRect(find.byKey(const Key('metronomeTempoScale')));
+    Finder chip(Finder inside) =>
+        find.ancestor(of: inside, matching: find.byType(FilledButton));
+    final tap = tester.getRect(chip(find.text('TAP')));
+    final minus = tester.getRect(chip(find.byIcon(Icons.remove)));
+    final plus = tester.getRect(chip(find.byIcon(Icons.add)));
+    expect(tap.center.dx, closeTo(row.center.dx, 0.5));
+    expect(minus.width, closeTo(plus.width, 0.5));
+    expect(minus.right, lessThan(tap.left));
+    expect(plus.left, greaterThan(tap.right));
     expect(scope.metronome.bpm, 80);
   });
 
   group('the reference A on the tuner', () {
+    Finder field() => find.descendant(
+      of: find.byType(ReferencePitchRow),
+      matching: find.byType(LabeledField),
+    );
+
     Future<AudioScope> openTuner(WidgetTester tester) async {
       final scope = await _pump(tester, AppSettings());
       await tester.tap(find.tooltip('Tuner'));
@@ -134,12 +151,12 @@ void main() {
     ) async {
       final scope = await openTuner(tester);
       expect(scope.settings.a4, 440);
-      await tester.tap(find.tooltip('Raise the reference A'));
+      await tester.tap(find.bySemanticsLabel('Raise the reference A'));
       await tester.pump();
       expect(scope.settings.a4, 441);
-      await tester.tap(find.tooltip('Lower the reference A'));
+      await tester.tap(find.bySemanticsLabel('Lower the reference A'));
       await tester.pump();
-      await tester.tap(find.tooltip('Lower the reference A'));
+      await tester.tap(find.bySemanticsLabel('Lower the reference A'));
       await tester.pump();
       expect(scope.settings.a4, 439);
       expect(find.text('439 Hz'), findsWidgets);
@@ -162,35 +179,68 @@ void main() {
       final scope = await openTuner(tester);
       scope.settings.setReferencePitch(432);
       await tester.pump();
-      await tester.tap(find.tooltip('Raise the reference A'));
+      await tester.tap(find.bySemanticsLabel('Raise the reference A'));
       await tester.pump();
       expect(scope.settings.a4, 433);
       scope.settings.setReferencePitch(430);
       await tester.pump();
-      await tester.tap(find.tooltip('Lower the reference A'));
+      await tester.tap(find.bySemanticsLabel('Lower the reference A'));
       await tester.pump();
       expect(scope.settings.a4, 429);
     });
 
-    testWidgets('the pencil also takes a typed pitch, kept in range', (
+    testWidgets('− and + run while held, then by fives, and stop at the ends', (
       tester,
     ) async {
       final scope = await openTuner(tester);
-      await tester.tap(find.tooltip('Choose a standard reference A'));
+      final settings = scope.settings;
+      final seen = <double>[];
+      settings.addListener(() => seen.add(settings.a4));
+      final hold = await tester.startGesture(
+        tester.getCenter(find.bySemanticsLabel('Lower the reference A')),
+      );
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await hold.up();
+      await tester.pump();
+      // By ones first, then on the multiples of 5, down to the lowest.
+      expect(seen.take(3), [439, 438, 437]);
+      expect(seen.skip(seen.length - 3), [425, 420, 415]);
+      // Letting go is not one more step, and nothing runs on.
+      await tester.pump(const Duration(seconds: 1));
+      expect(settings.a4, 415);
+
+      settings.setReferencePitch(440);
+      await tester.pump();
+      final up = await tester.startGesture(
+        tester.getCenter(find.bySemanticsLabel('Raise the reference A')),
+      );
+      await tester.pump(const Duration(milliseconds: 510));
+      await up.up();
+      await tester.pump(const Duration(seconds: 1));
+      expect(settings.a4, 441);
+    });
+
+    testWidgets('the field also takes a typed pitch, kept in range', (
+      tester,
+    ) async {
+      final scope = await openTuner(tester);
+      await tester.tap(field());
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('pitchField')), '437');
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect(scope.settings.a4, 437);
 
-      await tester.tap(find.tooltip('Choose a standard reference A'));
+      await tester.tap(field());
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('pitchField')), '999');
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect(scope.settings.a4, 445);
 
-      await tester.tap(find.tooltip('Choose a standard reference A'));
+      await tester.tap(field());
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('pitchField')), '');
       await tester.tap(find.text('OK'));
@@ -198,9 +248,9 @@ void main() {
       expect(scope.settings.a4, 445);
     });
 
-    testWidgets('the pencil offers the four standard pitches', (tester) async {
+    testWidgets('the field offers the four standard pitches', (tester) async {
       final scope = await openTuner(tester);
-      await tester.tap(find.tooltip('Choose a standard reference A'));
+      await tester.tap(field());
       await tester.pumpAndSettle();
       for (final hz in ['415', '432', '440', '442']) {
         expect(find.text('$hz Hz'), findsWidgets);

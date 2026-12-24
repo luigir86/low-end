@@ -16,18 +16,16 @@ import '../../widgets/step_button.dart';
 import 'metronome_controller.dart';
 import 'note_icon.dart';
 import 'subdivision.dart';
-import 'tempo_dial.dart';
-import 'tempo_dialog.dart';
+import 'tempo_scale.dart';
 import 'time_signature.dart';
 
 /// The metronome: a ring with one segment per beat of the bar (4 in 4/4,
 /// 6 in 6/8, and so on) lights up clockwise from 12 o'clock, with the "one"
-/// in its own colour, and the tempo in the middle. A thin outer jog wheel
-/// adjusts tempo independently of the inner beat ring and start/stop hub.
+/// in its own colour, and the tempo in the middle.
 /// In bars felt in groups (6/8) wider gaps split the groups, and a bar of one beat is a single
-/// segment that flashes. Touching the ring starts and stops it; below it, a
-/// row like the harmony's that chooses the bar (the time signature and what
-/// fills each beat), and one for the tempo: TAP, − + and a pencil to type it.
+/// segment that flashes. Touching the circle starts and stops it; below it, the
+/// tempo as a scale to drag ([TempoScale]), a row like the harmony's that chooses the bar (the time signature and what
+/// fills each beat), and one for the tempo: TAP between − and +.
 class MetronomeScreen extends StatelessWidget {
   const MetronomeScreen({super.key});
 
@@ -40,9 +38,10 @@ class MetronomeScreen extends StatelessWidget {
       listenable: metronome,
       builder: (context, _) => DialLayout(
         dial: _BeatRing(metronome: metronome),
+        header: TempoScale(metronome: metronome),
         // The upper row, two fields like the tuner's, chooses the bar: the time
         // signature and what fills each beat. The second only sets the tempo:
-        // TAP, − + and the pencil.
+        // TAP, under the mark of the scale, between − and +.
         upper: Row(
           key: const Key('barSwitch'),
           children: [
@@ -56,8 +55,6 @@ class MetronomeScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: _TapButton(metronome: metronome)),
-                const SizedBox(width: rowGap),
                 StepButton(
                   icon: Icons.remove,
                   tooltip: l10n.slower,
@@ -67,6 +64,8 @@ class MetronomeScreen extends StatelessWidget {
                   onHold: (unit) => metronome.nudge(-1, unit),
                 ),
                 const SizedBox(width: rowGap),
+                Expanded(child: _TapButton(metronome: metronome)),
+                const SizedBox(width: rowGap),
                 StepButton(
                   icon: Icons.add,
                   tooltip: l10n.faster,
@@ -74,11 +73,6 @@ class MetronomeScreen extends StatelessWidget {
                       ? () => metronome.step(1)
                       : null,
                   onHold: (unit) => metronome.nudge(1, unit),
-                ),
-                RowIconButton(
-                  icon: Icons.edit_outlined,
-                  tooltip: l10n.setTempo,
-                  onPressed: () => showTempoDialog(context, metronome),
                 ),
               ],
             ),
@@ -143,15 +137,13 @@ class _BeatRingState extends State<_BeatRing>
       _hubFrame.value++;
     }
     // A bar of one beat has a single segment: it flashes on the beat and
-    // fades, so that the beat is seen. Any other lit beat gives a small
-    // push outwards on its click, and settles (not with animations off).
+    // fades, so that the beat is seen. Any other lit beat only changes
+    // colour: nothing moves.
     final since = metronome.sinceBeat;
     final flashing =
         since != null &&
-        (metronome.beatsPerBar == 1
-            ? since < _RingPainter.flashTime(metronome)
-            : !MediaQuery.disableAnimationsOf(context) &&
-                  since < _RingPainter.pushTime(metronome));
+        metronome.beatsPerBar == 1 &&
+        since < _RingPainter.flashTime(metronome);
     if (flashing && beat == _lastBeat) _ringFrame.value++;
     // Between two beats nothing moves: no frames until just before the
     // next one, which saves the battery (and, in a browser, redrawing the
@@ -221,12 +213,12 @@ class _BeatRingState extends State<_BeatRing>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final geometry = TempoDialGeometry(constraints.biggest);
+        final hub = DialGeometry(constraints.biggest).hub;
         return Stack(
           fit: StackFit.expand,
           children: [
-            // Preserve the beat-ring tap and swipe behaviour. Its
-            // accessible button is the centre, above the tempo slider.
+            // The ring starts and stops too; its accessible button is the
+            // centre.
             ExcludeSemantics(
               child: Material(
                 type: MaterialType.transparency,
@@ -241,17 +233,15 @@ class _BeatRingState extends State<_BeatRing>
                         frame: _ringFrame,
                         colors: theme.colorScheme,
                         beats: LowEndColors.of(context),
-                        still: MediaQuery.disableAnimationsOf(context),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-            MetronomeTempoDial(metronome: metronome),
             Center(
               child: SizedBox.square(
-                dimension: geometry.hubRadius * 2,
+                dimension: hub * 2,
                 child: Semantics(
                   button: true,
                   label: playing ? l10n.metronomeStop : l10n.metronomeStart,
@@ -269,7 +259,7 @@ class _BeatRingState extends State<_BeatRing>
                         onTap: toggle,
                         child: Center(
                           child: SizedBox.square(
-                            dimension: geometry.hubSize,
+                            dimension: hub * 1.65,
                             child: ValueListenableBuilder<int>(
                               valueListenable: _hubFrame,
                               builder: (context, _, _) => FittedBox(
@@ -302,11 +292,7 @@ class _RingPainter extends CustomPainter {
     required ValueNotifier<int> frame,
     required this.colors,
     required this.beats,
-    required this.still,
   }) : super(repaint: frame);
-
-  /// Animations are off: the lit beat gives no push.
-  final bool still;
 
   final MetronomeController metronome;
 
@@ -323,22 +309,13 @@ class _RingPainter extends CustomPainter {
   static double _decay(MetronomeController metronome) =>
       math.min(0.12, metronome.pulseLength.inMicroseconds / 3e6);
 
-  /// After this long the push of a lit beat is gone: no more frames.
-  static Duration pushTime(MetronomeController metronome) =>
-      Duration(microseconds: (_decay(metronome) * 3e6).round());
-
-  /// How far a lit beat pushes outwards on its click, over the band's
-  /// width; it settles back as the flash of a one-beat bar fades.
-  static const push = 0.07;
-
   /// After this long the flash is invisible: no more frames.
   static Duration flashTime(MetronomeController metronome) =>
       Duration(microseconds: (_decay(metronome) * 6e6).round());
 
   @override
   void paint(Canvas canvas, Size size) {
-    final geometry = TempoDialGeometry(size);
-    final dial = geometry.dial;
+    final dial = DialGeometry(size);
     final beat = metronome.beat;
     final count = signature.beats;
     final slice = 2 * math.pi / count;
@@ -380,24 +357,19 @@ class _RingPainter extends CustomPainter {
         // than the "one", as the chord's notes are than its root.
         color = colors.secondary;
       }
-      // Every lit beat is wider, into the ring's margins: it stands out by
-      // its shape as well as by its colour (the "one" alone until 9
-      // December 2026). On its click it pushes a little further out and
-      // settles.
-      final lit = b == beat && count > 1 && !metronome.isSilent(b);
-      var pushed = 0.0;
-      if (lit && !still) {
-        final since = metronome.sinceBeat ?? Duration.zero;
-        pushed =
-            push * math.exp(-since.inMicroseconds / 1e6 / _decay(metronome));
-      }
+      // Every beat fills the ring, as the notes of the Harmony circle do,
+      // and keeps its size when it is lit: the colour tells it (Luigi, 24
+      // December 2026; it grew and gave a small push until then).
       dial.paintSegment(
         canvas,
-        inner: geometry.beatInner + geometry.beatWidth * (lit ? 0.12 : 0.22),
-        outer: geometry.beatOuter + geometry.beatWidth * (lit ? pushed : -0.08),
+        inner: dial.ringInner + 2,
+        outer: dial.ringOuter - 2,
         startAngle: b * slice + start,
         sweep: slice - start - end,
         color: color,
+        // A beat is much larger than a note of the Harmony circle: a wider
+        // corner looks as soft as theirs (Luigi, 23 December 2026).
+        corner: 9,
         border: colors.outline,
       );
     }
@@ -408,8 +380,7 @@ class _RingPainter extends CustomPainter {
       old.metronome != metronome ||
       old.signature != signature ||
       old.colors != colors ||
-      old.beats != beats ||
-      old.still != still;
+      old.beats != beats;
 }
 
 /// What the hub shows: the tempo, or, while the click waits for the piano's
@@ -697,8 +668,6 @@ class _TapButtonState extends State<_TapButton> {
           builder: (context, box) => RowButton(
             // The tap is counted by the Listener; this only shows the ripple.
             onPressed: () {},
-            // Coloured: the one chip of the row that is a button to press.
-            filled: true,
             label: SizedBox(
               // Less the button's own padding.
               width: math.max(0, box.maxWidth - rowButtonInset),
@@ -707,7 +676,7 @@ class _TapButtonState extends State<_TapButton> {
                   'TAP',
                   style: rowButtonStyle(
                     context,
-                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    color: LowEndColors.of(context).onPressFill,
                   )?.copyWith(letterSpacing: 1),
                 ),
               ),

@@ -10,7 +10,7 @@ HARMONIE: DEIN PIANIST
 • Gestartet, während der Klick läuft, setzt sie zum nächsten Takt ein, nach einem Einzähler. Wechselst du Stück oder Stil beim Spielen, kommt das Neue auf der nächsten „Eins“, wie in einer Band.
 
 METRONOM
-• Tempo von 30 bis 250 BPM: Drehe den äußeren Ring, gib es über das Stiftsymbol ein, halte − oder + gedrückt oder nutze TAP.
+• Tempo von 30 bis 250 BPM: Ziehe die Skala, halte − oder + gedrückt oder nutze TAP.
 • Taktarten 1/1, 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 und 12/8, mit den Schlägen so gruppiert, wie du zählst.
 • Ein Kreis, der Schlag für Schlag aufleuchtet, und ein kurzer, trockener Klick. Unterteilungen in Achteln, Triolen, Sechzehnteln und Swing, oder ein Klick nur auf 2 und 4.
 

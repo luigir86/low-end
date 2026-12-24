@@ -192,10 +192,9 @@ void main() {
   testWidgets('between two beats the metronome runs no frames', (tester) async {
     final app = await _open(tester);
     await app.scope.metronome.start();
-    // The beat is lit and gives its small push outwards (at most 0.36 s of
-    // the sound's own clock, which is real time), then the ring waits for
-    // the next one (0.75 s at 80): no frame is asked for in between (a slow
-    // test machine may be past it already).
+    // The beat is lit and stays still, and the ring waits for the next one
+    // (0.75 s at 80): no frame is asked for in between (a slow test machine
+    // may be past it already).
     for (var i = 0; i < 3; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }

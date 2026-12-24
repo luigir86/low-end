@@ -1,5 +1,7 @@
 // The tuner's tuning fork (RF-ACC-11): the reference A held for tuning by
-// ear, from the lowest quarter of the tuner's dial.
+// ear, from the end of the tuner's reference A row.
+
+import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/app/app_navigation.dart';
@@ -7,6 +9,7 @@ import 'package:low_end/app/home_shell.dart';
 import 'package:low_end/app/low_end_app.dart';
 import 'package:low_end/app/screen_awake.dart';
 import 'package:low_end/app/settings.dart';
+import 'package:low_end/app/theme.dart';
 import 'package:low_end/audio/audio_scope.dart';
 import 'package:low_end/audio/click_output.dart';
 import 'package:low_end/audio/mic_input.dart';
@@ -15,10 +18,9 @@ import 'package:low_end/audio/track_files.dart';
 import 'package:low_end/audio/track_output.dart';
 import 'package:low_end/features/tuner/reference_tone.dart';
 import 'package:low_end/features/tuner/tuner_controller.dart';
+import 'package:low_end/widgets/reference_pitch_row.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import 'material_ui_finders.dart';
 
 /// A tone output that cannot play.
 class _BrokenToneOutput extends SilentToneOutput {
@@ -121,7 +123,7 @@ void main() {
     expect(app.harmony.frequencies, isEmpty);
 
     // − retunes it while it sounds.
-    await tester.tap(find.tooltip('Lower the reference A'));
+    await tester.tap(find.bySemanticsLabel('Lower the reference A'));
     await app.settle();
     expect(app.fork.frequencies, [439]);
 
@@ -251,25 +253,52 @@ void main() {
     expect(app.tuner.isListening, isTrue);
   });
 
-  testWidgets('the light of a touch on the fork stays inside the hub', (
+  testWidgets('the fork is a toggle at the end of the reference A row', (
     tester,
   ) async {
-    // Before, a 48 dp grey ripple was cut flat by the hub's edge.
-    for (final size in const [Size(320, 568), Size(360, 640), Size(411, 914)]) {
-      tester.view.physicalSize = size * 2;
-      tester.view.devicePixelRatio = 2;
+    final handle = tester.ensureSemantics();
+    for (final size in const [Size(320, 568), Size(411, 914)]) {
       final app = await _open(tester);
       tester.view.physicalSize = size * 2;
       tester.view.devicePixelRatio = 2;
       await app.settle();
       final fork = find.byKey(const Key('tuningFork'));
-      final light = tester.widget<InkResponse>(fork);
-      expect(light.splashFactory, NoSplash.splashFactory);
-      expect(light.highlightShape, BoxShape.circle);
-      final hub = tester.getRect(find.byKey(const Key('tunerHub')));
-      final reach =
-          (tester.getCenter(fork) - hub.center).distance + light.radius!;
-      expect(reach, lessThanOrEqualTo(hub.width / 2), reason: '$size');
+      final row = find.byType(ReferencePitchRow);
+      expect(find.descendant(of: row, matching: fork), findsOneWidget);
+      // It took the pencil's place: the field opens the same choice.
+      expect(
+        find.descendant(of: row, matching: find.byIcon(Icons.edit_outlined)),
+        findsNothing,
+      );
+      final box = tester.getSize(fork);
+      expect(box.width, greaterThanOrEqualTo(48), reason: '$size');
+      expect(box.height, greaterThanOrEqualTo(48), reason: '$size');
+      expect(tester.getRect(fork).right, lessThanOrEqualTo(size.width));
+
+      ButtonStyle style() => tester
+          .widget<FilledButton>(
+            find.descendant(of: fork, matching: find.byType(FilledButton)),
+          )
+          .style!;
+      final colors = LowEndColors.of(tester.element(fork));
+      final label = find.bySemanticsLabel(RegExp('^Tuning fork, '));
+      Tristate toggled() =>
+          tester.getSemantics(label).flagsCollection.isToggled;
+
+      // Told by colour, by shape and to a screen reader.
+      expect(style().backgroundColor!.resolve({}), Colors.transparent);
+      expect(style().side!.resolve({})!.color, colors.pressFill);
+      expect(style().shapeVariant, ButtonShapeVariant.round);
+      expect(toggled(), Tristate.isFalse);
+      await app.tapFork();
+      expect(app.tone.isPlaying, isTrue);
+      expect(style().backgroundColor!.resolve({}), colors.activeFill);
+      expect(style().shapeVariant, ButtonShapeVariant.square);
+      expect(toggled(), Tristate.isTrue);
+      await app.tapFork();
+      expect(app.tone.isPlaying, isFalse);
+      expect(style().shapeVariant, ButtonShapeVariant.round);
     }
+    handle.dispose();
   });
 }

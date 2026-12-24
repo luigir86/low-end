@@ -16,9 +16,9 @@ import 'harmony_names.dart';
 /// The chords of the progression under the Harmony circle, four bars at a
 /// time as a lead sheet writes them (RF-ARM-20): in each bar the chord in
 /// the key touched, and under it, always in the same place, its Roman
-/// numeral. The bar playing is bronze, as its note on the circle; the bar
+/// numeral. The bar playing is ivory, as its note on the circle; the bar
 /// the progression starts from, and starts from again once stopped, always
-/// has a bronze edge. Touching a bar only chooses it, as the Player's A-B
+/// has an ivory edge. Touching a bar only chooses it, as the Player's A-B
 /// handles: while nothing plays the edge moves there, and while it plays the
 /// music (and the edge) goes there on the next bar line. Only the centre of
 /// the circle starts and stops it. A progression longer than
@@ -266,10 +266,10 @@ class _ChordRowState extends State<ChordRow> {
 }
 
 /// One bar of the row: the chord above, its Roman numeral under it, each
-/// always in its own place; bronze while it plays, a bronze edge on the bar
+/// always in its own place; ivory while it plays, an ivory edge on the bar
 /// the progression starts from. A bar of two chords is split in two halves,
 /// each with its chord, as a lead sheet writes it: only the half heard is
-/// bronze, the edge goes round the whole bar.
+/// ivory, the edge goes round the whole bar.
 class _BarCell extends StatelessWidget {
   const _BarCell({
     super.key,
@@ -331,14 +331,14 @@ class _BarCell extends StatelessWidget {
       ),
     );
     // What is inside the edge (the decoration pads the child by its width):
-    // rounded as the inside of the edge, so that a half lit in bronze fills
+    // rounded as the inside of the edge, so that a half lit fills
     // the corners as a whole bar does, with no dark wedge.
     final inside = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(LowEndShape.fieldRadius - edge),
     );
     final title = theme.textTheme.titleMedium;
     final number = this.number;
-    // The fill under the badge: bronze while the bar, or its first half,
+    // The fill under the badge: lit while the bar, or its first half,
     // plays.
     final under = lit && (second == null || litHalf == 0);
     return Semantics(
@@ -442,7 +442,7 @@ class _BarCell extends StatelessWidget {
 
 /// The two halves of a bar of two chords, side by side with a thin line
 /// between them. Both names in one size, the size the longer of them fits
-/// in, so that neither looks the more important; the half heard is bronze.
+/// in, so that neither looks the more important; the half heard is ivory.
 class _Halves extends StatelessWidget {
   const _Halves({
     required this.chords,

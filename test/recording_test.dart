@@ -109,7 +109,7 @@ void main() {
       expect(player.setup?.loopStart, _s(10));
     });
 
-    test('a kept take is named by nameTake, a discarded one is not', () async {
+    test('every take is named by nameTake, a discarded one too', () async {
       final names = <DateTime>[];
       final named = RecordingController(
         recorder,
@@ -122,13 +122,13 @@ void main() {
       addTearDown(named.dispose);
       await named.start();
       await named.finish(discard: true);
-      expect(names, isEmpty);
+      expect(player.track, _song);
       await named.start();
       await named.finish();
       final take = player.track! as RecordedTrack;
-      expect(take.fileName, 'Take1_9_nov_2026');
-      expect(take.exportName, 'Take1_9_nov_2026.m4a');
-      expect(player.title, 'Take1_9_nov_2026');
+      expect(take.fileName, 'Take2_9_nov_2026');
+      expect(take.exportName, 'Take2_9_nov_2026.m4a');
+      expect(player.title, 'Take2_9_nov_2026');
       player.renameTake('Scales in C');
       expect(take.exportName, 'Scales in C.m4a');
       expect(player.title, 'Scales in C');
@@ -192,10 +192,19 @@ void main() {
       await study();
       await recording.start();
       await recording.finish(discard: true);
-      expect(recorder.cancelled, 1);
       expect(player.track, _song);
       expect(player.speed, 70);
       expect(player.looping, isTrue);
+      // For a few seconds it can be brought back, over the track.
+      final take = player.discarded;
+      expect(take, isNotNull);
+      await player.undoDiscard();
+      expect(player.track, same(take));
+      await recording.start();
+      await recording.finish(discard: true);
+      final second = player.discarded;
+      player.dismissUndo();
+      expect(files.released, contains(second));
     });
 
     test('without the microphone nothing records and it says why', () async {
@@ -402,11 +411,18 @@ void main() {
     );
     final theme = Theme.of(tester.element(rec));
     expect(dot.color, theme.colorScheme.error);
+    // REC, Stop and REC again are in the very same place: nothing moves.
+    final place = tester.getRect(rec);
     await tester.tap(rec);
     await tester.pump();
     await tester.pump();
     expect(mic.recording, isNotNull);
     expect(find.byKey(const Key('takeStop')), findsOne);
+    expect(tester.getRect(find.byKey(const Key('takeStop'))), place);
+    expect(
+      tester.getRect(find.byKey(const Key('takeDiscard'))).right,
+      lessThan(place.left),
+    );
     // The ring draws the take in red as it is recorded.
     expect(
       find.byWidgetPredicate(
@@ -430,7 +446,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(mic.takes, 1);
-    // The take's row: save, share, delete.
+    expect(tester.getRect(rec), place);
+    // The take's row: save, share.
     expect(find.tooltip('Save'), findsOne);
     expect(find.tooltip('Share'), findsOne);
     final scope = AudioScope.of(tester.element(find.byType(HomeShell)));

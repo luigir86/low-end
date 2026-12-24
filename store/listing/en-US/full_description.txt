@@ -10,7 +10,7 @@ HARMONY: YOUR PIANIST
 • Start it while the click runs and it comes in on the next bar, after a countdown. Change song or style while it plays: the new one starts on the next "one", as in a band.
 
 METRONOME
-• Tempo from 30 to 250 BPM: turn the outer tempo ring, type it with the pencil, hold − or + to run through it, or use TAP.
+• Tempo from 30 to 250 BPM: drag the scale, hold − or + to run through it, or use TAP.
 • Time signatures 1/1, 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 and 12/8, with the beats grouped the way you count them.
 • A circle that lights up beat by beat and a short, dry click that stays steady. Subdivisions in eighths, triplets, sixteenths and swing, or a click on 2 and 4 only.
 

@@ -36,8 +36,9 @@ Future<bool> confirmReplace(BuildContext context, TrackRef? track) async {
       false;
 }
 
-/// The track row while recording: the red dot and the time, Stop and
-/// Discard (RF-PLY-20). The recording itself is [RecordingController].
+/// The track row while recording: the red dot and the time with Discard in
+/// the field, where the track has its own, and Stop in REC's place
+/// (RF-PLY-20). The recording itself is [RecordingController].
 class RecordingRow extends StatefulWidget {
   const RecordingRow({required this.recording, super.key});
   final RecordingController recording;
@@ -93,53 +94,80 @@ class _RecordingRowState extends State<RecordingRow>
       builder: (context, _) {
         final started = recording.status == RecordingStatus.recording;
         final ending = recording.status == RecordingStatus.finishing;
-        // The same slots as the track row: the field, then the buttons,
-        // REC's place taken by Stop.
+        // The same slots as the track row, so that nothing moves: the field
+        // with its X, then Stop where REC was.
         return Row(
           children: [
             Expanded(
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: strings.takeRecording,
-                  floatingLabelBehavior: FloatingLabelBehavior.always,
-                  border: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(LowEndShape.fieldRadius),
-                    ),
-                  ),
-                  contentPadding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
-                ),
-                child: Row(
-                  children: [
-                    if (started) ...[
-                      FadeTransition(
-                        opacity: pulse,
-                        child: Icon(
-                          Icons.circle,
-                          color: theme.colorScheme.error,
-                          size: 14,
+              child: Stack(
+                children: [
+                  InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: strings.takeRecording,
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      border: const OutlineInputBorder(
+                        borderRadius: BorderRadius.all(
+                          Radius.circular(LowEndShape.fieldRadius),
                         ),
                       ),
-                      const SizedBox(width: 6),
-                    ],
-                    Expanded(
-                      child: started
-                          ? ValueListenableBuilder<Duration>(
-                              valueListenable: recording.elapsed,
-                              builder: (context, time, _) => Text(
-                                clockText(time),
-                                style: theme.textTheme.bodyLarge,
-                              ),
-                            )
-                          : Text(
-                              strings.takeStarting,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodyLarge,
-                            ),
+                      contentPadding: const EdgeInsets.fromLTRB(12, 16, 4, 16),
+                      // The X lies over this room, as in a [LabeledField].
+                      suffixIcon: const SizedBox(
+                        width: kMinInteractiveDimension - 4,
+                      ),
+                      suffixIconConstraints: const BoxConstraints(
+                        minWidth: 28,
+                        minHeight: 24,
+                      ),
                     ),
-                  ],
-                ),
+                    child: Row(
+                      children: [
+                        if (started) ...[
+                          FadeTransition(
+                            opacity: pulse,
+                            child: Icon(
+                              Icons.circle,
+                              color: theme.colorScheme.error,
+                              size: 14,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        Expanded(
+                          child: started
+                              ? ValueListenableBuilder<Duration>(
+                                  valueListenable: recording.elapsed,
+                                  builder: (context, time, _) => Text(
+                                    clockText(time),
+                                    style: theme.textTheme.bodyLarge,
+                                  ),
+                                )
+                              : Text(
+                                  strings.takeStarting,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodyLarge,
+                                ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PositionedDirectional(
+                    end: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: IconButton(
+                        key: const Key('takeDiscard'),
+                        tooltip: strings.takeDiscard,
+                        onPressed: ending
+                            ? null
+                            : () => recording.finish(discard: true),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(width: rowGap),
@@ -155,6 +183,9 @@ class _RecordingRowState extends State<RecordingRow>
                     key: const Key('takeStop'),
                     onPressed: started ? recording.finish : null,
                     style: FilledButton.styleFrom(
+                      sizeVariant: ButtonSizeVariant.medium,
+                      // Square, as a toggle that is on: it is recording.
+                      shapeVariant: ButtonShapeVariant.square,
                       backgroundColor: theme.colorScheme.error,
                       foregroundColor: theme.colorScheme.onError,
                       padding: const EdgeInsets.symmetric(
@@ -168,13 +199,6 @@ class _RecordingRowState extends State<RecordingRow>
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: rowGap),
-            RowButton(
-              key: const Key('takeDiscard'),
-              tooltip: strings.takeDiscard,
-              onPressed: ending ? null : () => recording.finish(discard: true),
-              label: const Icon(Icons.close, size: 24),
             ),
           ],
         );
@@ -252,8 +276,6 @@ class _TakeActionsState extends State<TakeActions> {
           ),
         ),
         const SizedBox(width: rowGap),
-        IgnorePointer(ignoring: busy, child: widget.record),
-        const SizedBox(width: rowGap),
         RowButton(
           tooltip: strings.takeSave,
           onPressed: busy || saved ? null : () => export(false),
@@ -265,6 +287,9 @@ class _TakeActionsState extends State<TakeActions> {
           onPressed: busy ? null : () => export(true),
           label: const Icon(Icons.share_outlined, size: 24),
         ),
+        const SizedBox(width: rowGap),
+        // Last, as with no take and while recording: REC never moves.
+        IgnorePointer(ignoring: busy, child: widget.record),
       ],
     );
   }
@@ -272,10 +297,14 @@ class _TakeActionsState extends State<TakeActions> {
 
 /// The track row for a few seconds after a take not saved was discarded
 /// with the X: what happened, and Undo, in the row itself rather than in a
-/// notice over the controls. A touch on the field lets the take go now.
+/// notice over the controls. A touch on the field lets the take go now, and
+/// REC, always in its place, records another at once.
 class DiscardedRow extends StatelessWidget {
-  const DiscardedRow({required this.player, super.key});
+  const DiscardedRow({required this.player, required this.record, super.key});
   final PlayerController player;
+
+  /// The REC button, at the end of the row as always.
+  final Widget record;
 
   static const undoKey = Key('takeUndo');
 
@@ -290,6 +319,7 @@ class DiscardedRow extends StatelessWidget {
             child: LabeledField(
               label: strings.takeRecording,
               value: strings.takeDeleted,
+              fitValue: true,
               onTap: player.dismissUndo,
             ),
           ),
@@ -297,10 +327,12 @@ class DiscardedRow extends StatelessWidget {
         const SizedBox(width: rowGap),
         RowButton(
           key: undoKey,
-          filled: true,
+          tooltip: strings.takeUndo,
           onPressed: player.undoDiscard,
-          label: Text(strings.takeUndo),
+          label: const Icon(Icons.undo, size: 24),
         ),
+        const SizedBox(width: rowGap),
+        record,
       ],
     );
   }

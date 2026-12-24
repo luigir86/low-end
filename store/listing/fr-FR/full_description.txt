@@ -10,7 +10,7 @@ HARMONIE : VOTRE PIANISTE
 • Lancée pendant le clic, elle entre à la mesure suivante, après un décompte. Changez de morceau ou de style en jouant : le nouveau entre sur le « un » suivant, comme dans un groupe.
 
 MÉTRONOME
-• Tempo de 30 à 250 BPM : tournez l’anneau extérieur, saisissez-le avec le crayon, maintenez − ou +, ou utilisez TAP.
+• Tempo de 30 à 250 BPM : faites glisser l’échelle, maintenez − ou +, ou utilisez TAP.
 • Mesures 1/1, 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 et 12/8, avec les temps groupés comme vous les comptez.
 • Un cercle qui s’allume temps par temps et un clic court et sec. Subdivisions en croches, triolets, doubles croches et swing, ou un clic sur 2 et 4 seulement.
 

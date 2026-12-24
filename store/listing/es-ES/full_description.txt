@@ -10,7 +10,7 @@ ARMONÍA: TU PIANISTA
 • Si la inicias mientras suena el clic, entra en el compás siguiente tras una cuenta atrás. Cambia de tema o de estilo mientras suena: el nuevo entra en el siguiente "uno", como en una banda.
 
 METRÓNOMO
-• Tempo de 30 a 250 BPM: gira el anillo exterior, escríbelo con el lápiz, mantén pulsado − o + para recorrerlo, o usa TAP.
+• Tempo de 30 a 250 BPM: arrastra la escala, mantén pulsado − o + para recorrerlo, o usa TAP.
 • Compases 1/1, 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 y 12/8, con los tiempos agrupados como los cuentas.
 • Un círculo que se ilumina tiempo a tiempo y un clic corto y seco. Subdivisiones en corcheas, tresillos, semicorcheas y swing, o un clic solo en 2 y 4.
 

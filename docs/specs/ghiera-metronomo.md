@@ -7,6 +7,25 @@ La prima versione interna (PR #138) era visivamente troppo tozza. Questa
 revisione sostituisce la posizione e lo spessore della fascia, conservandone
 la regolazione relativa e tutte le protezioni dei gesti.
 
+**Revisione 5 — una scala al posto della ghiera** (23 dicembre 2026). Vale
+questa; tutto il resto della pagina è storia. Sul telefono la ghiera era
+difficile da prendere (24 dp sul bordo: il dito finiva sui battiti e cambiava
+sezione), non piaceva e non tutti capivano che si girasse. Provate e scartate lo
+stesso giorno: bronzo, legno scuro, zigrinata e trascinabile da tutta la corona
+(revisione 4), realistica in metallo o legno, di nuovo avorio, una linea sottile
+con una maniglia. Luigi ha proposto una linea da trascinare come quella
+dell'accordatore:
+
+- sta nella prima riga sotto il cerchio, che nel Metronomo era vuota: niente si
+  sposta, anche su un telefono piccolo;
+- il segno resta fermo al centro e la scala scorre sotto il dito (7 dp per BPM),
+  con i numeri ogni 10; un lancio copre i salti grandi;
+- prende il trascinamento orizzontale dopo 6 dp, prima dei 18 delle pagine; quello
+  verticale resta allo schermo che scorre;
+- i battiti tornano su tutta la corona, dove lo swipe cambia di nuovo sezione;
+- la matita è tolta e TAP sta tra − e + (idea di Luigi, da provare): un tempo
+  preciso si scrive dal campo Tempo dell'Armonia.
+
 ## Problema e scelta
 
 Un musicista trova lenta la regolazione con − e + e propone passi di 5 BPM.
@@ -22,7 +41,7 @@ includere una schermata renderizzata dal codice.
 
 ## Aspetto e comportamento
 
-- Fascia grigio chiaro opaco, tacche scure, centro scuro e BPM leggibili.
+- Fascia grigio chiaro opaco (avorio dal 9 novembre, legno scuro con tacche chiare dal 23 dicembre 2026), tacche scure, centro scuro e BPM leggibili.
   Colori ricavati dal tema anche in Wood & Brass, senza nuove impostazioni.
   Il rosso resta un segnale dei battiti, non la posizione della ghiera.
 - La ghiera è l'anello più esterno: tratto visibile fino a **20 dp**, contro

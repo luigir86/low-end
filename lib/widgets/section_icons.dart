@@ -183,7 +183,7 @@ void _leanFork(Canvas canvas) {
   canvas.translate(-12, -12);
 }
 
-/// The tuner's tuning fork as a button picture: bronze while silent; ivory
+/// The tuner's tuning fork as a button picture: alone while silent;
 /// while it sounds, with two short lines on each side of its prongs that
 /// swell and fade in turn, like a sound going out (chosen by Luigi on
 /// 28/11). With animations turned off on the phone the lines stay still.

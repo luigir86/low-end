@@ -88,11 +88,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get metronomeHint => 'Touchez pour lancer';
 
   @override
-  String get tempoDial => 'Anneau du tempo';
+  String get tempoScale => 'Échelle du tempo';
 
   @override
-  String get tempoDialHint =>
-      'Glissez dans le sens horaire pour augmenter le tempo ; antihoraire pour le réduire';
+  String get tempoScaleHint =>
+      'Glissez vers la gauche pour augmenter le tempo, vers la droite pour le réduire';
 
   @override
   String bpmValue(String bpm) {
@@ -190,9 +190,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get higherPitch => 'Monter le La de référence';
-
-  @override
-  String get choosePitch => 'Choisir un La de référence standard';
 
   @override
   String get pitchBaroque => 'Baroque';
@@ -340,9 +337,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sharp => 'Trop haut';
-
-  @override
-  String get centsTitle => 'Cents';
 
   @override
   String centsValue(String cents) {
@@ -694,7 +688,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Sous le cercle, les accords de la progression quatre mesures à la fois, comme sur une grille, chacun avec son chiffre romain : celui en bronze est la mesure qui sonne. Touchez une mesure pour choisir où la progression commence (pendant qu\'elle joue, elle y va à la barre de mesure suivante) : cette mesure a un contour bronze. Le centre du cercle la lance et l\'arrête ; les flèches montrent les autres.';
+      'Sous le cercle, les accords de la progression quatre mesures à la fois, comme sur une grille, chacun avec son chiffre romain : celui en ivoire est la mesure qui sonne. Touchez une mesure pour choisir où la progression commence (pendant qu\'elle joue, elle y va à la barre de mesure suivante) : cette mesure a un contour ivoire. Le centre du cercle la lance et l\'arrête ; les flèches montrent les autres.';
 
   @override
   String get songsTitle => 'Morceaux d’exemple';

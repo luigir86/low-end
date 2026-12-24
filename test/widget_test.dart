@@ -1162,13 +1162,14 @@ void main() {
       LowEndApp(
         toneOutput: SilentToneOutput(),
         micInput: FakeMicInput(),
-        settings: _onMetronome(),
+        // Harmony's tempo field: the metronome has its scale instead.
+        settings: AppSettings()..rememberSection(AppSection.drone),
       ),
     );
     await tester.pumpAndSettle();
     final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
 
-    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.tap(find.byKey(const Key('harmonyTempo')));
     await tester.pumpAndSettle();
     expect(find.text('Type the tempo'), findsOneWidget);
     // The keyboard waits for the number to be touched, which selects it all.
@@ -1186,20 +1187,20 @@ void main() {
     expect(find.text('Type the tempo'), findsNothing);
 
     // Too fast is brought back to the limit, and a preset sets it at once.
-    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.tap(find.byKey(const Key('harmonyTempo')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '999');
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(scope.metronome.bpm, MetronomeController.maxBpm);
-    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.tap(find.byKey(const Key('harmonyTempo')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('60 BPM'));
     await tester.pumpAndSettle();
     expect(scope.metronome.bpm, 60);
 
     // Closing the sheet leaves it as it was.
-    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.tap(find.byKey(const Key('harmonyTempo')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '90');
     await tester.tapAt(const Offset(10, 10));

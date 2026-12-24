@@ -23,6 +23,8 @@ void main() {
       var taps = 0;
       await tester.pumpWidget(
         StartupReveal(
+          // No holiday: nothing keeps the lion on the screen.
+          now: DateTime(2026, 12, 1),
           child: MaterialApp(
             home: Scaffold(
               body: Center(
@@ -50,6 +52,67 @@ void main() {
       expect(find.byType(Image), findsNothing);
       expect(find.text('Ready'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final reduced in [false, true]) {
+    testWidgets('on a holiday the lion stays a moment, reduced $reduced', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: reduced);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      await tester.runAsync(
+        () => precacheImage(
+          const AssetImage(LowEndBrand.mark),
+          tester.element(find.byType(SizedBox).last),
+        ),
+      );
+      var taps = 0;
+      await tester.pumpWidget(
+        StartupReveal(
+          now: DateTime(2026, 12, 24),
+          child: MaterialApp(
+            home: Center(
+              child: TextButton(
+                onPressed: () => taps++,
+                child: const Text('Ready'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      // The app under it can already be used.
+      await tester.tap(find.text('Ready'));
+      expect(taps, 1);
+      double opacity() => tester
+          .widget<FadeTransition>(
+            find
+                .ancestor(
+                  of: find.byType(Image),
+                  matching: find.byType(FadeTransition),
+                )
+                .first,
+          )
+          .opacity
+          .value;
+      await tester.pump(const Duration(milliseconds: 390));
+      expect(opacity(), 1);
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.pump();
+      if (reduced) {
+        // Then it goes at once, with no fade.
+        expect(find.byType(Image), findsNothing);
+        return;
+      }
+      expect(opacity(), allOf(lessThan(1), greaterThan(.8)));
+      await tester.pump(LowEndBrand.transition);
+      await tester.pump();
+      expect(find.byType(Image), findsNothing);
     });
   }
 

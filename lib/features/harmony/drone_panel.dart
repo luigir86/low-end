@@ -190,7 +190,7 @@ class _FifthsDialState extends State<_FifthsDial>
     // still the bar playing (the hub counts down to the one coming).
     final playing = drone.isPlaying ? drone.heardRoot : null;
     // Stopped, the note a touch on the hub will play: the chord's root has
-    // a bronze outline; a progression's tonic has its bronze dot already.
+    // an ivory outline; a progression's tonic has its bronze dot already.
     final selected = drone.isPlaying
         ? null
         : drone.showsKey
@@ -202,8 +202,8 @@ class _FifthsDialState extends State<_FifthsDial>
     // Roman numerals.
     final keyNotes = drone.keyNotes;
     final tonic = drone.showsKey ? drone.note.pitchClass : null;
-    // The rest of the chord sounding, in sand: bronze and sand are for the
-    // notes heard now, no other segment takes them.
+    // The rest of the chord sounding, in the second ivory: both ivories are
+    // for the notes heard now, no other segment takes them.
     final chord = drone.isPlaying ? drone.heardTones : const <int>{};
     // The notes that recede into the disc, still there to be touched: with
     // a progression, all but the key's notes and the chord sounding; otherwise,
@@ -259,6 +259,7 @@ class _FifthsDialState extends State<_FifthsDial>
                   colors: theme.colorScheme,
                   disc: LowEndColors.of(context).disc,
                   activeFill: LowEndColors.of(context).activeFill,
+                  tonicMark: LowEndColors.of(context).pressFill,
                 ),
               ),
             ),
@@ -275,7 +276,7 @@ class _FifthsDialState extends State<_FifthsDial>
                   chosen: selected == order[i],
                   tonic: tonic == order[i],
                   hidden: swapping == order[i],
-                  // Sand, it takes dark ink.
+                  // A light fill: it takes dark ink.
                   inChord: chord.contains(order[i]),
                   onTap: () {
                     HapticFeedback.lightImpact();
@@ -890,7 +891,7 @@ class _VoicingSwitch extends StatelessWidget {
 }
 
 /// The tempo Harmony plays at, which is the metronome's: "♩ = 80". A touch
-/// opens the same sheet as the metronome's pencil, so the sound changes once,
+/// opens a sheet to type it or choose one, so the sound changes once,
 /// on OK, and not at every step of the way.
 class _TempoField extends StatelessWidget {
   const _TempoField();

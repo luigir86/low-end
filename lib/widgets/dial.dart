@@ -51,7 +51,9 @@ class DialGeometry {
   /// it. The dials give every segment the same edge, lit or off (the
   /// theme's outline, at least 3:1 on the disc): a segment that is off
   /// keeps a soft fill, so that the lit ones stand out by their colour, and
-  /// the edge keeps the shape of each one visible.
+  /// the edge keeps the shape of each one visible. [corner] is the radius of
+  /// the outer corners in dp, where the dial's own ([cornerMax]) would look
+  /// too sharp or too round for the size of its segments.
   void paintSegment(
     Canvas canvas, {
     required double startAngle,
@@ -61,6 +63,7 @@ class DialGeometry {
     double? outer,
     double? stroke,
     Color? border,
+    double? corner,
   }) {
     final rIn = inner ?? ringInner, rOut = outer ?? ringOuter;
     final start = startAngle - math.pi / 2;
@@ -72,7 +75,7 @@ class DialGeometry {
         ..addOval(Rect.fromCircle(center: center, radius: rOut))
         ..addOval(Rect.fromCircle(center: center, radius: rIn));
     } else {
-      path = roundedSegment(start, sweep, rIn, rOut);
+      path = roundedSegment(start, sweep, rIn, rOut, corner: corner);
     }
     final paint = Paint()..color = color;
     // With a [stroke] width, only the outline.
@@ -103,6 +106,9 @@ class DialGeometry {
   static const cornerMax = 6.0;
   static const cornerOfSide = 0.2;
 
+  /// The same limit for a corner asked for: nearly half the side is a pill.
+  static const askedCornerOfSide = 0.4;
+
   /// The corners towards the centre, as a fraction of the outer ones:
   /// smaller, so that the inner edge reads as one circle.
   static const innerCorner = 0.7;
@@ -110,13 +116,21 @@ class DialGeometry {
   /// A ring segment with rounded corners, from angle [a0] (0 is the right,
   /// as for [Canvas]) across [sweep], between radii [rIn] and [rOut].
   @visibleForTesting
-  Path roundedSegment(double a0, double sweep, double rIn, double rOut) {
+  Path roundedSegment(
+    double a0,
+    double sweep,
+    double rIn,
+    double rOut, {
+    double? corner,
+  }) {
     final a1 = a0 + sweep;
     final side = math.min(rOut - rIn, rIn * sweep);
-    final cOut = math.min(
-      math.min((rOut - rIn) * cornerFraction, cornerMax),
-      side * cornerOfSide,
-    );
+    final cOut = corner == null
+        ? math.min(
+            math.min((rOut - rIn) * cornerFraction, cornerMax),
+            side * cornerOfSide,
+          )
+        : math.min(corner, side * askedCornerOfSide);
     final cIn = cOut * innerCorner;
     Offset at(double r, double a) =>
         center + Offset(math.cos(a), math.sin(a)) * r;
@@ -125,7 +139,7 @@ class DialGeometry {
     final path = Path()..moveTo(first.dx, first.dy);
     // Each corner is a curve that touches both edges, with its control
     // point on the sharp corner it replaces.
-    void corner(Offset via, Offset to) =>
+    void round(Offset via, Offset to) =>
         path.quadraticBezierTo(via.dx, via.dy, to.dx, to.dy);
     void line(Offset to) => path.lineTo(to.dx, to.dy);
     path.arcTo(
@@ -134,18 +148,18 @@ class DialGeometry {
       sweep - 2 * dOut,
       false,
     );
-    corner(at(rOut, a1), at(rOut - cOut, a1));
+    round(at(rOut, a1), at(rOut - cOut, a1));
     line(at(rIn + cIn, a1));
-    corner(at(rIn, a1), at(rIn, a1 - dIn));
+    round(at(rIn, a1), at(rIn, a1 - dIn));
     path.arcTo(
       Rect.fromCircle(center: center, radius: rIn),
       a1 - dIn,
       -(sweep - 2 * dIn),
       false,
     );
-    corner(at(rIn, a0), at(rIn + cIn, a0));
+    round(at(rIn, a0), at(rIn + cIn, a0));
     line(at(rOut - cOut, a0));
-    corner(at(rOut, a0), first);
+    round(at(rOut, a0), first);
     return path..close();
   }
 

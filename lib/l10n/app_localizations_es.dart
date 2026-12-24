@@ -89,11 +89,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get metronomeHint => 'Toca para empezar';
 
   @override
-  String get tempoDial => 'Anillo del tempo';
+  String get tempoScale => 'Escala del tempo';
 
   @override
-  String get tempoDialHint =>
-      'Arrastra en sentido horario para aumentar el tempo; antihorario para reducirlo';
+  String get tempoScaleHint =>
+      'Arrastra a la izquierda para aumentar el tempo y a la derecha para reducirlo';
 
   @override
   String bpmValue(String bpm) {
@@ -191,9 +191,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get higherPitch => 'Subir el La de referencia';
-
-  @override
-  String get choosePitch => 'Elegir un La de referencia estándar';
 
   @override
   String get pitchBaroque => 'Barroco';
@@ -343,9 +340,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sharp => 'Agudo';
-
-  @override
-  String get centsTitle => 'Cents';
 
   @override
   String centsValue(String cents) {
@@ -693,7 +687,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Bajo el círculo, los acordes de la progresión de cuatro en cuatro compases, como en una partitura, cada uno con su número romano: el de bronce es el compás que suena. Toca un compás para elegir dónde empieza la progresión (si está sonando, va allí en la siguiente barra de compás): ese compás tiene el borde de bronce. El centro del círculo la inicia y la detiene; las flechas muestran los demás.';
+      'Bajo el círculo, los acordes de la progresión de cuatro en cuatro compases, como en una partitura, cada uno con su número romano: el de marfil es el compás que suena. Toca un compás para elegir dónde empieza la progresión (si está sonando, va allí en la siguiente barra de compás): ese compás tiene el borde de marfil. El centro del círculo la inicia y la detiene; las flechas muestran los demás.';
 
   @override
   String get songsTitle => 'Temas de ejemplo';

@@ -33,6 +33,7 @@ import 'package:low_end/features/player/ring_wave.dart';
 import 'package:low_end/features/player/ring_window.dart';
 import 'package:low_end/features/player/time_scale.dart';
 import 'package:low_end/widgets/dial.dart';
+import 'package:low_end/widgets/row_controls.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -117,6 +118,11 @@ void main() {
       await screen.settle();
       expect(screen.player.track, same(_song));
       expect(screen.player.position, at);
+      // Thrown away while recording, the take can be brought back for a few
+      // seconds; a touch on the field lets it go.
+      expect(find.byKey(DiscardedRow.undoKey), findsOneWidget);
+      screen.player.dismissUndo();
+      await screen.settle();
       await tester.tap(find.tooltip('Record'));
       await screen.settle();
       await tester.tap(find.tooltip('Stop'));
@@ -136,7 +142,7 @@ void main() {
       );
       expect(
         field.controller!.text,
-        matches(RegExp(r'^Take1_\d+_[a-z]+_\d{4}$')),
+        matches(RegExp(r'^Take2_\d+_[a-z]+_\d{4}$')),
       );
       expect(find.text('.m4a'), findsOneWidget);
       await tester.enterText(find.byKey(TakeNameDialog.nameKey), 'Bass: line');
@@ -254,6 +260,56 @@ void main() {
     expect(screen.files.released, contains(take));
     expect(screen.player.track, _song);
     expect(find.byKey(PlayerPanel.trackFieldKey), findsOneWidget);
+  });
+
+  testWidgets('beside Undo, REC stays in its place and records at once', (
+    tester,
+  ) async {
+    final screen = await _open(tester);
+    final rec = find.byKey(PlayerPanel.recordKey);
+    final place = tester.getRect(rec);
+    await tester.tap(rec);
+    await screen.settle();
+    await tester.tap(find.tooltip('Remove'));
+    await screen.settle();
+    final take = screen.player.discarded;
+    expect(take, isNotNull);
+    expect(find.byKey(DiscardedRow.undoKey), findsOneWidget);
+    expect(tester.getRect(rec), place);
+    await tester.tap(rec);
+    await screen.settle();
+    expect(find.tooltip('Stop'), findsOneWidget);
+    // The take before is let go.
+    expect(screen.player.discarded, isNull);
+    expect(screen.files.released, contains(take));
+  });
+
+  testWidgets('while recording, nothing of the track under it is shown', (
+    tester,
+  ) async {
+    final screen = await _open(tester);
+    await screen.player.open(_song);
+    screen.player.setSpeed(70);
+    await screen.player.setLoop(
+      const Duration(seconds: 10),
+      const Duration(seconds: 20),
+    );
+    await screen.settle();
+    expect(find.text('Loop active'), findsOneWidget);
+    expect(find.text('70%'), findsOneWidget);
+    await tester.tap(find.tooltip('Record'));
+    await screen.settle();
+    PassageStrip strip() => tester.widget(find.byType(PassageStrip));
+    expect(strip().empty, isTrue);
+    expect(find.text('Loop active'), findsNothing);
+    expect(find.text('Mark start'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
+    // Thrown away: the track is back as it was.
+    await tester.tap(find.tooltip('Remove'));
+    await screen.settle();
+    expect(strip().empty, isFalse);
+    expect(find.text('Loop active'), findsOneWidget);
+    expect(find.text('70%'), findsOneWidget);
   });
 
   testWidgets('the X empties the Player of a file', (tester) async {
@@ -757,7 +813,7 @@ void main() {
       expect(screen.player.loopStart, a);
     });
 
-    testWidgets('the passage button is filled like TAP and names its point', (
+    testWidgets('the passage button is a switch: edge, halfway, on, off', (
       tester,
     ) async {
       final screen = await track(tester);
@@ -769,10 +825,36 @@ void main() {
       LetterBadge flag() => tester.widget<LetterBadge>(
         find.descendant(of: button, matching: find.byType(LetterBadge)),
       );
+      RowButton look() => tester.widget<RowButton>(button);
+      ButtonStyle style() => tester
+          .widget<FilledButton>(
+            find.descendant(of: button, matching: find.byType(FilledButton)),
+          )
+          .style!;
+      Color? fill() => style().backgroundColor!.resolve({});
+      Color? edge() => style().side?.resolve({})?.color;
+      final colors = LowEndColors.of(tester.element(button));
+      // Nothing marked: only the edge, in the colour of what can be touched.
       expect(flag().letter, 'A');
+      expect(fill(), Colors.transparent);
+      expect(edge(), colors.pressFill);
+      expect(look().halfway, isFalse);
       await tester.tap(find.text('Mark start'));
       await screen.settle();
+      // A marked, B to come: still an edge, in the colour of what is active.
       expect(flag().letter, 'B');
+      expect(fill(), Colors.transparent);
+      expect(edge(), colors.activeFill);
+      expect(look().halfway, isTrue);
+      await screen.player.setLoop(a, b);
+      await screen.settle();
+      expect(fill(), colors.activeFill);
+      expect(look().toggled, isTrue);
+      await tester.tap(button);
+      await screen.settle();
+      expect(fill(), Colors.transparent);
+      expect(edge(), colors.pressFill);
+      expect(look().toggled, isFalse);
     });
 
     testWidgets('the letter is painted, not erased: no clear layer', (
@@ -945,7 +1027,7 @@ void main() {
       );
       expect(
         value.style?.color,
-        LowEndColors.of(tester.element(find.text('70%'))).activeFill,
+        LowEndColors.of(tester.element(find.text('70%'))).pressFill,
       );
     });
 

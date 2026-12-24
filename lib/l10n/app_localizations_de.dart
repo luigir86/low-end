@@ -89,11 +89,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get metronomeHint => 'Zum Start tippen';
 
   @override
-  String get tempoDial => 'Tempo-Ring';
+  String get tempoScale => 'Temposkala';
 
   @override
-  String get tempoDialHint =>
-      'Im Uhrzeigersinn ziehen, um das Tempo zu erhöhen; gegen den Uhrzeigersinn, um es zu verringern';
+  String get tempoScaleHint =>
+      'Nach links ziehen, um das Tempo zu erhöhen, nach rechts, um es zu verringern';
 
   @override
   String bpmValue(String bpm) {
@@ -191,9 +191,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get higherPitch => 'Kammerton A erhöhen';
-
-  @override
-  String get choosePitch => 'Einen üblichen Kammerton wählen';
 
   @override
   String get pitchBaroque => 'Barock';
@@ -343,9 +340,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sharp => 'Zu hoch';
-
-  @override
-  String get centsTitle => 'Cent';
 
   @override
   String centsValue(String cents) {
@@ -697,7 +691,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Unter dem Kreis stehen die Akkorde der Folge, vier Takte auf einmal wie auf einem Leadsheet, jeder mit seiner römischen Ziffer: Der bronzene ist der klingende Takt. Tippe auf einen Takt, um zu wählen, wo die Folge beginnt (während sie spielt, springt sie am nächsten Taktstrich dorthin); dieser Takt hat einen bronzenen Rand. Die Mitte des Kreises startet und stoppt sie; die Pfeile zeigen die anderen.';
+      'Unter dem Kreis stehen die Akkorde der Folge, vier Takte auf einmal wie auf einem Leadsheet, jeder mit seiner römischen Ziffer: Der elfenbeinfarbene ist der klingende Takt. Tippe auf einen Takt, um zu wählen, wo die Folge beginnt (während sie spielt, springt sie am nächsten Taktstrich dorthin); dieser Takt hat einen elfenbeinfarbenen Rand. Die Mitte des Kreises startet und stoppt sie; die Pfeile zeigen die anderen.';
 
   @override
   String get songsTitle => 'Beispielstücke';

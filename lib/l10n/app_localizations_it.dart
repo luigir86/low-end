@@ -88,11 +88,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get metronomeHint => 'Tocca per avviare';
 
   @override
-  String get tempoDial => 'Ghiera del tempo';
+  String get tempoScale => 'Scala del tempo';
 
   @override
-  String get tempoDialHint =>
-      'Trascina in senso orario per aumentare il tempo; antiorario per diminuirlo';
+  String get tempoScaleHint =>
+      'Trascina a sinistra per aumentare il tempo, a destra per diminuirlo';
 
   @override
   String bpmValue(String bpm) {
@@ -190,9 +190,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get higherPitch => 'Alza il La di riferimento';
-
-  @override
-  String get choosePitch => 'Scegli un La di riferimento standard';
 
   @override
   String get pitchBaroque => 'Barocco';
@@ -342,9 +339,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sharp => 'Crescente';
-
-  @override
-  String get centsTitle => 'Cent';
 
   @override
   String centsValue(String cents) {
@@ -693,7 +687,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Sotto il cerchio, gli accordi della progressione a quattro battute per volta, come su uno spartito, ognuno con il suo numero romano: quello in bronzo è la battuta che suona. Tocca una battuta per scegliere da dove parte la progressione (mentre suona, ci va alla stanghetta successiva): quella battuta ha il bordo bronzo. Il centro del cerchio avvia e ferma; le frecce mostrano le altre battute.';
+      'Sotto il cerchio, gli accordi della progressione a quattro battute per volta, come su uno spartito, ognuno con il suo numero romano: quello in avorio è la battuta che suona. Tocca una battuta per scegliere da dove parte la progressione (mentre suona, ci va alla stanghetta successiva): quella battuta ha il bordo avorio. Il centro del cerchio avvia e ferma; le frecce mostrano le altre battute.';
 
   @override
   String get songsTitle => 'Brani d\'esempio';

@@ -19,7 +19,7 @@ import '../../widgets/choice_menu.dart';
 import '../../widgets/dial.dart';
 import '../../widgets/reference_pitch_row.dart';
 import '../../widgets/row_controls.dart';
-import '../../widgets/section_icons.dart';
+import '../../widgets/scale_look.dart';
 import 'reference_tone.dart';
 import 'tuner_controller.dart';
 import 'tuner_reading.dart';
@@ -122,12 +122,6 @@ class _TunerPanelState extends State<TunerPanel> {
             numbering: settings.octaveNumbering,
             transposition: transposition,
             onToggle: _tuner.toggle,
-            toneOn: _tone.isPlaying,
-            toneLabel: l10n.tuningForkLabel(
-              const Note(9, 4).name(names),
-              '${settings.a4.round()}',
-            ),
-            onTone: _tone.toggle,
           ),
           // The cents scale sits in the first row, next to the strobe, which the
           // other tabs leave empty. Announced by screen readers, e.g. when the
@@ -175,7 +169,8 @@ class _TunerPanelState extends State<TunerPanel> {
           // Listening starts and stops from the middle of the dial, like the
           // other two tabs; the last row is the reference A, in the same
           // pieces as the rows of the metronome and the harmony.
-          lower: const ReferencePitchRow(),
+          // The tuning fork ends the row, beside the pitch it plays.
+          lower: ReferencePitchRow(tone: _tone),
         );
       },
     );
@@ -305,9 +300,6 @@ class _StrobeDisc extends StatefulWidget {
     required this.numbering,
     required this.transposition,
     required this.onToggle,
-    required this.toneOn,
-    required this.toneLabel,
-    required this.onTone,
   });
 
   final TunerReading? reading;
@@ -329,13 +321,6 @@ class _StrobeDisc extends StatefulWidget {
 
   /// Touching the middle pauses or resumes listening.
   final VoidCallback onToggle;
-
-  /// The tuning fork, small near the bottom of the middle, sounds the
-  /// reference A: [toneOn] while it does, [toneLabel] its name for screen
-  /// readers ("Tuning fork, A 440 Hz"), [onTone] starts or stops it.
-  final bool toneOn;
-  final String toneLabel;
-  final VoidCallback onTone;
 
   @override
   State<_StrobeDisc> createState() => _StrobeDiscState();
@@ -438,8 +423,7 @@ class _StrobeDiscState extends State<_StrobeDisc>
           ),
         ),
         // The hub is the button that starts and stops listening, as on the
-        // other two dials, with the note in its middle as ever; the tuning
-        // fork sits small near its lower edge, a button of its own.
+        // other two dials, with the note in its middle.
         Center(
           child: FractionallySizedBox(
             widthFactor: DialGeometry.hubFraction,
@@ -447,39 +431,9 @@ class _StrobeDiscState extends State<_StrobeDisc>
             child: _listenButton(context, r),
           ),
         ),
-        // The fork's middle at [forkAlign] of the way down from the hub's
-        // centre to its edge. It is laid on the dial rather than in the hub,
-        // so that its whole 48 dp target can be touched even where it
-        // crosses the hub's edge on a small phone.
-        LayoutBuilder(
-          builder: (context, dial) {
-            final hub = dial.biggest.shortestSide * DialGeometry.hubFraction;
-            final middle = dial.maxHeight / 2 + hub / 2 * forkAlign;
-            return Stack(
-              children: [
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: middle - kMinInteractiveDimension / 2,
-                  child: Center(
-                    child: _forkButton(
-                      context,
-                      // The light's room below the fork, inside the hub.
-                      math.min(_forkGlow, hub / 2 * (1 - forkAlign) - 1),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
       ],
     );
   }
-
-  /// Where the fork's middle sits in the hub, from its centre (0) to its
-  /// lower edge (1): below the block of the note, inside the hub's edge.
-  static const forkAlign = 0.8;
 
   /// The hub: listening starts and stops here, and the note heard shows in
   /// its middle.
@@ -499,16 +453,11 @@ class _StrobeDiscState extends State<_StrobeDisc>
         },
         child: LayoutBuilder(
           builder: (context, hub) {
-            // The block of the note keeps its middle and its width; it only
-            // stops above the fork, which large text would otherwise reach
-            // (the block then shrinks to fit, as it does for long words).
             final size = hub.maxWidth * 0.5 / DialGeometry.hubFraction;
-            final aboveFork =
-                2 * (hub.maxHeight / 2 * forkAlign - _forkIcon / 2 - 2);
             return Center(
               child: SizedBox(
                 width: size,
-                height: math.min(size, aboveFork),
+                height: size,
                 child: _NoteDisplay(
                   reading: r,
                   held: widget.held,
@@ -526,61 +475,6 @@ class _StrobeDiscState extends State<_StrobeDisc>
       ),
     ),
   );
-
-  /// The size of the fork's picture.
-  static const _forkIcon = 28.0;
-
-  /// The round light of a touch on the fork, at most: it stays inside the
-  /// hub, whose edge is only 15 to 20 dp below the fork's middle (the 48 dp
-  /// grey ripple of before was cut flat by it, 30 November 2026).
-  static const _forkGlow = 18.0;
-
-  /// The tuning fork, small near the hub's lower edge: bronze while silent,
-  /// ivory with breathing lines while it sounds. A touch shows only a small
-  /// round bronze light around it, inside the hub. The ring stays still while it
-  /// sounds, since the microphone is off.
-  Widget _forkButton(BuildContext context, double glow) {
-    final theme = Theme.of(context);
-    final on = widget.toneOn;
-    return Semantics(
-      button: true,
-      toggled: on,
-      label: widget.toneLabel,
-      child: Tooltip(
-        message: widget.toneLabel,
-        excludeFromSemantics: true,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkResponse(
-            key: const Key('tuningFork'),
-            radius: glow,
-            highlightShape: BoxShape.circle,
-            highlightColor: LowEndColors.of(context).activeFill
-                .withValues(alpha: .16),
-            // Only the round light: the default ripple fills the square of
-            // the button.
-            splashFactory: NoSplash.splashFactory,
-            onTap: () {
-              HapticFeedback.lightImpact();
-              widget.onTone();
-            },
-            child: SizedBox.square(
-              dimension: kMinInteractiveDimension,
-              child: Center(
-                child: SoundingFork(
-                  size: _forkIcon,
-                  sounding: on,
-                  color: on
-                      ? theme.colorScheme.onSurface
-                      : LowEndColors.of(context).activeFill,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _DiscPainter extends CustomPainter {
@@ -636,6 +530,8 @@ class _DiscPainter extends CustomPainter {
           inner: band == 0 ? split + bandGap / 2 : dial.ringInner,
           outer: band == 0 ? dial.ringOuter : split - bandGap / 2,
           border: edge,
+          // The softness of the Harmony circle, on a small block.
+          corner: 5,
         );
       }
     }
@@ -780,7 +676,7 @@ class _NoteDisplay extends StatelessWidget {
       // Paused: what touching the middle does, in the words and sizes of the
       // metronome's "Allegro" and "Tap to start".
       final children = [
-        Icon(Icons.mic, size: 32, color: LowEndColors.of(context).activeFill),
+        Icon(Icons.mic, size: 32, color: LowEndColors.of(context).pressFill),
         Text(l10n.startListening, style: muted, textAlign: TextAlign.center),
         // Something sounds: touching will pause it, and the player is told
         // before, not after. It wraps on two lines inside the hub rather
@@ -950,16 +846,13 @@ class _NoteName extends StatelessWidget {
   }
 }
 
-/// The cents, 50 flat to 50 sharp, in the first row under the dial: a scale
-/// on a horizontal axis, numbered at 0, ±25 and ±50, with two shorter
-/// unnumbered marks at the edges of the in-tune zone ([tolerance]), and a dot
-/// at the note that grows as it nears 0. The axis takes the verdict's colour
-/// from 0 to the dot, so the length of that stretch (and the size of the dot)
-/// says how far off the note is even to a player who cannot tell the colours
-/// apart (27 November 2026: a dot replaced the needle and its head, and the
-/// ticks every 5 cents went). The
-/// strobe shows the same thing by turning, which is hard to read at a
-/// glance, and this by position, which is not.
+/// The cents in the first row under the dial: the same scale as the tempo's
+/// on the metronome ([ScaleLook]), with ten ticks from a number to the next,
+/// so one every 2.5 cents. The ends fade because a string can be further off.
+/// Here the scale is still and the mark moves to the note, in the verdict's
+/// colour. The strobe shows the same thing by turning, which is hard to read
+/// at a glance, and this by position, which is not. Which side is flat and
+/// which sharp, the signs say here and the words in the middle of the dial.
 class _CentsBar extends StatelessWidget {
   const _CentsBar({
     required this.reading,
@@ -973,156 +866,112 @@ class _CentsBar extends StatelessWidget {
   final double tolerance;
   final bool listening;
 
-  /// The room left at each side, so that the numbers under the ends of the
-  /// scale stay inside the width of the rows below it.
-  static const _inset = 24.0;
-
-  /// The numbers written under the scale.
-  static const _numbers = [-50, -25, 0, 25, 50];
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final scheme = theme.colorScheme;
     final r = reading;
     final show = listening && r != null;
-    final label = theme.textTheme.labelMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
+    final scaler = MediaQuery.textScalerOf(context);
     // The note and its verdict are read by the middle of the dial.
     return ExcludeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: _inset),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Over the scale: which side is flat, which sharp, and what it
-            // counts.
-            Row(
-              children: [
-                Expanded(child: Text(l10n.flat, style: label)),
-                Text(l10n.centsTitle, style: label),
-                Expanded(
-                  child: Text(
-                    l10n.sharp,
-                    style: label,
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(
-              // Leave room for both caption lines in the shared 64 dp row.
-              height: 24,
-              width: double.infinity,
-              child: CustomPaint(
-                painter: _CentsScalePainter(
-                  cents: show ? r.cents : null,
-                  // The verdict's colour: green in tune, yellow close, red
-                  // far off; the colour of the borders while the note is
-                  // only held.
-                  needle: show && !held
-                      ? _centsColor(theme, r.cents, tolerance)
-                      : theme.colorScheme.outline,
-                  axis: theme.colorScheme.outline,
-                  minorTick: theme.colorScheme.outlineVariant,
-                  tolerance: tolerance,
-                ),
-              ),
-            ),
-            // The numbers, each centred under its tick.
-            LayoutBuilder(
-              builder: (context, box) => SizedBox(
-                width: box.maxWidth,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // Holds the height of a line of numbers.
-                    Opacity(opacity: 0, child: Text('0', style: label)),
-                    for (final n in _numbers)
-                      Positioned(
-                        left: centsOnScale(n.toDouble()) * box.maxWidth,
-                        child: FractionalTranslation(
-                          translation: const Offset(-0.5, 0),
-                          child: Text(
-                            // A real minus sign: the hyphen is too short next
-                            // to the plus.
-                            n > 0 ? '+$n' : (n < 0 ? '−${-n}' : '0'),
-                            style: label,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+      child: CustomPaint(
+        key: const Key('centsScale'),
+        size: Size(double.infinity, ScaleLook.height(scaler)),
+        painter: _CentsScalePainter(
+          cents: show ? r.cents : null,
+          // The verdict's colour: green in tune, yellow close, red far off;
+          // the colour of the borders while the note is only held.
+          needle: show && !held
+              ? _centsColor(theme, r.cents, tolerance)
+              : scheme.outline,
+          tick: scheme.onSurfaceVariant,
+          minorTick: scheme.outline,
+          axis: scheme.outlineVariant,
+          style: theme.textTheme.bodyMedium!.copyWith(
+            color: scheme.onSurfaceVariant,
+          ),
+          scaler: scaler,
         ),
       ),
     );
   }
 }
 
-/// Where [cents] fall on the scale, from 0 (50 flat) to 1 (50 sharp); a
-/// note further off stays at the end.
-double centsOnScale(double cents) => (cents.clamp(-50, 50) + 50) / 100;
+/// The cents at each end of the scale, where it has faded away.
+const _centsReach = 75;
 
-/// The radius of the dot on the scale: 5 at 50 cents off or further, growing
-/// to twice that at 0.
-double centsDotRadius(double cents) =>
-    5 + 5 * (1 - cents.abs().clamp(0, 50) / 50);
+/// Where the mark for [cents] falls on the scale, from 0 to 1. A string can be
+/// more than 50 cents off: the mark stops at 60, before the scale fades away.
+double centsOnScale(double cents) =>
+    0.5 + cents.clamp(-60, 60) / (2 * _centsReach);
 
 class _CentsScalePainter extends CustomPainter {
   _CentsScalePainter({
     required this.cents,
     required this.needle,
-    required this.axis,
+    required this.tick,
     required this.minorTick,
-    required this.tolerance,
+    required this.axis,
+    required this.style,
+    required this.scaler,
   });
 
-  final double tolerance;
   final double? cents;
   final Color needle;
-  final Color axis;
+  final Color tick;
   final Color minorTick;
+  final Color axis;
+  final TextStyle style;
+  final TextScaler scaler;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final y = size.height / 2;
-    double x(double c) => centsOnScale(c) * size.width;
-    void mark(double c, double half) => canvas.drawRect(
-      Rect.fromLTRB(x(c) - 1, y - half, x(c) + 1, y + half),
-      Paint()..color = axis,
-    );
-    canvas.drawRRect(
-      RRect.fromLTRBR(0, y - 1, size.width, y + 1, const Radius.circular(1)),
-      Paint()..color = minorTick,
-    );
-    // The numbered marks, 0 the tallest, then the edges of the in-tune zone.
-    mark(0, 9);
-    for (final c in [-50.0, -25.0, 25.0, 50.0]) {
-      mark(c, 7);
+    // Ten ticks from a number to the next, as from 80 to 90 BPM.
+    const step = 2.5;
+    const last = _centsReach ~/ step;
+    double x(num c) => (0.5 + c / (2 * _centsReach)) * size.width;
+    for (var i = -last; i <= last; i++) {
+      final here = x(i * step);
+      final alpha = ScaleLook.shown(here, size.width);
+      Color faded(Color color) => color.withValues(alpha: color.a * alpha);
+      if (i < last) {
+        ScaleLook.axis(canvas, here, x((i + 1) * step), faded(axis));
+      }
+      final ten = i % 10 == 0;
+      final five = i % 5 == 0;
+      ScaleLook.tick(
+        canvas,
+        here,
+        ten ? ScaleLook.tall : (five ? ScaleLook.middle : ScaleLook.small),
+        faded(five ? tick : minorTick),
+      );
+      if (!ten) continue;
+      final c = (i * step).round();
+      // A real minus sign: the hyphen is too short next to the plus.
+      final text = c > 0 ? '+$c' : (c < 0 ? '−${-c}' : '0');
+      ScaleLook.number(
+        canvas,
+        here,
+        text,
+        style.copyWith(color: faded(style.color!)),
+        scaler,
+      );
     }
-    mark(-tolerance, 6);
-    mark(tolerance, 6);
     final c = cents;
     if (c == null) return;
-    final paint = Paint()..color = needle;
-    // The axis in the dot's colour from 0 to the dot, however short.
-    final from = math.min(x(0), x(c));
-    final to = math.max(x(0), x(c));
-    canvas.drawRect(Rect.fromLTRB(from, y - 2, to, y + 2), paint);
-    canvas.drawCircle(Offset(x(c), y), centsDotRadius(c), paint);
+    ScaleLook.mark(canvas, centsOnScale(c) * size.width, needle);
   }
 
   @override
   bool shouldRepaint(_CentsScalePainter old) =>
       old.cents != cents ||
       old.needle != needle ||
-      old.axis != axis ||
+      old.tick != tick ||
       old.minorTick != minorTick ||
-      old.tolerance != tolerance;
+      old.axis != axis ||
+      old.style != style ||
+      old.scaler != scaler;
 }
 
 /// A centred text that wraps on lines of about the same length, so a second

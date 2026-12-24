@@ -154,6 +154,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         await tester.tap(find.text('Mark end'));
         await tester.pump(const Duration(milliseconds: 600));
+        // The button turns on, its text fading to the new colour (0.2 s).
+        await tester.pump(const Duration(milliseconds: 300));
         expect(find.bySemanticsLabel(RegExp(r'^Start ')), findsOneWidget);
         expect(find.bySemanticsLabel(RegExp(r'^End \d')), findsOneWidget);
         await expectAccessible(tester);

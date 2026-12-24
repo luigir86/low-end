@@ -16,7 +16,6 @@ import 'guide.dart';
 import 'install_button.dart';
 import 'settings.dart';
 import 'share_app.dart';
-import 'theme.dart';
 
 /// The settings in three groups (the whole app, the tuner, the harmony), then
 /// the guide and the About box, rating and sharing the app, and the thanks.
@@ -312,24 +311,20 @@ class SettingsPage extends StatelessWidget {
                       runSpacing: 8,
                       children: [
                         // Only the Android app is on Google Play; the web
-                        // app has no store. The only coloured icon of the
-                        // page, Luigi's choice.
+                        // app has no store.
                         if (!kIsWeb)
                           MergeSemantics(
                             child: Semantics(
                               hint: l10n.rateButtonHint,
-                              child: OutlinedButton.icon(
+                              child: FilledButton.icon(
                                 key: const Key('rateLink'),
                                 onPressed: () => openLink(playStoreUrl),
-                                icon: Icon(
-                                  Icons.star,
-                                  color: LowEndColors.of(context).activeFill,
-                                ),
+                                icon: const Icon(Icons.star),
                                 label: Text(l10n.rateButton),
                               ),
                             ),
                           ),
-                        OutlinedButton.icon(
+                        FilledButton.icon(
                           key: const Key('shareApp'),
                           onPressed: () => shareLowEndFrom(context),
                           icon: const Icon(Icons.share_outlined),
@@ -344,7 +339,7 @@ class SettingsPage extends StatelessWidget {
                             if (!install.offered) {
                               return const SizedBox.shrink();
                             }
-                            return OutlinedButton.icon(
+                            return FilledButton.icon(
                               key: const Key('installAppButton'),
                               onPressed: () =>
                                   installLowEndFrom(context, install),
@@ -372,7 +367,7 @@ class SettingsPage extends StatelessWidget {
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       // A link out, said by its icon and its words.
-                      child: OutlinedButton.icon(
+                      child: FilledButton.icon(
                         key: const Key('orchestraLink'),
                         onPressed: () => openLink(orchestraUrl),
                         icon: const Icon(Icons.camera_alt_outlined),

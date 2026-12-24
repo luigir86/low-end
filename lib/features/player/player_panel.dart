@@ -113,6 +113,7 @@ class _PlayerPanelState extends State<PlayerPanel>
         );
         final rec = RowButton(
           key: PlayerPanel.recordKey,
+          outlined: true,
           tooltip: strings.takeRecord,
           onPressed: () async {
             if (player.track is RecordedTrack &&
@@ -139,31 +140,21 @@ class _PlayerPanelState extends State<PlayerPanel>
             recordingTime: recording ? recorder.elapsed : null,
             takeLevels: recorder.levels,
           ),
-          header: IgnorePointer(
-            ignoring: recording,
-            child: ExcludeSemantics(
-              excluding: recording,
-              // Off while recording, and seen to be off.
-              child: Opacity(
-                opacity: recording ? 0.38 : 1,
-                child: _FirstRow(player: player),
-              ),
-            ),
-          ),
+          // While recording, the ring shows the take: the rows under it are
+          // off and empty, as with no track, and not still those of the
+          // track that waits under it.
+          header: _FirstRow(player: player, recording: recording),
           upper: AbsorbPointer(
             absorbing: recording,
             child: ExcludeSemantics(
               excluding: recording,
-              child: Opacity(
-                opacity: recording ? 0.38 : 1,
-                child: _ControlRow(player: player),
-              ),
+              child: _ControlRow(player: player, recording: recording),
             ),
           ),
           lower: recording
               ? RecordingRow(recording: recorder)
               : player.discarded != null
-              ? DiscardedRow(player: player)
+              ? DiscardedRow(player: player, record: rec)
               : track is RecordedTrack
               ? TakeActions(
                   key: ValueKey(track.uri),
@@ -188,17 +179,18 @@ class _PlayerPanelState extends State<PlayerPanel>
 
 /// Show file errors in the space normally occupied by the waveform.
 class _FirstRow extends StatelessWidget {
-  const _FirstRow({required this.player});
+  const _FirstRow({required this.player, required this.recording});
 
   final PlayerController player;
+  final bool recording;
 
   @override
   Widget build(BuildContext context) {
     // The strip is always in its place, as every row of the other tabs:
     // off, like the buttons under it, until a track is open. Only a file
     // error takes its room.
-    final ready = player.status == PlayerStatus.ready;
-    final strip = player.problem == null;
+    final ready = !recording && player.status == PlayerStatus.ready;
+    final strip = recording || player.problem == null;
     return AnimatedSwitcher(
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
@@ -217,7 +209,7 @@ class _FirstRow extends StatelessWidget {
                       ? Duration.zero
                       : Durations.medium2,
                   curve: Easing.standard,
-                  child: PassageStrip(player: player),
+                  child: PassageStrip(player: player, empty: recording),
                 ),
               ),
             )
@@ -261,9 +253,10 @@ class _MessageRow extends StatelessWidget {
 }
 
 class _ControlRow extends StatelessWidget {
-  const _ControlRow({required this.player});
+  const _ControlRow({required this.player, required this.recording});
 
   final PlayerController player;
+  final bool recording;
 
   /// The short list of speeds, opened under the field.
   Future<void> _chooseSpeed(BuildContext context) async {
@@ -281,13 +274,18 @@ class _ControlRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ready = player.status == PlayerStatus.ready;
-    final active = player.looping;
-    final pending = player.loopStart != null && !player.hasLoop;
-    final capturing = !player.hasLoop;
+    final ready = !recording && player.status == PlayerStatus.ready;
+    final hasLoop = !recording && player.hasLoop;
+    final marked =
+        !recording && (player.loopStart != null || player.loopEnd != null);
+    final active = !recording && player.looping;
+    final pending = !recording && player.loopStart != null && !hasLoop;
+    final capturing = !hasLoop;
+    // A take opens at full speed.
+    final speed = recording ? 100 : player.speed;
     final label = active
         ? l10n.playerLoopActive
-        : player.hasLoop
+        : hasLoop
         ? l10n.playerResumeLoop
         : pending
         ? l10n.playerCaptureEnd
@@ -297,38 +295,38 @@ class _ControlRow extends StatelessWidget {
       children: [
         Expanded(
           flex: 2,
-          child: Semantics(
-            toggled: player.hasLoop ? active : null,
-            // The same shape and height as every button of the rows: filled
-            // in the accent, like TAP, while it marks a flag or the loop
-            // plays; outlined when the loop is off.
-            child: RowButton(
-              key: PlayerPanel.loopSwitchKey,
-              filled: active || capturing,
-              onPressed: enabled ? player.captureOrToggle : null,
-              label: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (capturing)
-                    // The point it sets, with its letter, as the handle on
-                    // the ring.
-                    LetterBadge(pending ? 'B' : 'A')
-                  else
-                    const Icon(Icons.repeat, size: 20),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      // One line, as tall as the field beside it; a screen
-                      // reader still says it whole.
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+          // A switch, as the tuning fork and REC: only an edge while off,
+          // halfway once A is marked, ivory and square while the loop plays.
+          // To a screen reader it is an action while it marks a point, and a
+          // toggle once there is a passage.
+          child: RowButton(
+            key: PlayerPanel.loopSwitchKey,
+            toggled: hasLoop ? active : null,
+            outlined: capturing,
+            halfway: pending,
+            onPressed: enabled ? player.captureOrToggle : null,
+            label: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (capturing)
+                  // The point it sets, with its letter, as the handle on
+                  // the ring.
+                  LetterBadge(pending ? 'B' : 'A')
+                else
+                  const Icon(Icons.repeat, size: 20),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    // One line, as tall as the field beside it; a screen
+                    // reader still says it whole.
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -338,11 +336,10 @@ class _ControlRow extends StatelessWidget {
         // beside the track, so that the strip has its whole row.
         RowButton(
           key: PlayerPanel.newPassageKey,
+          outlined: true,
           tooltip: l10n.playerNewPassage,
           label: const Icon(Icons.deselect, size: 24),
-          onPressed: player.loopStart != null || player.loopEnd != null
-              ? player.clearPassage
-              : null,
+          onPressed: marked ? player.clearPassage : null,
         ),
         const SizedBox(width: rowGap),
         Expanded(
@@ -350,10 +347,10 @@ class _ControlRow extends StatelessWidget {
             builder: (field) => LabeledField(
               key: PlayerPanel.speedFieldKey,
               label: l10n.playerSpeed,
-              value: '${player.speed}%',
+              value: '$speed%',
               fitValue: true,
               // Slowed down or sped up: the value in the accent.
-              accent: player.speed != 100,
+              accent: speed != 100,
               onTap: ready ? () => _chooseSpeed(field) : null,
             ),
           ),
@@ -363,7 +360,7 @@ class _ControlRow extends StatelessWidget {
   }
 }
 
-/// A circle with its [letter] in the colour of the button it sits in, so
+/// A circle with its [letter] in the colour behind the button it sits in, so
 /// that the letter looks cut out of the circle: the button says which point
 /// a touch sets, drawn like the handle that then appears on the ring.
 class LetterBadge extends StatelessWidget {
@@ -383,10 +380,10 @@ class LetterBadge extends StatelessWidget {
         painter: _LetterBadgePainter(
           letter: letter,
           ink: ink,
-          // Painted in the button's colour, not erased with a clear blend:
+          // Painted in the colour behind the button, not erased with a clear blend:
           // on Android (Impeller) a cleared glyph clears its whole box and
           // the letter became a square.
-          hole: RowButton.fillOf(context),
+          hole: Theme.of(context).colorScheme.surface,
           style: Theme.of(context).textTheme.labelLarge,
         ),
       ),

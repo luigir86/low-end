@@ -130,7 +130,6 @@ class _KeySheet extends StatelessWidget {
             ),
         ],
         heading(l10n.legendTitle),
-        // The notes sounding have the ivory edge of the ring.
         swatch(
           LowEndColors.of(context).activeFill,
           l10n.legendRoot,
