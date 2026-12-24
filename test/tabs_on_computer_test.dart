@@ -42,7 +42,7 @@ void main() {
   }
 
   testWidgets(
-    'the tabs on the ground keep an ivory playing dot on another tab',
+    'the tabs on the ground keep a bronze playing dot on another tab',
     (tester) async {
       final navigation = await open(tester, const Size(900, 1600));
       final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
@@ -85,7 +85,7 @@ void main() {
       final fill = tester.widget<DecoratedBox>(
         find.descendant(of: dot, matching: find.byType(DecoratedBox)).last,
       );
-      expect((fill.decoration as BoxDecoration).color, colors.activeFill);
+      expect((fill.decoration as BoxDecoration).color, colors.pressFill);
       final tuner = find.byWidgetPredicate(
         (w) => w is NavigationDestination && w.label == 'Tuner',
       );

@@ -315,7 +315,7 @@ void main() {
       expect(c.primaryContainer, own.activeFill);
       expect(e.navigationBackground, c.surface);
       expect(e.bottomNavigationBorder, accent);
-      expect(theme.badgeTheme.backgroundColor, own.activeFill);
+      expect(theme.badgeTheme.backgroundColor, e.pressFill);
       for (final pair in [
         (e.onPressFill, accent),
         (c.onSecondary, c.secondary),

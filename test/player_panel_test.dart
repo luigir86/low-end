@@ -262,6 +262,56 @@ void main() {
     expect(find.byKey(PlayerPanel.trackFieldKey), findsOneWidget);
   });
 
+  testWidgets('beside Undo, REC stays in its place and records at once', (
+    tester,
+  ) async {
+    final screen = await _open(tester);
+    final rec = find.byKey(PlayerPanel.recordKey);
+    final place = tester.getRect(rec);
+    await tester.tap(rec);
+    await screen.settle();
+    await tester.tap(find.tooltip('Remove'));
+    await screen.settle();
+    final take = screen.player.discarded;
+    expect(take, isNotNull);
+    expect(find.byKey(DiscardedRow.undoKey), findsOneWidget);
+    expect(tester.getRect(rec), place);
+    await tester.tap(rec);
+    await screen.settle();
+    expect(find.tooltip('Stop'), findsOneWidget);
+    // The take before is let go.
+    expect(screen.player.discarded, isNull);
+    expect(screen.files.released, contains(take));
+  });
+
+  testWidgets('while recording, nothing of the track under it is shown', (
+    tester,
+  ) async {
+    final screen = await _open(tester);
+    await screen.player.open(_song);
+    screen.player.setSpeed(70);
+    await screen.player.setLoop(
+      const Duration(seconds: 10),
+      const Duration(seconds: 20),
+    );
+    await screen.settle();
+    expect(find.text('Loop active'), findsOneWidget);
+    expect(find.text('70%'), findsOneWidget);
+    await tester.tap(find.tooltip('Record'));
+    await screen.settle();
+    PassageStrip strip() => tester.widget(find.byType(PassageStrip));
+    expect(strip().empty, isTrue);
+    expect(find.text('Loop active'), findsNothing);
+    expect(find.text('Mark start'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
+    // Thrown away: the track is back as it was.
+    await tester.tap(find.tooltip('Remove'));
+    await screen.settle();
+    expect(strip().empty, isFalse);
+    expect(find.text('Loop active'), findsOneWidget);
+    expect(find.text('70%'), findsOneWidget);
+  });
+
   testWidgets('the X empties the Player of a file', (tester) async {
     final screen = await _open(tester);
     expect(find.tooltip('Remove'), findsNothing);

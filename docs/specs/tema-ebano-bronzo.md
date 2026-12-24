@@ -36,8 +36,9 @@ tutta l'app:
   del Player diversa da 100%.
 - **Avorio (`activeFill`): quello che è attivo.** Il primo battito, la
   fondamentale e la battuta che suonano, la nota o la battuta scelta (bordo), la
-  riga scelta dei menu, il passaggio A-B mentre gira, gli interruttori accesi, il
-  pallino di una sezione che suona.
+  riga scelta dei menu, il passaggio A-B mentre gira, gli interruttori accesi. Il
+  pallino di una sezione che suona invece è bronzo: sull'icona avorio della
+  scheda aperta l'avorio si perdeva.
 - **Secondo avorio (`secondary`): attivo accanto alla cosa principale.** Gli
   altri battiti, le altre note dell'accordo e l'onda del Player. È più scuro e caldo: l'avorio
   soltanto spento sembrava grigio.
@@ -63,7 +64,7 @@ ebano sul bronzo. Le schede stanno sul fondo (ebano), sotto una sola riga sottil
 dell'accento che sfuma verso il fondo per 12 dp (`NavigationEdge`, finisce
 prima delle icone); niente riga sotto le schede né fascia dell'accento in alto,
 dove il fondo arriva fino alla barra di stato (9 novembre 2026). Solo icone: quella aperta è avorio con l'icona piena, le altre grigio caldo
-(più di 4,5:1); il pallino di una sezione che suona è avorio con un anello di ebano, per staccarsi dall'icona aperta.
+(più di 4,5:1); il pallino di una sezione che suona è bronzo con un anello di ebano, per staccarsi dall'icona aperta, che è avorio (Luigi, 24 dicembre 2026, dopo averlo provato avorio sul telefono).
 Sotto l'icona aperta c'è la sua ombra, una copia grigio-calda scura (ebano
 con il 22% dell'avorio) spostata di 3 dp in basso a destra, come Threads segna
 la scheda aperta (scelta da Luigi il 20 dicembre 2026 al posto della pillola

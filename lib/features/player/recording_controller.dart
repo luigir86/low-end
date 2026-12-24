@@ -91,9 +91,11 @@ class RecordingController extends ChangeNotifier {
   Stream<RecordingProblem> get problems => _problems.stream;
 
   /// Starts recording a take into a temporary file named after the time.
-  /// Pauses the Player first. Does nothing if a recording is under way.
+  /// Pauses the Player first. Does nothing if a recording is under way. A
+  /// take just discarded can no longer be brought back.
   Future<void> start() {
     if (active || _disposed) return Future.value();
+    player.dismissUndo();
     _status = RecordingStatus.starting;
     _started = _ending = false;
     _elapsed.value = Duration.zero;

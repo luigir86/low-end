@@ -645,8 +645,7 @@ class _TabIcon extends StatelessWidget {
           value: playing ? AppLocalizations.of(context).sectionPlaying : null,
           child: Badge(
             isLabelVisible: playing,
-            // An ivory dot ringed in the ground, to stand off the ivory icon
-            // of the open tab.
+            // A dot ringed in the ground, to stand off the icon.
             backgroundColor: Theme.of(context).colorScheme.surface,
             padding: const EdgeInsets.all(2),
             largeSize: 10,

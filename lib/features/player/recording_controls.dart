@@ -297,10 +297,14 @@ class _TakeActionsState extends State<TakeActions> {
 
 /// The track row for a few seconds after a take not saved was discarded
 /// with the X: what happened, and Undo, in the row itself rather than in a
-/// notice over the controls. A touch on the field lets the take go now.
+/// notice over the controls. A touch on the field lets the take go now, and
+/// REC, always in its place, records another at once.
 class DiscardedRow extends StatelessWidget {
-  const DiscardedRow({required this.player, super.key});
+  const DiscardedRow({required this.player, required this.record, super.key});
   final PlayerController player;
+
+  /// The REC button, at the end of the row as always.
+  final Widget record;
 
   static const undoKey = Key('takeUndo');
 
@@ -315,6 +319,7 @@ class DiscardedRow extends StatelessWidget {
             child: LabeledField(
               label: strings.takeRecording,
               value: strings.takeDeleted,
+              fitValue: true,
               onTap: player.dismissUndo,
             ),
           ),
@@ -322,9 +327,12 @@ class DiscardedRow extends StatelessWidget {
         const SizedBox(width: rowGap),
         RowButton(
           key: undoKey,
+          tooltip: strings.takeUndo,
           onPressed: player.undoDiscard,
-          label: Text(strings.takeUndo),
+          label: const Icon(Icons.undo, size: 24),
         ),
+        const SizedBox(width: rowGap),
+        record,
       ],
     );
   }

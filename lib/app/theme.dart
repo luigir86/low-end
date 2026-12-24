@@ -459,11 +459,12 @@ abstract final class LowEndTheme {
           color: colors.bottomNavigationInk,
         ),
       ),
-      // The dot on the tab of a section that is playing: the colour of what
-      // is active, not the red of an error.
+      // The dot on the tab of a section that is playing: bronze, to be seen
+      // beside the ivory icon of the open tab (Luigi, on the phone, 24
+      // December 2026), not the red of an error.
       badgeTheme: BadgeThemeData(
-        backgroundColor: colors.activeFill,
-        textColor: colors.onActiveFill,
+        backgroundColor: colors.pressFill,
+        textColor: colors.onPressFill,
       ),
       // The waiting circle as Material draws it today: round ends instead
       // of the square ones of 2023. (The `year2023` flag would do the same
