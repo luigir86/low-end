@@ -17,9 +17,10 @@ class ReferenceTone extends ChangeNotifier {
 
   final ToneOutput _output;
 
-  /// As loud as Harmony's held tone (the violin recording is levelled to
-  /// it).
-  static const volume = 0.8;
+  /// As loud as the rest of the app: at 0.8 the violin was 12 dB above
+  /// Harmony and the click (measured 25/12/2026), and changing to the tuner
+  /// made the volume jump.
+  static const volume = 0.18;
 
   var _playing = false;
   var _a4 = 440.0;

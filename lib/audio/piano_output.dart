@@ -192,18 +192,21 @@ class PianoLibrary {
           const batch = 10;
           for (var i = 0; i < files.length; i += batch) {
             takes.addAll(
-              await Future.wait([
+              (await Future.wait([
                 for (final (root, layer, take) in files.skip(i).take(batch))
                   _channel(BassSamples.assetOf(root, layer, take)),
-              ]),
+              ])).map(BassSamples.voiced),
             );
             await Future<void>.delayed(Duration.zero);
           }
         } else {
-          takes = await Future.wait([
-            for (final (root, layer, take) in files)
-              _channel(BassSamples.assetOf(root, layer, take)),
-          ]);
+          takes = [
+            for (final take in await Future.wait([
+              for (final (root, layer, take) in files)
+                _channel(BassSamples.assetOf(root, layer, take)),
+            ]))
+              BassSamples.voiced(take),
+          ];
         }
         // How long it takes on a real phone, to look at in the logs.
         if (kDebugMode) {
@@ -213,7 +216,7 @@ class PianoLibrary {
         for (final (i, (root, layer, _)) in files.indexed) {
           (notes.putIfAbsent(root, () => {})[layer] ??= []).add(takes[i]);
         }
-        return BassSamples(notes);
+        return BassSamples(notes, gain: BassSamples.voicedGain);
       }().catchError((Object error) {
         _bass = null;
         throw error;

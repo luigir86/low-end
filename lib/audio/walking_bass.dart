@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import '../features/metronome/time_signature.dart';
 import 'audio_format.dart';
+import 'peaking_filter.dart';
 import 'piano_sound.dart';
 
 /// Recorded double bass notes, plucked, a few of them pitched up and down to
@@ -14,10 +15,32 @@ import 'piano_sound.dart';
 /// double bass played by Drogomir Smolken (CC0; see the About page), mono,
 /// 48 kHz, prepared by tool/prepare_bass.dart.
 class BassSamples {
-  BassSamples(this.notes);
+  BassSamples(this.notes, {this.gain = 1});
 
   /// The takes of each recorded note, by MIDI number, then by layer.
   final Map<int, Map<int, List<Int16List>>> notes;
+
+  /// What the takes are multiplied by as they are played: [voicedGain]
+  /// for takes made [voiced].
+  final double gain;
+
+  /// [take] with more of the middle that a phone's speaker plays, where a
+  /// double bass's low notes are hardly heard (see [_clearer]); kept at half
+  /// its level, so that the boost does not go past the top of 16 bits (the
+  /// recordings peak in their low notes): play it at [voicedGain].
+  static Int16List voiced(Int16List take) {
+    final out = _clearer.apply([for (final v in take) v * 0.5]);
+    return Int16List.fromList([
+      for (final v in out) v.round().clamp(-32768, 32767),
+    ]);
+  }
+
+  static const voicedGain = 2.0;
+
+  /// 8 dB around 900 Hz, where the strings' second to sixth partials are:
+  /// on the phone's speaker the walking bass was some 5 dB below the other
+  /// styles (measured 25/12/2026); with headphones it changes little.
+  static final _clearer = PeakingFilter(hz: 900, gainDb: 8);
 
   static const sampleRate = audioSampleRate;
 
