@@ -42,6 +42,15 @@ enum PianoStyle {
     walking => 1.04,
     drone || beat => 1.0,
   };
+
+  /// The gain given back after the piano is brought nearer the centre (see
+  /// PianoSound.width), which takes 1.5 dB from it with headphones: the
+  /// walking bass, in the centre already, loses nothing there and takes
+  /// 1 dB more, to be heard on a phone's speaker (25/12/2026).
+  double get centreGain => switch (this) {
+    walking => 1.12,
+    _ => 1.19,
+  };
 }
 
 /// A bar's worth of notes, as MIDI numbers (60 is middle C), root first.
@@ -1104,7 +1113,7 @@ abstract final class PianoSound {
       first = math.max(0, origin - stroke.at);
       last = math.min(sounding, origin + length - stroke.at);
     }
-    final gain = stroke.gain * _headroom / 32768;
+    final gain = stroke.gain * samples!.gain * _headroom / 32768;
     for (var i = first; i < last; i++) {
       final position = i * step;
       final k = position.floor();
@@ -1286,9 +1295,38 @@ abstract final class PianoSound {
     );
     final sound = StepResult<Stereo>();
     yield* Freeverb.room().loopSteps(r.value.sound, sound);
+    yield* _narrowSteps(sound.value, style);
     final wav = StepResult<Uint8List>();
     yield* ClickSound.stereoWavSteps(sound.value.left, sound.value.right, wav);
     out.value = (wav: wav.value, scale: r.value.scale);
+  }
+
+  /// How much of the difference between the two channels the piano keeps.
+  /// The recordings are wide (the channels alike for a fifth only): on a
+  /// phone's one speaker, where the two are added, the piano lost 2 dB and
+  /// its focus. Half keeps it a piano in a room with headphones, and clearer
+  /// on the phone (chosen by ear by Luigi, 25/12/2026).
+  static const width = 0.5;
+
+  /// [sound] brought nearer the centre (see [width]) and given back its
+  /// level ([PianoStyle.centreGain]), in place.
+  @visibleForTesting
+  static void narrow(Stereo sound, PianoStyle style) =>
+      runSteps(_narrowSteps(sound, style));
+
+  /// [narrow] a slice at a time.
+  static Iterable<void> _narrowSteps(Stereo sound, PianoStyle style) sync* {
+    final mid = 0.5 * style.centreGain, side = mid * width;
+    final left = sound.left, right = sound.right;
+    for (var from = 0; from < left.length; from += 65536) {
+      final to = math.min(left.length, from + 65536);
+      for (var i = from; i < to; i++) {
+        final l = left[i], r = right[i];
+        left[i] = mid * (l + r) + side * (l - r);
+        right[i] = mid * (l + r) - side * (l - r);
+      }
+      yield null;
+    }
   }
 
   /// How long the piano sounds on after it is let go: the release, the
@@ -1396,6 +1434,7 @@ abstract final class PianoSound {
     }
     final sound = StepResult<Stereo>();
     yield* Freeverb.room().fromSilenceSteps(dry, sound);
+    yield* _narrowSteps(sound.value, style);
     final wav = StepResult<Uint8List>();
     yield* ClickSound.stereoWavSteps(
       Float32List.sublistView(sound.value.left, before),

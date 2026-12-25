@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'click_sound.dart';
+import 'peaking_filter.dart';
 
 /// The drone's voice, made in code: a warm, organ- or bowed-string-like
 /// tone with a full set of harmonics that slowly breathe, instead of a bare
@@ -99,7 +100,21 @@ abstract final class DroneSound {
   /// The highest the tone may reach.
   static const _peak = 0.85;
 
-  /// [loop] as a WAV file, ready for the audio engine.
-  static Uint8List loopWav(List<double> frequencies, List<double> gains) =>
-      ClickSound.wav(loop(frequencies, gains));
+  /// [loop] as a WAV file, ready for the audio engine: a little brighter,
+  /// and a little softer (see [_clearer]).
+  static Uint8List loopWav(List<double> frequencies, List<double> gains) {
+    final clearer = _clearer.applyToLoop(loop(frequencies, gains));
+    for (var i = 0; i < clearer.length; i++) {
+      clearer[i] *= _level;
+    }
+    return ClickSound.wav(clearer);
+  }
+
+  /// More of the middle a phone's speaker plays, where the tone's root
+  /// (octave 3) is hardly heard; and the level that leaves it, with the
+  /// headphones and the speaker taken together, as loud as the piano and
+  /// the click (measured 25/12/2026: it was 3 dB above the piano with
+  /// headphones, 13 dB below the click on the speaker).
+  static final _clearer = PeakingFilter(hz: 900, gainDb: 4);
+  static const _level = 0.8; // -1.9 dB
 }

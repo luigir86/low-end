@@ -23,6 +23,13 @@ abstract final class ClickSound {
 
   static const _length = Duration(milliseconds: 60);
 
+  /// The click's level: 1.5 dB under the one it had until 1.8.9, so that,
+  /// with the headphones and the phone's speaker taken together, it is as
+  /// loud as Harmony's piano (measured 25/12/2026). On the speaker it stood
+  /// out: it is all in the middle, which the speaker plays, while the piano
+  /// loses its low notes there.
+  static const _level = 0.84;
+
   /// Level of the clicks between the beats, against a plain click.
   static const _skipLevel = 0.45;
 
@@ -51,7 +58,7 @@ abstract final class ClickSound {
         0.4 * math.sin(2 * math.pi * f * 2.76 * t) * math.exp(-t / 0.008);
     // A touch of noise for the first two milliseconds: the strike.
     final strike = t < 0.002 ? (random.nextDouble() * 2 - 1) * 0.3 : 0.0;
-    return 0.8 * envelope * (body / 1.4) + strike * (1 - t / 0.002);
+    return _level * (0.8 * envelope * (body / 1.4) + strike * (1 - t / 0.002));
   }
 
   /// The clicks of a [Subdivision] between the beats: a plain
