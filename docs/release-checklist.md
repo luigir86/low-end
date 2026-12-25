@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.8.9+38` (name `1.8.9`, versionCode `38`),
+- [ ] `pubspec.yaml`: `version: 1.8.10+39` (name `1.8.10`, versionCode `39`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -138,9 +138,14 @@ marks anything that cannot be confirmed from the code.
       after Stop, a question "Delete the recording?" with a terracotta
       Delete instead of five seconds of Undo; the Christmas hat until 29
       December; store and README screenshots regenerated) prepared on
-      2026-12-24 for the internal test and production.
+      2026-12-24 for the internal test and production; promoted to
+      production on 2026-12-24.
+      1.8.10+39 (every sound at the same level, on headphones and on the
+      phone's speaker: click, Harmony's styles, continuous tone and the
+      tuner's violin A; the piano nearer the centre, PR #357) prepared on
+      2026-12-25 for the internal test and production.
       Release notes in `store/listing/<locale>/release_notes.txt` are
-      written for people coming from 1.8.7.
+      written for people coming from 1.8.9.
       The number after `+`
       must grow with every upload to Play.
 - [ ] Target SDK: `flutter.targetSdkVersion` (36 with the current Flutter
