@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 /// Paints [painter], and when it changes, lets the new picture rise over the
 /// old one for a moment instead of jumping: a chord that comes in on the
 /// ring lights up, it does not snap. Still, and with "remove animations"
-/// on, it is a plain [CustomPaint]: no extra layer, no frames.
+/// on, it runs no frames. On a layer of its own, so that the frames of a
+/// fade, or of [repaint], do not paint again what lies over it (the keys of
+/// the Harmony circle, the middle).
 class CrossFadePaint extends StatefulWidget {
   const CrossFadePaint({super.key, required this.painter, this.repaint});
 
@@ -53,15 +55,17 @@ class _CrossFadePaintState extends State<CrossFadePaint>
   @override
   Widget build(BuildContext context) {
     final previous = _previous;
-    return CustomPaint(
-      painter: previous == null
-          ? widget.painter
-          : _CrossFade(
-              previous,
-              widget.painter,
-              _controller,
-              repaint: widget.repaint,
-            ),
+    return RepaintBoundary(
+      child: CustomPaint(
+        painter: previous == null
+            ? widget.painter
+            : _CrossFade(
+                previous,
+                widget.painter,
+                _controller,
+                repaint: widget.repaint,
+              ),
+      ),
     );
   }
 }

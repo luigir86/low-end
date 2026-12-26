@@ -347,24 +347,26 @@ class _FifthsDialState extends State<_FifthsDial>
                   width: key,
                   height: key,
                 ),
-                child: _NoteKey(
-                  name: nameOf(order[i]),
-                  playing: playing == order[i],
-                  chosen: selected == order[i],
-                  tonic: tonic == order[i],
-                  hidden: swapping == order[i],
-                  // A light fill: it takes dark ink.
-                  inChord: chord.contains(order[i]),
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    harmony.tapNote(order[i]);
-                  },
-                  // C♯ or D♭, F♯ or G♭: holding the key switches to the
-                  // other name, as its tab does (_RespellTabs).
-                  respelling: tabs.contains(order[i])
-                      ? respellingOf(harmony, names, order[i])
-                      : null,
-                  onLongPress: () => harmony.toggleSpelling(order[i]),
+                child: RepaintBoundary(
+                  child: _NoteKey(
+                    name: nameOf(order[i]),
+                    playing: playing == order[i],
+                    chosen: selected == order[i],
+                    tonic: tonic == order[i],
+                    hidden: swapping == order[i],
+                    // A light fill: it takes dark ink.
+                    inChord: chord.contains(order[i]),
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      harmony.tapNote(order[i]);
+                    },
+                    // C♯ or D♭, F♯ or G♭: holding the key switches to the
+                    // other name, as its tab does (_RespellTabs).
+                    respelling: tabs.contains(order[i])
+                        ? respellingOf(harmony, names, order[i])
+                        : null,
+                    onLongPress: () => harmony.toggleSpelling(order[i]),
+                  ),
                 ),
               ),
             // What is sounding, in the hub; large text shrinks to fit.
@@ -400,9 +402,11 @@ class _FifthsDialState extends State<_FifthsDial>
                             fit: BoxFit.scaleDown,
                             child: SizedBox(
                               width: dial.hub * math.sqrt2,
-                              child: _DialCenter(
-                                harmony: harmony,
-                                names: names,
+                              child: RepaintBoundary(
+                                child: _DialCenter(
+                                  harmony: harmony,
+                                  names: names,
+                                ),
                               ),
                             ),
                           ),
