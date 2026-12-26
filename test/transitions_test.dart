@@ -472,6 +472,65 @@ void main() {
       harmony.dispose();
     });
   });
+
+  test('the continuous tone holds until the piano chosen back comes in on '
+      'its bar line', () {
+    fakeAsync((async) {
+      final tone = SilentToneOutput();
+      final piano = SilentPianoOutput();
+      final harmony = HarmonyController(tone, piano: piano);
+      harmony
+        ..setVoicing(HarmonyVoicing.progression)
+        ..setContinuous(true);
+      harmony.start();
+      async.flushMicrotasks();
+      expect(tone.frequencies, isNotEmpty);
+      harmony.setContinuous(false);
+      // The piano is scheduled on the bar line (three seconds a bar) to
+      // come in a second later, as when it waits for the metronome.
+      piano.delay = const Duration(seconds: 1);
+      async.elapse(const Duration(milliseconds: 3100));
+      expect(piano.chords, isNotNull, reason: 'the piano is scheduled');
+      expect(tone.frequencies, isNotEmpty, reason: 'no gap before it');
+      async.elapse(const Duration(milliseconds: 1000));
+      expect(tone.frequencies, isEmpty, reason: 'gone once the piano plays');
+      harmony.stop();
+      harmony.dispose();
+    });
+  });
+
+  test('the tone chosen again comes back on the piano\'s next bar line and '
+      'stays', () {
+    fakeAsync((async) {
+      final tone = SilentToneOutput();
+      final piano = SilentPianoOutput();
+      final harmony = HarmonyController(tone, piano: piano);
+      harmony
+        ..setVoicing(HarmonyVoicing.progression)
+        ..setContinuous(true);
+      harmony.start();
+      async.flushMicrotasks();
+      harmony.setContinuous(false);
+      piano.delay = const Duration(seconds: 1);
+      // On the bar line at 3 s the piano is scheduled to come in at 4 s;
+      // the tone is chosen again before it does.
+      async.elapse(const Duration(milliseconds: 3100));
+      piano.delay = Duration.zero;
+      harmony.setContinuous(true);
+      expect(harmony.continuous, isTrue, reason: 'shown as chosen at once');
+      async.elapse(const Duration(seconds: 1));
+      expect(tone.frequencies, isEmpty, reason: 'the piano came in at 4 s');
+      // The piano's first bar line, at 7 s: the tone again, and nothing
+      // left over from the piano's start silences it after that.
+      async.elapse(const Duration(milliseconds: 3100));
+      expect(harmony.usesPiano, isFalse);
+      expect(tone.frequencies, isNotEmpty);
+      async.elapse(const Duration(seconds: 4));
+      expect(tone.frequencies, isNotEmpty);
+      harmony.stop();
+      harmony.dispose();
+    });
+  });
 }
 
 /// A piano whose loops can be held back while they "mix" ([close], then
