@@ -3,12 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
 import 'browser_flac.dart';
-import 'click_sound.dart';
 import 'loop_engine.dart';
 import 'loop_transport.dart';
 import 'piano_output.dart';
 import 'soloud_engine.dart';
 import 'tone_output.dart';
+import 'wav.dart';
 
 /// The tuner's tuning fork in the voice of a violin: the A on the open
 /// string, as the first violin gives it to the orchestra (see
@@ -84,7 +84,7 @@ class ViolinToneOutput implements ToneOutput {
     ]);
     final left = channels[0], right = channels[1];
     final frames = left.length < right.length ? left.length : right.length;
-    return ClickSound.stereoWav(
+    return stereoWav(
       Float32List.sublistView(left, 0, frames),
       Float32List.sublistView(right, 0, frames),
     );
