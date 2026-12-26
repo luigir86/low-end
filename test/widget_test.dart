@@ -19,6 +19,7 @@ import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/harmony/harmony_panel.dart';
 import 'package:low_end/features/metronome/metronome_controller.dart';
+import 'package:low_end/features/tuner/tuner_panel.dart';
 import 'package:low_end/widgets/dial.dart';
 import 'package:low_end/widgets/section_icons.dart';
 import 'package:low_end/widgets/style_icons.dart';
@@ -291,7 +292,13 @@ void main() {
         }
 
         check(
-          tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!,
+          tester
+              .binding
+              .renderViews
+              .first
+              .owner!
+              .semanticsOwner!
+              .rootSemanticsNode!,
           Matrix4.identity(),
         );
       }
@@ -570,6 +577,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tuner'));
     await tester.pumpAndSettle();
+    // One short line in the row; the whole reason and the button in a sheet.
+    expect(find.text('Microphone not allowed'), findsOneWidget);
+    expect(find.textContaining('Permissions'), findsNothing);
+    await tester.tap(find.byKey(TunerPanel.micWhyKey));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Permissions'), findsOneWidget);
     await tester.tap(find.text('Open settings'));
     await tester.pump();
     expect(calls, ['open']);

@@ -649,6 +649,24 @@ abstract class AppLocalizations {
   /// **'The microphone could not start on this device.'**
   String get micUnavailable;
 
+  /// One line in the tuner's first row when the microphone is denied; the whole reason opens with micWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone not allowed'**
+  String get micDeniedShort;
+
+  /// One line in the tuner's first row when the microphone failed to start.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone unavailable'**
+  String get micFailedShort;
+
+  /// Tooltip of the button beside micDeniedShort that opens the whole explanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Why?'**
+  String get micWhy;
+
   /// No description provided for @inTune.
   ///
   /// In en, this message translates to:

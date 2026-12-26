@@ -326,6 +326,15 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non è stato possibile avviare il microfono su questo dispositivo.';
 
   @override
+  String get micDeniedShort => 'Microfono non consentito';
+
+  @override
+  String get micFailedShort => 'Microfono non disponibile';
+
+  @override
+  String get micWhy => 'Perché?';
+
+  @override
   String get inTune => 'Intonato';
 
   @override

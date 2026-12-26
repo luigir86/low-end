@@ -33,6 +33,10 @@ import 'tuner_tuning.dart';
 class TunerPanel extends StatefulWidget {
   const TunerPanel({super.key});
 
+  /// The button beside the short line about the microphone: it opens the
+  /// whole reason, and on Android the way to the app's settings.
+  static const micWhyKey = Key('micWhy');
+
   @override
   State<TunerPanel> createState() => _TunerPanelState();
 }
@@ -152,29 +156,36 @@ class _TunerPanelState extends State<TunerPanel> {
                   ),
                 );
               }
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      message,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: theme.colorScheme.error),
+              // One short line, so that the rows under it never move: the
+              // whole reason, and the way out, open from the button beside
+              // it. Screen readers hear the whole reason at once.
+              final denied = _tuner.status == TunerStatus.permissionDenied;
+              return Semantics(
+                liveRegion: true,
+                label: message,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: ExcludeSemantics(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            denied ? l10n.micDeniedShort : l10n.micFailedShort,
+                            maxLines: 1,
+                            style: TextStyle(color: theme.colorScheme.error),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                  // A way out of a no: straight to the app's settings
-                  // (a web page cannot open them).
-                  if (_tuner.status == TunerStatus.permissionDenied &&
-                      !kIsWeb) ...[
-                    const SizedBox(height: 8),
-                    FilledButton.icon(
-                      onPressed: openAppSettings,
-                      icon: const Icon(Icons.settings_outlined),
-                      label: Text(l10n.openSettings),
+                    IconButton(
+                      key: TunerPanel.micWhyKey,
+                      tooltip: l10n.micWhy,
+                      icon: const Icon(Icons.help_outline),
+                      onPressed: () => _explainMic(context, message, denied),
                     ),
                   ],
-                ],
+                ),
               );
             },
           ),
@@ -1163,3 +1174,50 @@ class _RenderNarrowToFit extends RenderProxyBox {
     transform.multiply(_transform);
   }
 }
+
+/// The whole reason the microphone does not listen, in a sheet as the other
+/// explanations of the app; after a no, on Android, the button that opens
+/// the app's settings (a web page cannot open them).
+Future<void> _explainMic(BuildContext context, String message, bool denied) =>
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) {
+        final l10n = AppLocalizations.of(context);
+        final theme = Theme.of(context);
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    denied ? l10n.micDeniedShort : l10n.micFailedShort,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(message),
+                if (denied && !kIsWeb) ...[
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: FilledButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        openAppSettings();
+                      },
+                      icon: const Icon(Icons.settings_outlined),
+                      label: Text(l10n.openSettings),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );

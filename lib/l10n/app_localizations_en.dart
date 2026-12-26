@@ -324,6 +324,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get micUnavailable => 'The microphone could not start on this device.';
 
   @override
+  String get micDeniedShort => 'Microphone not allowed';
+
+  @override
+  String get micFailedShort => 'Microphone unavailable';
+
+  @override
+  String get micWhy => 'Why?';
+
+  @override
   String get inTune => 'In tune';
 
   @override

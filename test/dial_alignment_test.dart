@@ -1,8 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:low_end/app/app_navigation.dart';
 import 'package:low_end/app/low_end_app.dart';
+import 'package:low_end/app/settings.dart';
 import 'package:low_end/audio/click_output.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
+import 'package:low_end/features/tuner/tuner_panel.dart';
 import 'package:low_end/widgets/dial.dart';
 import 'package:low_end/widgets/reference_pitch_row.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +21,7 @@ void main() {
     Size size,
     double scale, {
     MicInput? mic,
+    AppSettings? settings,
   }) async {
     tester.view.physicalSize = size * 2;
     tester.view.devicePixelRatio = 2;
@@ -29,6 +33,7 @@ void main() {
         toneOutput: SilentToneOutput(),
         clickOutput: SilentClickOutput(),
         micInput: mic ?? FakeMicInput(),
+        settings: settings,
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));
@@ -174,6 +179,31 @@ void main() {
     expect(tabs[3][0].center.dy, tabs[0][0].center.dy);
     expect(tabs[3][0].size, tabs[0][0].size);
   });
+
+  // The microphone's message is one short line: the rows under it stay where
+  // they are on the other tabs, in every language, also with large text.
+  for (final language in ['en', 'it', 'es', 'fr', 'de', 'pt']) {
+    for (final scale in [1.0, 1.3]) {
+      testWidgets('the tuner rows stay put with the mic denied, '
+          '$language x$scale', (tester) async {
+        tester.platformDispatcher.localesTestValue = [Locale(language)];
+        await open(
+          tester,
+          const Size(360, 800),
+          scale,
+          mic: FakeMicInput(allowed: false),
+          settings: AppSettings()..rememberSection(AppSection.tuner),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byKey(TunerPanel.micWhyKey), findsOneWidget);
+        final after = geometry(tester);
+        // The message's row is as tall as the two under it, as on the
+        // other tabs.
+        expect(after[1].height, after[2].height);
+        expect(after[1].height, after[3].height);
+      });
+    }
+  }
 
   testWidgets('landscape: dial on the left, three equal rows to its right', (
     tester,
