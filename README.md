@@ -84,7 +84,7 @@ lib/
   actions/                  actions for assistants and automation (docs/llm.md)
   app/                      app setup, navigation, settings, theme, about and guide
   features/
-    harmony/                Harmony ("drone" in the code): chords, progressions, example songs, dial
+    harmony/                Harmony: chords, progressions, example songs, dial
     songs/                  a song sets Harmony and the metronome together
     metronome/              metronome screen and logic
     tuner/                  tuner screen and logic

@@ -42,7 +42,7 @@
   "slower": "Slower",
   "faster": "Faster",
   "tapTempo": "Tap the tempo",
-  "droneStop": "Stop the harmony",
+  "harmonyStop": "Stop the harmony",
   "subdivisionLabel": "Subdivision",
   "progressionLabel": "Progression",
   "progressionMinorTwoFiveOne": "ii–V–i minor",
@@ -91,8 +91,8 @@
   "thanksTitle": "Thanks",
   "thanksInstagram": "Follow them on Instagram",
   "thanksText": "Thanks to the Power Flower Orchestra of Fossano, who inspired this app and put it to the test.",
-  "droneChordDiminished": "{note} diminished",
-  "@droneChordDiminished": {
+  "harmonyChordDiminished": "{note} diminished",
+  "@harmonyChordDiminished": {
     "placeholders": {
       "note": {
         "type": "String"
@@ -138,7 +138,7 @@
       }
     }
   },
-  "droneHint": "Tap a note to start",
+  "harmonyHint": "Tap a note to start",
   "chordLabel": "Chord",
   "noteAlone": "Note only",
   "chordMajor": "Major",
@@ -150,8 +150,8 @@
   "chordHalfDiminished": "Half-diminished (m7♭5)",
   "chordDiminished": "Diminished (dim)",
   "chordSus4": "Suspended 4th (sus4)",
-  "droneChordHalfDiminished": "{note} half-diminished",
-  "@droneChordHalfDiminished": {
+  "harmonyChordHalfDiminished": "{note} half-diminished",
+  "@harmonyChordHalfDiminished": {
     "description": "The half-diminished seventh chord (m7♭5) in the middle of the Harmony circle.",
     "placeholders": {
       "note": {
@@ -171,8 +171,8 @@
       }
     }
   },
-  "droneChordMajor": "{note} major",
-  "@droneChordMajor": {
+  "harmonyChordMajor": "{note} major",
+  "@harmonyChordMajor": {
     "description": "The chord in the middle of the Harmony circle, such as A major.",
     "placeholders": {
       "note": {
@@ -180,16 +180,16 @@
       }
     }
   },
-  "droneChordMinor": "{note} minor",
-  "@droneChordMinor": {
+  "harmonyChordMinor": "{note} minor",
+  "@harmonyChordMinor": {
     "placeholders": {
       "note": {
         "type": "String"
       }
     }
   },
-  "droneChordSeventh": "{note}7",
-  "@droneChordSeventh": {
+  "harmonyChordSeventh": "{note}7",
+  "@harmonyChordSeventh": {
     "placeholders": {
       "note": {
         "type": "String"

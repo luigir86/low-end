@@ -967,7 +967,7 @@ void main() {
         1000,
       );
       await tester.pumpAndSettle();
-      expect(screen.scope.navigation.section, AppSection.drone);
+      expect(screen.scope.navigation.section, AppSection.harmony);
       expect(screen.player.loopStart, a);
     });
 
@@ -1062,7 +1062,7 @@ void main() {
       await screen.settle();
       await tester.flingFrom(ring(tester, 0, -0.4), const Offset(400, 0), 1000);
       await tester.pumpAndSettle();
-      expect(screen.scope.navigation.section, AppSection.drone);
+      expect(screen.scope.navigation.section, AppSection.harmony);
       expect(screen.player.loopStart, a);
       expect(screen.player.loopEnd, b);
     });

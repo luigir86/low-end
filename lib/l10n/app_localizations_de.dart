@@ -110,7 +110,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tapTempo => 'Tap-Tempo';
 
   @override
-  String get droneStop => 'Harmonie stoppen';
+  String get harmonyStop => 'Harmonie stoppen';
 
   @override
   String get subdivisionLabel => 'Unterteilung';
@@ -170,7 +170,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Danke an das Power Flower Orchestra aus Fossano, das diese App angeregt und auf die Probe gestellt hat.';
 
   @override
-  String droneChordDiminished(String note) {
+  String harmonyChordDiminished(String note) {
     return '$note vermindert';
   }
 
@@ -216,7 +216,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get droneHint => 'Zum Starten eine Note antippen';
+  String get harmonyHint => 'Zum Starten eine Note antippen';
 
   @override
   String get chordLabel => 'Akkord';
@@ -252,7 +252,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chordSus4 => 'Quartvorhalt (sus4)';
 
   @override
-  String droneChordHalfDiminished(String note) {
+  String harmonyChordHalfDiminished(String note) {
     return '$note halbvermindert';
   }
 
@@ -262,17 +262,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String droneChordMajor(String note) {
+  String harmonyChordMajor(String note) {
     return '$note-Dur';
   }
 
   @override
-  String droneChordMinor(String note) {
+  String harmonyChordMinor(String note) {
     return '$note-Moll';
   }
 
   @override
-  String droneChordSeventh(String note) {
+  String harmonyChordSeventh(String note) {
     return '${note}7';
   }
 

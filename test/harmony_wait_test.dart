@@ -10,8 +10,8 @@ import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/piano_sound.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,26 +20,26 @@ import 'material_ui_finders.dart';
 void main() {
   test('counts down the wait for the metronome\'s bar line', () async {
     final piano = SilentPianoOutput();
-    final drone = DroneController(SilentToneOutput(), piano: piano);
-    drone.setVoicing(DroneVoicing.chord);
-    await drone.start();
+    final harmony = HarmonyController(SilentToneOutput(), piano: piano);
+    harmony.setVoicing(HarmonyVoicing.chord);
+    await harmony.start();
     // Nothing to wait for: the piano came in at once.
-    expect(drone.waitLeft, isNull);
-    await drone.stop();
-    expect(drone.waitLeft, isNull);
+    expect(harmony.waitLeft, isNull);
+    await harmony.stop();
+    expect(harmony.waitLeft, isNull);
 
     piano.delay = const Duration(seconds: 2);
     // The wait is only known once the piano is scheduled, after the start
     // was announced: whoever shows it must be told again, for every voicing.
     final heard = <Duration?>[];
-    drone.addListener(() => heard.add(drone.waitLeft));
-    await drone.start();
+    harmony.addListener(() => heard.add(harmony.waitLeft));
+    await harmony.start();
     expect(heard.whereType<Duration>(), isNotEmpty);
-    final left = drone.waitLeft!;
+    final left = harmony.waitLeft!;
     expect(left, greaterThan(const Duration(milliseconds: 1500)));
     expect(left, lessThanOrEqualTo(const Duration(seconds: 2)));
-    await drone.stop();
-    expect(drone.waitLeft, isNull);
+    await harmony.stop();
+    expect(harmony.waitLeft, isNull);
   });
 
   testWidgets('the hub shows the beats to go', (tester) async {
@@ -64,14 +64,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await scope.drone.start();
+    await scope.harmony.start();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('4'), findsOneWidget);
     expect(find.text('A4'), findsNothing);
 
     // Stopped, the hub goes back to its hint.
-    await scope.drone.stop();
+    await scope.harmony.stop();
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('4'), findsNothing);
   });
@@ -99,11 +99,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    scope.drone
+    scope.harmony
       ..setPitchClass(9)
-      ..setVoicing(DroneVoicing.chord)
+      ..setVoicing(HarmonyVoicing.chord)
       ..setChord(ChordQuality.major);
-    await scope.drone.start();
+    await scope.harmony.start();
     await tester.pump(const Duration(milliseconds: 200));
     expect(_chordLine('A C♯ E'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
@@ -111,12 +111,12 @@ void main() {
     expect(find.textContaining('Hz'), findsNothing);
 
     // A change of voicing waits for the bar line (RF-ARM-15), here at once.
-    scope.drone.setVoicing(DroneVoicing.root);
+    scope.harmony.setVoicing(HarmonyVoicing.root);
     await tester.pump(const Duration(milliseconds: 200));
     expect(_chordLine('A C♯ E'), findsNothing);
     expect(find.text('3'), findsNothing);
     expect(find.text('220.0 Hz'), findsOneWidget);
-    await scope.drone.stop();
+    await scope.harmony.stop();
     await tester.pump(const Duration(milliseconds: 200));
   });
 
@@ -144,31 +144,31 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final drone = scope.drone..setVoicing(DroneVoicing.progression);
-    unawaited(drone.start());
+    final harmony = scope.harmony..setVoicing(HarmonyVoicing.progression);
+    unawaited(harmony.start());
     await tester.pump();
     // A moment: nothing to say yet, so a quick start does not flash.
-    expect(drone.isStarting, isTrue);
-    expect(drone.showsWait, isFalse);
+    expect(harmony.isStarting, isTrue);
+    expect(harmony.showsWait, isFalse);
     expect(find.text('Getting the sounds ready…'), findsNothing);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(drone.showsWait, isTrue);
+    expect(harmony.showsWait, isTrue);
     expect(find.text('Getting the sounds ready…'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     // Bars go by unheard: the progression stays on its first chord.
     await tester.pump(const Duration(seconds: 6));
-    expect(drone.step, 0);
-    expect(drone.startsSlowly, isTrue);
+    expect(harmony.step, 0);
+    expect(harmony.startsSlowly, isTrue);
     piano.release();
     await tester.pump();
     await tester.pump();
-    expect(drone.isStarting, isFalse);
+    expect(harmony.isStarting, isFalse);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('Getting the sounds ready…'), findsNothing);
     // Heard: from now on it moves on, a chord each bar.
     await tester.pump(const Duration(seconds: 6));
-    expect(drone.step, isNot(0));
-    await drone.stop();
+    expect(harmony.step, isNot(0));
+    await harmony.stop();
     await tester.pump(const Duration(milliseconds: 200));
   });
 }

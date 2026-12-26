@@ -84,7 +84,7 @@ final _engine = EngineStarter(() async {
   limiter.outputCeiling.value = -0.3;
 });
 
-/// Starts the SoLoud audio engine once for the whole app, so the drone and
+/// Starts the SoLoud audio engine once for the whole app, so the harmony and
 /// the metronome never start it twice at the same time. Tried again on the
 /// next call if it failed. The first call comes back once the engine has
 /// warmed up (see [engineWarmUp]); later ones at once, unless in a web page

@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../audio/pitch.dart';
-import '../features/harmony/drone_controller.dart';
+import '../features/harmony/harmony_controller.dart';
 import '../features/metronome/metronome_controller.dart';
 import '../features/metronome/subdivision.dart';
 import '../features/metronome/time_signature.dart';
@@ -87,19 +87,26 @@ class AppSettings extends ChangeNotifier {
           )
         : MetronomeController.startBpm;
     _section =
-        AppSection.values.asNameMap()[_read<String>(prefs, _sectionKey)] ??
-        AppSection.drone;
-    _drone = _readDrone(prefs);
+        AppSection.values.asNameMap()[switch (_read<String>(
+          prefs,
+          _sectionKey,
+        )) {
+          // Harmony's former name, saved before it was renamed.
+          'drone' => 'harmony',
+          final name => name,
+        }] ??
+        AppSection.harmony;
+    _harmony = _readHarmony(prefs);
     _readPlayer(prefs);
   }
 
   /// The harmony as it was left, or null if nothing was kept (the first
   /// launch) or it cannot be read: each part falls back to its default.
-  static DroneSetup? _readDrone(SharedPreferences prefs) {
-    final text = _read<String>(prefs, _droneKey);
+  static HarmonySetup? _readHarmony(SharedPreferences prefs) {
+    final text = _read<String>(prefs, _harmonyKey);
     if (text == null) return null;
     try {
-      return droneSetupFromJson(jsonDecode(text));
+      return harmonySetupFromJson(jsonDecode(text));
     } on FormatException {
       return null;
     }
@@ -132,7 +139,7 @@ class AppSettings extends ChangeNotifier {
   static const _backbeatKey = 'metronome_backbeat';
   static const _transpositionKey = 'tuner_transposition';
   static const _sectionKey = 'section';
-  static const _droneKey = 'harmony';
+  static const _harmonyKey = 'harmony';
   static const _playerKey = 'player';
 
   final SharedPreferences? _prefs;
@@ -159,7 +166,7 @@ class AppSettings extends ChangeNotifier {
   String? get languageCode => _languageCode;
   NoteNaming get naming => _naming;
 
-  /// Frequency of A4 in Hz, shared by the tuner and the drone.
+  /// Frequency of A4 in Hz, shared by the tuner and the harmony.
   double get a4 => _a4;
 
   /// The locale to show the app in, or null to follow the phone.
@@ -382,7 +389,7 @@ class AppSettings extends ChangeNotifier {
     }
   }
 
-  var _section = AppSection.drone;
+  var _section = AppSection.harmony;
 
   /// The section on screen when the app was left: it opens there again, so
   /// that whoever plays along with the harmony need not pass the metronome.
@@ -396,21 +403,21 @@ class AppSettings extends ChangeNotifier {
     _save(_prefs?.setString(_sectionKey, section.name));
   }
 
-  DroneSetup? _drone;
-  String? _droneJson;
+  HarmonySetup? _harmony;
+  String? _harmonyJson;
 
   /// The harmony as it was left, or null the first time.
-  DroneSetup? get drone => _drone;
+  HarmonySetup? get harmony => _harmony;
 
   /// Keeps the harmony's choices for the next launch, as the metronome's
   /// are; nothing listens to them.
-  void rememberDrone(DroneSetup setup) {
-    _drone = setup;
+  void rememberHarmony(HarmonySetup setup) {
+    _harmony = setup;
     // Nothing to write when only what plays changed, not the choice.
-    final json = jsonEncode(droneSetupToJson(setup));
-    if (json == _droneJson) return;
-    _droneJson = json;
-    _save(_prefs?.setString(_droneKey, json));
+    final json = jsonEncode(harmonySetupToJson(setup));
+    if (json == _harmonyJson) return;
+    _harmonyJson = json;
+    _save(_prefs?.setString(_harmonyKey, json));
   }
 
   PlayerSetup? _player;

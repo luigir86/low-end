@@ -71,7 +71,7 @@ class _Welcome extends StatelessWidget {
               l10n.welcomeMetronome,
             ),
             choice(
-              AppSection.drone,
+              AppSection.harmony,
               const SectionIcon(SectionGlyph.piano),
               l10n.harmonyTab,
               l10n.welcomeHarmony,

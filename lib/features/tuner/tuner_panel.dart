@@ -25,9 +25,10 @@ import 'tuner_controller.dart';
 import 'tuner_reading.dart';
 import 'tuner_tuning.dart';
 
-/// The tuner: listens to the microphone, names whatever note it hears (no
-/// tuning to choose) and shows how far off it is on a round strobe, like
-/// the Peterson tuners, with the note in the middle.
+/// The tuner: listens to the microphone, names the note it hears (any
+/// note, or the nearest string of the instrument chosen) and shows how far
+/// off it is on a round strobe, like the Peterson tuners, with the note in
+/// the middle.
 class TunerPanel extends StatefulWidget {
   const TunerPanel({super.key});
 
@@ -87,7 +88,7 @@ class _TunerPanelState extends State<TunerPanel> {
         _tuner,
         _tone,
         settings,
-        scope.drone,
+        scope.harmony,
         scope.metronome,
         scope.player,
       ]),
@@ -115,7 +116,7 @@ class _TunerPanelState extends State<TunerPanel> {
             tolerance: settings.inTuneCents,
             listening: _tuner.isListening,
             soundPlaying:
-                scope.drone.isPlaying ||
+                scope.harmony.isPlaying ||
                 scope.metronome.isPlaying ||
                 scope.player.isPlaying,
             names: names,
@@ -311,7 +312,7 @@ class _StrobeDisc extends StatefulWidget {
   final double tolerance;
   final bool listening;
 
-  /// The metronome or the drone plays: listening will pause it.
+  /// The metronome or the harmony plays: listening will pause it.
   final bool soundPlaying;
   final NoteNames names;
   final OctaveNumbering numbering;
@@ -514,7 +515,7 @@ class _DiscPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final dial = DialGeometry(size);
     // Two bands of segments fill the ring, the inner one turning twice as
-    // fast: the same ring the drone and the metronome use.
+    // fast: the same ring the harmony and the metronome use.
     const step = 2 * math.pi / _count;
     final split = dial.ringInner + dial.ringWidth / 2;
     final bandGap = dial.ringWidth * 0.06;

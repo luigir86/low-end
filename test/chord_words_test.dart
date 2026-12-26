@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/actions/app_actions.dart';
 import 'package:low_end/app/settings.dart';
 import 'package:low_end/audio/pitch.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/harmony/harmony_names.dart';
 
 void main() {
@@ -25,7 +25,7 @@ void main() {
   // On the dial a chord is written as on a lead sheet, in iReal Pro's
   // signs: the same in every language and with any note names.
   test('the dial writes chords in lead-sheet signs', () {
-    DroneChord c(ChordQuality q) => (root: 0, quality: q);
+    HarmonyChord c(ChordQuality q) => (root: 0, quality: q);
     expect(chordSign(c(ChordQuality.major), 'Do'), 'Do');
     expect(chordSign(c(ChordQuality.minor), 'Fa♯'), 'Fa♯−');
     expect(chordSign(c(ChordQuality.minor7), 'D'), 'D−7');

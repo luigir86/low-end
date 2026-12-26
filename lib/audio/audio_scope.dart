@@ -4,7 +4,7 @@ import '../actions/app_actions.dart';
 import '../app/app_navigation.dart';
 import '../app/install_app.dart';
 import '../app/settings.dart';
-import '../features/harmony/drone_controller.dart';
+import '../features/harmony/harmony_controller.dart';
 import '../features/metronome/metronome_controller.dart';
 import '../features/player/player_controller.dart';
 import '../features/player/recording_controller.dart';
@@ -18,7 +18,7 @@ import '../features/tuner/tuner_controller.dart';
 class AudioScope extends InheritedWidget {
   const AudioScope({
     super.key,
-    required this.drone,
+    required this.harmony,
     required this.metronome,
     required this.tuner,
     required this.referenceTone,
@@ -31,7 +31,7 @@ class AudioScope extends InheritedWidget {
     required super.child,
   });
 
-  final DroneController drone;
+  final HarmonyController harmony;
   final MetronomeController metronome;
   final TunerController tuner;
 
@@ -56,7 +56,7 @@ class AudioScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(AudioScope oldWidget) =>
-      drone != oldWidget.drone ||
+      harmony != oldWidget.harmony ||
       metronome != oldWidget.metronome ||
       tuner != oldWidget.tuner ||
       referenceTone != oldWidget.referenceTone ||

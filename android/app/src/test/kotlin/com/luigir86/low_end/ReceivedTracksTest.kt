@@ -50,7 +50,7 @@ class ReceivedTracksTest {
     @Test
     fun audioOfLeavesEverythingElseAlone() {
         // The app's own links run actions, they are not files.
-        assertNull(ReceivedTracks.audioOf(Intent(Intent.ACTION_VIEW, Uri.parse("lowend://action/drone_play?note=A"))))
+        assertNull(ReceivedTracks.audioOf(Intent(Intent.ACTION_VIEW, Uri.parse("lowend://action/harmony_play?note=A"))))
         assertNull(ReceivedTracks.audioOf(Intent(Intent.ACTION_MAIN)))
         assertNull(ReceivedTracks.audioOf(Intent(Intent.ACTION_SEND).setType("audio/mpeg")))
         assertNull(ReceivedTracks.audioOf(Intent(Intent.ACTION_VIEW)))
@@ -73,7 +73,7 @@ class ReceivedTracksTest {
         // Not for every file: a generic one is not offered Low End.
         assertTrue(!opens(Intent(Intent.ACTION_VIEW).setDataAndType(content, "application/octet-stream")))
         assertTrue(opens(Intent(Intent.ACTION_SEND).setType("audio/x-wav")))
-        assertTrue(opens(Intent(Intent.ACTION_VIEW, Uri.parse("lowend://action/drone_play"))))
+        assertTrue(opens(Intent(Intent.ACTION_VIEW, Uri.parse("lowend://action/harmony_play"))))
         assertTrue(!opens(Intent(Intent.ACTION_VIEW).setDataAndType(content, "image/jpeg")))
         assertTrue(!opens(Intent(Intent.ACTION_SEND).setType("text/plain")))
     }
@@ -189,7 +189,7 @@ class ReceivedTracksTest {
         val (host, dart) = listening()
         val uri = lend(host, "Scale.m4a", byteArrayOf(1, 2))
         assertTrue(ReceivedTracks.take(host, Intent(Intent.ACTION_VIEW, uri)))
-        assertTrue(!ReceivedTracks.take(host, Intent(Intent.ACTION_VIEW, Uri.parse("lowend://action/drone_play?note=A"))))
+        assertTrue(!ReceivedTracks.take(host, Intent(Intent.ACTION_VIEW, Uri.parse("lowend://action/harmony_play?note=A"))))
         assertTrue(!ReceivedTracks.take(host, Intent(Intent.ACTION_MAIN)))
         assertTrue(!ReceivedTracks.take(host, null))
         finishReceiving()

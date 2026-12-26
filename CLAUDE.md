@@ -1,6 +1,6 @@
 # Low End (Flutter, Android + web app)
 
-A free metronome, piano harmony ("Armonia", `drone` in the code), tuner and track player for musicians. No backend, no network, no tracking. How it is built: `docs/architecture.md`. What it must do: `docs/specs/requisiti.md` (Italian; it wins over any summary, this file included). Actions for assistants: `docs/llm.md`.
+A free metronome, piano harmony ("Armonia", `harmony` in the code), tuner and track player for musicians. No backend, no network, no tracking. How it is built: `docs/architecture.md`. What it must do: `docs/specs/requisiti.md` (Italian; it wins over any summary, this file included). Actions for assistants: `docs/llm.md`.
 
 ## Commands
 

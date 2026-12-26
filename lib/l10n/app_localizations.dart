@@ -289,11 +289,11 @@ abstract class AppLocalizations {
   /// **'Tap the tempo'**
   String get tapTempo;
 
-  /// No description provided for @droneStop.
+  /// No description provided for @harmonyStop.
   ///
   /// In en, this message translates to:
   /// **'Stop the harmony'**
-  String get droneStop;
+  String get harmonyStop;
 
   /// No description provided for @subdivisionLabel.
   ///
@@ -391,11 +391,11 @@ abstract class AppLocalizations {
   /// **'Thanks to the Power Flower Orchestra of Fossano, who inspired this app and put it to the test.'**
   String get thanksText;
 
-  /// No description provided for @droneChordDiminished.
+  /// No description provided for @harmonyChordDiminished.
   ///
   /// In en, this message translates to:
   /// **'{note} diminished'**
-  String droneChordDiminished(String note);
+  String harmonyChordDiminished(String note);
 
   /// No description provided for @referencePitch.
   ///
@@ -463,11 +463,11 @@ abstract class AppLocalizations {
   /// **'Play {name}'**
   String playSound(String name);
 
-  /// No description provided for @droneHint.
+  /// No description provided for @harmonyHint.
   ///
   /// In en, this message translates to:
   /// **'Tap a note to start'**
-  String get droneHint;
+  String get harmonyHint;
 
   /// No description provided for @chordLabel.
   ///
@@ -539,7 +539,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{note} half-diminished'**
-  String droneChordHalfDiminished(String note);
+  String harmonyChordHalfDiminished(String note);
 
   /// In the media notification while a progression plays: its name and the key it is in, such as ii–V–I in G. It does not change as the chords do.
   ///
@@ -551,19 +551,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{note} major'**
-  String droneChordMajor(String note);
+  String harmonyChordMajor(String note);
 
-  /// No description provided for @droneChordMinor.
+  /// No description provided for @harmonyChordMinor.
   ///
   /// In en, this message translates to:
   /// **'{note} minor'**
-  String droneChordMinor(String note);
+  String harmonyChordMinor(String note);
 
-  /// No description provided for @droneChordSeventh.
+  /// No description provided for @harmonyChordSeventh.
   ///
   /// In en, this message translates to:
   /// **'{note}7'**
-  String droneChordSeventh(String note);
+  String harmonyChordSeventh(String note);
 
   /// No description provided for @audioUnavailable.
   ///

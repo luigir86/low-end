@@ -3,7 +3,7 @@
     <!-- The tuner listens to the instrument through the microphone, and REC
          in the Player records a take. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- The drone and the metronome keep playing with the screen off, kept
+    <!-- Harmony and the metronome keep playing with the screen off, kept
          alive by a foreground service with a notification. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -60,7 +60,7 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <!-- Action links for assistants, shortcuts and automation apps, such
-                 as lowend://action/drone_play?note=A. They do only
+                 as lowend://action/harmony_play?note=A. They do only
                  what the on-screen buttons do (a start opens its own
                  section; tuner_start pauses the metronome and Harmony);
                  the names and arguments are in docs/llm-actions.json,

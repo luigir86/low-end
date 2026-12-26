@@ -5,8 +5,8 @@ import 'package:low_end/audio/piano_sound.dart';
 import 'package:low_end/audio/pitch.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/audio/walking_bass.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/harmony/harmony_names.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 import 'package:low_end/l10n/app_localizations.dart';
@@ -87,43 +87,43 @@ void main() {
   group('in a minor II–V–I in C', () {
     late SilentToneOutput tone;
     late SilentPianoOutput piano;
-    late DroneController drone;
+    late HarmonyController harmony;
 
     setUp(() {
       tone = SilentToneOutput();
       piano = SilentPianoOutput();
-      drone = DroneController(tone, clock: _Clock(), piano: piano);
-      drone
-        ..setVoicing(DroneVoicing.progression)
+      harmony = HarmonyController(tone, clock: _Clock(), piano: piano);
+      harmony
+        ..setVoicing(HarmonyVoicing.progression)
         ..setProgression(Progression.minorTwoFiveOne)
-        ..setStyle(DroneStyle.beat);
+        ..setStyle(HarmonyStyle.beat);
     });
 
     test('the piano plays G7♭9: G, then D F A♭ B close together', () async {
-      await drone.tapNote(0);
+      await harmony.tapNote(0);
       expect(piano.chords![1], [55, 62, 65, 68, 71]);
     });
 
     testWidgets('the held tone leaves the ♭9 out: a half step that beats', (
       tester,
     ) async {
-      drone.setContinuous(true);
-      await drone.tapNote(0);
+      harmony.setContinuous(true);
+      await harmony.tapNote(0);
       await tester.pump(const Duration(seconds: 2));
-      expect(drone.step, 1);
+      expect(harmony.step, 1);
       // Bar 2 of the held tone: a plain G7, G B D F.
-      expect(drone.currentChord?.quality, ChordQuality.dominant);
-      final g = Note(7, DroneController.rootOctave).frequency();
+      expect(harmony.currentChord?.quality, ChordQuality.dominant);
+      final g = Note(7, HarmonyController.rootOctave).frequency();
       expect(tone.frequencies, hasLength(4));
       expect(tone.frequencies.first, closeTo(g, 1e-6));
       expect(tone.frequencies.last, closeTo(g * 16 / 9, 1e-6));
       // The piano again, on the next bar line: the ♭9 (A♭, 68) comes back.
-      drone.setContinuous(false);
+      harmony.setContinuous(false);
       await tester.pump();
       expect(piano.chords, isNull);
       await tester.pump(const Duration(seconds: 3));
       expect(piano.chords![1], contains(68));
-      await drone.stop();
+      await harmony.stop();
     });
   });
 

@@ -10,8 +10,8 @@ import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/piano_sound.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 // The app opens as it was left: on the same section, with the harmony set as
 // the player chose it, like the metronome's tempo.
 
@@ -20,19 +20,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'material_ui_finders.dart';
 
-const DroneSetup _blues = (
+const HarmonySetup _blues = (
   pitchClass: 6,
-  voicing: DroneVoicing.progression,
-  chordVoicing: DroneVoicing.root,
+  voicing: HarmonyVoicing.progression,
+  chordVoicing: HarmonyVoicing.root,
   chord: ChordQuality.minor,
   progression: Progression.blues,
-  style: DroneStyle.walking,
+  style: HarmonyStyle.walking,
   continuous: false,
   flats: {6},
 );
 
 /// [setup] as plain values, the black keys sorted, to compare.
-List<Object> _plain(DroneSetup? setup) => [
+List<Object> _plain(HarmonySetup? setup) => [
   setup!.pitchClass,
   setup.voicing,
   setup.chordVoicing,
@@ -67,16 +67,24 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({'seen_guide': true}));
 
   group('the settings keep', () {
+    test('a section saved by its former name opens Harmony', () async {
+      SharedPreferences.setMockInitialValues({
+        'seen_guide': true,
+        'section': 'drone',
+      });
+      expect((await AppSettings.load()).section, AppSection.harmony);
+    });
+
     test('the harmony and the section for the next launch', () async {
       final settings = await AppSettings.load();
-      expect(settings.drone, isNull);
-      expect(settings.section, AppSection.drone);
-      settings.rememberDrone(_blues);
+      expect(settings.harmony, isNull);
+      expect(settings.section, AppSection.harmony);
+      settings.rememberHarmony(_blues);
       settings.rememberSection(AppSection.tuner);
       await Future<void>.delayed(Duration.zero);
 
       final again = await AppSettings.load();
-      expect(_plain(again.drone), _plain(_blues));
+      expect(_plain(again.harmony), _plain(_blues));
       expect(again.section, AppSection.tuner);
     });
 
@@ -91,17 +99,17 @@ void main() {
         'section': 'library',
       });
       final settings = await AppSettings.load();
-      final drone = settings.drone!;
-      expect(drone.pitchClass, 2);
-      expect(drone.style, DroneStyle.beat);
-      expect(drone.progression, Progression.values.first);
-      expect(drone.flats, {1});
-      expect(settings.section, AppSection.drone);
+      final harmony = settings.harmony!;
+      expect(harmony.pitchClass, 2);
+      expect(harmony.style, HarmonyStyle.beat);
+      expect(harmony.progression, Progression.values.first);
+      expect(harmony.flats, {1});
+      expect(settings.section, AppSection.harmony);
     });
 
     test('the harmony in one key, in the songs\' words', () async {
       final settings = await AppSettings.load();
-      settings.rememberDrone(_blues);
+      settings.rememberHarmony(_blues);
       await Future<void>.delayed(Duration.zero);
       final prefs = await SharedPreferences.getInstance();
       final json = jsonDecode(prefs.getString('harmony')!) as Map;
@@ -113,12 +121,12 @@ void main() {
 
     test('a key it cannot read is no harmony', () async {
       SharedPreferences.setMockInitialValues({'harmony': '{"key": 3'});
-      expect((await AppSettings.load()).drone, isNull);
+      expect((await AppSettings.load()).harmony, isNull);
     });
 
     test('nothing for a note out of range', () async {
       SharedPreferences.setMockInitialValues({'harmony': '{"key": 14}'});
-      expect((await AppSettings.load()).drone, isNull);
+      expect((await AppSettings.load()).harmony, isNull);
     });
   });
 
@@ -126,29 +134,29 @@ void main() {
     testWidgets('the first time on the harmony, on a '
         'progression, a chord on every beat', (tester) async {
       final scope = await _open(tester, await AppSettings.load());
-      expect(scope.navigation.section, AppSection.drone);
-      expect(scope.drone.voicing, DroneVoicing.progression);
-      expect(scope.drone.progression, Progression.oneSixFourFive);
-      expect(scope.drone.note.pitchClass, 9);
+      expect(scope.navigation.section, AppSection.harmony);
+      expect(scope.harmony.music.voicing, HarmonyVoicing.progression);
+      expect(scope.harmony.music.progression, Progression.oneSixFourFive);
+      expect(scope.harmony.music.note.pitchClass, 9);
       // Chord, from there, is a chord and not the note alone.
-      expect(scope.drone.chordVoicing, DroneVoicing.chord);
-      expect(scope.drone.style, DroneStyle.beat);
-      expect(scope.drone.isPlaying, isFalse);
+      expect(scope.harmony.music.chordVoicing, HarmonyVoicing.chord);
+      expect(scope.harmony.style, HarmonyStyle.beat);
+      expect(scope.harmony.isPlaying, isFalse);
     });
 
     testWidgets('on the harmony, as it was, silent and ready', (tester) async {
       final first = await AppSettings.load();
-      first.rememberDrone(_blues);
-      first.rememberSection(AppSection.drone);
+      first.rememberHarmony(_blues);
+      first.rememberSection(AppSection.harmony);
       await tester.pump();
 
       final piano = SilentPianoOutput();
       final scope = await _open(tester, await AppSettings.load(), piano: piano);
-      expect(scope.navigation.section, AppSection.drone);
+      expect(scope.navigation.section, AppSection.harmony);
       final pages = tester.widget<PageView>(find.byType(PageView));
-      expect(pages.controller!.page, AppSection.drone.index);
-      expect(_plain(scope.drone.setup), _plain(_blues));
-      expect(scope.drone.isPlaying, isFalse);
+      expect(pages.controller!.page, AppSection.harmony.index);
+      expect(_plain(scope.harmony.setup), _plain(_blues));
+      expect(scope.harmony.isPlaying, isFalse);
       // Got ready for the touch a moment after the first frames
       // (RNF-AVV-01), the double bass with it: the blues is walking.
       expect(piano.prepared, isNull);
@@ -162,17 +170,17 @@ void main() {
       tester,
     ) async {
       final first = await AppSettings.load();
-      first.rememberDrone((
+      first.rememberHarmony((
         pitchClass: _blues.pitchClass,
         voicing: _blues.voicing,
         chordVoicing: _blues.chordVoicing,
         chord: _blues.chord,
         progression: _blues.progression,
-        style: DroneStyle.beat,
+        style: HarmonyStyle.beat,
         continuous: _blues.continuous,
         flats: _blues.flats,
       ));
-      first.rememberSection(AppSection.drone);
+      first.rememberSection(AppSection.harmony);
       await tester.pump();
 
       final piano = SilentPianoOutput();
@@ -193,54 +201,54 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      scope.drone.setStyle(DroneStyle.arpeggio);
-      scope.drone.setPitchClass(3);
+      scope.harmony.setStyle(HarmonyStyle.arpeggio);
+      scope.harmony.setPitchClass(3);
       await tester.pump();
 
       final again = await AppSettings.load();
       expect(again.section, AppSection.tuner);
-      expect(again.drone!.style, DroneStyle.arpeggio);
-      expect(again.drone!.pitchClass, 3);
+      expect(again.harmony!.style, HarmonyStyle.arpeggio);
+      expect(again.harmony!.pitchClass, 3);
     });
   });
 
   group('getting the piano ready', () {
     test('leaves the double bass until the walking bass is chosen', () async {
       final piano = SilentPianoOutput();
-      final drone = DroneController(SilentToneOutput(), piano: piano);
-      drone.setVoicing(DroneVoicing.chord);
-      drone.preparePiano();
+      final harmony = HarmonyController(SilentToneOutput(), piano: piano);
+      harmony.setVoicing(HarmonyVoicing.chord);
+      harmony.preparePiano();
       await Future<void>.delayed(Duration.zero);
       expect(piano.preparedBass, isFalse);
-      drone.dispose();
+      harmony.dispose();
     });
 
     test('mixes the loop a touch would play, before the touch', () async {
       final piano = SilentPianoOutput();
-      final drone = DroneController(SilentToneOutput(), piano: piano);
-      drone.setVoicing(DroneVoicing.chord);
-      drone.setStyle(DroneStyle.walking);
-      drone.preparePiano();
+      final harmony = HarmonyController(SilentToneOutput(), piano: piano);
+      harmony.setVoicing(HarmonyVoicing.chord);
+      harmony.setStyle(HarmonyStyle.walking);
+      harmony.preparePiano();
       await Future<void>.delayed(Duration.zero);
       expect(piano.prerendered, piano.prepared);
       expect(piano.prerenderedStyle, PianoStyle.walking);
-      drone.dispose();
+      harmony.dispose();
     });
 
     test('mixes it again once the player stops changing it', () async {
       final piano = SilentPianoOutput();
-      final drone = DroneController(SilentToneOutput(), piano: piano);
-      drone.setVoicing(DroneVoicing.chord);
-      drone.preparePiano();
+      final harmony = HarmonyController(SilentToneOutput(), piano: piano);
+      harmony.setVoicing(HarmonyVoicing.chord);
+      harmony.preparePiano();
       await Future<void>.delayed(Duration.zero);
       final first = piano.prerendered;
-      drone.setPitchClass(2);
-      drone.setPitchClass(4);
+      harmony.setPitchClass(2);
+      harmony.setPitchClass(4);
       await Future<void>.delayed(const Duration(milliseconds: 100));
       expect(piano.prerendered, first);
       await Future<void>.delayed(const Duration(milliseconds: 500));
       expect(piano.prerendered!.first.first % 12, 4);
-      drone.dispose();
+      harmony.dispose();
     });
   });
 }

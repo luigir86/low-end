@@ -2,8 +2,8 @@ import 'dart:ui' show Locale;
 
 import '../../audio/pitch.dart';
 import '../../l10n/app_localizations.dart';
-import 'drone_controller.dart';
 import 'harmony.dart';
+import 'harmony_controller.dart';
 
 // How chords, progressions, keys and degrees are written on screen, in the
 // player's language: one place for every name the Harmony shows.
@@ -23,7 +23,7 @@ String chordName(AppLocalizations l10n, ChordQuality chord) => switch (chord) {
 
 /// A chord on [note], as musicians write it: "A major", "La minore", "A7",
 /// "Rem7", "Domaj7"; its words in the language of [names].
-String chordSymbol(DroneChord chord, String note, NoteNames names) =>
+String chordSymbol(HarmonyChord chord, String note, NoteNames names) =>
     _chordSymbol(chordWords(names), chord, note, names);
 
 /// What a lead sheet writes after the root, as iReal Pro does: "−7",
@@ -43,7 +43,7 @@ String chordSuffix(ChordQuality chord) => switch (chord) {
 };
 
 /// A chord on [note] in the signs of a lead sheet: "G7", "Re−7", "Mi♭Δ7".
-String chordSign(DroneChord chord, String note) =>
+String chordSign(HarmonyChord chord, String note) =>
     '$note${chordSuffix(chord.quality)}';
 
 /// The words round a chord or key name ("major", "maggiore") follow the
@@ -55,23 +55,23 @@ AppLocalizations chordWords(NoteNames names) =>
 
 /// A minor chord or key written out in [names]: German writes its root in
 /// small letters (a-Moll, f♯-Moll, b-Moll), the others as they are.
-String _minor(AppLocalizations l10n, String note, NoteNames names) =>
-    l10n.droneChordMinor(names == NoteNames.german ? note.toLowerCase() : note);
+String _minor(AppLocalizations l10n, String note, NoteNames names) => l10n
+    .harmonyChordMinor(names == NoteNames.german ? note.toLowerCase() : note);
 
 String _chordSymbol(
   AppLocalizations l10n,
-  DroneChord chord,
+  HarmonyChord chord,
   String note,
   NoteNames names,
 ) => switch (chord.quality) {
-  ChordQuality.major => l10n.droneChordMajor(note),
+  ChordQuality.major => l10n.harmonyChordMajor(note),
   ChordQuality.minor => _minor(l10n, note, names),
-  ChordQuality.dominant => l10n.droneChordSeventh(note),
+  ChordQuality.dominant => l10n.harmonyChordSeventh(note),
   ChordQuality.dominantFlat9 => '${note}7♭9',
   ChordQuality.major7 => '${note}maj7',
   ChordQuality.minor7 => '${note}m7',
-  ChordQuality.halfDiminished => l10n.droneChordHalfDiminished(note),
-  ChordQuality.diminished => l10n.droneChordDiminished(note),
+  ChordQuality.halfDiminished => l10n.harmonyChordHalfDiminished(note),
+  ChordQuality.diminished => l10n.harmonyChordDiminished(note),
   ChordQuality.sus4 => '${note}sus4',
 };
 
@@ -125,16 +125,20 @@ String progressionNote(AppLocalizations l10n, Progression p) => switch (p) {
 
 /// The key written out: "La maggiore", "C minor", spelled as the key is
 /// (D♭ major, not C♯).
-String keyName(DroneController drone, NoteNames names) {
-  final tonic = spell(drone.note.pitchClass, drone.keyLetter, names);
-  return writtenKey(tonic, names, minor: drone.keyIsMinor);
+String keyName(HarmonyController harmony, NoteNames names) {
+  final tonic = spell(
+    harmony.music.note.pitchClass,
+    harmony.music.keyLetter,
+    names,
+  );
+  return writtenKey(tonic, names, minor: harmony.music.keyIsMinor);
 }
 
 /// A key on [tonic] written out in the words of [names]: "La maggiore",
 /// "C minor", "a-Moll".
 String writtenKey(String tonic, NoteNames names, {required bool minor}) {
   final words = chordWords(names);
-  return minor ? _minor(words, tonic, names) : words.droneChordMajor(tonic);
+  return minor ? _minor(words, tonic, names) : words.harmonyChordMajor(tonic);
 }
 
 /// A progression by its numerals, or the name of the blues, which is too long
@@ -146,11 +150,14 @@ String progressionShort(AppLocalizations l10n, Progression p) => switch (p) {
 };
 
 /// "ii–V–I in La maggiore": what is being practised, and in which key.
-String keyLine(AppLocalizations l10n, DroneController drone, NoteNames names) =>
-    l10n.keyLine(
-      progressionShort(l10n, drone.progression),
-      keyName(drone, names),
-    );
+String keyLine(
+  AppLocalizations l10n,
+  HarmonyController harmony,
+  NoteNames names,
+) => l10n.keyLine(
+  progressionShort(l10n, harmony.music.progression),
+  keyName(harmony, names),
+);
 
 /// The name of a degree of the scale, [degree] 0 for the tonic.
 String degreeName(AppLocalizations l10n, int degree, {bool minor = false}) =>
@@ -171,17 +178,17 @@ String degreeName(AppLocalizations l10n, int degree, {bool minor = false}) =>
 /// numerals are written bar by bar just below it.
 String hubKeyLine(
   AppLocalizations l10n,
-  DroneController drone,
+  HarmonyController harmony,
   NoteNames names,
-) => switch (drone.progression) {
+) => switch (harmony.music.progression) {
   Progression.blues ||
   Progression.minorBlues ||
   Progression.rhythmChanges ||
   Progression.circleOfFifths => l10n.keyLine(
-    progressionShort(l10n, drone.progression),
-    drone.keyIsMinor
-        ? keyName(drone, names)
-        : spell(drone.note.pitchClass, drone.keyLetter, names),
+    progressionShort(l10n, harmony.music.progression),
+    harmony.music.keyIsMinor
+        ? keyName(harmony, names)
+        : spell(harmony.music.note.pitchClass, harmony.music.keyLetter, names),
   ),
-  _ => keyName(drone, names),
+  _ => keyName(harmony, names),
 };

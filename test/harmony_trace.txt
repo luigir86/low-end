@@ -1,0 +1,754 @@
+=== progression changes
+> progression
+  playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive notes=1
+> start
+  piano.play [[57, 61, 64], [54, 61, 69], [50, 66, 69], [52, 62, 68, 71]] beat 80 4/4 440.0 0.8 ph=0 sh=[] top=true beat=false patient=false handOver=false
+  playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive notes=3
+  t=125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=1000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=1125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=1250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=1375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=1500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=1625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=1750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=1875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=3000 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=6/minor heard=6 cont=false start=0 style=beat prog=oneSixFourFive
+  t=3125 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=6/minor heard=6 cont=false start=0 style=beat prog=oneSixFourFive
+  t=3250 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=6/minor heard=6 cont=false start=0 style=beat prog=oneSixFourFive
+  t=3375 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=6/minor heard=6 cont=false start=0 style=beat prog=oneSixFourFive
+  t=3500 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=6/minor heard=6 cont=false start=0 style=beat prog=oneSixFourFive
+  t=3625 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=6/minor heard=6 cont=false start=0 style=beat prog=oneSixFourFive
+  t=3750 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=6/minor heard=6 cont=false start=0 style=beat prog=oneSixFourFive
+  t=3875 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=6/minor heard=6 cont=false start=0 style=beat prog=oneSixFourFive
+  t=4000 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=6/minor heard=6 cont=false start=0 style=beat prog=oneSixFourFive
+> style held
+  piano.beginHandOver lead=0:00:00.750000 letDown=false -> 0:00:01.000000
+  piano.play [[57, 61, 64], [54, 61, 69], [50, 66, 69], [52, 62, 68, 71]] bar 80 4/4 440.0 0.8 ph=2 sh=[] top=true beat=false patient=true handOver=true
+  playing=true starting=false step=2 half=0 heardHalf=0 leaving=1 goingTo=false beats=2 wait=false chord=2/major heard=6 cont=false start=0 style=held prog=oneSixFourFive notes=8
+  t=4125 playing=true starting=false step=2 half=0 heardHalf=0 leaving=1 goingTo=false beats=2 wait=false chord=2/major heard=6 cont=false start=0 style=held prog=oneSixFourFive
+  t=4250 playing=true starting=false step=2 half=0 heardHalf=0 leaving=1 goingTo=false beats=1 wait=false chord=2/major heard=6 cont=false start=0 style=held prog=oneSixFourFive
+  t=4375 playing=true starting=false step=2 half=0 heardHalf=0 leaving=1 goingTo=false beats=1 wait=false chord=2/major heard=6 cont=false start=0 style=held prog=oneSixFourFive
+> progression blues
+  piano.beginHandOver lead=0:00:00.750000 letDown=true -> 0:00:01.000000
+  piano.play [[57, 61, 64, 67], [57, 61, 64, 67], [57, 61, 64, 67], [57, 61, 64, 67], [50, 60, 66, 69], [50, 60, 66, 69], [57, 61, 64, 67], [57, 61, 64, 67], [52, 62, 68, 71], [50, 60, 66, 69], [57, 61, 64, 67], [52, 62, 68, 71]] bar 80 4/4 440.0 0.8 ph=0 sh=[] top=true beat=false patient=true handOver=true
+  playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=2 wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues notes=11
+  t=4500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=2 wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=4625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=4750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=4875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=5000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=5125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=5250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=5375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=5500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=5625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=5750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=5875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=6000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=6125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=6250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=6375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=6500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=6625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=6750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=6875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=7000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=7125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=7250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=7375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=7500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=7625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=7750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=7875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=8000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=8125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=8250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=8375 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=8500 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=8625 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=8750 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=8875 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=9000 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=9125 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=9250 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+  t=9375 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=held prog=blues
+> goToBar 3
+  piano.beginHandOver lead=0:00:00.750000 letDown=false -> 0:00:01.000000
+  piano.play [[57, 61, 64, 67], [57, 61, 64, 67], [57, 61, 64, 67], [57, 61, 64, 67], [50, 60, 66, 69], [50, 60, 66, 69], [57, 61, 64, 67], [57, 61, 64, 67], [52, 62, 68, 71], [50, 60, 66, 69], [57, 61, 64, 67], [52, 62, 68, 71]] bar 80 4/4 440.0 0.8 ph=3 sh=[] top=true beat=false patient=true handOver=true
+  playing=true starting=false step=3 half=0 heardHalf=0 leaving=1 goingTo=true beats=2 wait=false chord=9/dominant heard=9 cont=false start=3 style=held prog=blues notes=17
+  t=9500 playing=true starting=false step=3 half=0 heardHalf=0 leaving=1 goingTo=true beats=2 wait=false chord=9/dominant heard=9 cont=false start=3 style=held prog=blues
+  t=9625 playing=true starting=false step=3 half=0 heardHalf=0 leaving=1 goingTo=true beats=1 wait=false chord=9/dominant heard=9 cont=false start=3 style=held prog=blues
+> goToBar 5
+  piano.beginHandOver lead=0:00:00.750000 letDown=false -> 0:00:01.000000
+  piano.play [[57, 61, 64, 67], [57, 61, 64, 67], [57, 61, 64, 67], [57, 61, 64, 67], [50, 60, 66, 69], [50, 60, 66, 69], [57, 61, 64, 67], [57, 61, 64, 67], [52, 62, 68, 71], [50, 60, 66, 69], [57, 61, 64, 67], [52, 62, 68, 71]] bar 80 4/4 440.0 0.8 ph=5 sh=[] top=true beat=false patient=true handOver=true
+  playing=true starting=false step=5 half=0 heardHalf=0 leaving=1 goingTo=true beats=2 wait=false chord=2/dominant heard=9 cont=false start=5 style=held prog=blues notes=21
+  t=9750 playing=true starting=false step=5 half=0 heardHalf=0 leaving=1 goingTo=true beats=2 wait=false chord=2/dominant heard=9 cont=false start=5 style=held prog=blues
+  t=9875 playing=true starting=false step=5 half=0 heardHalf=0 leaving=1 goingTo=true beats=1 wait=false chord=2/dominant heard=9 cont=false start=5 style=held prog=blues
+  t=10000 playing=true starting=false step=5 half=0 heardHalf=0 leaving=1 goingTo=true beats=1 wait=false chord=2/dominant heard=9 cont=false start=5 style=held prog=blues
+  t=10125 playing=true starting=false step=5 half=0 heardHalf=0 leaving=1 goingTo=true beats=1 wait=false chord=2/dominant heard=9 cont=false start=5 style=held prog=blues
+  t=10250 playing=true starting=false step=5 half=0 heardHalf=0 leaving=1 goingTo=true beats=1 wait=false chord=2/dominant heard=9 cont=false start=5 style=held prog=blues
+  t=10375 playing=true starting=false step=5 half=0 heardHalf=0 leaving=1 goingTo=true beats=1 wait=false chord=2/dominant heard=9 cont=false start=5 style=held prog=blues
+  t=10500 playing=true starting=false step=5 half=0 heardHalf=0 leaving=1 goingTo=true beats=1 wait=false chord=2/dominant heard=9 cont=false start=5 style=held prog=blues
+  t=10625 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=10750 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=10875 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=11000 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=11125 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=11250 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=11375 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=11500 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=11625 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=11750 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=11875 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=12000 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=12125 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=12250 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=12375 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=12500 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+  t=12625 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=held prog=blues
+> style walking
+  piano.beginHandOver lead=0:00:00.750000 letDown=false -> 0:00:01.000000
+  piano.play [[57, 61, 64, 67], [57, 61, 64, 67], [57, 61, 64, 67], [57, 61, 64, 67], [50, 60, 66, 69], [50, 60, 66, 69], [57, 61, 64, 67], [57, 61, 64, 67], [52, 62, 68, 71], [50, 60, 66, 69], [57, 61, 64, 67], [52, 62, 68, 71]] walking 80 4/4 440.0 0.8 ph=6 sh=[] top=true beat=false patient=true handOver=true
+  playing=true starting=false step=6 half=0 heardHalf=0 leaving=5 goingTo=false beats=2 wait=false chord=9/dominant heard=2 cont=false start=5 style=walking prog=blues notes=27
+  t=12750 playing=true starting=false step=6 half=0 heardHalf=0 leaving=5 goingTo=false beats=2 wait=false chord=9/dominant heard=2 cont=false start=5 style=walking prog=blues
+  t=12875 playing=true starting=false step=6 half=0 heardHalf=0 leaving=5 goingTo=false beats=1 wait=false chord=9/dominant heard=2 cont=false start=5 style=walking prog=blues
+> style beat back
+  piano.beginHandOver lead=0:00:00.750000 letDown=false -> 0:00:01.000000
+  piano.play [[57, 61, 64, 67], [57, 61, 64, 67], [57, 61, 64, 67], [57, 61, 64, 67], [50, 60, 66, 69], [50, 60, 66, 69], [57, 61, 64, 67], [57, 61, 64, 67], [52, 62, 68, 71], [50, 60, 66, 69], [57, 61, 64, 67], [52, 62, 68, 71]] beat 80 4/4 440.0 0.8 ph=6 sh=[] top=true beat=false patient=true handOver=true
+  playing=true starting=false step=6 half=0 heardHalf=0 leaving=5 goingTo=false beats=2 wait=false chord=9/dominant heard=2 cont=false start=5 style=beat prog=blues notes=31
+  t=13000 playing=true starting=false step=6 half=0 heardHalf=0 leaving=5 goingTo=false beats=2 wait=false chord=9/dominant heard=2 cont=false start=5 style=beat prog=blues
+  t=13125 playing=true starting=false step=6 half=0 heardHalf=0 leaving=5 goingTo=false beats=1 wait=false chord=9/dominant heard=2 cont=false start=5 style=beat prog=blues
+  t=13250 playing=true starting=false step=6 half=0 heardHalf=0 leaving=5 goingTo=false beats=1 wait=false chord=9/dominant heard=2 cont=false start=5 style=beat prog=blues
+  t=13375 playing=true starting=false step=6 half=0 heardHalf=0 leaving=5 goingTo=false beats=1 wait=false chord=9/dominant heard=2 cont=false start=5 style=beat prog=blues
+  t=13500 playing=true starting=false step=6 half=0 heardHalf=0 leaving=5 goingTo=false beats=1 wait=false chord=9/dominant heard=2 cont=false start=5 style=beat prog=blues
+  t=13625 playing=true starting=false step=6 half=0 heardHalf=0 leaving=6 goingTo=false beats=1 wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=13750 playing=true starting=false step=6 half=0 heardHalf=0 leaving=6 goingTo=false beats=1 wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=13875 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=14000 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=14125 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=14250 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=14375 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=14500 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=14625 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=14750 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=14875 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=15000 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=15125 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=15250 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=15375 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=15500 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=15625 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=15750 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=15875 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+> tempo 132
+  piano.play [[57, 61, 64, 67], [57, 61, 64, 67], [57, 61, 64, 67], [57, 61, 64, 67], [50, 60, 66, 69], [50, 60, 66, 69], [57, 61, 64, 67], [57, 61, 64, 67], [52, 62, 68, 71], [50, 60, 66, 69], [57, 61, 64, 67], [52, 62, 68, 71]] beat 132 4/4 440.0 0.8 ph=6 sh=[] top=false beat=false patient=false handOver=false
+  playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues notes=34
+  t=16000 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=16125 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=16250 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=16375 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=16500 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=16625 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=16750 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=16875 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=17000 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=17125 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=17250 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=17375 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=17500 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=17625 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=17750 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=17875 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=18000 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=18125 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=18250 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=18375 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=18500 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=18625 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=18750 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=18875 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+> continuous on
+  playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=true start=5 style=beat prog=blues notes=36
+  t=19000 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=true start=5 style=beat prog=blues
+  t=19125 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=true start=5 style=beat prog=blues
+  t=19250 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=true start=5 style=beat prog=blues
+  t=19375 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=true start=5 style=beat prog=blues
+  t=19500 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=true start=5 style=beat prog=blues
+  piano.stop
+  tone.play (164.81, 206.02, 247.22, 293.00) [1.0, 0.7, 0.7, 0.7] 0.8
+  t=19625 playing=true starting=false step=8 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=true start=5 style=beat prog=blues
+  t=19750 playing=true starting=false step=8 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=true start=5 style=beat prog=blues
+  t=19875 playing=true starting=false step=8 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=true start=5 style=beat prog=blues
+  t=20000 playing=true starting=false step=8 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=true start=5 style=beat prog=blues
+  t=20125 playing=true starting=false step=8 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=true start=5 style=beat prog=blues
+  t=20250 playing=true starting=false step=8 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=true start=5 style=beat prog=blues
+  t=20375 playing=true starting=false step=8 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=true start=5 style=beat prog=blues
+  t=20500 playing=true starting=false step=8 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=true start=5 style=beat prog=blues
+  t=20625 playing=true starting=false step=8 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=true start=5 style=beat prog=blues
+  t=20750 playing=true starting=false step=8 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=true start=5 style=beat prog=blues
+  t=20875 playing=true starting=false step=8 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=true start=5 style=beat prog=blues
+  t=21000 playing=true starting=false step=8 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=true start=5 style=beat prog=blues
+  t=21125 playing=true starting=false step=8 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=true start=5 style=beat prog=blues
+  t=21250 playing=true starting=false step=8 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=true start=5 style=beat prog=blues
+  piano.stop
+  tone.play (146.83, 183.54, 220.25, 261.04) [1.0, 0.7, 0.7, 0.7] 0.8
+  t=21375 playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=true start=5 style=beat prog=blues
+  t=21500 playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=true start=5 style=beat prog=blues
+  t=21625 playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=true start=5 style=beat prog=blues
+  t=21750 playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=true start=5 style=beat prog=blues
+  t=21875 playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=true start=5 style=beat prog=blues
+  t=22000 playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=true start=5 style=beat prog=blues
+  t=22125 playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=true start=5 style=beat prog=blues
+  t=22250 playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=true start=5 style=beat prog=blues
+  t=22375 playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=true start=5 style=beat prog=blues
+  t=22500 playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=true start=5 style=beat prog=blues
+  t=22625 playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=true start=5 style=beat prog=blues
+  t=22750 playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=true start=5 style=beat prog=blues
+  t=22875 playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=true start=5 style=beat prog=blues
+> continuous off
+  playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=beat prog=blues notes=39
+  t=23000 playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=beat prog=blues
+  t=23125 playing=true starting=false step=9 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=beat prog=blues
+  piano.play [[57, 61, 64, 67], [57, 61, 64, 67], [57, 61, 64, 67], [57, 61, 64, 67], [50, 60, 66, 69], [50, 60, 66, 69], [57, 61, 64, 67], [57, 61, 64, 67], [52, 62, 68, 71], [50, 60, 66, 69], [57, 61, 64, 67], [52, 62, 68, 71]] beat 132 4/4 440.0 0.8 ph=10 sh=[] top=true beat=false patient=false handOver=false
+  tone.stop
+  t=23250 playing=true starting=false step=10 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=23375 playing=true starting=false step=10 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=23500 playing=true starting=false step=10 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=23625 playing=true starting=false step=10 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=23750 playing=true starting=false step=10 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=23875 playing=true starting=false step=10 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=24000 playing=true starting=false step=10 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=24125 playing=true starting=false step=10 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=24250 playing=true starting=false step=10 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=24375 playing=true starting=false step=10 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=24500 playing=true starting=false step=10 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=24625 playing=true starting=false step=10 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=24750 playing=true starting=false step=10 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=24875 playing=true starting=false step=10 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+  t=25000 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
+  t=25125 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
+  t=25250 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
+  t=25375 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
+  t=25500 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
+  t=25625 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
+  t=25750 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
+  t=25875 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
+  t=26000 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
+  t=26125 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
+  t=26250 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
+  t=26375 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
+  t=26500 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
+  t=26625 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
+  t=26750 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
+  t=26875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
+> key D
+  piano.beginHandOver lead=0:00:00.454545 letDown=true -> 0:00:01.000000
+  piano.play [[50, 60, 66, 69], [50, 60, 66, 69], [50, 60, 66, 69], [50, 60, 66, 69], [55, 62, 65, 71], [55, 62, 65, 71], [50, 60, 66, 69], [50, 60, 66, 69], [57, 61, 64, 67], [55, 62, 65, 71], [50, 60, 66, 69], [57, 61, 64, 67]] beat 132 4/4 440.0 0.8 ph=5 sh=[] top=true beat=false patient=true handOver=true
+  playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=3 wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues notes=46
+  t=27000 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=2 wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+  t=27125 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=2 wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+> stop in hand-over
+  piano.stop
+  tone.stop
+  playing=false starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues notes=47
+> start again
+  piano.play [[50, 60, 66, 69], [50, 60, 66, 69], [50, 60, 66, 69], [50, 60, 66, 69], [55, 62, 65, 71], [55, 62, 65, 71], [50, 60, 66, 69], [50, 60, 66, 69], [57, 61, 64, 67], [55, 62, 65, 71], [50, 60, 66, 69], [57, 61, 64, 67]] beat 132 4/4 440.0 0.8 ph=5 sh=[] top=true beat=false patient=false handOver=false
+  playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues notes=49
+  t=27250 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+  t=27375 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+  t=27500 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+  t=27625 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+  t=27750 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+  t=27875 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+  t=28000 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+  t=28125 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+  t=28250 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+  t=28375 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+  t=28500 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+  t=28625 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+  t=28750 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+  t=28875 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues
+  t=29000 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=beat prog=blues
+  t=29125 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=5 style=beat prog=blues
+> applyAll song
+  piano.beginHandOver lead=0:00:00.625000 letDown=true -> 0:00:01.000000
+  piano.play [[55, 62, 71], [52, 67, 71], [48, 64, 67], [50, 60, 66, 69]] arpeggio 96 4/4 440.0 0.8 ph=0 sh=[] top=true beat=false patient=true handOver=true
+  playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=2 wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive notes=55
+  t=29250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=2 wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=29375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=2 wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=29500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=29625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=29750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=29875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=30000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=30125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=30250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=30375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=30500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=30625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=30750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=30875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=31000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=31125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=31250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=31375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=31500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=31625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=31750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=31875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=32000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=32125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=32250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=32375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=32500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=7/major heard=7 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=32625 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/minor heard=4 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=32750 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/minor heard=4 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=32875 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/minor heard=4 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=33000 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/minor heard=4 cont=false start=0 style=arpeggio prog=oneSixFourFive
+  t=33125 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/minor heard=4 cont=false start=0 style=arpeggio prog=oneSixFourFive
+> startBar 2
+  piano.beginHandOver lead=0:00:00.625000 letDown=true -> 0:00:01.000000
+  piano.play [[55, 62, 71], [52, 67, 71], [48, 64, 67], [50, 60, 66, 69]] arpeggio 96 4/4 440.0 0.8 ph=2 sh=[] top=true beat=false patient=true handOver=true
+  playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=2 wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive notes=59
+  t=33250 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=2 wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=33375 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=2 wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=33500 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=33625 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=33750 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=33875 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=34000 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=34125 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=34250 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=34375 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=34500 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=34625 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=34750 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=34875 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=35000 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=35125 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=35250 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=35375 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=35500 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=35625 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=35750 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=35875 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=36000 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=36125 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+> reference 442
+  piano.play [[55, 62, 71], [52, 67, 71], [48, 64, 67], [50, 60, 66, 69]] arpeggio 96 4/4 442.0 0.8 ph=2 sh=[] top=false beat=false patient=false handOver=false
+  playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive notes=61
+  t=36250 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=36375 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=36500 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=36625 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=36750 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=36875 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=37000 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=37125 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=37250 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=37375 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=37500 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=37625 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=37750 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=37875 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=38000 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=38125 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+> stop
+  piano.stop
+  tone.stop
+  playing=false starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive notes=62
+  t=38250 playing=false starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=38375 playing=false starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=38500 playing=false starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  t=38625 playing=false starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=0/major heard=0 cont=false start=2 style=arpeggio prog=oneSixFourFive
+  piano.stop
+  tone.stop
+=== chord on the beat
+> chord
+  playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive notes=1
+> preparePiano
+  piano.prepare [[57, 61, 64]] bass=false
+  piano.prerender [[57, 61, 64]] beat 80 4/4 440.0 ph=0 sh=[]
+  playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive notes=1
+  t=125 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=250 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=375 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=500 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=625 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=750 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=875 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=1000 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+> tap E
+  piano.play [[52, 68, 71]] beat 80 4/4 440.0 0.8 ph=0 sh=[] top=true beat=true patient=false handOver=false
+  playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive notes=4
+  t=1125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+  t=1250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+  t=1375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+  t=1500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+  t=1625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+  t=1750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+  t=1875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+  t=2875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+  t=3000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/major heard=4 cont=false start=0 style=beat prog=oneSixFourFive
+> tap A
+  piano.play [[57, 61, 64]] beat 80 4/4 440.0 0.8 ph=0 sh=[] top=false beat=true patient=false handOver=false
+  playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive notes=6
+  t=3125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=3250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=3375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+> minor
+  piano.play [[57, 60, 64]] beat 80 4/4 440.0 0.8 ph=0 sh=[] top=false beat=true patient=false handOver=false
+  playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive notes=8
+  t=3500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=3625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=3750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=3875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=4000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=4125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=4250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=4375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=4500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=4625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=4750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=4875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=5000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=5125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=5250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=5375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/minor heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+> root voicing
+  piano.beginHandOver lead=0:00:00.750000 letDown=true -> 0:00:01.000000
+  piano.play [[57]] drone 80 4/4 440.0 0.8 ph=0 sh=[] top=true beat=false patient=true handOver=true
+  playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=2 wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive notes=11
+  t=5500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=2 wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=5625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=5750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=5875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=6000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=6125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=6250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=1 wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=6375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=6500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=6625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=6750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=6875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=7000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=7125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=7250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+  t=7375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=beat prog=oneSixFourFive
+> style held
+  piano.beginHandOver lead=0:00:00.750000 letDown=true -> 0:00:01.000000
+  piano.cancelHandOver
+  playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive notes=14
+  t=7500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=7625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=7750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=7875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=8000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=8125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=8250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=8375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=8500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=8625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=8750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=8875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=9000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=9125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=9250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=9375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+> signature 3/4
+  piano.play [[57]] drone 80 3/4 440.0 0.8 ph=0 sh=[] top=true beat=false patient=false handOver=false
+  playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive notes=15
+  t=9500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=9625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=9750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=9875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=10000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=10125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=10250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=10375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=10500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=10625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=10750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=10875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=11000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=11125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=11250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=11375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+> tap A again stops
+  piano.stop
+  tone.stop
+  playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive notes=16
+  t=11500 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=11625 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=11750 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=11875 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=12000 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=12125 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=12250 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=12375 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+> stop
+  piano.stop
+  tone.stop
+  playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive notes=17
+  t=12500 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=12625 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=12750 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  t=12875 playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=null/null heard=9 cont=false start=0 style=held prog=oneSixFourFive
+  piano.stop
+  tone.stop
+=== held tone progression
+> progression
+  playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/major heard=9 cont=false start=0 style=beat prog=oneSixFourFive notes=1
+> blues
+  playing=false starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues notes=2
+> start
+  tone.play (220.00, 275.00, 330.00, 391.11) [1.0, 0.7, 0.7, 0.7] 0.8
+  playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues notes=4
+  t=125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=1000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=1125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=1250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=1375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=1500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=1625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=1750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=1875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=2000 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=2125 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=2250 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=2375 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=2500 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=2625 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=2750 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=2875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  tone.play (220.00, 275.00, 330.00, 391.11) [1.0, 0.7, 0.7, 0.7] 0.8
+  t=3000 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=3125 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=3250 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=3375 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=3500 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=3625 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=3750 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=3875 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=4000 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=4125 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=4250 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=4375 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=4500 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=4625 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=4750 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=4875 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=5000 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=5125 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=5250 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=5375 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=5500 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=5625 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=5750 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=5875 playing=true starting=false step=1 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  tone.play (220.00, 275.00, 330.00, 391.11) [1.0, 0.7, 0.7, 0.7] 0.8
+  t=6000 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=6125 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=6250 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=6375 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=6500 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=6625 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=6750 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=6875 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=7000 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=7125 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=7250 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=7375 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=7500 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=7625 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=7750 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=7875 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+  t=8000 playing=true starting=false step=2 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=0 style=beat prog=blues
+> goToBar 4
+  tone.play (146.83, 183.54, 220.25, 261.04) [1.0, 0.7, 0.7, 0.7] 0.8
+  playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues notes=7
+  t=8125 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=8250 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=8375 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=8500 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=8625 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=8750 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=8875 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=9000 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=9125 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=9250 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=9375 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=9500 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=9625 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=9750 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=9875 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=10000 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=10125 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=10250 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=10375 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=10500 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=10625 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=10750 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=10875 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  tone.play (146.83, 183.54, 220.25, 261.04) [1.0, 0.7, 0.7, 0.7] 0.8
+  t=11000 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=11125 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=11250 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=11375 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=11500 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=11625 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=11750 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=11875 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+  t=12000 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=beat prog=blues
+> style held
+  tone.play (146.83, 183.54, 220.25, 261.04) [1.0, 0.7, 0.7, 0.7] 0.8
+  playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues notes=9
+  t=12125 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=12250 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=12375 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=12500 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=12625 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=12750 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=12875 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=13000 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=13125 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=13250 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=13375 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=13500 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=13625 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=13750 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=13875 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=14000 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=14125 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=14250 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=14375 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=14500 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=14625 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=14750 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=14875 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  tone.play (146.83, 183.54, 220.25, 261.04) [1.0, 0.7, 0.7, 0.7] 0.8
+  t=15000 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+> metronome start
+  playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues notes=10
+  t=15125 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=15250 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=15375 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=15500 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=15625 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=15750 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=15875 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=16000 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=16125 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=16250 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=16375 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=16500 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=16625 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=16750 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=16875 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=17000 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=17125 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=17250 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=17375 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=17500 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=17625 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=17750 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  t=17875 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=2/dominant heard=2 cont=false start=4 style=held prog=blues
+  tone.play (220.00, 275.00, 330.00, 391.11) [1.0, 0.7, 0.7, 0.7] 0.8
+  t=18000 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=18125 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=18250 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=18375 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=18500 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=18625 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=18750 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=18875 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=19000 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=19125 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=19250 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=19375 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=19500 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=19625 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=19750 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=19875 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=20000 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=20125 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=20250 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=20375 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=20500 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=20625 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=20750 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  t=20875 playing=true starting=false step=6 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+  tone.play (220.00, 275.00, 330.00, 391.11) [1.0, 0.7, 0.7, 0.7] 0.8
+  t=21000 playing=true starting=false step=7 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=4 style=held prog=blues
+> key F
+  tone.play (233.08, 291.35, 349.62, 414.37) [1.0, 0.7, 0.7, 0.7] 0.8
+  playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues notes=13
+  t=21125 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=21250 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=21375 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=21500 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=21625 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=21750 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=21875 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=22000 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=22125 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=22250 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=22375 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=22500 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=22625 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=22750 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=22875 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=23000 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=23125 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=23250 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=23375 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=23500 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=23625 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=23750 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=23875 playing=true starting=false step=4 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  tone.play (233.08, 291.35, 349.62, 414.37) [1.0, 0.7, 0.7, 0.7] 0.8
+  t=24000 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=24125 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=24250 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=24375 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=24500 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=24625 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=24750 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=24875 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=25000 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+> stop
+  tone.stop
+  playing=false starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues notes=15
+  t=25125 playing=false starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=25250 playing=false starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=25375 playing=false starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  t=25500 playing=false starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=10/dominant heard=10 cont=false start=4 style=held prog=blues
+  tone.stop

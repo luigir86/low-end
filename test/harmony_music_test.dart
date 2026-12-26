@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/audio/pitch.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 
 /// The giro as data and what Harmony plays as music (HarmonyMusic), apart
 /// from the controller that plays it: the ten progressions read the same
@@ -53,7 +53,7 @@ void main() {
   group('the music of Harmony', () {
     HarmonyMusic giroIn(int key, Progression p) => HarmonyMusic(
       pitchClass: key,
-      voicing: DroneVoicing.progression,
+      voicing: HarmonyVoicing.progression,
       progression: p,
     );
 
@@ -79,13 +79,13 @@ void main() {
     test('what sounds: the note alone, the chord on it, or the bar', () {
       final m = HarmonyMusic(pitchClass: 2, chord: ChordQuality.minor7);
       expect(m.chordAt(3), isNull);
-      expect(m.copyWith(voicing: DroneVoicing.chord).chordAt(3), (
+      expect(m.copyWith(voicing: HarmonyVoicing.chord).chordAt(3), (
         root: 2,
         quality: ChordQuality.minor7,
       ));
       expect(
         m
-            .copyWith(voicing: DroneVoicing.progression)
+            .copyWith(voicing: HarmonyVoicing.progression)
             .withProgression(Progression.oneSixFourFive)
             .chordAt(1),
         (root: 11, quality: ChordQuality.minor),
@@ -101,7 +101,7 @@ void main() {
       // G♭ major has C♭, not B.
       final gFlat = HarmonyMusic(
         pitchClass: 6,
-        voicing: DroneVoicing.progression,
+        voicing: HarmonyVoicing.progression,
         flats: {6},
       );
       expect(gFlat.keyLetterOf(11), letterOf(0));
@@ -138,7 +138,7 @@ void main() {
       // G♭ major: B is C♭.
       final gFlat = HarmonyMusic(
         pitchClass: 6,
-        voicing: DroneVoicing.progression,
+        voicing: HarmonyVoicing.progression,
         flats: {6},
       );
       expect(gFlat.circleLetter(11), letterOf(0));
@@ -217,7 +217,7 @@ void main() {
       ]);
       final m = HarmonyMusic(
         pitchClass: 4,
-        voicing: DroneVoicing.progression,
+        voicing: HarmonyVoicing.progression,
         giro: giro,
       );
       expect(m.bars, 4);
@@ -230,20 +230,20 @@ void main() {
   });
 
   test('the controller plays its music: each choice is a new value', () {
-    final drone = DroneController(SilentToneOutput());
-    final before = drone.music;
-    drone
-      ..setVoicing(DroneVoicing.progression)
+    final harmony = HarmonyController(SilentToneOutput());
+    final before = harmony.music;
+    harmony
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.blues)
       ..setStartBar(4)
       ..setPitchClass(5)
       ..toggleSpelling(1);
     expect(before, HarmonyMusic(), reason: 'the old value did not change');
-    expect(drone.music.giro, Progression.blues.giro);
-    expect(drone.music.startBar, 4);
-    expect(drone.music.pitchClass, 5);
-    expect(drone.music.spelledFlat(1), isTrue);
-    expect(drone.music.voicing, DroneVoicing.progression);
-    drone.dispose();
+    expect(harmony.music.giro, Progression.blues.giro);
+    expect(harmony.music.startBar, 4);
+    expect(harmony.music.pitchClass, 5);
+    expect(harmony.music.spelledFlat(1), isTrue);
+    expect(harmony.music.voicing, HarmonyVoicing.progression);
+    harmony.dispose();
   });
 }

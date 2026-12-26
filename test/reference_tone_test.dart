@@ -145,15 +145,15 @@ void main() {
     tester,
   ) async {
     final app = await _open(tester);
-    await app.scope.drone.start();
+    await app.scope.harmony.start();
     await app.settle();
-    expect(app.scope.drone.isPlaying, isTrue);
+    expect(app.scope.harmony.isPlaying, isTrue);
 
     await app.tapFork();
     expect(app.tone.isPlaying, isTrue);
-    expect(app.scope.drone.isPlaying, isFalse);
+    expect(app.scope.harmony.isPlaying, isFalse);
 
-    await app.scope.drone.start();
+    await app.scope.harmony.start();
     await app.settle();
     expect(app.tone.isPlaying, isFalse);
     expect(app.fork.frequencies, isEmpty);

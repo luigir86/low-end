@@ -20,7 +20,7 @@ import '../audio/track_files.dart';
 import '../audio/track_output.dart';
 import '../audio/violin_tone_output.dart';
 import '../audio/web_audio_engine.dart';
-import '../features/harmony/drone_controller.dart';
+import '../features/harmony/harmony_controller.dart';
 import '../features/harmony/harmony_names.dart'
     show chordSymbol, progressionName;
 import '../features/metronome/metronome_controller.dart';
@@ -66,10 +66,10 @@ class LowEndApp extends StatefulWidget {
     this.install,
   });
 
-  /// Audio output for the drone; defaults to the device's speakers.
+  /// Audio output for the harmony; defaults to the device's speakers.
   final ToneOutput? toneOutput;
 
-  /// Audio output for the drone's piano; defaults to the device's speakers.
+  /// Audio output for the harmony's piano; defaults to the device's speakers.
   final PianoOutput? pianoOutput;
 
   /// Audio output for the tuner's tuning fork; defaults to the device's
@@ -124,7 +124,7 @@ class LowEndApp extends StatefulWidget {
 }
 
 class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
-  late final _drone = DroneController(
+  late final _harmony = HarmonyController(
     widget.toneOutput ?? SoLoudToneOutput(),
     // Progressions change chord on the metronome's bars.
     clock: _metronome,
@@ -182,10 +182,10 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   // The app opens on the section it was left on.
   late final _navigation = AppNavigation(section: _settings.section);
 
-  /// With the screen off or the app in the background, the drone and the
+  /// With the screen off or the app in the background, the harmony and the
   /// metronome carry on, kept alive by a media notification.
   late final _notification = NowPlayingNotification(
-    drone: _drone,
+    harmony: _harmony,
     metronome: _metronome,
     player: _player,
     background: _background,
@@ -194,7 +194,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     appTitle: () => _notificationTexts().appTitle,
   );
   late final _pauses = PauseRules(
-    drone: _drone,
+    harmony: _harmony,
     metronome: _metronome,
     player: _player,
     notification: _notification,
@@ -208,7 +208,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   /// For the windows that actions open (install_app).
   final _navigatorKey = GlobalKey<NavigatorState>();
   late final _actions = AppActions(
-    drone: _drone,
+    harmony: _harmony,
     metronome: _metronome,
     tuner: _tuner,
     referenceTone: _referenceTone,
@@ -229,16 +229,16 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     },
   );
 
-  // The reference A last given to the drone: the settings also change for
+  // The reference A last given to the harmony: the settings also change for
   // the language and the note names, which must not retune it.
-  late double _droneA4 = _settings.a4;
+  late double _harmonyA4 = _settings.a4;
 
   @override
   void initState() {
     super.initState();
-    // The drone plays at the reference A chosen in the settings.
-    _drone.setReferencePitch(_droneA4);
-    _referenceTone.setReferencePitch(_droneA4);
+    // The harmony plays at the reference A chosen in the settings.
+    _harmony.setReferencePitch(_harmonyA4);
+    _referenceTone.setReferencePitch(_harmonyA4);
     // The metronome comes back as it was left: time signature first, since
     // the fastest tempo depends on it.
     _metronome.setSignature(_settings.metronomeSignature);
@@ -251,15 +251,15 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     // inviting: the giro di Do in A (A F#m D E7, as in Stand by Me), a chord
     // on every beat, with the chord menu on the chord (set before it plays,
     // so nothing starts yet).
-    final harmony = _settings.drone;
-    if (harmony != null) {
-      _drone.restore(harmony);
-    } else if (_drone.hasPiano) {
-      _drone
-        ..setVoicing(DroneVoicing.chord)
-        ..setVoicing(DroneVoicing.progression);
+    final kept = _settings.harmony;
+    if (kept != null) {
+      _harmony.restore(kept);
+    } else if (_harmony.hasPiano) {
+      _harmony
+        ..setVoicing(HarmonyVoicing.chord)
+        ..setVoicing(HarmonyVoicing.progression);
     }
-    _drone.addListener(_rememberDrone);
+    _harmony.addListener(_rememberHarmony);
     // The Player's track, speed and passage come back too; nothing is asked
     // of the system until the tab is reached.
     final track = _settings.player;
@@ -269,12 +269,12 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _settings.addListener(_onSettingsChanged);
     _navigation.addListener(_onNavigationChanged);
     _navigation.sliding.addListener(_preparePiano);
-    _drone.addListener(_onPlayingChanged);
+    _harmony.addListener(_onPlayingChanged);
     _metronome.addListener(_onPlayingChanged);
     _player.addListener(_onPlayerChanged);
     // Coming to the tuner starts it only when nothing plays.
     _tuner.autoStartAllowed = () =>
-        !_drone.isPlaying && !_metronome.isPlaying && !_player.isPlaying;
+        !_harmony.isPlaying && !_metronome.isPlaying && !_player.isPlaying;
     _tuner.addListener(_onTunerChanged);
     _referenceTone.addListener(_onReferenceToneChanged);
     _commands = _background.commands.listen(_notification.command);
@@ -351,7 +351,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     backbeat: _metronome.backbeat,
   );
 
-  void _rememberDrone() => _settings.rememberDrone(_drone.setup);
+  void _rememberHarmony() => _settings.rememberHarmony(_harmony.setup);
 
   void _rememberPlayer() {
     // While a new track opens the old one is gone and the new one not yet
@@ -366,18 +366,18 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _notification.refresh();
     // The tuner listens as high as the instrument chosen plays.
     _tuner.highestHz = _settings.tuning.highestHz;
-    if (_settings.a4 == _droneA4) return;
-    _droneA4 = _settings.a4;
-    _drone.setReferencePitch(_droneA4);
+    if (_settings.a4 == _harmonyA4) return;
+    _harmonyA4 = _settings.a4;
+    _harmony.setReferencePitch(_harmonyA4);
     // The tuning fork, sounding, glides to the new A.
-    _referenceTone.setReferencePitch(_droneA4);
+    _referenceTone.setReferencePitch(_harmonyA4);
   }
 
   /// The tuner listens whenever it is on screen, and only then; coming back
   /// it listens again, unless the player paused it.
   ///
   /// Coming to the Tuner tab, it listens only when nothing plays: a swipe too
-  /// far must not stop the click or the drone. Then the player starts it
+  /// far must not stop the click or the harmony. Then the player starts it
   /// with a touch (see [_onTunerChanged]). Leaving the tab, nothing starts by
   /// itself: the click must not come back unasked, out of time with the band.
   void _onNavigationChanged() {
@@ -438,8 +438,9 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   /// once the sections have stopped sliding, since in a browser reading
   /// them holds the screen up for a few seconds.
   void _preparePiano() {
-    if (_navigation.section == AppSection.drone && !_navigation.sliding.value) {
-      _drone.preparePiano();
+    if (_navigation.section == AppSection.harmony &&
+        !_navigation.sliding.value) {
+      _harmony.preparePiano();
     }
   }
 
@@ -493,7 +494,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   /// The screen stays on while anything plays or the tuner listens.
   void _keepScreenOn() => _screenAwake.keepOn(
     _settings.keepScreenOn &&
-        (_drone.isPlaying ||
+        (_harmony.isPlaying ||
             _metronome.isPlaying ||
             _player.isPlaying ||
             _referenceTone.isPlaying ||
@@ -522,7 +523,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     // The metronome or Harmony started: the Player gives way, with no
     // notice (they are what the person just asked for). Only when one of
     // them starts, not while the Player's own start is pausing them.
-    final sound = _drone.isPlaying || _metronome.isPlaying;
+    final sound = _harmony.isPlaying || _metronome.isPlaying;
     if (sound && !_soundWasPlaying) {
       if (_player.isPlaying) _player.stop();
       _referenceTone.stop();
@@ -551,16 +552,20 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
         '${_metronome.signature.label}',
       );
     }
-    if (_drone.isPlaying) {
+    if (_harmony.isPlaying) {
       final names = _settings.noteNames(_locale());
-      final root = spell(_drone.rootPitchClass, _drone.rootLetter, names);
-      final chord = _drone.currentChord;
+      final root = spell(_harmony.rootPitchClass, _harmony.rootLetter, names);
+      final chord = _harmony.currentChord;
       // A progression is named by its key, not by the chord of the moment:
       // the notification would otherwise change at every bar.
-      final what = _drone.voicing == DroneVoicing.progression
+      final what = _harmony.music.voicing == HarmonyVoicing.progression
           ? l10n.progressionInKey(
-              progressionName(l10n, _drone.progression),
-              spell(_drone.note.pitchClass, _drone.keyLetter, names),
+              progressionName(l10n, _harmony.music.progression),
+              spell(
+                _harmony.music.note.pitchClass,
+                _harmony.music.keyLetter,
+                names,
+              ),
             )
           : chord == null
           ? root
@@ -585,9 +590,9 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
       _runLink(info.uri);
 
   /// Handles every link the app is opened with: runs an action link such as
-  /// `lowend://action/drone_play?note=A`, sent by an assistant, a shortcut or
+  /// `lowend://action/harmony_play?note=A`, sent by an assistant, a shortcut or
   /// an automation app. In the web app the link is the page's address, such
-  /// as `…/low-end/#/action/drone_play?note=A`; it is then put back to the
+  /// as `…/low-end/#/action/harmony_play?note=A`; it is then put back to the
   /// plain address, so that reloading the page does not run it again.
   bool _runLink(Uri uri) {
     if (kIsWeb && uri.path != '/') {
@@ -618,8 +623,8 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _navigation.sliding.removeListener(_preparePiano);
     _engineAhead?.cancel();
     _prepareAtLaunch?.cancel();
-    _drone.removeListener(_onPlayingChanged);
-    _drone.removeListener(_rememberDrone);
+    _harmony.removeListener(_onPlayingChanged);
+    _harmony.removeListener(_rememberHarmony);
     _metronome.removeListener(_onPlayingChanged);
     _metronome.removeListener(_rememberMetronome);
     _player.removeListener(_onPlayerChanged);
@@ -634,7 +639,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     if (widget.audioRoute == null) _route.dispose();
     _background.show(MediaState.off, title: '');
     _screenAwake.keepOn(false);
-    _drone.dispose();
+    _harmony.dispose();
     _metronome.dispose();
     _tuner.dispose();
     _referenceTone.dispose();
@@ -649,7 +654,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return AudioScope(
-      drone: _drone,
+      harmony: _harmony,
       metronome: _metronome,
       tuner: _tuner,
       referenceTone: _referenceTone,

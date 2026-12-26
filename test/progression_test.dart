@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/pitch.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 
 /// A bar clock set by hand, as the metronome would be.
@@ -34,73 +34,73 @@ Matcher _sounds(List<double> hz) => pairwiseCompare<double, double>(
 );
 
 double _hz(int pitchClass) =>
-    Note(pitchClass, DroneController.rootOctave).frequency();
+    Note(pitchClass, HarmonyController.rootOctave).frequency();
 
 void main() {
   late SilentToneOutput output;
   late _Clock clock;
-  late DroneController drone;
+  late HarmonyController harmony;
 
   setUp(() {
     output = SilentToneOutput();
     clock = _Clock();
-    drone = DroneController(output, clock: clock);
+    harmony = HarmonyController(output, clock: clock);
   });
 
   // testWidgets for its fake clock: the bar timers run without waiting.
   testWidgets('II–V–I in C plays Dm7, G7, Cmaj7 and A7, one chord a bar', (
     tester,
   ) async {
-    drone.setVoicing(DroneVoicing.progression);
-    drone.setProgression(Progression.twoFiveOne);
-    await drone.tapNote(0); // C
+    harmony.setVoicing(HarmonyVoicing.progression);
+    harmony.setProgression(Progression.twoFiveOne);
+    await harmony.tapNote(0); // C
     await tester.pump();
-    expect(drone.currentChord?.root, 2);
+    expect(harmony.currentChord?.root, 2);
     expect(
       output.frequencies,
       _sounds([_hz(2), _hz(2) * 6 / 5, _hz(2) * 3 / 2, _hz(2) * 9 / 5]),
     );
-    expect(drone.chordTones, {5, 9, 0}); // F, A and C
+    expect(harmony.chordTones, {5, 9, 0}); // F, A and C
     // The numerals stay on their notes while it plays.
-    expect(drone.degreeLabels, {2: 'ii', 7: 'V', 0: 'I', 9: 'VI'});
+    expect(harmony.music.degreeLabels, {2: 'ii', 7: 'V', 0: 'I', 9: 'VI'});
     // Every chord is made ready at the start.
     expect(output.prepared, hasLength(4));
 
     await tester.pump(const Duration(seconds: 2));
-    expect(drone.step, 1);
+    expect(harmony.step, 1);
     expect(output.frequencies.first, closeTo(_hz(7), 1e-9)); // G
     // The dominant has its seventh.
     final g = _hz(7);
     expect(output.frequencies, _sounds([g, g * 5 / 4, g * 3 / 2, g * 16 / 9]));
 
     await tester.pump(const Duration(seconds: 2));
-    expect(drone.step, 2);
+    expect(harmony.step, 2);
     expect(output.frequencies.first, closeTo(_hz(0), 1e-9)); // C
 
     // Then A7, which turns it around to Dm7: four bars, as a phrase is.
     await tester.pump(const Duration(seconds: 2));
-    expect(drone.step, 3);
+    expect(harmony.step, 3);
     expect(output.frequencies.first, closeTo(_hz(9), 1e-9));
-    expect(drone.chordTones, {1, 4, 7}); // C♯, E and G
+    expect(harmony.chordTones, {1, 4, 7}); // C♯, E and G
 
     // And round again.
     await tester.pump(const Duration(seconds: 2));
-    expect(drone.step, 0);
-    await drone.stop();
+    expect(harmony.step, 0);
+    await harmony.stop();
   });
 
   test('a minor key on G♯/A♭ is G♯ minor; the major one stays A♭', () {
-    drone
-      ..setVoicing(DroneVoicing.progression)
+    harmony
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.minorBlues)
       ..setPitchClass(8);
-    expect(drone.keyLetter, 4); // G: G♯ minor, five sharps
-    expect(drone.keyLetterOf(3), 1); // D: its V is D♯7, not E♭7
-    drone.setProgression(Progression.blues);
-    expect(drone.keyLetter, 5); // A: A♭ major, four flats
+    expect(harmony.music.keyLetter, 4); // G: G♯ minor, five sharps
+    expect(harmony.music.keyLetterOf(3), 1); // D: its V is D♯7, not E♭7
+    harmony.setProgression(Progression.blues);
+    expect(harmony.music.keyLetter, 5); // A: A♭ major, four flats
     // Outside a progression the note keeps its usual name.
-    drone.setVoicing(DroneVoicing.chord);
-    expect(drone.keyLetter, 5);
+    harmony.setVoicing(HarmonyVoicing.chord);
+    expect(harmony.music.keyLetter, 5);
   });
 
   test('on the piano, a bar timer late by more than a bar shows the chord '
@@ -108,8 +108,8 @@ void main() {
     // Bars of 0.2 s, real time: the piano's chords follow its own clock.
     clock.barLength = const Duration(milliseconds: 200);
     final piano = SilentPianoOutput();
-    final harmony = DroneController(output, clock: clock, piano: piano)
-      ..setVoicing(DroneVoicing.progression)
+    final harmony = HarmonyController(output, clock: clock, piano: piano)
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.oneSixFourFive);
     await harmony.start();
     await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -126,90 +126,90 @@ void main() {
 
   testWidgets('changes chord on the metronome\'s "one"', (tester) async {
     clock.barPhase = 0.75; // A quarter of the bar still to go.
-    drone.setVoicing(DroneVoicing.progression);
-    await drone.tapNote(0);
+    harmony.setVoicing(HarmonyVoicing.progression);
+    await harmony.tapNote(0);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(drone.step, 0);
+    expect(harmony.step, 0);
     await tester.pump(const Duration(milliseconds: 200));
-    expect(drone.step, 1, reason: 'half a second, then the bar line');
-    await drone.stop();
+    expect(harmony.step, 1, reason: 'half a second, then the bar line');
+    await harmony.stop();
   });
 
   testWidgets('a new key or progression starts again from its first chord', (
     tester,
   ) async {
-    drone.setVoicing(DroneVoicing.progression);
-    drone.setProgression(Progression.twoFiveOne);
-    await drone.tapNote(0);
+    harmony.setVoicing(HarmonyVoicing.progression);
+    harmony.setProgression(Progression.twoFiveOne);
+    await harmony.tapNote(0);
     await tester.pump(const Duration(seconds: 2));
-    expect(drone.step, 1);
-    drone.setPitchClass(7); // G: II is A minor.
+    expect(harmony.step, 1);
+    harmony.setPitchClass(7); // G: II is A minor.
     await tester.pump();
-    expect(drone.step, 0);
-    expect(drone.currentChord?.root, 9);
-    drone.setProgression(Progression.blues);
-    expect(drone.step, 0);
-    expect(drone.progression.steps, hasLength(12));
-    await drone.stop();
+    expect(harmony.step, 0);
+    expect(harmony.currentChord?.root, 9);
+    harmony.setProgression(Progression.blues);
+    expect(harmony.step, 0);
+    expect(harmony.music.progression.steps, hasLength(12));
+    await harmony.stop();
   });
 
   testWidgets('a progression can start from any of its bars (RF-ARM-20)', (
     tester,
   ) async {
-    drone
+    harmony
       ..setPitchClass(5) // F
-      ..setVoicing(DroneVoicing.progression)
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.blues)
       ..setStartBar(4); // Bar 5: B♭7.
-    expect(drone.startBar, 4);
-    expect(drone.step, 4);
+    expect(harmony.music.startBar, 4);
+    expect(harmony.step, 4);
     // The chords of the bars are written as in the progression, whatever
     // the bar it starts from.
-    expect(drone.barChord(0).root, 5); // F7
-    expect(drone.barChord(4).root, 10); // B♭7
-    await drone.tapNote(5);
+    expect(harmony.barChord(0).root, 5); // F7
+    expect(harmony.barChord(4).root, 10); // B♭7
+    await harmony.tapNote(5);
     await tester.pump();
-    expect(drone.step, 4);
-    expect(drone.currentChord?.root, 10); // B♭
+    expect(harmony.step, 4);
+    expect(harmony.currentChord?.root, 10); // B♭
     expect(output.frequencies.first, closeTo(_hz(10), 1e-9));
     // Every chord is made ready, once each.
     expect(output.prepared, hasLength(12));
     // On to the end of the twelve bars, and round to the first.
     for (final (bar, root) in [(5, 10), (6, 5), (7, 5), (8, 0), (9, 10)]) {
       await tester.pump(const Duration(seconds: 2));
-      expect(drone.step, bar);
-      expect(drone.currentChord?.root, root, reason: 'bar ${bar + 1}');
+      expect(harmony.step, bar);
+      expect(harmony.currentChord?.root, root, reason: 'bar ${bar + 1}');
     }
     for (var i = 0; i < 2; i++) {
       await tester.pump(const Duration(seconds: 2));
     }
-    expect(drone.step, 11);
+    expect(harmony.step, 11);
     await tester.pump(const Duration(seconds: 2));
-    expect(drone.step, 0);
-    expect(drone.currentChord?.root, 5);
+    expect(harmony.step, 0);
+    expect(harmony.currentChord?.root, 5);
     // Stopped and started again: from bar 5 again.
-    await drone.stop();
-    await drone.tapNote(5);
+    await harmony.stop();
+    await harmony.tapNote(5);
     await tester.pump();
-    expect(drone.step, 4);
+    expect(harmony.step, 4);
     // While it plays, another bar: the loop goes there.
-    drone.setStartBar(8);
+    harmony.setStartBar(8);
     await tester.pump();
-    expect(drone.step, 8);
-    expect(drone.currentChord?.root, 0); // C7
+    expect(harmony.step, 8);
+    expect(harmony.currentChord?.root, 0); // C7
     // Only bars of the progression.
-    expect(() => drone.setStartBar(12), throwsRangeError);
-    expect(() => drone.setStartBar(-1), throwsRangeError);
+    expect(() => harmony.setStartBar(12), throwsRangeError);
+    expect(() => harmony.setStartBar(-1), throwsRangeError);
     // Another progression starts from its first bar.
-    drone.setProgression(Progression.twoFiveOne);
-    expect(drone.startBar, 0);
-    expect(drone.step, 0);
-    await drone.stop();
+    harmony.setProgression(Progression.twoFiveOne);
+    expect(harmony.music.startBar, 0);
+    expect(harmony.step, 0);
+    await harmony.stop();
   });
 
   test('the chord types sound their pure intervals', () async {
-    drone.setVoicing(DroneVoicing.chord);
-    await drone.start();
+    harmony.setVoicing(HarmonyVoicing.chord);
+    await harmony.start();
     final a = _hz(9);
     expect(output.frequencies, _sounds([a, a * 5 / 4, a * 3 / 2]));
     final expected = {
@@ -223,37 +223,37 @@ void main() {
       ChordQuality.sus4: [4 / 3, 3 / 2],
     };
     for (final e in expected.entries) {
-      drone.setChord(e.key);
+      harmony.setChord(e.key);
       await pumpEventQueue();
       expect(output.frequencies, _sounds([a, for (final r in e.value) a * r]));
     }
-    await drone.stop();
+    await harmony.stop();
   });
 
   test('the blues is all dominant sevenths', () async {
-    drone
-      ..setVoicing(DroneVoicing.progression)
+    harmony
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.blues)
       ..setPitchClass(0);
     expect(Progression.blues.steps.map((s) => s.quality).toSet(), {
       ChordQuality.dominant,
     });
-    expect(drone.currentChord?.quality, ChordQuality.dominant);
-    await drone.start();
+    expect(harmony.currentChord?.quality, ChordQuality.dominant);
+    await harmony.start();
     final c = _hz(0);
     expect(output.frequencies, _sounds([c, c * 5 / 4, c * 3 / 2, c * 16 / 9]));
-    await drone.stop();
+    await harmony.stop();
   });
 
   test('jazz progressions are in sevenths, the others in triads', () {
-    drone
-      ..setVoicing(DroneVoicing.progression)
+    harmony
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.twoFiveOne)
       ..setPitchClass(0);
     // II–V–I: Dm7, G7, Cmaj7.
-    expect(drone.currentChord, (root: 2, quality: ChordQuality.minor7));
+    expect(harmony.currentChord, (root: 2, quality: ChordQuality.minor7));
     for (final p in [Progression.oneFiveSixFour, Progression.oneSixFourFive]) {
-      drone.setProgression(p);
+      harmony.setProgression(p);
       for (final s in p.steps.where(
         (s) => s.quality != ChordQuality.dominant,
       )) {
@@ -268,24 +268,24 @@ void main() {
   });
 
   test('the Andalusian cadence is a minor key: Am G F E', () {
-    drone
-      ..setVoicing(DroneVoicing.progression)
+    harmony
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.andalusian)
       ..setPitchClass(9);
-    expect(drone.keyIsMinor, isTrue);
+    expect(harmony.music.keyIsMinor, isTrue);
     expect(Progression.andalusian.steps.map((s) => (s.offset + 9) % 12), [
       9,
       7,
       5,
       4,
     ]);
-    expect(drone.keyNotes, contains(7)); // G is in A minor.
+    expect(harmony.music.keyNotes, contains(7)); // G is in A minor.
   });
 
   group('chords are spelled as in their key', () {
-    List<String> names(DroneController d, int key, Progression p) {
+    List<String> names(HarmonyController d, int key, Progression p) {
       d
-        ..setVoicing(DroneVoicing.progression)
+        ..setVoicing(HarmonyVoicing.progression)
         ..setProgression(p)
         ..setPitchClass(key);
       return [
@@ -299,13 +299,13 @@ void main() {
     }
 
     test('minor II–V–I in C♯ and F♯ minor', () {
-      expect(names(drone, 1, Progression.minorTwoFiveOne), [
+      expect(names(harmony, 1, Progression.minorTwoFiveOne), [
         'D♯',
         'G♯',
         'C♯',
         'C♯',
       ]);
-      expect(names(drone, 6, Progression.minorTwoFiveOne), [
+      expect(names(harmony, 6, Progression.minorTwoFiveOne), [
         'G♯',
         'C♯',
         'F♯',
@@ -314,7 +314,7 @@ void main() {
     });
 
     test('I–VI–IV–V in F♯ has D♯ minor, not E♭', () {
-      expect(names(drone, 6, Progression.oneSixFourFive), [
+      expect(names(harmony, 6, Progression.oneSixFourFive), [
         'F♯',
         'D♯',
         'B',
@@ -323,8 +323,8 @@ void main() {
     });
 
     test('the flat keys keep their flats', () {
-      expect(names(drone, 10, Progression.twoFiveOne), ['C', 'F', 'B♭', 'G']);
-      expect(names(drone, 3, Progression.oneFiveSixFour), [
+      expect(names(harmony, 10, Progression.twoFiveOne), ['C', 'F', 'B♭', 'G']);
+      expect(names(harmony, 3, Progression.oneFiveSixFour), [
         'E♭',
         'B♭',
         'C',
@@ -333,25 +333,30 @@ void main() {
     });
 
     test('C♯ can be written D♭, and its chords follow: G♭, A♭', () {
-      expect(drone.spelledFlat(1), isFalse);
-      drone.toggleSpelling(1);
-      expect(drone.spelledFlat(1), isTrue);
-      expect(names(drone, 1, Progression.oneFiveSixFour), [
+      expect(harmony.music.spelledFlat(1), isFalse);
+      harmony.toggleSpelling(1);
+      expect(harmony.music.spelledFlat(1), isTrue);
+      expect(names(harmony, 1, Progression.oneFiveSixFour), [
         'D♭',
         'A♭',
         'B♭',
         'G♭',
       ]);
-      drone.toggleSpelling(6);
-      expect(names(drone, 6, Progression.twoFiveOne), ['A♭', 'D♭', 'G♭', 'E♭']);
+      harmony.toggleSpelling(6);
+      expect(names(harmony, 6, Progression.twoFiveOne), [
+        'A♭',
+        'D♭',
+        'G♭',
+        'E♭',
+      ]);
       // In solfège too.
-      expect(spell(6, drone.keyLetter, NoteNames.solfege), 'Sol♭');
+      expect(spell(6, harmony.music.keyLetter, NoteNames.solfege), 'Sol♭');
       // Only C♯/D♭ and F♯/G♭ change: E♭ stays E♭.
-      drone.toggleSpelling(3);
-      expect(drone.spelledFlat(3), isFalse);
-      drone.toggleSpelling(1);
-      drone.setPitchClass(1);
-      expect(spell(1, drone.keyLetter, NoteNames.letters), 'C♯');
+      harmony.toggleSpelling(3);
+      expect(harmony.music.spelledFlat(3), isFalse);
+      harmony.toggleSpelling(1);
+      harmony.setPitchClass(1);
+      expect(spell(1, harmony.music.keyLetter, NoteNames.letters), 'C♯');
     });
   });
 
@@ -400,8 +405,8 @@ void main() {
   });
 
   test('the circle of fifths in G is Autumn Leaves: Am7 D7 Gmaj7 Cmaj7 F♯m7♭5 B7 Em7', () {
-    drone
-      ..setVoicing(DroneVoicing.progression)
+    harmony
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.circleOfFifths)
       ..setPitchClass(7);
     const p = Progression.circleOfFifths;
@@ -410,7 +415,7 @@ void main() {
         for (var i = 0; i < p.steps.length; i++)
           spell(
             (7 + p.steps[i].offset) % 12,
-            drone.letterAt(i),
+            harmony.letterAt(i),
             NoteNames.letters,
           ),
       ],
@@ -422,18 +427,22 @@ void main() {
     // Em7 for a bar, then E7 back to Am7.
     expect(p.steps[6].quality, ChordQuality.minor7);
     expect(p.steps[7].quality, ChordQuality.dominant);
-    expect(drone.keyIsMinor, isFalse);
+    expect(harmony.music.keyIsMinor, isFalse);
   });
 
   test('the minor blues in C minor has A♭7 and G7 in bars 9 and 10', () {
-    drone
-      ..setVoicing(DroneVoicing.progression)
+    harmony
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.minorBlues)
       ..setPitchClass(0);
-    expect(drone.keyIsMinor, isTrue);
+    expect(harmony.music.keyIsMinor, isTrue);
     const p = Progression.minorBlues;
     expect(
-      spell((0 + p.steps[8].offset) % 12, drone.letterAt(8), NoteNames.letters),
+      spell(
+        (0 + p.steps[8].offset) % 12,
+        harmony.letterAt(8),
+        NoteNames.letters,
+      ),
       'A♭',
     );
     expect(p.steps[8].quality, ChordQuality.dominant);

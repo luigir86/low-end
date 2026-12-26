@@ -7,7 +7,7 @@ import 'flip_detector.dart';
 import 'section_float.dart';
 
 /// The round dial at the heart of every section: the strobe of the tuner,
-/// the circle of fifths of the drone, the beats of the metronome. One
+/// the circle of fifths of the harmony, the beats of the metronome. One
 /// geometry and one place on screen for all three, so moving between tabs
 /// the circle stays put and only what is drawn in it changes.
 class DialGeometry {

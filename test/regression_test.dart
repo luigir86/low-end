@@ -15,9 +15,9 @@ import 'package:low_end/app/theme.dart';
 import 'package:low_end/audio/audio_scope.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
-import 'package:low_end/features/harmony/drone_panel.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
+import 'package:low_end/features/harmony/harmony_panel.dart';
 import 'package:low_end/features/metronome/metronome_screen.dart';
 import 'package:low_end/features/tuner/tuner_controller.dart';
 import 'package:low_end/features/tuner/tuner_panel.dart';
@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'material_ui_finders.dart';
 
-/// Counts the calls to [play], to tell when the drone was retuned.
+/// Counts the calls to [play], to tell when the harmony was retuned.
 class _CountingOutput extends SilentToneOutput {
   var plays = 0;
 
@@ -122,15 +122,15 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 void main() {
-  group('drone sound changes run one at a time', () {
+  group('harmony sound changes run one at a time', () {
     test(
       'a change during a start waits, then applies the latest state',
       () async {
         final out = _GatedOutput();
-        final drone = DroneController(out);
-        final starting = drone.tapNote(9);
-        drone.setVoicing(DroneVoicing.chord);
-        drone.setChord(ChordQuality.minor);
+        final harmony = HarmonyController(out);
+        final starting = harmony.tapNote(9);
+        harmony.setVoicing(HarmonyVoicing.chord);
+        harmony.setChord(ChordQuality.minor);
         await _flush();
         expect(out.gates, hasLength(1), reason: 'changes waited their turn');
         out.openAll();
@@ -145,13 +145,13 @@ void main() {
   });
 
   group('the app', () {
-    testWidgets('a language or note-name change does not retune the drone', (
+    testWidgets('a language or note-name change does not retune the harmony', (
       tester,
     ) async {
       final output = _CountingOutput();
       final settings = AppSettings();
       final scope = await _pumpApp(tester, output: output, settings: settings);
-      await scope.drone.tapNote(9);
+      await scope.harmony.tapNote(9);
       await tester.pump();
       final plays = output.plays;
       settings.setLanguage('it');
@@ -162,7 +162,7 @@ void main() {
       settings.setReferencePitch(442);
       await _settle(tester);
       expect(output.plays, plays + 1);
-      await scope.drone.stop();
+      await scope.harmony.stop();
     });
 
     testWidgets('the microphone is off while the settings page covers the '
@@ -185,7 +185,7 @@ void main() {
           .widgetList<Badge>(find.byType(Badge))
           .where((b) => b.isLabelVisible);
       expect(lit(), isEmpty);
-      await scope.drone.tapNote(9);
+      await scope.harmony.tapNote(9);
       await _settle(tester);
       expect(lit(), hasLength(1), reason: 'only the harmony plays');
       final harmonyTab = tester.getSemantics(
@@ -195,7 +195,7 @@ void main() {
         ),
       );
       expect(harmonyTab.value, contains('Playing'));
-      await scope.drone.stop();
+      await scope.harmony.stop();
       await _settle(tester);
       expect(lit(), isEmpty);
     });
@@ -212,7 +212,7 @@ void main() {
       expect(find.text('Tuner paused: tap Listen'), findsNothing);
       expect(_chordLine('Tuner paused: tap Listen'), findsOneWidget);
 
-      scope.navigation.open(AppSection.drone);
+      scope.navigation.open(AppSection.harmony);
       await _settle(tester);
       scope.navigation.open(AppSection.tuner);
       await _settle(tester);
@@ -300,7 +300,7 @@ void main() {
         size: const Size(900, 1600),
         textScale: 1.5,
       );
-      scope.navigation.open(AppSection.drone);
+      scope.navigation.open(AppSection.harmony);
       await _settle(tester);
       // Two choices only: the chord (the note alone among them) and the
       // progression.
@@ -317,18 +317,18 @@ void main() {
       await _settle(tester);
       await tester.tap(find.text('Maggiore').last);
       await _settle(tester);
-      expect(scope.drone.voicing, DroneVoicing.chord);
+      expect(scope.harmony.music.voicing, HarmonyVoicing.chord);
       // Written as on a lead sheet, the root once: "La", "La−", "La7",
       // with the notes of the chord under it, each over its interval.
       expect(_chordLine('La Do♯ Mi'), findsOneWidget);
       expect(find.text('3'), findsOneWidget);
       expect(find.text('La maggiore'), findsNothing);
-      scope.drone.setChord(ChordQuality.minor);
+      scope.harmony.setChord(ChordQuality.minor);
       await _settle(tester);
       expect(find.text('−'), findsOneWidget);
       expect(_chordLine('La Do Mi'), findsOneWidget);
       expect(find.text('♭3'), findsOneWidget);
-      scope.drone.setChord(ChordQuality.dominant);
+      scope.harmony.setChord(ChordQuality.dominant);
       await _settle(tester);
       expect(find.text('7'), findsOneWidget);
       expect(_chordLine('La Do♯ Mi Sol'), findsOneWidget);
@@ -339,27 +339,27 @@ void main() {
       await _settle(tester);
       await tester.tap(find.text('Progressione').last);
       await _settle(tester);
-      expect(scope.drone.voicing, DroneVoicing.progression);
+      expect(scope.harmony.music.voicing, HarmonyVoicing.progression);
       await tester.tap(find.byKey(const Key('voicingMenu')));
       await _settle(tester);
       await tester.tap(find.text('Accordo').last);
       await _settle(tester);
-      expect(scope.drone.voicing, DroneVoicing.chord);
+      expect(scope.harmony.music.voicing, HarmonyVoicing.chord);
 
       // And the note alone again, from the menu.
       await tester.tap(find.byKey(const Key('chordMenu')));
       await _settle(tester);
       await tester.tap(find.text('Solo la nota').last);
       await _settle(tester);
-      expect(scope.drone.voicing, DroneVoicing.root);
+      expect(scope.harmony.music.voicing, HarmonyVoicing.root);
       expect(tester.takeException(), isNull);
-      await scope.drone.stop();
+      await scope.harmony.stop();
     });
 
     testWidgets('while it sounds, the notes not heard recede, as the ones '
         'out of the key do in a progression', (tester) async {
       final scope = await _pumpApp(tester);
-      scope.navigation.open(AppSection.drone);
+      scope.navigation.open(AppSection.harmony);
       await _settle(tester);
       final colors = Theme.of(tester.element(find.byType(HomeShell)))
           .colorScheme;
@@ -378,12 +378,12 @@ void main() {
       expect(ink('E'), colors.onSurface);
 
       // A major: its third and fifth sound too, the rest recedes.
-      scope.drone.setVoicing(DroneVoicing.chord);
+      scope.harmony.setVoicing(HarmonyVoicing.chord);
       await _settle(tester);
       expect(ink('E'), colors.onSecondary);
       expect(ink('D'), colors.onSurface);
 
-      await scope.drone.stop();
+      await scope.harmony.stop();
       await _settle(tester);
       expect(ink('D'), colors.onSurface);
     });
@@ -398,7 +398,7 @@ void main() {
       // On the tuner: a metronome playing behind it would run no frames.
       expect(animates(TunerPanel), isTrue);
       expect(animates(MetronomeScreen), isFalse);
-      expect(animates(DronePanel), isFalse);
+      expect(animates(HarmonyPanel), isFalse);
       scope.navigation.open(AppSection.metronome);
       await _settle(tester);
       expect(animates(MetronomeScreen), isTrue);

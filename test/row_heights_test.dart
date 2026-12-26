@@ -7,7 +7,7 @@ import 'package:low_end/audio/audio_scope.dart';
 import 'package:low_end/audio/click_output.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/widgets/row_controls.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,7 +33,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
-      scope.drone.setVoicing(DroneVoicing.chord);
+      scope.harmony.setVoicing(HarmonyVoicing.chord);
       for (final section in AppSection.values) {
         scope.navigation.open(section);
         await tester.pumpAndSettle();

@@ -13,7 +13,7 @@ import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/pitch.dart';
 import 'package:low_end/audio/pitch_detector.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/tuner/tuner_reading.dart';
 import 'package:low_end/features/tuner/tuner_tuning.dart';
 import 'package:material_ui/material_ui.dart';
@@ -244,49 +244,49 @@ void main() {
     });
   });
 
-  group('the drone: its octave and its sound', () {
+  group('the harmony: its octave and its sound', () {
     late SilentToneOutput tone;
     late SilentPianoOutput piano;
-    late DroneController drone;
+    late HarmonyController harmony;
 
     setUp(() {
       tone = SilentToneOutput();
       piano = SilentPianoOutput();
-      drone = DroneController(tone, piano: piano);
+      harmony = HarmonyController(tone, piano: piano);
     });
 
     test('one octave, A3 = 220 Hz, every root above what a speaker loses', () {
-      expect(DroneController.rootOctave, 3);
-      expect(drone.octave, 3);
-      expect(drone.frequency, closeTo(220, 0.01));
+      expect(HarmonyController.rootOctave, 3);
+      expect(harmony.octave, 3);
+      expect(harmony.frequency, closeTo(220, 0.01));
       // C3, the lowest root, at the lowest reference A still clears the
       // 120 Hz under which a phone speaker hardly plays it.
-      drone.setReferencePitch(415);
-      drone.setPitchClass(0);
-      expect(drone.frequency, greaterThan(DroneSound.lowRootHz));
+      harmony.setReferencePitch(415);
+      harmony.setPitchClass(0);
+      expect(harmony.frequency, greaterThan(DroneSound.lowRootHz));
     });
 
     test('the piano plays by default and a held tone replaces it', () async {
-      await drone.tapNote(9);
-      expect(drone.usesPiano, isTrue);
+      await harmony.tapNote(9);
+      expect(harmony.usesPiano, isTrue);
       expect(piano.chords, isNotNull);
       expect(tone.frequencies, isEmpty);
 
-      drone.setContinuous(true);
+      harmony.setContinuous(true);
       await Future<void>.delayed(Duration.zero);
-      expect(drone.usesPiano, isFalse);
+      expect(harmony.usesPiano, isFalse);
       expect(tone.frequencies.single, closeTo(220, 0.01));
       expect(piano.chords, isNull);
 
-      drone.setContinuous(false);
+      harmony.setContinuous(false);
       await Future<void>.delayed(Duration.zero);
-      expect(drone.usesPiano, isTrue);
+      expect(harmony.usesPiano, isTrue);
       expect(piano.chords, isNotNull);
       expect(tone.frequencies, isEmpty);
     });
   });
 
-  group('the drone tone for a low root', () {
+  group('the held tone for a low root', () {
     test('keeps its pitch and is heard by the detector on its overtones', () {
       final samples = DroneSound.loop([41.2], [1]);
       final peak = samples.fold<double>(0, (m, s) => math.max(m, s.abs()));

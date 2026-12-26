@@ -12,8 +12,8 @@ import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/piano_sound.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,18 +73,18 @@ void main() {
         toneOutput: SilentToneOutput(),
         micInput: FakeMicInput(),
         pianoOutput: piano,
-        settings: AppSettings()..rememberSection(AppSection.drone),
+        settings: AppSettings()..rememberSection(AppSection.harmony),
       ),
     );
     await _settle(tester);
     final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
-    final drone = scope.drone
-      ..setVoicing(DroneVoicing.root)
-      ..setStyle(DroneStyle.beat);
+    final harmony = scope.harmony
+      ..setVoicing(HarmonyVoicing.root)
+      ..setStyle(HarmonyStyle.beat);
     await _settle(tester);
-    await drone.start();
+    await harmony.start();
     await _settle(tester);
-    expect(drone.isPlaying, isTrue);
+    expect(harmony.isPlaying, isTrue);
     piano.starts.clear();
 
     await tester.tap(find.byKey(const Key('chordMenu')));
@@ -92,16 +92,16 @@ void main() {
     await tester.tap(find.text('Minor').last);
     await _settle(tester);
 
-    expect(drone.voicing, DroneVoicing.chord);
-    expect(drone.chord, ChordQuality.minor);
+    expect(harmony.music.voicing, HarmonyVoicing.chord);
+    expect(harmony.music.chord, ChordQuality.minor);
     // One start only, the hand-over: before the fix the note was first
     // struck again from the top (setChord alone), then the hand-over began
     // while that start was under way and was lost.
     expect(piano.starts, hasLength(1));
     expect(piano.starts.single.handOver, isTrue);
-    expect(drone.waitLeft, isNotNull);
+    expect(harmony.waitLeft, isNotNull);
     expect(tester.takeException(), isNull);
-    await drone.stop();
+    await harmony.stop();
     await _settle(tester);
   });
 }

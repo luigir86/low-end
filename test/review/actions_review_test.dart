@@ -10,7 +10,7 @@ import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/audio/track_files.dart';
 import 'package:low_end/audio/track_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/metronome_controller.dart';
 import 'package:low_end/features/player/player_controller.dart';
 import 'package:low_end/features/tuner/tuner_controller.dart';
@@ -24,17 +24,17 @@ void main() {
   late FakeMicInput mic;
   late AppSettings settings;
   late AppActions actions;
-  late DroneController drone;
+  late HarmonyController harmony;
   late AppNavigation navigation;
 
   setUp(() {
     output = SilentToneOutput();
     mic = FakeMicInput();
     settings = AppSettings();
-    drone = DroneController(output);
+    harmony = HarmonyController(output);
     navigation = AppNavigation();
     actions = AppActions(
-      drone: drone,
+      harmony: harmony,
       metronome: MetronomeController(SilentClickOutput()),
       tuner: TunerController(mic),
       player: PlayerController(SilentTrackOutput(), FakeTrackFiles()),
@@ -62,10 +62,10 @@ void main() {
         ('set_reference_pitch', {'hz': double.nan}),
         ('open_section', {'section': 3}),
         ('open_section', {'section': 'settings'}),
-        ('drone_set', {'voicing': 1}),
-        ('drone_set', {'note': 'H'}),
-        ('drone_set', {'note': ''}),
-        ('drone_set', {'note': 'A##'}),
+        ('harmony_set', {'voicing': 1}),
+        ('harmony_set', {'note': 'H'}),
+        ('harmony_set', {'note': ''}),
+        ('harmony_set', {'note': 'A##'}),
         ('settings_set', {'language': 'pl'}),
         ('settings_set', {'language': 1}),
         ('settings_set', {'note_names': 'numbers'}),
@@ -95,14 +95,14 @@ void main() {
       );
     });
 
-    test('a rejected call changes nothing (drone_set)', () async {
-      final r = await actions.call('drone_set', {
+    test('a rejected call changes nothing (harmony_set)', () async {
+      final r = await actions.call('harmony_set', {
         'note': 'D',
         'chord': 'ninth',
       });
       expect(r['ok'], isFalse);
       expect(
-        drone.note.pitchClass,
+        harmony.music.note.pitchClass,
         9,
         reason: 'note applied although the call was rejected',
       );
@@ -125,20 +125,24 @@ void main() {
           ('Re', 2),
           ('E-1', 4),
         ]) {
-          final r = await actions.call('drone_set', {'note': text});
+          final r = await actions.call('harmony_set', {'note': text});
           expect(r['ok'], isTrue, reason: text);
-          expect(drone.note.pitchClass, pc, reason: text);
-          expect(drone.note.octave, DroneController.rootOctave, reason: text);
+          expect(harmony.music.note.pitchClass, pc, reason: text);
+          expect(
+            harmony.music.note.octave,
+            HarmonyController.rootOctave,
+            reason: text,
+          );
         }
       },
     );
 
-    test('drone_play twice does not restart, chord then root', () async {
-      await actions.call('drone_play', {'note': 'E', 'voicing': 'chord'});
+    test('harmony_play twice does not restart, chord then root', () async {
+      await actions.call('harmony_play', {'note': 'E', 'voicing': 'chord'});
       expect(output.frequencies, hasLength(3));
-      await actions.call('drone_play', {'voicing': 'root'});
+      await actions.call('harmony_play', {'voicing': 'root'});
       expect(output.frequencies, hasLength(1));
-      expect(drone.isPlaying, isTrue);
+      expect(harmony.isPlaying, isTrue);
     });
 
     test('state reports a reading with rounded values', () async {
@@ -146,7 +150,7 @@ void main() {
       expect(r['ok'], isTrue);
       final s = _state(r);
       expect((s['tuner']! as Map)['reading'], isNull);
-      expect((s['drone']! as Map)['frequency_hz'], 220.0);
+      expect((s['harmony']! as Map)['frequency_hz'], 220.0);
       expect(s['metronome'], {
         'playing': false,
         'bpm': 80,
@@ -159,16 +163,16 @@ void main() {
 
   group('deep links', () {
     test('the link in the parseLink doc comment works', () async {
-      // "lowend://action/drone_play?note=A" is the documented example. It
-      // used to carry "&octave=2", which the drone has no parameter for.
+      // "lowend://action/harmony_play?note=A" is the documented example. It
+      // used to carry "&octave=2", which the harmony has no parameter for.
       final link = AppActions.parseLink(
-        Uri.parse('lowend://action/drone_play?note=A'),
+        Uri.parse('lowend://action/harmony_play?note=A'),
       )!;
       final r = await actions.call(link.$1, link.$2);
       expect(r['ok'], isTrue, reason: '${r['error']}');
       // An unknown argument is still refused with a readable reason.
       final old = AppActions.parseLink(
-        Uri.parse('lowend://action/drone_play?note=A&octave=2'),
+        Uri.parse('lowend://action/harmony_play?note=A&octave=2'),
       )!;
       final refused = await actions.call(old.$1, old.$2);
       expect(refused['ok'], isFalse);
@@ -184,7 +188,7 @@ void main() {
         AppActions.parseLink(Uri.parse('/set_reference_pitch?hz=abc'))!.$2,
         {'hz': 'abc'},
       );
-      expect(AppActions.parseLink(Uri.parse('/drone_play?note=F%23'))!.$2, {
+      expect(AppActions.parseLink(Uri.parse('/harmony_play?note=F%23'))!.$2, {
         'note': 'F#',
       });
       expect(AppActions.parseLink(Uri.parse('/')), isNull);
@@ -210,7 +214,7 @@ void main() {
       tester,
     ) async {
       final scope = await pump(tester);
-      await scope.actions.call('open_section', {'section': 'drone'});
+      await scope.actions.call('open_section', {'section': 'harmony'});
       await tester.pump();
       expect(scope.tuner.status, TunerStatus.idle);
       late Map<String, Object?> r;
@@ -226,43 +230,43 @@ void main() {
       await tester.pump();
     });
 
-    testWidgets('reference pitch in the settings retunes a playing drone', (
+    testWidgets('reference pitch in the settings retunes a playing harmony', (
       tester,
     ) async {
       final s = AppSettings();
       final scope = await pump(tester, s: s);
-      await scope.drone.tapNote(9);
+      await scope.harmony.tapNote(9);
       s.setReferencePitch(445);
       await tester.pump();
       expect(output.frequencies.single, closeTo(445 / 2, 1e-9));
-      expect(scope.drone.a4, 445);
-      await scope.drone.stop();
+      expect(scope.harmony.a4, 445);
+      await scope.harmony.stop();
     });
 
     testWidgets('a launch link runs once and keeps the home page', (
       tester,
     ) async {
       tester.platformDispatcher.defaultRouteNameTestValue =
-          '/drone_play?note=D&voicing=chord';
+          '/harmony_play?note=D&voicing=chord';
       final scope = await pump(tester);
       await tester.pump();
-      expect(scope.drone.isPlaying, isTrue);
+      expect(scope.harmony.isPlaying, isTrue);
       expect(output.frequencies, hasLength(3));
       expect(find.byType(HomeShell), findsOneWidget);
-      await scope.drone.stop();
+      await scope.harmony.stop();
     });
 
     testWidgets('a bad link while running does nothing and opens no page', (
       tester,
     ) async {
       final scope = await pump(tester);
-      await tester.binding.handlePushRoute('/drone_play?note=H');
+      await tester.binding.handlePushRoute('/harmony_play?note=H');
       await tester.binding.handlePushRoute('/no_such_action');
       await tester.binding.handlePushRoute(
         'lowend://action/settings_set?language=xx',
       );
       await tester.pump();
-      expect(scope.drone.isPlaying, isFalse);
+      expect(scope.harmony.isPlaying, isFalse);
       expect(find.byType(HomeShell), findsOneWidget);
       expect(
         Navigator.of(tester.element(find.byType(HomeShell))).canPop(),
@@ -277,7 +281,7 @@ void main() {
       await pump(tester, s: s);
       await tester.pumpWidget(const SizedBox());
       // The app is gone; changing the (caller-owned) settings must not
-      // touch its disposed drone.
+      // touch its disposed harmony.
       expect(() => s.setReferencePitch(442), returnsNormally);
       expect(tester.takeException(), isNull);
     });

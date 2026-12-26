@@ -19,7 +19,7 @@ import 'soloud_engine.dart';
 import 'walking_bass.dart';
 import 'web_audio_engine.dart';
 
-/// Plays the chords of the drone on the piano, one bar after another, in
+/// Plays the chords of the harmony on the piano, one bar after another, in
 /// time with the metronome.
 ///
 /// Kept behind an interface so the rest of the app can be tested without a
@@ -353,12 +353,6 @@ class SoLoudPianoOutput implements PianoOutput {
   /// The loop mixed ahead of the touch, if any (see [prerender]).
   _Ahead? _ahead;
 
-  static String _keyOf(PianoLoop loop) =>
-      '${loop.chords} ${loop.style.name} ${loop.bpm} '
-      '${loop.signature.numerator}/${loop.signature.denominator} '
-      '${loop.signature.groups} ${loop.a4} ${loop.phase} '
-      '${loop.secondHalves}';
-
   /// Lets the recordings go a while after the piano stops: started again
   /// soon, it need not read them again.
   Timer? _forget;
@@ -424,7 +418,7 @@ class SoLoudPianoOutput implements PianoOutput {
     // so that the screen and the wait it shows keep moving (P1): longer
     // slices than ahead of a touch, since the sound is awaited, and longer
     // still for a change that waits for its bar line).
-    final key = _keyOf(loop);
+    final key = pianoLoopKey(loop);
     var rendered = await _mixedAhead(key);
     if (rendered == null) {
       await _mixAhead(
@@ -510,7 +504,7 @@ class SoLoudPianoOutput implements PianoOutput {
   /// Mixes [loop] ahead (see [prerender]), in a page [slice] at a time
   /// with the screen in between.
   Future<void> _mixAhead(PianoLoop loop, {required Duration slice}) async {
-    final key = _keyOf(loop);
+    final key = pianoLoopKey(loop);
     if (_ahead?.key == key) {
       try {
         await _ahead!.loop;

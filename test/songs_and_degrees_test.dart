@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/rendering.dart' show SemanticsNode;
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/app/home_shell.dart';
 import 'package:low_end/app/low_end_app.dart';
@@ -12,9 +11,9 @@ import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/features/harmony/chord_row.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
-import 'package:low_end/features/harmony/drone_key_sheets.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
+import 'package:low_end/features/harmony/harmony_key_sheets.dart';
 import 'package:low_end/features/harmony/harmony_names.dart'
     show progressionSong;
 import 'package:low_end/widgets/dial.dart';
@@ -89,10 +88,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    scope.drone
-      ..setVoicing(DroneVoicing.chord)
+    scope.harmony
+      ..setVoicing(HarmonyVoicing.chord)
       ..setChord(ChordQuality.minor);
-    await scope.drone.tapNote(9);
+    await scope.harmony.tapNote(9);
     await tester.pump(const Duration(milliseconds: 500));
     // "A−": the root once, the minus raised beside it; no "A minor" under
     // a big "A" any more.
@@ -102,11 +101,11 @@ void main() {
     final minor = tester.getSemantics(find.text('−')).label;
     expect(minor, contains('A minor'));
     expect(minor, isNot(contains('−')));
-    scope.drone.setChord(ChordQuality.dominant);
+    scope.harmony.setChord(ChordQuality.dominant);
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('7'), findsOneWidget);
     expect(tester.getSemantics(find.text('7')).label, contains('A7'));
-    await scope.drone.stop();
+    await scope.harmony.stop();
     await tester.pumpAndSettle();
     semantics.dispose();
   });
@@ -122,14 +121,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final drone = scope.drone
-      ..setVoicing(DroneVoicing.progression)
+    final harmony = scope.harmony
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.blues);
     Finder inRow(String text) => find.descendant(
       of: find.byKey(ChordRow.rowKey),
       matching: find.text(text),
     );
-    await drone.tapNote(5);
+    await harmony.tapNote(5);
     await tester.pump(const Duration(milliseconds: 500));
     // Which progression, in the hub; the numerals are no longer there.
     expect(find.text('Blues in F'), findsOneWidget);
@@ -158,7 +157,7 @@ void main() {
 
     // A progression of four bars: no arrows, and no next chord, as all of
     // it is in sight.
-    drone.setProgression(Progression.twoFiveOne);
+    harmony.setProgression(Progression.twoFiveOne);
     await tester.pump(const Duration(milliseconds: 500));
     expect(
       find.descendant(
@@ -174,7 +173,7 @@ void main() {
     // A progression named by its numerals says only its key in the hub.
     expect(find.textContaining('ii–V–I in'), findsNothing);
     expect(find.text('F major'), findsOneWidget);
-    await drone.stop();
+    await harmony.stop();
     await tester.pumpAndSettle();
     semantics.dispose();
   });
@@ -190,9 +189,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final drone = scope.drone
+    final harmony = scope.harmony
       ..setPitchClass(5)
-      ..setVoicing(DroneVoicing.progression)
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.blues);
     await tester.pumpAndSettle();
     Finder inRow(String text) => find.descendant(
@@ -200,14 +199,14 @@ void main() {
       matching: find.text(text),
     );
     Future<void> reach(int bar) async {
-      for (var i = 0; drone.step != bar; i++) {
+      for (var i = 0; harmony.step != bar; i++) {
         await tester.pump(const Duration(milliseconds: 100));
         expect(i, lessThan(3000), reason: 'bar ${bar + 1} never came');
       }
       await tester.pump(const Duration(milliseconds: 300));
     }
 
-    await drone.tapNote(5);
+    await harmony.tapNote(5);
     await reach(2);
     expect(find.byKey(ChordRow.nextKey), findsNothing);
     expect(find.byIcon(Icons.chevron_right), findsOneWidget);
@@ -224,7 +223,7 @@ void main() {
     await tester.tap(find.byKey(ChordRow.nextKey));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(drone.step, 3);
+    expect(harmony.step, 3);
     expect(inRow('5'), findsOneWidget);
     expect(find.byKey(ChordRow.nextKey), findsNothing);
     // The last line: no line after it, so no right arrow ...
@@ -238,7 +237,7 @@ void main() {
       tester.getSemantics(find.byKey(ChordRow.nextKey)).label,
       contains('then F7'),
     );
-    await drone.stop();
+    await harmony.stop();
     await tester.pumpAndSettle();
     semantics.dispose();
   });
@@ -255,9 +254,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final drone = scope.drone
+    final harmony = scope.harmony
       ..setPitchClass(5)
-      ..setVoicing(DroneVoicing.progression)
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.blues);
     await tester.pumpAndSettle();
     // Stopped: the first bar is where it starts.
@@ -277,19 +276,19 @@ void main() {
     // moves there, and its line stays on screen.
     await tester.tap(find.byKey(ChordRow.barKey(4)));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(drone.isPlaying, isFalse);
-    expect(drone.startBar, 4);
+    expect(harmony.isPlaying, isFalse);
+    expect(harmony.music.startBar, 4);
     expect(edge(4), 'Starts here');
     expect(edge(5), isNot('Starts here'));
     // The centre starts the blues there: B♭7 sounds.
-    drone.start();
+    harmony.start();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(drone.isPlaying, isTrue);
-    expect(drone.step, 4);
-    expect(drone.currentChord?.root, 10);
+    expect(harmony.isPlaying, isTrue);
+    expect(harmony.step, 4);
+    expect(harmony.currentChord?.root, 10);
     expect(lit(4), Tristate.isTrue);
     // Playing on, the bar it started from keeps its bronze edge.
-    while (drone.step != 5) {
+    while (harmony.step != 5) {
       await tester.pump(const Duration(milliseconds: 250));
     }
     expect(lit(5), Tristate.isTrue);
@@ -299,32 +298,32 @@ void main() {
     // with it.
     await tester.tap(find.byKey(ChordRow.barKey(6)));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(drone.isPlaying, isTrue);
-    expect(drone.startBar, 6);
+    expect(harmony.isPlaying, isTrue);
+    expect(harmony.music.startBar, 6);
     expect(edge(6), 'Starts here');
     expect(edge(4), isNot('Starts here'));
     // A touch on the bar playing does not stop it: it goes back to its top
     // on the bar line, and becomes the bar it starts from.
-    final playing = drone.step;
+    final playing = harmony.step;
     expect(playing, inInclusiveRange(4, 7));
     await tester.tap(find.byKey(ChordRow.barKey(playing)));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(drone.isPlaying, isTrue);
-    expect(drone.startBar, playing);
+    expect(harmony.isPlaying, isTrue);
+    expect(harmony.music.startBar, playing);
     // Stopped from the centre, the edge is where it was.
-    await drone.stop();
+    await harmony.stop();
     await tester.pumpAndSettle();
-    expect(drone.isPlaying, isFalse);
+    expect(harmony.isPlaying, isFalse);
     expect(edge(playing), 'Starts here');
-    drone.start();
+    harmony.start();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(drone.isPlaying, isTrue);
-    expect(drone.step, playing);
-    await drone.stop();
+    expect(harmony.isPlaying, isTrue);
+    expect(harmony.step, playing);
+    await harmony.stop();
     await tester.pumpAndSettle();
     // Another progression starts from its first bar again.
-    drone.setProgression(Progression.minorBlues);
-    expect(drone.startBar, 0);
+    harmony.setProgression(Progression.minorBlues);
+    expect(harmony.music.startBar, 0);
     semantics.dispose();
   });
 
@@ -338,26 +337,26 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final drone = scope.drone
-      ..setVoicing(DroneVoicing.progression)
+    final harmony = scope.harmony
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.blues);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ChordRow.barKey(0)));
-    drone.start();
+    harmony.start();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(drone.step, 0);
+    expect(harmony.step, 0);
     // The finger comes down on bar 2 while bar 1 plays, and lifts once bar
     // 2 has come round.
     final finger = await tester.startGesture(
       tester.getCenter(find.byKey(ChordRow.barKey(1))),
     );
-    while (drone.step != 1) {
+    while (harmony.step != 1) {
       await tester.pump(const Duration(milliseconds: 250));
     }
     await finger.up();
     await tester.pump();
-    expect(drone.isPlaying, isTrue);
-    await drone.stop();
+    expect(harmony.isPlaying, isTrue);
+    await harmony.stop();
     await tester.pumpAndSettle();
   });
 
@@ -378,28 +377,28 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final drone = scope.drone
-      ..setVoicing(DroneVoicing.progression)
+    final harmony = scope.harmony
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.oneSixFourFive);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ChordRow.barKey(2)));
-    drone.start();
+    harmony.start();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(drone.step, 2);
+    expect(harmony.step, 2);
     await tester.tap(find.byKey(ChordRow.barKey(0)));
     await tester.pump();
     SemanticsNode bar(int b) =>
         tester.getSemantics(find.byKey(ChordRow.barKey(b)));
-    expect(drone.leavingBar, 2);
+    expect(harmony.leavingBar, 2);
     expect(bar(2).flagsCollection.isSelected, Tristate.isTrue);
     expect(bar(0).flagsCollection.isSelected, isNot(Tristate.isTrue));
     expect(bar(0).value, 'Starts here');
-    while (drone.leavingBar != null) {
+    while (harmony.leavingBar != null) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await tester.pump();
     expect(bar(0).flagsCollection.isSelected, Tristate.isTrue);
-    await drone.stop();
+    await harmony.stop();
     await tester.pumpAndSettle();
     semantics.dispose();
   });
@@ -415,10 +414,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    scope.drone
+    scope.harmony
       ..setPitchClass(9)
       ..setProgression(Progression.twoFiveOne)
-      ..setVoicing(DroneVoicing.progression);
+      ..setVoicing(HarmonyVoicing.progression);
     await tester.pumpAndSettle();
     expect(find.text('ii–V–I in A major'), findsOneWidget);
 
@@ -450,10 +449,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    scope.drone
+    scope.harmony
       ..setPitchClass(0)
       ..setProgression(Progression.circleOfFifths)
-      ..setVoicing(DroneVoicing.progression);
+      ..setVoicing(HarmonyVoicing.progression);
     await tester.pumpAndSettle();
     unawaited(showKeySheet(tester.element(find.byType(HomeShell))));
     await tester.pumpAndSettle();
@@ -473,10 +472,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    scope.drone
+    scope.harmony
       ..setPitchClass(0)
       ..setProgression(Progression.rhythmChanges)
-      ..setVoicing(DroneVoicing.progression);
+      ..setVoicing(HarmonyVoicing.progression);
     await tester.pumpAndSettle();
     unawaited(showKeySheet(tester.element(find.byType(HomeShell))));
     await tester.pumpAndSettle();
@@ -497,9 +496,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final drone = scope.drone
+      final harmony = scope.harmony
         ..setChord(ChordQuality.major)
-        ..setVoicing(DroneVoicing.chord);
+        ..setVoicing(HarmonyVoicing.chord);
       await tester.pumpAndSettle();
       final tab = find.byKey(const ValueKey('respell-1'));
       expect(tab, findsOneWidget);
@@ -533,20 +532,20 @@ void main() {
             .opacity,
         1,
       );
-      expect(drone.spelledFlat(6), isTrue);
+      expect(harmony.music.spelledFlat(6), isTrue);
       expect(find.text('G♭'), findsOneWidget);
       expect(find.text('D♭'), findsNothing);
       await tester.tap(tab);
       await tester.pumpAndSettle();
-      expect(drone.spelledFlat(1), isTrue);
-      expect(drone.isPlaying, isFalse);
+      expect(harmony.music.spelledFlat(1), isTrue);
+      expect(harmony.isPlaying, isFalse);
       expect(find.text('D♭'), findsOneWidget);
       expect(find.text('C♯'), findsNothing);
       // The screen reader hears what it does: write it C♯ again.
       expect(find.bySemanticsLabel(RegExp('C♯')), findsWidgets);
       await tester.tap(tab);
       await tester.pumpAndSettle();
-      expect(drone.spelledFlat(1), isFalse);
+      expect(harmony.music.spelledFlat(1), isFalse);
     },
   );
 
@@ -561,8 +560,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    scope.drone
-      ..setVoicing(DroneVoicing.progression)
+    scope.harmony
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.oneSixFourFive)
       ..setPitchClass(0);
     await tester.pumpAndSettle();
@@ -570,12 +569,12 @@ void main() {
         tester.getSemantics(find.bySemanticsLabel('Play $note')).value;
     expect(valueOf('C'), 'Tonic');
     expect(valueOf('G'), isEmpty);
-    scope.drone.setPitchClass(7);
+    scope.harmony.setPitchClass(7);
     await tester.pumpAndSettle();
     expect(valueOf('G'), 'Tonic');
     expect(valueOf('C'), isEmpty);
     // In Chord mode there is no key, so no tonic.
-    scope.drone.setVoicing(DroneVoicing.chord);
+    scope.harmony.setVoicing(HarmonyVoicing.chord);
     await tester.pumpAndSettle();
     expect(valueOf('G'), isEmpty);
     handle.dispose();
@@ -605,14 +604,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final drone = scope.drone
+    final harmony = scope.harmony
       ..setPitchClass(0)
       ..setChord(ChordQuality.dominant)
-      ..setVoicing(DroneVoicing.chord);
+      ..setVoicing(HarmonyVoicing.chord);
     await tester.pumpAndSettle();
     // Stopped: no intervals.
     expect(find.text('♭7'), findsNothing);
-    await drone.tapNote(0);
+    await harmony.tapNote(0);
     await tester.pump(const Duration(milliseconds: 500));
     // In the hub, under C E G B♭: 1 3 5 ♭7, once each.
     for (final i in ['1', '3', '5', '♭7']) {
@@ -625,13 +624,13 @@ void main() {
         reason: i,
       );
     }
-    await drone.stop();
+    await harmony.stop();
     await tester.pumpAndSettle();
-    drone
+    harmony
       ..setProgression(Progression.oneSixFourFive)
-      ..setVoicing(DroneVoicing.progression);
+      ..setVoicing(HarmonyVoicing.progression);
     await tester.pumpAndSettle();
-    await drone.tapNote(0);
+    await harmony.tapNote(0);
     await tester.pump(const Duration(milliseconds: 500));
     // No numeral on the circle: the progression is read under it.
     Finder onDial(String text) => find.descendant(
@@ -642,7 +641,7 @@ void main() {
       expect(onDial(n), findsNothing, reason: n);
     }
     expect(onDial('5'), findsNothing);
-    await drone.stop();
+    await harmony.stop();
     await tester.pumpAndSettle();
   });
 
@@ -657,15 +656,15 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      scope.drone
-        ..setVoicing(DroneVoicing.chord)
+      scope.harmony
+        ..setVoicing(HarmonyVoicing.chord)
         ..setChord(ChordQuality.dominant);
-      await scope.drone.tapNote(11); // B7: B D♯ F♯ A
+      await scope.harmony.tapNote(11); // B7: B D♯ F♯ A
       await tester.pump();
       // On the circle and in the hub, the same way.
       expect(find.text('D♯'), findsNWidgets(2));
       expect(find.text('E♭'), findsNothing);
-      await scope.drone.stop();
+      await scope.harmony.stop();
       await tester.pump();
       // Stopped, it is written as before.
       expect(find.text('E♭'), findsOneWidget);
@@ -718,9 +717,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Blue Bossa'));
     await tester.pumpAndSettle();
-    expect(scope.drone.voicing, DroneVoicing.progression);
-    expect(scope.drone.progression, Progression.minorTwoFiveOne);
-    expect(scope.drone.note.pitchClass, 0);
+    expect(scope.harmony.music.voicing, HarmonyVoicing.progression);
+    expect(scope.harmony.music.progression, Progression.minorTwoFiveOne);
+    expect(scope.harmony.music.note.pitchClass, 0);
     expect(scope.metronome.bpm, 126);
   });
 
@@ -746,7 +745,7 @@ void main() {
       exampleSongs
           .map((s) => s.pitchClass)
           .toSet()
-          .intersection(DroneController.respellable),
+          .intersection(HarmonyController.respellable),
       isEmpty,
     );
   });

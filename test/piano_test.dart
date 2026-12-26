@@ -12,8 +12,8 @@ import 'package:low_end/audio/piano_mixer.dart';
 import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/piano_sound.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 
 import 'fake_loop_engine.dart';
@@ -745,35 +745,35 @@ void main() {
     });
   });
 
-  group('the drone on the piano', () {
+  group('the harmony on the piano', () {
     late SilentToneOutput tone;
     late SilentPianoOutput piano;
     late _Clock clock;
-    late DroneController drone;
+    late HarmonyController harmony;
 
     setUp(() {
       tone = SilentToneOutput();
       piano = SilentPianoOutput();
       clock = _Clock();
-      drone = DroneController(tone, clock: clock, piano: piano);
+      harmony = HarmonyController(tone, clock: clock, piano: piano);
     });
 
     test('opens on the piano, a chord on every beat', () {
-      expect(drone.style, DroneStyle.beat);
+      expect(harmony.style, HarmonyStyle.beat);
     });
 
     test('a chord every bar is struck once and left to ring', () async {
-      drone.setVoicing(DroneVoicing.chord);
-      drone.setStyle(DroneStyle.held);
-      await drone.tapNote(0);
+      harmony.setVoicing(HarmonyVoicing.chord);
+      harmony.setStyle(HarmonyStyle.held);
+      await harmony.tapNote(0);
       expect(piano.style, PianoStyle.bar);
       expect(tone.frequencies, isEmpty);
     });
 
     test('a chord struck on every beat, at the metronome tempo', () async {
-      drone.setVoicing(DroneVoicing.chord);
-      drone.setStyle(DroneStyle.beat);
-      await drone.tapNote(0); // C
+      harmony.setVoicing(HarmonyVoicing.chord);
+      harmony.setStyle(HarmonyStyle.beat);
+      await harmony.tapNote(0); // C
       expect(piano.chords, [
         [48, 64, 67],
       ]);
@@ -785,20 +785,20 @@ void main() {
       expect(piano.fromTheTop, isTrue);
     });
     test('a seventh chord adds the seventh', () async {
-      drone.setVoicing(DroneVoicing.chord);
-      drone.setChord(ChordQuality.dominant);
-      drone.setStyle(DroneStyle.arpeggio);
-      await drone.tapNote(7); // G
+      harmony.setVoicing(HarmonyVoicing.chord);
+      harmony.setChord(ChordQuality.dominant);
+      harmony.setStyle(HarmonyStyle.arpeggio);
+      await harmony.tapNote(7); // G
       // G in the bass, then D F B close together above it.
       expect(piano.chords!.single, [55, 62, 65, 71]);
       expect(piano.style, PianoStyle.arpeggio);
     });
 
     test('a progression is one chord a bar, as a loop', () async {
-      drone.setVoicing(DroneVoicing.progression);
-      drone.setProgression(Progression.twoFiveOne);
-      drone.setStyle(DroneStyle.beat);
-      await drone.tapNote(0);
+      harmony.setVoicing(HarmonyVoicing.progression);
+      harmony.setProgression(Progression.twoFiveOne);
+      harmony.setStyle(HarmonyStyle.beat);
+      await harmony.tapNote(0);
       // II–V–I in C: Dm7, G7, Cmaj7, then A7 back to the top.
       // Close together: the hand stays in one place from chord to chord.
       expect(piano.chords, [
@@ -810,10 +810,10 @@ void main() {
     });
 
     test('the root in the bass, the rest close together above it', () async {
-      drone.setVoicing(DroneVoicing.chord);
-      drone.setChord(ChordQuality.dominant);
-      drone.setStyle(DroneStyle.beat);
-      await drone.tapNote(7); // G7: G3, then F, B and D from C4 up.
+      harmony.setVoicing(HarmonyVoicing.chord);
+      harmony.setChord(ChordQuality.dominant);
+      harmony.setStyle(HarmonyStyle.beat);
+      await harmony.tapNote(7); // G7: G3, then F, B and D from C4 up.
       expect(piano.chords!.single, [55, 62, 65, 71]);
     });
 
@@ -830,18 +830,18 @@ void main() {
         }
       }
 
-      drone.setStyle(DroneStyle.beat);
-      for (final voicing in DroneVoicing.values) {
-        drone.setVoicing(voicing);
+      harmony.setStyle(HarmonyStyle.beat);
+      for (final voicing in HarmonyVoicing.values) {
+        harmony.setVoicing(voicing);
         for (final q in ChordQuality.values) {
-          drone.setChord(q);
+          harmony.setChord(q);
           for (final p in Progression.values) {
-            drone.setProgression(p);
+            harmony.setProgression(p);
             for (var pc = 0; pc < 12; pc++) {
-              await drone.tapNote(pc);
+              await harmony.tapNote(pc);
               await Future<void>.delayed(const Duration(milliseconds: 1));
               take();
-              await drone.stop();
+              await harmony.stop();
             }
           }
         }
@@ -852,10 +852,10 @@ void main() {
     });
 
     test('every chord sits in the same octave of keys when close', () async {
-      drone.setVoicing(DroneVoicing.chord);
-      drone.setStyle(DroneStyle.beat);
+      harmony.setVoicing(HarmonyVoicing.chord);
+      harmony.setStyle(HarmonyStyle.beat);
       for (var pc = 0; pc < 12; pc++) {
-        await drone.tapNote(pc);
+        await harmony.tapNote(pc);
         await Future<void>.delayed(const Duration(milliseconds: 5));
         final upper = piano.chords!.single.sublist(1);
         for (final n in upper) {
@@ -864,25 +864,25 @@ void main() {
         // The notes are what the chord says, wherever they sit.
         expect({
           for (final n in piano.chords!.single) n % 12,
-        }, drone.chordTones.union({pc}));
-        await drone.stop();
+        }, harmony.chordTones.union({pc}));
+        await harmony.stop();
       }
     });
 
     test('the root is in octave 3, and the chord stays above it', () async {
-      drone.setVoicing(DroneVoicing.chord);
-      drone.setStyle(DroneStyle.beat);
-      expect(drone.octave, 3);
-      expect(drone.note.octave, 3);
-      await drone.tapNote(9); // A
+      harmony.setVoicing(HarmonyVoicing.chord);
+      harmony.setStyle(HarmonyStyle.beat);
+      expect(harmony.octave, 3);
+      expect(harmony.music.note.octave, 3);
+      await harmony.tapNote(9); // A
       // A3 in the bass, then C♯ and E from C4 up.
       expect(piano.chords!.single, [57, 61, 64]);
-      expect(drone.frequency, closeTo(220, 0.01));
-      await drone.stop();
+      expect(harmony.frequency, closeTo(220, 0.01));
+      await harmony.stop();
     });
 
     test("a single note is played by the piano too", () async {
-      await drone.tapNote(9); // A
+      await harmony.tapNote(9); // A
       expect(piano.chords, [
         [57],
       ]);
@@ -892,18 +892,18 @@ void main() {
     });
 
     test('in 6/8 the piano plays the clicks: three a beat', () async {
-      drone.setVoicing(DroneVoicing.chord);
+      harmony.setVoicing(HarmonyVoicing.chord);
       clock.signature = TimeSignature.sixEight;
       clock.bpm = 60;
       clock.announce();
-      await drone.tapNote(0);
+      await harmony.tapNote(0);
       expect(piano.bpm, 180);
     });
 
     test('holding + renders the piano only as often as it can', () async {
       final slow = _SlowPianoOutput();
-      final d = DroneController(tone, clock: clock, piano: slow);
-      d.setVoicing(DroneVoicing.chord);
+      final d = HarmonyController(tone, clock: clock, piano: slow);
+      d.setVoicing(HarmonyVoicing.chord);
       await d.tapNote(0);
       final plays = slow.plays;
       for (var i = 0; i < 20; i++) {
@@ -918,9 +918,9 @@ void main() {
     });
 
     test('a new tempo carries on, a new time signature starts over', () async {
-      drone.setVoicing(DroneVoicing.chord);
-      drone.setStyle(DroneStyle.beat);
-      await drone.tapNote(0);
+      harmony.setVoicing(HarmonyVoicing.chord);
+      harmony.setStyle(HarmonyStyle.beat);
+      await harmony.tapNote(0);
       final plays = piano.plays;
       clock.bpm = 100;
       clock.announce();
@@ -939,59 +939,59 @@ void main() {
     });
 
     test('struck on every beat, a new note or chord keeps the beat', () async {
-      drone.setVoicing(DroneVoicing.chord);
-      drone.setStyle(DroneStyle.beat);
-      await drone.tapNote(0);
-      await drone.tapNote(2); // D
+      harmony.setVoicing(HarmonyVoicing.chord);
+      harmony.setStyle(HarmonyStyle.beat);
+      await harmony.tapNote(0);
+      await harmony.tapNote(2); // D
       await Future<void>.delayed(const Duration(milliseconds: 10));
       expect(piano.chords!.single.first, 50);
       expect(piano.fromTheTop, isFalse);
       expect(piano.onTheBeat, isTrue);
 
-      drone.setChord(ChordQuality.minor);
+      harmony.setChord(ChordQuality.minor);
       await Future<void>.delayed(const Duration(milliseconds: 10));
       expect(piano.fromTheTop, isFalse);
       expect(piano.onTheBeat, isTrue);
 
-      drone.setStyle(DroneStyle.arpeggio);
+      harmony.setStyle(HarmonyStyle.arpeggio);
       await Future<void>.delayed(const Duration(milliseconds: 10));
-      await drone.tapNote(4); // E
+      await harmony.tapNote(4); // E
       await Future<void>.delayed(const Duration(milliseconds: 10));
       expect(piano.chords!.single.first, 52);
       expect(piano.fromTheTop, isFalse);
     });
 
     test('struck once a bar, a new note starts from the first beat', () async {
-      drone.setVoicing(DroneVoicing.chord);
-      drone.setStyle(DroneStyle.held);
-      await drone.tapNote(0);
-      await drone.tapNote(2); // D
+      harmony.setVoicing(HarmonyVoicing.chord);
+      harmony.setStyle(HarmonyStyle.held);
+      await harmony.tapNote(0);
+      await harmony.tapNote(2); // D
       await Future<void>.delayed(const Duration(milliseconds: 10));
       expect(piano.chords!.single.first, 50);
       expect(piano.fromTheTop, isTrue);
     });
 
     test('a new key restarts a progression from the first beat', () async {
-      drone.setVoicing(DroneVoicing.progression);
-      drone.setStyle(DroneStyle.beat);
-      await drone.tapNote(0);
-      await drone.tapNote(2); // D
+      harmony.setVoicing(HarmonyVoicing.progression);
+      harmony.setStyle(HarmonyStyle.beat);
+      await harmony.tapNote(0);
+      await harmony.tapNote(2); // D
       await Future<void>.delayed(const Duration(milliseconds: 10));
       expect(piano.fromTheTop, isTrue);
     });
 
     test('stopping silences the piano', () async {
-      drone.setVoicing(DroneVoicing.chord);
-      drone.setStyle(DroneStyle.beat);
-      await drone.tapNote(0);
-      await drone.stop();
+      harmony.setVoicing(HarmonyVoicing.chord);
+      harmony.setStyle(HarmonyStyle.beat);
+      await harmony.tapNote(0);
+      await harmony.stop();
       expect(piano.chords, isNull);
     });
 
     test(
       "without a piano it falls back to the tone, and offers no styles",
       () async {
-        final plain = DroneController(tone);
+        final plain = HarmonyController(tone);
         expect(plain.hasPiano, isFalse);
         await plain.tapNote(9);
         expect(tone.frequencies, isNotEmpty);
@@ -1002,18 +1002,18 @@ void main() {
       tester,
     ) async {
       piano.delay = const Duration(seconds: 1);
-      drone.setVoicing(DroneVoicing.progression);
-      drone.setStyle(DroneStyle.beat);
-      await drone.tapNote(0);
+      harmony.setVoicing(HarmonyVoicing.progression);
+      harmony.setStyle(HarmonyStyle.beat);
+      await harmony.tapNote(0);
       await tester.pump();
-      expect(drone.step, 0);
+      expect(harmony.step, 0);
       // The first chord comes in after a second, and the next a bar (2 s
       // at 120 BPM in 4/4) after that.
       await tester.pump(const Duration(seconds: 2));
-      expect(drone.step, 0);
+      expect(harmony.step, 0);
       await tester.pump(const Duration(seconds: 1));
-      expect(drone.step, 1);
-      await drone.stop();
+      expect(harmony.step, 1);
+      await harmony.stop();
     });
   });
 }

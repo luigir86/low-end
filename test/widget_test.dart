@@ -15,7 +15,7 @@ import 'package:low_end/audio/click_output.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/metronome_controller.dart';
 import 'package:low_end/widgets/dial.dart';
 import 'package:low_end/widgets/section_icons.dart';
@@ -136,7 +136,7 @@ void main() {
     // Swipe on the empty top of the page, away from the dial.
     await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
     await tester.pumpAndSettle();
-    expect(scope.navigation.section, AppSection.drone);
+    expect(scope.navigation.section, AppSection.harmony);
     await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
     await tester.pumpAndSettle();
     expect(scope.navigation.section, AppSection.player);
@@ -193,7 +193,7 @@ void main() {
       final dial = tester.getCenter(find.byKey(DialLayout.dialKey).first);
       await tester.dragFrom(dial, const Offset(0, -150));
       await tester.pumpAndSettle();
-      expect(scope.navigation.section, AppSection.drone);
+      expect(scope.navigation.section, AppSection.harmony);
       await tester.dragFrom(
         tester.getCenter(_railTab('Harmony')),
         const Offset(0, -150),
@@ -206,7 +206,7 @@ void main() {
         const Offset(0, 150),
       );
       await tester.pumpAndSettle();
-      expect(scope.navigation.section, AppSection.drone);
+      expect(scope.navigation.section, AppSection.harmony);
     });
 
     testWidgets('not on the rows, nor from the edge of the screen', (
@@ -244,7 +244,7 @@ void main() {
     });
   });
 
-  testWidgets('drone and metronome play together, pause on the tuner with a '
+  testWidgets('harmony and metronome play together, pause on the tuner with a '
       'notice, and start again only when asked', (tester) async {
     _portrait(tester);
     final tone = SilentToneOutput();
@@ -555,7 +555,7 @@ void main() {
     },
   );
 
-  testWidgets('touching the middle of the drone dial stops and restarts it', (
+  testWidgets('touching the middle of the harmony dial stops and restarts it', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -634,7 +634,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // Italian app, but letter names as chosen; the drone follows 442 Hz.
+    // Italian app, but letter names as chosen; the harmony follows 442 Hz.
     await tester.tap(_onDial('A'));
     await tester.pump();
     expect(output.frequencies.single, closeTo(221, 0.01));
@@ -823,7 +823,7 @@ void main() {
     scope.metronome.setBpm(100);
     await tester.pump();
     expect(audio.title, 'Metronome 100 BPM · 4/4');
-    await scope.drone.start();
+    await scope.harmony.start();
     await tester.pump();
     expect(audio.title, 'Metronome 100 BPM · 4/4');
     expect(audio.text, 'Harmony A');
@@ -832,7 +832,7 @@ void main() {
     await tester.pump();
     expect(audio.title, 'Harmony A');
     expect(audio.text, 'Low End');
-    await scope.drone.stop();
+    await scope.harmony.stop();
     await tester.pump();
     expect(audio.state, MediaState.off);
   });
@@ -854,33 +854,33 @@ void main() {
     final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
 
     await scope.metronome.start();
-    await scope.drone.start();
+    await scope.harmony.start();
     await tester.pump();
     expect(audio.state, MediaState.playing);
 
-    // The drone is stopped first, with the metronome still sounding: that
+    // The harmony is stopped first, with the metronome still sounding: that
     // must not count as a restart and forget the pause.
     audio.input.add(MediaCommand.pause);
     await tester.pump();
     expect(scope.metronome.isPlaying, isFalse);
-    expect(scope.drone.isPlaying, isFalse);
+    expect(scope.harmony.isPlaying, isFalse);
     expect(audio.state, MediaState.paused);
 
     audio.input.add(MediaCommand.play);
     await tester.pump();
     expect(scope.metronome.isPlaying, isTrue);
-    expect(scope.drone.isPlaying, isTrue);
+    expect(scope.harmony.isPlaying, isTrue);
     expect(audio.state, MediaState.playing);
 
     // Only the metronome: the same.
-    await scope.drone.stop();
+    await scope.harmony.stop();
     audio.input.add(MediaCommand.pause);
     await tester.pump();
     expect(audio.state, MediaState.paused);
     audio.input.add(MediaCommand.play);
     await tester.pump();
     expect(scope.metronome.isPlaying, isTrue);
-    expect(scope.drone.isPlaying, isFalse);
+    expect(scope.harmony.isPlaying, isFalse);
     expect(audio.state, MediaState.playing);
   });
 
@@ -966,7 +966,7 @@ void main() {
     // The four sections in the order of the tabs, with the tabs' names.
     expect(find.byType(ListTile), findsNWidgets(4));
     final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
-    expect(scope.navigation.section, AppSection.drone);
+    expect(scope.navigation.section, AppSection.harmony);
     await tester.tap(find.byKey(const Key('welcome_tuner')));
     await tester.pumpAndSettle();
     expect(find.text('What would you like to do?'), findsNothing);
@@ -981,7 +981,7 @@ void main() {
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     expect(find.text('What would you like to do?'), findsNothing);
-    expect(scope.navigation.section, AppSection.drone);
+    expect(scope.navigation.section, AppSection.harmony);
   });
 
   // A launcher shortcut (or an assistant's link) already says what the
@@ -1088,7 +1088,7 @@ void main() {
       final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
       await tester.tap(_harmonyTab);
       await tester.pumpAndSettle();
-      scope.drone.setVoicing(DroneVoicing.chord);
+      scope.harmony.setVoicing(HarmonyVoicing.chord);
       await tester.pumpAndSettle();
 
       // The button shows the style playing, and says it.
@@ -1108,14 +1108,14 @@ void main() {
       );
       await tester.tap(find.text('Arpeggio'));
       await tester.pumpAndSettle();
-      expect(scope.drone.style, DroneStyle.arpeggio);
+      expect(scope.harmony.style, HarmonyStyle.arpeggio);
       expect(find.tooltip('Style: Arpeggio'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('styleButton')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Walking bass'));
       await tester.pumpAndSettle();
-      expect(scope.drone.style, DroneStyle.walking);
+      expect(scope.harmony.style, HarmonyStyle.walking);
       // The footprints are now on the button.
       expect(
         find.descendant(
@@ -1131,7 +1131,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Held tone'));
       await tester.pumpAndSettle();
-      expect(scope.drone.continuous, isTrue);
+      expect(scope.harmony.continuous, isTrue);
       expect(find.tooltip('Style: Held tone'), findsOneWidget);
 
       // A piano style again: the piano is back.
@@ -1139,8 +1139,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Chord every bar'));
       await tester.pumpAndSettle();
-      expect(scope.drone.continuous, isFalse);
-      expect(scope.drone.style, DroneStyle.held);
+      expect(scope.harmony.continuous, isFalse);
+      expect(scope.harmony.style, HarmonyStyle.held);
 
       // The legend is the last line.
       await tester.tap(find.byKey(const Key('styleButton')));
@@ -1148,7 +1148,7 @@ void main() {
       await tester.tap(find.text('Legend and degrees'));
       await tester.pumpAndSettle();
       expect(find.text('Legend'), findsOneWidget);
-      expect(scope.drone.style, DroneStyle.held);
+      expect(scope.harmony.style, HarmonyStyle.held);
     },
   );
 
@@ -1163,7 +1163,7 @@ void main() {
         toneOutput: SilentToneOutput(),
         micInput: FakeMicInput(),
         // Harmony's tempo field: the metronome has its scale instead.
-        settings: AppSettings()..rememberSection(AppSection.drone),
+        settings: AppSettings()..rememberSection(AppSection.harmony),
       ),
     );
     await tester.pumpAndSettle();

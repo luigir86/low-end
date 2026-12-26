@@ -5,7 +5,7 @@ import 'package:low_end/app/settings.dart';
 import 'package:low_end/audio/audio_scope.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/metronome_screen.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 import 'package:low_end/features/tuner/tuner_reading.dart';
@@ -227,15 +227,15 @@ void main() {
       // Nothing over the question; the hint comes once it is answered.
       expect(find.byKey(const Key('notice')), findsNothing);
       expect(settings.seenSwipeHint, isFalse);
-      await tester.ensureVisible(find.byKey(const Key('welcome_drone')));
-      await tester.tap(find.byKey(const Key('welcome_drone')));
+      await tester.ensureVisible(find.byKey(const Key('welcome_harmony')));
+      await tester.tap(find.byKey(const Key('welcome_harmony')));
       await tester.pumpAndSettle();
       expect(find.textContaining('Swipe up or down'), findsOneWidget);
       expect(settings.seenSwipeHint, isTrue);
     });
   });
 
-  testWidgets('the drone has no octave to choose, nor a speaker warning', (
+  testWidgets('the harmony has no octave to choose, nor a speaker warning', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -253,12 +253,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
-    scope.drone.setVoicing(DroneVoicing.chord);
+    scope.harmony.setVoicing(HarmonyVoicing.chord);
     await tester.tap(find.byKey(const Key('styleButton')));
     await tester.pumpAndSettle();
     expect(find.text('Octave of the root'), findsNothing);
     expect(find.textContaining('faint on the phone'), findsNothing);
     expect(find.text('Chord position'), findsNothing);
-    expect(scope.drone.octave, 3);
+    expect(scope.harmony.octave, 3);
   });
 }
