@@ -217,6 +217,33 @@ class _SafariLikePlayer extends _BrowserLikePlayer {
   );
 }
 
+/// A browser whose first player never finishes a seek: it is let go while
+/// it jumps (another track opened over a passage).
+class _HangingSeekPlatform extends _BrowserLikePlatform {
+  final seeks = <int>[];
+  var _made = 0;
+
+  @override
+  _BrowserLikePlayer _newPlayer(String id) =>
+      _HangingSeekPlayer(id, seeks, _made++);
+}
+
+class _HangingSeekPlayer extends _BrowserLikePlayer {
+  _HangingSeekPlayer(super.id, this.seeks, this.index);
+
+  final List<int> seeks;
+  final int index;
+
+  @override
+  Future<PlayResponse> play(PlayRequest request) async => PlayResponse();
+
+  @override
+  Future<SeekResponse> seek(SeekRequest request) {
+    seeks.add(index);
+    return index == 0 ? Completer<SeekResponse>().future : super.seek(request);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -265,6 +292,31 @@ void main() {
       ),
     );
   });
+
+  test(
+    'a jump cut short by a new track does not stop the next loops',
+    () async {
+      final platform = _HangingSeekPlatform();
+      JustAudioPlatform.instance = platform;
+      final output = JustAudioTrackOutput(
+        useClipLoop: false,
+        freshPlayerPerTrack: true,
+      );
+      addTearDown(output.close);
+      Future<void> loopFor(int seconds) async {
+        await output.open(track(seconds));
+        await output.setLoop(Duration.zero, const Duration(milliseconds: 200));
+        await output.play();
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+      }
+
+      await loopFor(10);
+      expect(platform.seeks, contains(0));
+      platform.seeks.clear();
+      await loopFor(20);
+      expect(platform.seeks.where((p) => p > 0), isNotEmpty);
+    },
+  );
 
   group('on Android', () {
     late _ExoLikePlatform platform;

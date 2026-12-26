@@ -72,7 +72,12 @@ class JustAudioTrackOutput implements TrackOutput {
   var _clipLooping = false;
   var _playing = false;
   Timer? _loopWatch;
+
+  /// A jump back to A is on its way (see [_watchLoop]): the number of the
+  /// jump, so that one left behind by a closed player or another track
+  /// cannot hold the next ones.
   var _jumping = false;
+  var _jumps = 0;
 
   /// How far before the end of the stretch the timer jumps back: the timer
   /// ticks every 16 ms, and the jump itself takes a moment. In the track's
@@ -81,6 +86,7 @@ class JustAudioTrackOutput implements TrackOutput {
   static const _loopLead = Duration(milliseconds: 15);
 
   AudioPlayer _create() {
+    _endJump();
     final player = AudioPlayer(
       // Headphones pulled out are AudioRoute's business, and two pauses
       // racing leave the notification in the wrong state. A call or another
@@ -286,6 +292,12 @@ class JustAudioTrackOutput implements TrackOutput {
     }
   }
 
+  /// Forgets a jump on its way: its player is let go.
+  void _endJump() {
+    _jumps++;
+    _jumping = false;
+  }
+
   /// Without clips, a timer ticks while a loop plays and jumps back to its
   /// start at its end.
   void _watchLoop() {
@@ -305,7 +317,16 @@ class JustAudioTrackOutput implements TrackOutput {
       if (_jumping) return;
       if (player.position >= stretch.$2 - _loopLead * _speed) {
         _jumping = true;
-        unawaited(player.seek(stretch.$1).whenComplete(() => _jumping = false));
+        final jump = ++_jumps;
+        unawaited(
+          player
+              .seek(stretch.$1)
+              // A seek that never lands frees the next ones all the same.
+              .timeout(const Duration(milliseconds: 500), onTimeout: () {})
+              .whenComplete(() {
+                if (jump == _jumps) _jumping = false;
+              }),
+        );
       }
     });
   }
@@ -322,6 +343,7 @@ class JustAudioTrackOutput implements TrackOutput {
   @override
   Future<void> close() async {
     _generation++;
+    _endJump();
     _loop = null;
     _loopWatch?.cancel();
     _loopWatch = null;
