@@ -394,7 +394,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Métronome, harmonie et accordeur pour musiciens. Une app créée par un contrebassiste amateur en pensant aux amis de l’orchestre, et utile à tous. Low End fonctionne hors ligne. L’accordeur analyse le son sur votre appareil. Dans Écoute, vous pouvez enregistrer, sauvegarder et partager votre audio.';
+      'Métronome, harmonie, accordeur et lecteur de pistes pour musiciens. Une app créée par un contrebassiste amateur en pensant aux amis de l’orchestre, et utile à tous. Low End fonctionne hors ligne. L’accordeur analyse le son sur votre appareil. Dans Écoute, vous pouvez enregistrer, sauvegarder et partager votre audio.';
 
   @override
   String get aboutPiano =>

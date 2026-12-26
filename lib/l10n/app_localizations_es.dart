@@ -397,7 +397,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Metrónomo, armonía y afinador para músicos. Una app hecha por un contrabajista aficionado pensando en los amigos de la orquesta, y útil para todos. Low End funciona sin conexión. El afinador analiza el sonido en tu dispositivo. En Escucha puedes grabar, guardar y compartir tu propio audio.';
+      'Metrónomo, armonía, afinador y reproductor de pistas para músicos. Una app hecha por un contrabajista aficionado pensando en los amigos de la orquesta, y útil para todos. Low End funciona sin conexión. El afinador analiza el sonido en tu dispositivo. En Escucha puedes grabar, guardar y compartir tu propio audio.';
 
   @override
   String get aboutPiano =>

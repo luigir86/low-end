@@ -397,7 +397,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Metronom, Harmonie und Stimmgerät für Musiker. Gemacht von einem Hobby-Kontrabassisten für die Freunde aus dem Orchester und nützlich für alle. Low End funktioniert offline. Das Stimmgerät analysiert den Klang auf deinem Gerät. Im Player kannst du eigene Aufnahmen machen, speichern und teilen.';
+      'Metronom, Harmonie, Stimmgerät und Player für Musiker. Gemacht von einem Hobby-Kontrabassisten für die Freunde aus dem Orchester und nützlich für alle. Low End funktioniert offline. Das Stimmgerät analysiert den Klang auf deinem Gerät. Im Player kannst du eigene Aufnahmen machen, speichern und teilen.';
 
   @override
   String get aboutPiano =>

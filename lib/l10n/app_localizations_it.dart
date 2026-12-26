@@ -396,7 +396,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Metronomo, armonia e accordatore per musicisti. Un\'app realizzata da un contrabbassista amatoriale pensando agli amici dell\'orchestra, ma utile a tutti. Low End funziona offline. L\'accordatore analizza il suono sul dispositivo. In Ascolto puoi registrare, salvare e condividere il tuo audio.';
+      'Metronomo, armonia, accordatore e lettore di tracce per musicisti. Un\'app realizzata da un contrabbassista amatoriale pensando agli amici dell\'orchestra, ma utile a tutti. Low End funziona offline. L\'accordatore analizza il suono sul dispositivo. In Ascolto puoi registrare, salvare e condividere il tuo audio.';
 
   @override
   String get aboutPiano =>
