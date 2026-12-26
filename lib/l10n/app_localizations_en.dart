@@ -218,6 +218,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get harmonyHint => 'Tap to start';
 
   @override
+  String get playerHint => 'Tap to start';
+
+  @override
   String get chordLabel => 'Chord';
 
   @override

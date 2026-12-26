@@ -469,6 +469,12 @@ abstract class AppLocalizations {
   /// **'Tap to start'**
   String get harmonyHint;
 
+  /// Under the time in the middle of the Player's dial while the track is paused: touching the middle plays it. Same words as metronomeHint and harmonyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to start'**
+  String get playerHint;
+
   /// No description provided for @chordLabel.
   ///
   /// In en, this message translates to:

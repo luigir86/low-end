@@ -61,6 +61,7 @@
   "stopSound": "{name} stoppen",
   "playSound": "{name} spielen",
   "harmonyHint": "Zum Start tippen",
+  "playerHint": "Zum Start tippen",
   "chordLabel": "Akkord",
   "noteAlone": "Nur der Ton",
   "chordMajor": "Dur",

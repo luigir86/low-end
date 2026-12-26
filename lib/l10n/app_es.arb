@@ -61,6 +61,7 @@
   "stopSound": "Detener {name}",
   "playSound": "Tocar {name}",
   "harmonyHint": "Toca para empezar",
+  "playerHint": "Toca para empezar",
   "chordLabel": "Acorde",
   "noteAlone": "Solo la nota",
   "chordMajor": "Mayor",

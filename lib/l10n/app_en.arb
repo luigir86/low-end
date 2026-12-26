@@ -139,6 +139,10 @@
     }
   },
   "harmonyHint": "Tap to start",
+  "playerHint": "Tap to start",
+  "@playerHint": {
+    "description": "Under the time in the middle of the Player's dial while the track is paused: touching the middle plays it. Same words as metronomeHint and harmonyHint."
+  },
   "chordLabel": "Chord",
   "noteAlone": "Note only",
   "chordMajor": "Major",

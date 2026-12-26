@@ -218,6 +218,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get harmonyHint => 'Touchez pour lancer';
 
   @override
+  String get playerHint => 'Touchez pour lancer';
+
+  @override
   String get chordLabel => 'Accord';
 
   @override

@@ -219,6 +219,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get harmonyHint => 'Zum Start tippen';
 
   @override
+  String get playerHint => 'Zum Start tippen';
+
+  @override
   String get chordLabel => 'Akkord';
 
   @override

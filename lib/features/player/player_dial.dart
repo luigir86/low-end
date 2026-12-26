@@ -523,6 +523,15 @@ class _Hub extends StatelessWidget {
             '/ ${clockText(player.duration, decimalSeparator: decimal)}',
             style: muted,
           ),
+          // Paused: what touching does, as the other dials say it.
+          if (!player.isPlaying)
+            Text(
+              l10n.playerHint,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
         ],
       ),
     };

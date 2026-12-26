@@ -453,6 +453,11 @@ void main() {
     expect(find.text('/ 6:00'), findsOneWidget);
     // The position stays.
     expect(find.text('1:12'), findsOneWidget);
+    // Paused, the middle says what touching does, as the other dials do.
+    expect(
+      find.descendant(of: hub, matching: find.text('Tap to start')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a touch on the ring moves the listening point', (tester) async {
