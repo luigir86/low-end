@@ -3,6 +3,8 @@
 // notification and the lock on the gestures.
 
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/app/app_navigation.dart';
@@ -367,6 +369,41 @@ void main() {
       expect(app.scope.metronome.isPlaying, isFalse);
       expect(app.scope.harmony.isPlaying, isFalse);
       expect(app.audio.state, MediaState.off);
+    });
+
+    testWidgets('play while the tuner listens plays, and pauses the tuner', (
+      tester,
+    ) async {
+      final app = await _open(tester);
+      await app.scope.metronome.start();
+      await app.settle();
+      app.audio.input.add(MediaCommand.pause);
+      await app.settle();
+      await tester.tap(find.tooltip('Tuner'));
+      await app.settle();
+      expect(app.scope.tuner.isListening, isTrue);
+      app.audio.input.add(MediaCommand.play);
+      await app.settle();
+      expect(app.scope.metronome.isPlaying, isTrue);
+      expect(app.scope.tuner.isListening, isFalse, reason: 'it gives way');
+      // What the microphone still sends changes nothing.
+      for (var c = 0; c < 4; c++) {
+        app.mic.add(
+          Float64List.fromList([
+            for (var i = c * 1600; i < (c + 1) * 1600; i++)
+              0.3 * math.sin(2 * math.pi * 110 * i / 16000),
+          ]),
+        );
+        await tester.pump();
+      }
+      await app.settle();
+      expect(app.scope.metronome.isPlaying, isTrue);
+      expect(app.audio.state, MediaState.playing);
+      // Touching its dial listens again, and pauses the click.
+      await tester.tap(find.byKey(const Key('tunerHub')));
+      await app.settle();
+      expect(app.scope.tuner.isListening, isTrue);
+      expect(app.scope.metronome.isPlaying, isFalse);
     });
 
     testWidgets('stop after a pause also takes it away', (tester) async {

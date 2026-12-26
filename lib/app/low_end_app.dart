@@ -447,11 +447,26 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   /// Whenever the tuner starts listening, whatever sounds is paused, or the
   /// microphone would hear it instead of the instrument. No notice: the
   /// player has just touched the tuner, and the dial shows what stopped.
+  /// Only as it starts, not at every reading: a sound started while it
+  /// listens (from the notification, the headphones) pauses the tuner
+  /// instead (see [_onPlayingChanged]).
+  var _tunerWasListening = false;
+
   void _onTunerChanged() {
     _keepScreenOn();
-    // Listening again: the tuning fork stops, or the tuner would hear it.
-    if (_tuner.isListening) _referenceTone.stop();
-    _showPaused(_pauses.tunerChanged(listening: _tuner.isListening));
+    final listening = _tuner.isListening;
+    if (listening && !_tunerWasListening) {
+      // Listening again: the tuning fork stops, or the tuner would hear it.
+      _referenceTone.stop();
+      _showPaused(_pauses.tunerChanged(listening: true));
+    }
+    _tunerWasListening = listening;
+  }
+
+  /// A sound started while the tuner listens: the tuner gives way, as the
+  /// Player does, and its dial says Listen again.
+  void _pauseTunerFor() {
+    if (_tuner.isListening) _tuner.pause();
   }
 
   /// The tuning fork plays alone, as the Player does: starting it turns the
@@ -511,6 +526,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     final playing = _player.isPlaying;
     if (playing && !_playerWasPlaying) {
       _referenceTone.stop();
+      _pauseTunerFor();
       _showPaused(_pauses.pauseFor(PauseReason.player));
     }
     _playerWasPlaying = playing;
@@ -527,6 +543,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     if (sound && !_soundWasPlaying) {
       if (_player.isPlaying) _player.stop();
       _referenceTone.stop();
+      _pauseTunerFor();
     }
     _soundWasPlaying = sound;
     final tone = _referenceTone.isPlaying;
