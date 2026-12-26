@@ -1,0 +1,59 @@
+import 'package:flutter/rendering.dart'
+    show debugOnProfilePaint, debugProfilePaintsEnabled;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Size;
+import 'package:low_end/app/app_navigation.dart';
+import 'package:low_end/app/home_shell.dart';
+import 'package:low_end/app/low_end_app.dart';
+import 'package:low_end/app/screen_awake.dart';
+import 'package:low_end/app/settings.dart';
+import 'package:low_end/audio/audio_scope.dart';
+import 'package:low_end/audio/click_output.dart';
+import 'package:low_end/audio/mic_input.dart';
+import 'package:low_end/audio/tone_output.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// The dial is a layer of its own (DialLayout): a hub that changes, a beat
+/// of the metronome, does not repaint the three rows under it.
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({'seen_guide': true}));
+
+  testWidgets('a beat repaints the dial, not the rows', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      LowEndApp(
+        toneOutput: SilentToneOutput(),
+        clickOutput: SilentClickOutput(),
+        micInput: FakeMicInput(),
+        screenAwake: FakeScreenAwake(),
+        settings: AppSettings()..rememberSection(AppSection.metronome),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
+    scope.metronome.setBpm(120);
+    await scope.metronome.start();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    var paints = 0;
+    debugProfilePaintsEnabled = true;
+    debugOnProfilePaint = (_) => paints++;
+    addTearDown(() {
+      debugProfilePaintsEnabled = false;
+      debugOnProfilePaint = null;
+    });
+    // Two seconds, four beats.
+    for (var i = 0; i < 120; i++) {
+      await tester.pump(const Duration(microseconds: 16667));
+    }
+    debugProfilePaintsEnabled = false;
+    debugOnProfilePaint = null;
+    await scope.metronome.stop();
+    // About 90 with the dial on its own layer; some 370 when every beat
+    // repainted the page.
+    expect(paints, greaterThan(0));
+    expect(paints, lessThan(180));
+  });
+}

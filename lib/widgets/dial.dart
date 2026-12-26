@@ -303,7 +303,7 @@ class DialLayout extends StatelessWidget {
             child: SizedBox(
               width: size,
               height: size + 2 * overlayBleed,
-              child: overlay,
+              child: RepaintBoundary(child: overlay),
             ),
           ),
         ),
@@ -339,7 +339,11 @@ class DialLayout extends StatelessWidget {
                   SizedBox.square(
                     key: dialKey,
                     dimension: m.size,
-                    child: SectionFloat.ring(context, dial),
+                    // A layer of its own: a hub that changes (a beat, the
+                    // clock, a chord) does not repaint the rows under it.
+                    child: RepaintBoundary(
+                      child: SectionFloat.ring(context, dial),
+                    ),
                   ),
                   SizedBox(height: m.gap),
                   for (final (i, row) in [header, upper, lower].indexed) ...[
@@ -443,7 +447,11 @@ class DialLayout extends StatelessWidget {
                       child: SizedBox.square(
                         key: dialKey,
                         dimension: size,
-                        child: SectionFloat.ring(context, dial),
+                        // A layer of its own: a hub that changes (a beat, the
+                        // clock, a chord) does not repaint the rows under it.
+                        child: RepaintBoundary(
+                          child: SectionFloat.ring(context, dial),
+                        ),
                       ),
                     ),
                   ),
