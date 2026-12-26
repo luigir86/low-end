@@ -378,6 +378,9 @@ class _StrobeDiscState extends State<_StrobeDisc>
     } else if (!turning && _ticker.isActive) {
       _ticker.stop();
     }
+    // At rest the two bands line up, as they were before the first note,
+    // rather than stand where the last one left them.
+    if (!turning && _phase.value != 0) _phase.value = 0;
   }
 
   void _tick(Duration elapsed) {
