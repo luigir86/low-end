@@ -279,6 +279,56 @@ void main() {
       expect(RingWave.radii(dial, 3).$2, closeTo(dial.ringOuter, 0.01));
     });
 
+    test('the bars are worked out once for the peaks and the window, not '
+        'again by each painter', () {
+      final peaks = _CountingPeaks()
+        ..add(
+          Uint16List.fromList([
+            for (var i = 0; i < 6000; i++) (i * 37) % 32000,
+          ]),
+        );
+      RingWave painter(RingWindow window) => RingWave(
+        peaks: peaks,
+        window: window,
+        color: const Color(0xFF888888),
+      );
+      final whole = RingWindow.whole(const Duration(minutes: 1));
+      void paint(RingWave wave) {
+        final recorder = PictureRecorder();
+        wave.paint(Canvas(recorder), const Size(300, 300));
+        recorder.endRecording().dispose();
+      }
+
+      paint(painter(whole));
+      paint(painter(whole));
+      paint(painter(RingWindow.whole(const Duration(minutes: 1))));
+      expect(peaks.worked, 1);
+      // Another window, or more peaks read: once more each.
+      paint(painter(RingWindow.whole(const Duration(minutes: 2))));
+      expect(peaks.worked, 2);
+      peaks.add(Uint16List.fromList([for (var i = 0; i < 100; i++) 9000]));
+      paint(painter(RingWindow.whole(const Duration(minutes: 2))));
+      expect(peaks.worked, 3);
+    });
+
+    test('the playhead moves on screen once it has gone half a pixel', () {
+      const length = Duration(seconds: 100);
+      // 100 s on 1000 pixels: half a pixel is 50 ms.
+      bool moved(int ms) => movedHalfPixel(
+        Duration.zero,
+        Duration(milliseconds: ms),
+        length: length,
+        pixels: 1000,
+      );
+      expect(moved(49), isFalse);
+      expect(moved(50), isTrue);
+      expect(moved(-50), isTrue);
+      // Nothing to draw on yet: always.
+      expect(
+        movedHalfPixel(Duration.zero, Duration.zero, length: length, pixels: 0),
+        isTrue,
+      );
+    });
     test('a ring of resting bars has a bar for every place', () {
       final rest = RingWave.restingHeights();
       expect(rest.length, RingWave.count);
@@ -425,4 +475,15 @@ void timeScaleTests() {
       );
     });
   });
+}
+
+/// Peaks that count how many times the ring's bars are worked out of them.
+class _CountingPeaks extends TrackPeaks {
+  var worked = 0;
+
+  @override
+  Float32List heights(Duration from, Duration to, int count) {
+    worked++;
+    return super.heights(from, to, count);
+  }
 }

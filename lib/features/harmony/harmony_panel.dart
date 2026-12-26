@@ -15,6 +15,7 @@ import '../../widgets/choice_menu.dart';
 import '../../widgets/cross_fade_paint.dart';
 import '../../widgets/dial.dart';
 import '../../widgets/row_controls.dart';
+import '../../widgets/selected.dart';
 import '../../widgets/style_icons.dart';
 import '../metronome/tempo_dialog.dart';
 import 'chord_row.dart';
@@ -67,12 +68,11 @@ class HarmonyPanel extends StatelessWidget {
           builder: (context, _) => build(),
         );
         return DialLayout(
-          dial: onHarmony(
-            () => _FifthsDial(harmony: harmony, names: names, order: order),
-          ),
-          upper: _OnChange(
-            harmony: harmony,
-            builder: (context) => Column(
+          // It listens to Harmony itself.
+          dial: _FifthsDial(harmony: harmony, names: names, order: order),
+          upper: _onChange(
+            harmony,
+            (context) => Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Two halves like the metronome's first row: what plays,
@@ -104,10 +104,7 @@ class HarmonyPanel extends StatelessWidget {
           header: RepaintBoundary(
             child: onHarmony(() => ChordRow(harmony: harmony, names: names)),
           ),
-          lower: _OnChange(
-            harmony: harmony,
-            builder: (context) => _ChordMenu(harmony: harmony),
-          ),
+          lower: _onChange(harmony, (context) => _ChordMenu(harmony: harmony)),
           dialOverlay: onHarmony(
             () => _RespellTabs(harmony: harmony, names: names, order: order),
           ),
@@ -120,60 +117,17 @@ class HarmonyPanel extends StatelessWidget {
 /// Rebuilds [builder] when Harmony changes what the rows under the dial
 /// show (what plays, the chord or progression, the style, a failure), not
 /// at each bar.
-class _OnChange extends StatefulWidget {
-  const _OnChange({required this.harmony, required this.builder});
-
-  final HarmonyController harmony;
-  final WidgetBuilder builder;
-
-  @override
-  State<_OnChange> createState() => _OnChangeState();
-}
-
-class _OnChangeState extends State<_OnChange> {
-  late Object _shown;
-
-  Object _read() {
-    final harmony = widget.harmony;
-    return (
-      harmony.music,
-      _StyleLine.of(harmony),
-      harmony.hasPiano,
-      harmony.audioFailed,
+Widget _onChange(HarmonyController harmony, WidgetBuilder builder) =>
+    Selected<Object>(
+      listenable: harmony,
+      select: () => (
+        harmony.music,
+        _StyleLine.of(harmony),
+        harmony.hasPiano,
+        harmony.audioFailed,
+      ),
+      builder: builder,
     );
-  }
-
-  void _changed() {
-    final now = _read();
-    if (now != _shown) setState(() => _shown = now);
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _shown = _read();
-    widget.harmony.addListener(_changed);
-  }
-
-  @override
-  void didUpdateWidget(_OnChange old) {
-    super.didUpdateWidget(old);
-    if (old.harmony != widget.harmony) {
-      old.harmony.removeListener(_changed);
-      widget.harmony.addListener(_changed);
-      _shown = _read();
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.harmony.removeListener(_changed);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.builder(context);
-}
 
 class _FifthsDial extends StatefulWidget {
   const _FifthsDial({

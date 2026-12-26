@@ -135,13 +135,14 @@ class _PassageStripState extends State<PassageStrip>
   /// half a pixel, not 60 times a second for a move nobody sees.
   void _tick() {
     final at = widget.player.position;
-    final length = _window.length;
-    final inner = _width - 2 * PassageStrip.margin;
-    if (inner > 0 && length > Duration.zero) {
-      final step = length.inMicroseconds / (2 * inner);
-      if ((at - _position.value).inMicroseconds.abs() < step) return;
+    if (movedHalfPixel(
+      _position.value,
+      at,
+      length: _window.length,
+      pixels: _width - 2 * PassageStrip.margin,
+    )) {
+      _position.value = at;
     }
-    _position.value = at;
   }
 
   RingWindow _wanted() {
@@ -333,7 +334,8 @@ class _PassageStripState extends State<PassageStrip>
     _StripPainter strip(RingWindow window, {bool pennants = false}) =>
         _StripPainter(
           window: window,
-          peaks: peaks,
+          // The labels draw no wave: they do not change as it is read.
+          peaks: pennants ? null : peaks,
           start: a,
           end: b,
           active: player.activeEdge,
@@ -346,7 +348,7 @@ class _PassageStripState extends State<PassageStrip>
           startLabel: a == null ? '' : 'A ${_clock(a, l10n)}',
           endLabel: b == null ? '' : '${_clock(b, l10n)} B',
           textScaler: scale,
-          peaksVersion: peaks?.version ?? 0,
+          peaksVersion: pennants ? 0 : peaks?.version ?? 0,
           pennants: pennants,
         );
     return SizedBox(
@@ -656,20 +658,27 @@ class _StripPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_StripPainter old) =>
-      old.window != window ||
-      old.start != start ||
-      old.end != end ||
-      old.active != active ||
-      old.looping != looping ||
-      old.colors != colors ||
-      old.fill != fill ||
-      old.wave != wave ||
-      old.startLabel != startLabel ||
-      old.endLabel != endLabel ||
-      old.textScaler != textScaler ||
-      old.peaksVersion != peaksVersion ||
-      old.pennants != pennants;
+  bool shouldRepaint(_StripPainter old) {
+    if (old.pennants != pennants) return true;
+    // What both layers draw: where A and B are, and how.
+    final flags =
+        old.window != window ||
+        old.start != start ||
+        old.end != end ||
+        old.active != active ||
+        old.looping != looping ||
+        old.colors != colors ||
+        old.textScaler != textScaler;
+    if (flags) return true;
+    // Then the labels' words, or the strip with its wave and ticks.
+    return pennants
+        ? old.startLabel != startLabel || old.endLabel != endLabel
+        : old.fill != fill ||
+              old.outline != outline ||
+              old.tick != tick ||
+              old.wave != wave ||
+              old.peaksVersion != peaksVersion;
+  }
 }
 
 /// The listening point on the strip: a vertical line over the whole height,
