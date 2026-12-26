@@ -89,7 +89,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('chordMenu')));
     await _settle(tester);
-    await tester.tap(find.text('Minor').last);
+    await tester.tap(find.text('Minor (−)').last);
     await _settle(tester);
 
     expect(harmony.music.voicing, HarmonyVoicing.chord);
