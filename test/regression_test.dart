@@ -110,9 +110,12 @@ Future<AudioScope> _pumpApp(
 /// The strobe moves for ever, so pumpAndSettle would
 /// never return.
 /// A note on the Harmony circle: the row of chords under it has names too.
+/// A key of the ring named [name], not the chord in the middle at rest.
 Finder _onDial(String name) => find.descendant(
   of: find.byKey(DialLayout.dialKey),
-  matching: find.text(name),
+  matching: find.byWidgetPredicate(
+    (w) => w is Text && w.data == name && w.key != HarmonyPanel.restSignKey,
+  ),
 );
 
 Future<void> _settle(WidgetTester tester) async {

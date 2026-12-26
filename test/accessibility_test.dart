@@ -10,6 +10,7 @@ import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/audio/track_files.dart';
 import 'package:low_end/audio/track_output.dart';
+import 'package:low_end/features/harmony/harmony_panel.dart';
 import 'package:low_end/widgets/dial.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -263,7 +264,10 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(DialLayout.dialKey),
-        matching: find.text('A'),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is Text && w.data == 'A' && w.key != HarmonyPanel.restSignKey,
+        ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));

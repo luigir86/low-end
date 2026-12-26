@@ -17,6 +17,7 @@ import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/features/harmony/harmony_controller.dart';
+import 'package:low_end/features/harmony/harmony_panel.dart';
 import 'package:low_end/features/metronome/metronome_controller.dart';
 import 'package:low_end/widgets/dial.dart';
 import 'package:low_end/widgets/section_icons.dart';
@@ -47,9 +48,12 @@ void _portrait(WidgetTester tester) {
 
 /// A tab's name on the rail, the same word as the tab on screen.
 /// A note on the Harmony circle: the row of chords under it has names too.
+/// A key of the ring named [name], not the chord in the middle at rest.
 Finder _onDial(String name) => find.descendant(
   of: find.byKey(DialLayout.dialKey),
-  matching: find.text(name),
+  matching: find.byWidgetPredicate(
+    (w) => w is Text && w.data == name && w.key != HarmonyPanel.restSignKey,
+  ),
 );
 
 Finder _railTab(String name) => find.descendant(
@@ -266,6 +270,13 @@ void main() {
 
     await tester.tap(_harmonyTab);
     await tester.pumpAndSettle();
+    // At rest in Chord mode the middle shows what will sound, as the other
+    // dials show their value, with the hint under it.
+    expect(
+      tester.widget<Text>(find.byKey(HarmonyPanel.restSignKey)).data,
+      isNotEmpty,
+    );
+    expect(find.text('Tap to start'), findsOneWidget);
     await tester.tap(_onDial('A'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));

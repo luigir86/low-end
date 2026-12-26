@@ -44,6 +44,9 @@ List<int> circleOrder(CircleLayout layout) => switch (layout) {
 class HarmonyPanel extends StatelessWidget {
   const HarmonyPanel({super.key});
 
+  /// The chord shown in the middle at rest, in Chord mode.
+  static const restSignKey = Key('harmonyRestSign');
+
   @override
   Widget build(BuildContext context) {
     final scope = AudioScope.of(context);
@@ -547,6 +550,13 @@ class _DialCenterState extends State<_DialCenter> {
     final keyText = harmony.music.showsKey
         ? keyLine(l10n, harmony, names)
         : null;
+    // Spelled as in the key: D♯ in C♯ minor, G♭ in D♭.
+    final rootName = spell(harmony.rootPitchClass, harmony.rootLetter, names);
+    final chord = harmony.currentChord;
+    // The chord as a lead sheet writes it ("Sol⁷"), read aloud in words; a
+    // note alone by its name.
+    final sign = chord != null ? chordSign(chord, rootName) : rootName;
+    final spoken = chord != null ? chordSymbol(chord, rootName, names) : null;
     if (!harmony.isPlaying) {
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -561,6 +571,22 @@ class _DialCenterState extends State<_DialCenter> {
                   color: theme.colorScheme.onSurface,
                 ),
               ),
+            )
+          else
+            // In Chord mode, what will sound, as the other dials show their
+            // value at rest ("80 Andante", "0:00 / 3:12").
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                sign,
+                key: HarmonyPanel.restSignKey,
+                semanticsLabel: spoken,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
             ),
           Text(l10n.harmonyHint, textAlign: TextAlign.center, style: muted),
         ],
@@ -572,13 +598,6 @@ class _DialCenterState extends State<_DialCenter> {
       fontWeight: FontWeight.w700,
       color: theme.colorScheme.onSurface,
     );
-    // Spelled as in the key: D♯ in C♯ minor, G♭ in D♭.
-    final rootName = spell(harmony.rootPitchClass, harmony.rootLetter, names);
-    final chord = harmony.currentChord;
-    // The chord as a lead sheet writes it ("Sol⁷"), read aloud in words; a
-    // note alone by its name.
-    final sign = chord != null ? chordSign(chord, rootName) : rootName;
-    final spoken = chord != null ? chordSymbol(chord, rootName, names) : null;
     // What is about to come in, small, under the beats to go or the wait.
     final coming = Text(
       sign,
