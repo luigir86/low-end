@@ -241,6 +241,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel(RegExp('Reference A')), findsWidgets);
     await expectAccessible(tester);
+
+    // The page of the version and licences, opened from the settings.
+    await tester.scrollUntilVisible(find.text('Version and licenses'), 100);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Version and licenses'));
+    await tester.pumpAndSettle();
+    expect(find.text('Source code'), findsOneWidget);
+    await expectAccessible(tester);
     handle.dispose();
   });
 

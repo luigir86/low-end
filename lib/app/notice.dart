@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+
+import '../widgets/dial.dart';
 
 /// A short notice at the top of the screen, under the status bar, with at
 /// most one button: what a snackbar says, where it covers no controls. The
@@ -120,6 +123,9 @@ class _NoticeCard extends StatelessWidget {
   final Notice notice;
   final VoidCallback onAction, onDismissed;
 
+  /// The settings button in the top corner, with its margin.
+  static const _cornerButton = 48.0;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -127,16 +133,34 @@ class _NoticeCard extends StatelessWidget {
     final snack = theme.snackBarTheme;
     final ink = snack.contentTextStyle?.color ?? scheme.onInverseSurface;
     final label = notice.actionLabel;
+    // Sideways, over the column of controls on the right rather than over
+    // the dial (26 December 2026): it covered the top of the circle.
+    final sideways = DialLayout.isLandscape(context);
     return Align(
-      alignment: Alignment.topCenter,
+      alignment: sideways ? AlignmentDirectional.topEnd : Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 600),
-        child: Dismissible(
-          key: ObjectKey(notice),
-          direction: DismissDirection.up,
-          onDismissed: (_) => onDismissed(),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        constraints: BoxConstraints(
+          maxWidth: sideways
+              ? math.max(
+                  DialLayout.columnMinWidth,
+                  MediaQuery.sizeOf(context).width / 2,
+                )
+              : 600,
+        ),
+        // The margin outside what a swipe or a touch catches: the settings
+        // button stays reachable beside it.
+        child: Padding(
+          // Sideways, clear of the settings button in the corner.
+          padding: EdgeInsetsDirectional.fromSTEB(
+            16,
+            8,
+            sideways ? 16 + _cornerButton : 16,
+            0,
+          ),
+          child: Dismissible(
+            key: ObjectKey(notice),
+            direction: DismissDirection.up,
+            onDismissed: (_) => onDismissed(),
             child: Semantics(
               liveRegion: true,
               container: true,

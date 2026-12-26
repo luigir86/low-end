@@ -466,7 +466,7 @@ abstract class AppLocalizations {
   /// No description provided for @harmonyHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap a note to start'**
+  /// **'Tap to start'**
   String get harmonyHint;
 
   /// No description provided for @chordLabel.
@@ -1054,7 +1054,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideRing.
   ///
   /// In en, this message translates to:
-  /// **'Each section starts and stops when you tap the middle of its circle. In Harmony, tap a note.'**
+  /// **'Each section starts and stops when you tap the middle of its circle.'**
   String get guideRing;
 
   /// No description provided for @guideTempo.
@@ -1297,11 +1297,23 @@ abstract class AppLocalizations {
   /// **'Holding the last note'**
   String get tunerHeld;
 
-  /// No description provided for @aboutSource.
+  /// No description provided for @aboutSoundsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Source code: {url}'**
-  String aboutSource(String url);
+  /// **'Sounds'**
+  String get aboutSoundsTitle;
+
+  /// No description provided for @aboutCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Code and licenses'**
+  String get aboutCodeTitle;
+
+  /// No description provided for @aboutSourceRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get aboutSourceRow;
 
   /// Line of the settings' About section that opens the About box (version, licences).
   ///

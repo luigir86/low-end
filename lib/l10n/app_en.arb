@@ -138,7 +138,7 @@
       }
     }
   },
-  "harmonyHint": "Tap a note to start",
+  "harmonyHint": "Tap to start",
   "chordLabel": "Chord",
   "noteAlone": "Note only",
   "chordMajor": "Major",
@@ -382,7 +382,7 @@
   "inTuneZoneTitle": "In tune within",
   "inTuneZoneSubtitle": "How far off a note can be, in cents (hundredths of a semitone), and still show as in tune",
   "guideTitle": "Gestures and tips",
-  "guideRing": "Each section starts and stops when you tap the middle of its circle. In Harmony, tap a note.",
+  "guideRing": "Each section starts and stops when you tap the middle of its circle.",
   "guideTempo": "Hold − or + and the tempo keeps changing, faster the longer you hold.",
   "guideSwipe": "Swipe left and right to switch sections.",
   "guideVolume": "The volume is the phone’s: use its volume buttons.",
@@ -477,14 +477,9 @@
   "songsTitle": "Example songs",
   "songsSubtitle": "Sets the key, the progression, the tempo and the style in one tap",
   "tunerHeld": "Holding the last note",
-  "aboutSource": "Source code: {url}",
-  "@aboutSource": {
-    "placeholders": {
-      "url": {
-        "type": "String"
-      }
-    }
-  },
+  "aboutSoundsTitle": "Sounds",
+  "aboutCodeTitle": "Code and licenses",
+  "aboutSourceRow": "Source code",
   "aboutVersionLicences": "Version and licenses",
   "@aboutVersionLicences": {
     "description": "Line of the settings' About section that opens the About box (version, licences)."

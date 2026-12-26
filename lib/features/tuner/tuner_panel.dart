@@ -511,6 +511,10 @@ class _DiscPainter extends CustomPainter {
   static const _railGap = 3.0;
   static const _railWidth = 4.0;
 
+  /// The reference triangle at 12 o'clock.
+  static const _pointerWidth = 14.0;
+  static const _pointerHeight = 10.0;
+
   @override
   void paint(Canvas canvas, Size size) {
     final dial = DialGeometry(size);
@@ -546,25 +550,18 @@ class _DiscPainter extends CustomPainter {
         ..drawCircle(dial.center, dial.ringOuter + _railGap, paint)
         ..drawCircle(dial.center, dial.ringInner - _railGap, paint);
     }
-    // A fixed reference at 12 o'clock across both bands: the segments stand
-    // still against it when in tune.
+    // A fixed reference at 12 o'clock, a small triangle outside the ring
+    // pointing at it, past the rail of the in-tune lock: the segments stand
+    // still against it when in tune. Outside, so that no block is cut by it
+    // (26 December 2026; it was a line across both bands).
     final top = dial.center.dx;
-    final y0 = dial.center.dy - dial.ringOuter;
-    final y1 = dial.center.dy - dial.ringInner;
-    canvas.drawLine(
-      Offset(top, y0),
-      Offset(top, y1),
-      Paint()
-        ..color = hub
-        ..strokeWidth = 5,
-    );
-    canvas.drawLine(
-      Offset(top, y0),
-      Offset(top, y1),
-      Paint()
-        ..color = scale
-        ..strokeWidth = 2,
-    );
+    final tip = dial.center.dy - dial.ringOuter - _railGap - _railWidth - 2;
+    final pointer = Path()
+      ..moveTo(top, tip)
+      ..lineTo(top - _pointerWidth / 2, tip - _pointerHeight)
+      ..lineTo(top + _pointerWidth / 2, tip - _pointerHeight)
+      ..close();
+    canvas.drawPath(pointer, Paint()..color = scale);
 
     if (stillCents case final cents?) {
       // Ticks every 10 cents over the top of the hub, the marker on them.

@@ -55,3 +55,21 @@ Future<bool> openExternal(String url) async {
   web.window.open(url, '_blank', 'noopener');
   return true;
 }
+
+@JS('lowEndHoldReload')
+external set _holdReload(bool value);
+
+@JS('lowEndReleaseReload')
+external JSFunction? get _releaseReload;
+
+/// Holds the page's reload under its service worker
+/// (web/flutter_bootstrap.js) while something must not be lost, such as
+/// the first-launch question: it would close with the page and never come
+/// back. Let go, a reload that came meanwhile happens then: true if the
+/// page is going.
+bool holdPageReload(bool hold) {
+  _holdReload = hold;
+  if (hold) return false;
+  final going = _releaseReload?.callAsFunction();
+  return going.isA<JSBoolean>() && (going as JSBoolean).toDart;
+}
