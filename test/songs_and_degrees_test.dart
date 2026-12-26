@@ -172,7 +172,7 @@ void main() {
     }
     // A progression named by its numerals says only its key in the hub.
     expect(find.textContaining('ii–V–I in'), findsNothing);
-    expect(find.text('F major'), findsOneWidget);
+    expect(find.text('F\u00A0major'), findsOneWidget);
     await harmony.stop();
     await tester.pumpAndSettle();
     semantics.dispose();
@@ -419,7 +419,8 @@ void main() {
       ..setProgression(Progression.twoFiveOne)
       ..setVoicing(HarmonyVoicing.progression);
     await tester.pumpAndSettle();
-    expect(find.text('ii–V–I in A major'), findsOneWidget);
+    // The key's words held together: a wrapped line keeps "A major" whole.
+    expect(find.text('ii–V–I in A\u00A0major'), findsOneWidget);
 
     // No numerals on the circle: they are under it and in the sheet.
     expect(
@@ -431,7 +432,7 @@ void main() {
     );
     unawaited(showKeySheet(tester.element(find.byType(HomeShell))));
     await tester.pumpAndSettle();
-    expect(find.text('Key: A major'), findsOneWidget);
+    expect(find.text('Key: A\u00A0major'), findsOneWidget);
     expect(find.text('Supertonic'), findsOneWidget);
     // In the sheet, and in the row under the circle.
     expect(find.text('B−7'), findsNWidgets(2));
