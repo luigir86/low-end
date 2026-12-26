@@ -968,7 +968,11 @@ class _CentsScalePainter extends CustomPainter {
         canvas,
         here,
         text,
-        style.copyWith(color: faded(style.color!)),
+        style.copyWith(
+          color: style.color!.withValues(
+            alpha: style.color!.a * ScaleLook.shownNumber(here, size.width),
+          ),
+        ),
         scaler,
       );
     }

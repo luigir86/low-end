@@ -30,6 +30,12 @@ abstract final class ScaleLook {
   static double shown(double x, double width) =>
       ((width / 2 - (x - width / 2).abs()) / (width * 0.2)).clamp(0.0, 1.0);
 
+  /// The same for a number: it fades only in the last few pixels, as it
+  /// comes in or goes, so that every number that can be read is as clear
+  /// as text must be (4.5:1), not faded with the ticks around it.
+  static double shownNumber(double x, double width) =>
+      ((width / 2 - (x - width / 2).abs()) / (width * 0.06)).clamp(0.0, 1.0);
+
   static void axis(Canvas canvas, double from, double to, Color color) =>
       canvas.drawRect(
         Rect.fromLTRB(from, base - 1, to, base + 1),
