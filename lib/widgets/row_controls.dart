@@ -219,7 +219,9 @@ class RowButton extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = LowEndColors.of(context);
     final on = toggled ?? false;
-    final edged = outlined || toggled == false;
+    // Off (nothing to do yet) it is only an outline, as a switch that is
+    // off: a grey disc drew the eye more than the buttons that work.
+    final edged = outlined || toggled == false || onPressed == null;
     final edge = colors.pressFill;
     final button = FilledButton(
       onPressed: onPressed,

@@ -126,8 +126,8 @@ class _PassageStripState extends State<PassageStrip>
     super.dispose();
   }
 
-  /// Where the listening point is drawn on an empty strip.
-  static final _start = ValueNotifier(Duration.zero);
+  /// Never changes: what the strip listens to while it has no wave.
+  static final _still = ValueNotifier(0);
 
   void _read() => _position.value = widget.player.position;
 
@@ -336,7 +336,9 @@ class _PassageStripState extends State<PassageStrip>
                   return RepaintBoundary(
                     child: ExcludeSemantics(
                       child: ListenableBuilder(
-                        listenable: peaks ?? _position,
+                        // The wave as it is read; the playhead has its own
+                        // layer below, so nothing here follows the track.
+                        listenable: peaks ?? _still,
                         builder: (context, _) => CustomPaint(
                           size: Size(constraints.maxWidth, height),
                           painter: _StripPainter(
@@ -362,24 +364,25 @@ class _PassageStripState extends State<PassageStrip>
                   );
                 },
               ),
-              RepaintBoundary(
-                child: ExcludeSemantics(
-                  child: AnimatedBuilder(
-                    animation: _morph,
-                    builder: (context, _) => CustomPaint(
-                      painter: _CursorPainter(
-                        position: empty ? _start : _position,
-                        window: empty
-                            ? RingWindow.whole(Duration.zero)
-                            : _window,
-                        margin: PassageStrip.margin,
-                        color: theme.colorScheme.onSurface,
-                        outline: theme.colorScheme.surface,
+              // No listening point on an empty strip: a lone line there
+              // read as a text cursor.
+              if (!empty)
+                RepaintBoundary(
+                  child: ExcludeSemantics(
+                    child: AnimatedBuilder(
+                      animation: _morph,
+                      builder: (context, _) => CustomPaint(
+                        painter: _CursorPainter(
+                          position: _position,
+                          window: _window,
+                          margin: PassageStrip.margin,
+                          color: theme.colorScheme.onSurface,
+                          outline: theme.colorScheme.surface,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
               // The poles, as sliders for a screen reader: an increase or a
               // decrease moves the flag by a tenth of a second (RF-PLY-16).
               if (a != null && b != null)
