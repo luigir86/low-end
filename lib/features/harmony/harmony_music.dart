@@ -4,25 +4,25 @@ import '../../audio/piano_sound.dart';
 import '../../audio/pitch.dart';
 import 'harmony.dart';
 
-/// What the drone plays on its note: the note alone, a chord built on it,
+/// What the harmony plays on its note: the note alone, a chord built on it,
 /// or a progression in its key.
-enum DroneVoicing { root, chord, progression }
+enum HarmonyVoicing { root, chord, progression }
 
-/// A chord as the drone plays it.
-typedef DroneChord = ({int root, ChordQuality quality});
+/// A chord as the harmony plays it.
+typedef HarmonyChord = ({int root, ChordQuality quality});
 
 /// What Harmony plays, as music, and how it is written: the note touched
 /// (the root, or the key of a progression), the note alone, a chord on it
 /// or a giro in its key, the bar the giro starts from, and the black keys
 /// written with a flat. Nothing here sounds or keeps time: the
-/// DroneController plays it. Each change makes a new one, so that a giro
+/// HarmonyController plays it. Each change makes a new one, so that a giro
 /// read from here never changes under whoever holds it.
 @immutable
 class HarmonyMusic {
   HarmonyMusic({
     this.pitchClass = 9,
-    this.voicing = DroneVoicing.root,
-    this.chordVoicing = DroneVoicing.root,
+    this.voicing = HarmonyVoicing.root,
+    this.chordVoicing = HarmonyVoicing.root,
     this.chord = ChordQuality.major,
     Progression? progression,
     Giro? giro,
@@ -45,11 +45,11 @@ class HarmonyMusic {
   /// The note touched, in semitones above C: the root, or the key.
   final int pitchClass;
 
-  final DroneVoicing voicing;
+  final HarmonyVoicing voicing;
 
-  /// The last of [DroneVoicing.root] and [DroneVoicing.chord] chosen, to
+  /// The last of [HarmonyVoicing.root] and [HarmonyVoicing.chord] chosen, to
   /// come back to from a progression.
-  final DroneVoicing chordVoicing;
+  final HarmonyVoicing chordVoicing;
 
   /// The chord built on the note, in Chord mode.
   final ChordQuality chord;
@@ -78,15 +78,15 @@ class HarmonyMusic {
 
   /// Whether the circle shows the key: with a progression selected, the
   /// note chosen is its key, playing or not.
-  bool get showsKey => voicing == DroneVoicing.progression;
+  bool get showsKey => voicing == HarmonyVoicing.progression;
 
   /// The key is minor (see [Giro.minor]).
   bool get keyIsMinor => giro.minor;
 
   HarmonyMusic copyWith({
     int? pitchClass,
-    DroneVoicing? voicing,
-    DroneVoicing? chordVoicing,
+    HarmonyVoicing? voicing,
+    HarmonyVoicing? chordVoicing,
     ChordQuality? chord,
     int? startBar,
     Set<int>? flats,
@@ -138,17 +138,17 @@ class HarmonyMusic {
   /// [held]: as the held tone plays it, the 7♭9 without its ♭9, which held
   /// on is a half step that beats against the root and gets in the way of
   /// tuning (the piano plays it whole).
-  DroneChord barChord(int bar, {bool held = false}) =>
+  HarmonyChord barChord(int bar, {bool held = false}) =>
       _inKey(giro.bars[bar], held: held);
 
   /// The chord [bar] of the giro changes to halfway through, in the key
   /// touched (see [barChord]); null for a bar of one chord.
-  DroneChord? secondHalfChord(int bar, {bool held = false}) {
+  HarmonyChord? secondHalfChord(int bar, {bool held = false}) {
     final chord = giro.secondHalf(bar);
     return chord == null ? null : _inKey(chord, held: held);
   }
 
-  DroneChord _inKey(GiroChord chord, {required bool held}) => (
+  HarmonyChord _inKey(GiroChord chord, {required bool held}) => (
     root: (pitchClass + chord.offset) % 12,
     quality: held && chord.quality == ChordQuality.dominantFlat9
         ? ChordQuality.dominant
@@ -159,11 +159,11 @@ class HarmonyMusic {
   /// alone, the chord on the note in Chord mode, whatever the bar.
   /// [half] 1: the chord of the second half of a bar of two (see
   /// [splits]); the bar's only chord in a bar of one.
-  DroneChord? chordAt(int bar, {bool held = false, int half = 0}) =>
+  HarmonyChord? chordAt(int bar, {bool held = false, int half = 0}) =>
       switch (voicing) {
-        DroneVoicing.root => null,
-        DroneVoicing.chord => (root: pitchClass, quality: chord),
-        DroneVoicing.progression =>
+        HarmonyVoicing.root => null,
+        HarmonyVoicing.chord => (root: pitchClass, quality: chord),
+        HarmonyVoicing.progression =>
           half == 1 && splits(bar)
               ? secondHalfChord(bar, held: held)
               : barChord(bar, held: held),
@@ -227,7 +227,7 @@ class HarmonyMusic {
   /// letter (0 = C … 6 = B) it is written with, spelled by thirds from
   /// [rootLetter], the letter of its root: C E G, D♭ F A♭, B D♯ F♯ A.
   static List<({int pitchClass, int letter})> spelledChord(
-    DroneChord chord,
+    HarmonyChord chord,
     int rootLetter,
   ) => [
     (pitchClass: chord.root, letter: rootLetter),
@@ -254,7 +254,7 @@ class HarmonyMusic {
   /// writes it (C♭ in G♭ major); out of the key but in [heard], the chord
   /// sounding whose root is written with [heardLetter], as the chord writes
   /// it (D♯ in B7, G♭ in A♭7); otherwise as chosen (see [respelled]).
-  int circleLetter(int pitchClass, {DroneChord? heard, int heardLetter = 0}) {
+  int circleLetter(int pitchClass, {HarmonyChord? heard, int heardLetter = 0}) {
     if (keyLetterOf(pitchClass) case final letter?) return letter;
     if (heard != null) {
       for (final note in spelledChord(heard, heardLetter)) {
@@ -280,7 +280,7 @@ class HarmonyMusic {
 
   /// The frequencies of [chord] tuned to [a4], the root first; the note
   /// alone for null.
-  List<double> frequenciesOf(DroneChord? chord, {required double a4}) {
+  List<double> frequenciesOf(HarmonyChord? chord, {required double a4}) {
     final root = Note(chord?.root ?? pitchClass, rootOctave).frequency(a4: a4);
     final ratios = chord == null ? [1.0] : chord.quality.ratios;
     return [for (final r in ratios) root * r];
@@ -302,7 +302,7 @@ class HarmonyMusic {
 
   /// [c] on the piano (see [pianoChords]); null for the note alone, which
   /// the piano plays as the root.
-  PianoChord _voiced(DroneChord? c) {
+  PianoChord _voiced(HarmonyChord? c) {
     const bass = (rootOctave + 1) * 12;
     const floor = bass + 12;
     if (c == null) return [bass + pitchClass];

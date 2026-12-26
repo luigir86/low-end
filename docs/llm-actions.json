@@ -1,7 +1,7 @@
 [
   {
     "name": "get_state",
-    "description": "Returns what the app is doing now, without changing anything: the section on screen (metronome, drone, tuner, player); the tuner (status idle, starting, listening, permissionDenied or failed, the last note heard with its cents off, and whether its tuning fork sounds); the Harmony section, called drone (playing, note, voicing, chord, progression, style, held tone, current step of a progression and the bar it starts from); the metronome (playing, tempo, time signature, subdivision, click on 2 and 4); the Player (the track open with its name and length in seconds, playing, position in seconds, and the problem if the last file could not be opened: unreadable or missing; whether it is a recorded take and the name it is shared and saved with, and the recording: idle, starting, recording or finishing); and the settings (reference A, language, note and octave names, the tuner's instrument, in-tune zone and transposition, the circle, screen on, locked gestures); and install: how the web app can be installed from where it runs (none in the Android app, in the web app already installed and in browsers that cannot; browser, homeScreen, dock or browserMenu otherwise, see install_app). \"playing\" is true as soon as a start is asked, also while the sound waits for the other one's next bar line. Notes are always written with letters and octave (Bb4), whatever the note names setting. Loudness follows the phone's media volume.",
+    "description": "Returns what the app is doing now, without changing anything: the section on screen (metronome, harmony, tuner, player); the tuner (status idle, starting, listening, permissionDenied or failed, the last note heard with its cents off, and whether its tuning fork sounds); the Harmony section, called harmony (playing, note, voicing, chord, progression, style, held tone, current step of a progression and the bar it starts from); the metronome (playing, tempo, time signature, subdivision, click on 2 and 4); the Player (the track open with its name and length in seconds, playing, position in seconds, and the problem if the last file could not be opened: unreadable or missing; whether it is a recorded take and the name it is shared and saved with, and the recording: idle, starting, recording or finishing); and the settings (reference A, language, note and octave names, the tuner's instrument, in-tune zone and transposition, the circle, screen on, locked gestures); and install: how the web app can be installed from where it runs (none in the Android app, in the web app already installed and in browsers that cannot; browser, homeScreen, dock or browserMenu otherwise, see install_app). \"playing\" is true as soon as a start is asked, also while the sound waits for the other one's next bar line. Notes are always written with letters and octave (Bb4), whatever the note names setting. Loudness follows the phone's media volume.",
     "input_schema": {
       "type": "object",
       "properties": {},
@@ -18,7 +18,7 @@
           "type": "string",
           "enum": [
             "metronome",
-            "drone",
+            "harmony",
             "player",
             "tuner"
           ]
@@ -67,14 +67,14 @@
     }
   },
   {
-    "name": "drone_play",
+    "name": "harmony_play",
     "description": "Opens the Harmony section (so the tuner, if listening, stops listening) and plays the piano to practise on: a note, a chord or a progression. Any setting given is applied first. If it is already playing, only the settings change. If the metronome is playing, the piano comes in on the metronome's next bar line, after a countdown shown on screen; \"playing\" is already true then.",
     "input_schema": {
       "type": "object",
       "properties": {
         "note": {
           "type": "string",
-          "description": "Note name in English (A, Bb, F#) or solfège (La, Sib, Fa#, Ré). The drone always plays it in octave 3 (A3 = 220 Hz with A4 at 440), so an octave number, if given, is ignored."
+          "description": "Note name in English (A, Bb, F#) or solfège (La, Sib, Fa#, Ré). The harmony always plays it in octave 3 (A3 = 220 Hz with A4 at 440), so an octave number, if given, is ignored."
         },
         "voicing": {
           "type": "string",
@@ -161,7 +161,7 @@
     }
   },
   {
-    "name": "drone_stop",
+    "name": "harmony_stop",
     "description": "Stops the Harmony piano (also during the countdown before it comes in). Does not change section.",
     "input_schema": {
       "type": "object",
@@ -273,14 +273,14 @@
     }
   },
   {
-    "name": "drone_set",
+    "name": "harmony_set",
     "description": "Changes the Harmony settings (give any of them) without starting, stopping or changing section.",
     "input_schema": {
       "type": "object",
       "properties": {
         "note": {
           "type": "string",
-          "description": "Note name in English (A, Bb, F#) or solfège (La, Sib, Fa#, Ré). The drone always plays it in octave 3 (A3 = 220 Hz with A4 at 440), so an octave number, if given, is ignored."
+          "description": "Note name in English (A, Bb, F#) or solfège (La, Sib, Fa#, Ré). The harmony always plays it in octave 3 (A3 = 220 Hz with A4 at 440), so an octave number, if given, is ignored."
         },
         "voicing": {
           "type": "string",
@@ -568,7 +568,7 @@
   },
   {
     "name": "set_reference_pitch",
-    "description": "Sets the frequency of A4, shared by the tuner and the drone, and saves it in the settings. Whole hertz only.",
+    "description": "Sets the frequency of A4, shared by the tuner and the harmony, and saves it in the settings. Whole hertz only.",
     "input_schema": {
       "type": "object",
       "properties": {

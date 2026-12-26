@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../audio/audio_scope.dart';
-import '../features/harmony/drone_panel.dart';
+import '../features/harmony/harmony_panel.dart';
 import '../features/metronome/metronome_screen.dart';
 import '../features/player/player_panel.dart';
 import '../features/tuner/tuner_panel.dart';
@@ -34,7 +34,7 @@ class _HomeShellState extends State<HomeShell> {
   /// One per [AppSection], in the same order.
   static const _screens = [
     MetronomeScreen(),
-    DronePanel(),
+    HarmonyPanel(),
     PlayerPanel(),
     TunerPanel(),
   ];
@@ -76,7 +76,7 @@ class _HomeShellState extends State<HomeShell> {
       if (settings.seenGuide) return;
       // A link (a shortcut on the launcher icon) that already opened another
       // section has answered the question.
-      if (AudioScope.of(context).navigation.section != AppSection.drone) {
+      if (AudioScope.of(context).navigation.section != AppSection.harmony) {
         settings.markGuideSeen();
         return;
       }
@@ -362,7 +362,7 @@ List<_Tab> _tabs(AppLocalizations l10n) => [
     label: l10n.metronomeTab,
   ),
   (
-    section: AppSection.drone,
+    section: AppSection.harmony,
     icon: const SectionIcon(SectionGlyph.piano),
     selectedIcon: const SectionIcon(SectionGlyph.piano, filled: true),
     label: l10n.harmonyTab,
@@ -627,7 +627,7 @@ class _TabIcon extends StatelessWidget {
     final scope = AudioScope.of(context);
     final Listenable sound = switch (section) {
       AppSection.metronome => scope.metronome,
-      AppSection.drone => scope.drone,
+      AppSection.harmony => scope.harmony,
       AppSection.player => scope.player,
       AppSection.tuner => scope.referenceTone,
     };
@@ -637,7 +637,7 @@ class _TabIcon extends StatelessWidget {
       builder: (context, _) {
         final playing = switch (section) {
           AppSection.metronome => scope.metronome.isPlaying,
-          AppSection.drone => scope.drone.isPlaying,
+          AppSection.harmony => scope.harmony.isPlaying,
           AppSection.player => scope.player.isPlaying,
           AppSection.tuner => scope.referenceTone.isPlaying,
         };

@@ -5,7 +5,7 @@ import 'background_audio.dart';
 enum PauseReason { tuner, unplugged, interrupted, player }
 
 /// What a pause stopped, to play it again from the notice's button.
-typedef Paused = ({PauseReason why, bool drone, bool metronome, bool player});
+typedef Paused = ({PauseReason why, bool harmony, bool metronome, bool player});
 
 /// The media notification that keeps the sound going with the screen off
 /// (see [BackgroundAudio]): there while a section plays (the metronome,
@@ -14,7 +14,7 @@ typedef Paused = ({PauseReason why, bool drone, bool metronome, bool player});
 /// there (RF-BG-01, RF-BG-02).
 class NowPlayingNotification {
   NowPlayingNotification({
-    required this.drone,
+    required this.harmony,
     required this.metronome,
     required this.player,
     required this.background,
@@ -23,7 +23,7 @@ class NowPlayingNotification {
     required this.appTitle,
   });
 
-  final SoundSection drone, metronome, player;
+  final SoundSection harmony, metronome, player;
   final BackgroundAudio background;
 
   /// What plays, one section a line ("Metronome 120 BPM · 4/4"); the
@@ -37,7 +37,7 @@ class NowPlayingNotification {
   var _shown = MediaState.off;
   var _pausedFromHere = false;
   var _stopping = false;
-  var _heldDrone = false, _heldMetronome = false, _heldPlayer = false;
+  var _heldHarmony = false, _heldMetronome = false, _heldPlayer = false;
 
   /// What the notification says is playing, kept while it is paused.
   var _nowPlaying = '';
@@ -46,11 +46,11 @@ class NowPlayingNotification {
   MediaState get state => _shown;
 
   bool get _anyPlaying =>
-      drone.isPlaying || metronome.isPlaying || player.isPlaying;
+      harmony.isPlaying || metronome.isPlaying || player.isPlaying;
 
   /// Brings the notification in line with what plays.
   void update() {
-    // Not while its own pause is stopping things: stopping the drone first,
+    // Not while its own pause is stopping things: stopping the harmony first,
     // with the metronome still sounding, would otherwise look like a
     // restart and forget the pause (and play would do nothing).
     final playing = _anyPlaying;
@@ -91,12 +91,12 @@ class NowPlayingNotification {
         pause();
       case MediaCommand.play:
         if (!_pausedFromHere) return;
-        if (_heldDrone) drone.start();
+        if (_heldHarmony) harmony.start();
         if (_heldMetronome) metronome.start();
         if (_heldPlayer) player.start();
       case MediaCommand.stop:
         _pausedFromHere = false;
-        drone.stop();
+        harmony.stop();
         metronome.stop();
         player.stop();
         // Nothing was playing when paused: the notification must go anyway.
@@ -107,12 +107,12 @@ class NowPlayingNotification {
   /// Stops what plays and keeps the notification, paused, to play it again
   /// from there: its pause button, or the headphones pulled out.
   void pause() {
-    _heldDrone = drone.isPlaying;
+    _heldHarmony = harmony.isPlaying;
     _heldMetronome = metronome.isPlaying;
     _heldPlayer = player.isPlaying;
     _pausedFromHere = true;
     _stopping = true;
-    drone.stop();
+    harmony.stop();
     metronome.stop();
     player.stop();
     _stopping = false;
@@ -129,30 +129,30 @@ class NowPlayingNotification {
 /// a notice (RF-PLY-04); they starting stop the Player, with none.
 class PauseRules {
   PauseRules({
-    required this.drone,
+    required this.harmony,
     required this.metronome,
     required this.player,
     required this.notification,
   });
 
-  final SoundSection drone, metronome, player;
+  final SoundSection harmony, metronome, player;
   final NowPlayingNotification notification;
 
   /// Pauses whatever sounds, for [why]; says what it stopped, to play it
   /// again (see [resume]), or null if nothing was playing. The Player
   /// starting ([PauseReason.player]) leaves the Player alone.
   Paused? pauseFor(PauseReason why) {
-    final d = drone.isPlaying, m = metronome.isPlaying;
+    final d = harmony.isPlaying, m = metronome.isPlaying;
     final p = why != PauseReason.player && player.isPlaying;
     if (!d && !m && !p) return null;
     if (why == PauseReason.unplugged) {
       notification.pause();
     } else {
-      if (d) drone.stop();
+      if (d) harmony.stop();
       if (m) metronome.stop();
       if (p) player.stop();
     }
-    return (why: why, drone: d, metronome: m, player: p);
+    return (why: why, harmony: d, metronome: m, player: p);
   }
 
   /// The tuner started or stopped listening: listening, it pauses what
@@ -162,7 +162,7 @@ class PauseRules {
 
   /// Plays again what [paused] stopped, unless it already plays.
   void resume(Paused paused) {
-    if (paused.drone && !drone.isPlaying) drone.start();
+    if (paused.harmony && !harmony.isPlaying) harmony.start();
     if (paused.metronome && !metronome.isPlaying) metronome.start();
     if (paused.player && !player.isPlaying) player.start();
   }

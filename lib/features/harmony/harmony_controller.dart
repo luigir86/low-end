@@ -15,13 +15,13 @@ import '../../audio/sound_section.dart';
 import '../../audio/tone_output.dart';
 import '../metronome/bar_clock.dart';
 import '../metronome/time_signature.dart';
-import 'drone_setup.dart';
 import 'harmony.dart';
 import 'harmony_music.dart';
+import 'harmony_setup.dart';
 
 export '../metronome/bar_clock.dart';
-export 'drone_setup.dart';
-export 'harmony_music.dart' show DroneChord, DroneVoicing, HarmonyMusic;
+export 'harmony_music.dart' show HarmonyChord, HarmonyVoicing, HarmonyMusic;
+export 'harmony_setup.dart';
 
 /// 4/4 at 80 BPM, for when nothing else keeps time.
 class _FixedBar implements BarClock {
@@ -46,12 +46,12 @@ class _FixedBar implements BarClock {
   double? get barPhase => null;
 }
 
-/// State and playback of the drone: the piano playing a note, a chord or a
+/// State and playback of the harmony: the piano playing a note, a chord or a
 /// progression, in time with the metronome, to practise on.
 ///
 /// Without a piano (in tests) it falls back to a sustained tone.
-class DroneController extends ChangeNotifier implements SoundSection {
-  DroneController(
+class HarmonyController extends ChangeNotifier implements SoundSection {
+  HarmonyController(
     this._output, {
     BarClock? clock,
     this._piano,
@@ -104,7 +104,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// starts from, how it is written.
   HarmonyMusic get music => _music;
 
-  DroneStyle _style = DroneStyle.beat;
+  HarmonyStyle _style = HarmonyStyle.beat;
   int _step = 0;
 
   /// The half of the bar at [_step] heard: 0 for its first, 1 for its second
@@ -180,18 +180,18 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// The octave the root is played in: always [rootOctave].
   int get octave => rootOctave;
 
-  DroneVoicing get voicing => _music.voicing;
+  HarmonyVoicing get voicing => _music.voicing;
 
   /// What the chord menu holds: the note alone or a chord, the last chosen
   /// of the two, also while a progression is selected.
-  DroneVoicing get chordVoicing => _music.chordVoicing;
+  HarmonyVoicing get chordVoicing => _music.chordVoicing;
   ChordQuality get chord => _music.chord;
   Progression get progression => _music.progression;
 
-  DroneStyle get style => _style;
+  HarmonyStyle get style => _style;
 
   /// What the player chose, to keep for the next launch.
-  DroneSetup get setup => (
+  HarmonySetup get setup => (
     pitchClass: _music.pitchClass,
     voicing: _music.voicing,
     chordVoicing: _music.chordVoicing,
@@ -204,13 +204,13 @@ class DroneController extends ChangeNotifier implements SoundSection {
 
   /// Comes back to [setup], as kept at the last launch; only while nothing
   /// plays, as the app opens.
-  void restore(DroneSetup setup) {
+  void restore(HarmonySetup setup) {
     if (_playing) return;
     _music = HarmonyMusic(
       pitchClass: setup.pitchClass % 12,
       voicing: setup.voicing,
-      chordVoicing: setup.chordVoicing == DroneVoicing.progression
-          ? DroneVoicing.chord
+      chordVoicing: setup.chordVoicing == HarmonyVoicing.progression
+          ? HarmonyVoicing.chord
           : setup.chordVoicing,
       chord: setup.chord,
       progression: setup.progression,
@@ -235,7 +235,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// waiting for the metronome's "one") with a stumble in the beat. Struck
   /// once a bar, or as a progression, it starts from the top.
   bool get _keepsTheBeat =>
-      _music.voicing == DroneVoicing.chord && _style != DroneStyle.held;
+      _music.voicing == HarmonyVoicing.chord && _style != HarmonyStyle.held;
 
   /// Whether the piano can play at all (the styles are offered only then).
   bool get hasPiano => _piano != null;
@@ -307,7 +307,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
 
   /// The chord [bar] of the progression changes to halfway through, as it
   /// sounds; null for a bar of one chord.
-  DroneChord? secondHalfChord(int bar) =>
+  HarmonyChord? secondHalfChord(int bar) =>
       _music.secondHalfChord(bar, held: !usesPiano);
 
   /// The letter the root of [secondHalfChord] is spelled with.
@@ -321,7 +321,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
 
   /// The chord of [bar] of the progression as written (0 for the first),
   /// in the key touched, as it sounds (see [currentChord]).
-  DroneChord barChord(int bar) => _music.barChord(bar, held: !usesPiano);
+  HarmonyChord barChord(int bar) => _music.barChord(bar, held: !usesPiano);
 
   /// The letter (0 = C … 6 = B) [bar] of the progression is spelled with.
   int barLetter(int bar) => _music.barLetter(bar);
@@ -463,7 +463,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// The chord heard now: as [currentChord], but while the progression
   /// waits to go to another bar, the chord of the bar still playing
   /// ([leavingBar]); [currentChord] is then the one coming.
-  DroneChord? get heardChord {
+  HarmonyChord? get heardChord {
     final leaving = leavingBar;
     return leaving == null
         ? currentChord
@@ -491,7 +491,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   double get a4 => _a4;
 
   /// The chord sounding (or that would sound), or null for the note alone.
-  DroneChord? get currentChord => _chordAt(_step, _half);
+  HarmonyChord? get currentChord => _chordAt(_step, _half);
 
   /// The Roman numerals of the progression by the pitch class of the root
   /// they stand on (see HarmonyMusic.degreeLabels). The notes they stand on
@@ -501,7 +501,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
 
   /// What sounds at [step], counted from the bar the loop starts from; as
   /// the held tone plays it when the piano does not play.
-  DroneChord? _chordAt(int step, [int half = 0]) => _music.chordAt(
+  HarmonyChord? _chordAt(int step, [int half = 0]) => _music.chordAt(
     _music.showsKey ? _bar(step) : 0,
     held: !usesPiano,
     half: half,
@@ -577,7 +577,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// Frequencies currently sounding: the root, then the rest of the chord.
   List<double> get frequencies => _frequenciesOf(currentChord);
 
-  List<double> _frequenciesOf(DroneChord? c) =>
+  List<double> _frequenciesOf(HarmonyChord? c) =>
       _music.frequenciesOf(c, a4: _a4);
 
   /// The root a little louder than the notes above it.
@@ -726,12 +726,12 @@ class DroneController extends ChangeNotifier implements SoundSection {
     );
   }
 
-  void setVoicing(DroneVoicing voicing) {
+  void setVoicing(HarmonyVoicing voicing) {
     if (voicing == _music.voicing) return;
     _update(
       () => _music = _music.copyWith(
         voicing: voicing,
-        chordVoicing: voicing == DroneVoicing.progression ? null : voicing,
+        chordVoicing: voicing == HarmonyVoicing.progression ? null : voicing,
       ),
       restart: true,
       atBarLine: true,
@@ -775,7 +775,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// line, on the bar that follows: the progression goes on where it was
   /// (the blues on its seventh bar), not from the top. The bar chosen to
   /// start from ([startBar]) stays.
-  void setStyle(DroneStyle style) {
+  void setStyle(HarmonyStyle style) {
     if (style == _style) return;
     // The held tone plays on: the piano's style waits for it to come back.
     if (_continuous && _playing) {
@@ -935,7 +935,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _output
         .prepare([for (final f in chords) (f, _gainsFor(f.length))])
         .catchError((Object error) {
-          debugPrint('Drone could not prepare the progression: $error');
+          debugPrint('Harmony could not prepare the progression: $error');
         });
   }
 
@@ -948,7 +948,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     if (piano == null || !usesPiano || _playing) return;
     final loop = _pianoLoop();
     final walking =
-        _style == DroneStyle.walking && _music.voicing != DroneVoicing.root;
+        _style == HarmonyStyle.walking && _music.voicing != HarmonyVoicing.root;
     // The piano, and its loop mixed, for the touch that may come now (which
     // then waits for this loop rather than mixing its own); the double bass
     // only for the walking bass (see [prepareBass]).
@@ -964,7 +964,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
         phase: loop.phase,
       ),
     ]).catchError((Object error) {
-      debugPrint('Drone could not prepare the piano: $error');
+      debugPrint('Harmony could not prepare the piano: $error');
       return const <void>[];
     });
   }
@@ -981,7 +981,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// How the piano plays the loop: a note on its own is kept sounding,
   /// whatever the style.
   PianoStyle get _pianoStyle =>
-      _music.voicing == DroneVoicing.root ? PianoStyle.drone : _style.piano;
+      _music.voicing == HarmonyVoicing.root ? PianoStyle.drone : _style.piano;
 
   /// Gets the double bass of the walking bass ready (a few megabytes, read
   /// the first time only), as the list of songs opens: a walked song then
@@ -995,7 +995,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
           ..._music.pianoSecondHalves.nonNulls,
         ], bass: true)
         .catchError((Object error) {
-          debugPrint('Drone could not prepare the double bass: $error');
+          debugPrint('Harmony could not prepare the double bass: $error');
         });
   }
 
@@ -1210,7 +1210,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
         }
       }
     } catch (error) {
-      debugPrint('Drone could not start: $error');
+      debugPrint('Harmony could not start: $error');
       // Overtaken (a stop, or a stop and a start, came since): the failure
       // is not the new session's, which makes its own sound and shows its
       // own failure, if any.
@@ -1325,7 +1325,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
       await _output.stop();
       await piano;
     } catch (error) {
-      debugPrint('Drone could not stop: $error');
+      debugPrint('Harmony could not stop: $error');
     }
   }
 
@@ -1366,7 +1366,7 @@ enum _From {
 
 /// How the next piano loop comes in: what the changes made since the last
 /// one was asked for want, gathered in one place and taken all together
-/// when that loop is asked for (see [DroneController._playPiano]).
+/// when that loop is asked for (see [HarmonyController._playPiano]).
 class _NextLoop {
   /// From its first chord, because what it plays has changed; false when
   /// only the tempo did, and it carries on from where it was.
@@ -1385,7 +1385,7 @@ class _NextLoop {
   var patient = false;
 
   /// Even if it is the one playing (another bar of it, see
-  /// [DroneController.goToBar]).
+  /// [HarmonyController.goToBar]).
   var again = false;
 
   /// Nothing waits for a bar line any more.

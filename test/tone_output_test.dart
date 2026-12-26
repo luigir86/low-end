@@ -5,7 +5,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/audio/loop_transport.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 
 import 'fake_loop_engine.dart';
 
@@ -55,31 +55,31 @@ void main() {
 
   group('Harmony without the piano', () {
     test('stopped while the tone is built: silent, and no error', () async {
-      final drone = DroneController(tone);
-      final started = drone.start();
+      final harmony = HarmonyController(tone);
+      final started = harmony.start();
       await Future<void>.delayed(Duration.zero);
-      final stopped = drone.stop();
+      final stopped = harmony.stop();
       built.complete();
       await Future.wait([started, stopped]);
       expect(sounding(), isEmpty);
-      expect(drone.isPlaying, isFalse);
-      expect(drone.audioFailed, isFalse);
+      expect(harmony.isPlaying, isFalse);
+      expect(harmony.audioFailed, isFalse);
     });
 
     test('started, stopped and started again while the tone is built: '
         'one tone plays', () async {
-      final drone = DroneController(tone);
-      final first = drone.start();
+      final harmony = HarmonyController(tone);
+      final first = harmony.start();
       await Future<void>.delayed(Duration.zero);
-      final stopped = drone.stop();
-      final second = drone.start();
+      final stopped = harmony.stop();
+      final second = harmony.start();
       built.complete();
       await Future.wait([first, stopped, second]);
       expect(sounding(), hasLength(1));
-      expect(drone.isPlaying, isTrue);
-      expect(drone.audioFailed, isFalse);
-      await drone.stop();
-      drone.dispose();
+      expect(harmony.isPlaying, isTrue);
+      expect(harmony.audioFailed, isFalse);
+      await harmony.stop();
+      harmony.dispose();
     });
   });
 }

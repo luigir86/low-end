@@ -10,7 +10,7 @@ import 'package:low_end/audio/loop_transport.dart';
 import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/piano_sound.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/metronome_controller.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 
@@ -102,45 +102,45 @@ class _Click implements ClickOutput {
 
 void main() {
   group('Harmony', () {
-    DroneController chord(_Piano piano) =>
-        DroneController(SilentToneOutput(), piano: piano)
-          ..setVoicing(DroneVoicing.chord);
+    HarmonyController chord(_Piano piano) =>
+        HarmonyController(SilentToneOutput(), piano: piano)
+          ..setVoicing(HarmonyVoicing.chord);
 
     test('a failure of an older start does not stop a newer one', () async {
       final piano = _Piano()..gate.arm(fail: true);
-      final drone = chord(piano);
-      final first = drone.start();
+      final harmony = chord(piano);
+      final first = harmony.start();
       await piano.gate.entered.future;
-      final stopped = drone.stop();
-      final second = drone.start();
+      final stopped = harmony.stop();
+      final second = harmony.start();
       piano.gate.release();
       await Future.wait([first, stopped, second]);
-      expect(drone.isPlaying, isTrue);
-      expect(drone.audioFailed, isFalse);
+      expect(harmony.isPlaying, isTrue);
+      expect(harmony.audioFailed, isFalse);
       expect(piano.plays, 1);
     });
 
     test('a failure of a start already stopped shows no error', () async {
       final piano = _Piano()..gate.arm(fail: true);
-      final drone = chord(piano);
-      final first = drone.start();
+      final harmony = chord(piano);
+      final first = harmony.start();
       await piano.gate.entered.future;
-      final stopped = drone.stop();
+      final stopped = harmony.stop();
       piano.gate.release();
       await Future.wait([first, stopped]);
-      expect(drone.isPlaying, isFalse);
-      expect(drone.audioFailed, isFalse);
+      expect(harmony.isPlaying, isFalse);
+      expect(harmony.audioFailed, isFalse);
     });
 
     test('a failure of the current start is still shown', () async {
       final piano = _Piano()..gate.arm(fail: true);
-      final drone = chord(piano);
-      final first = drone.start();
+      final harmony = chord(piano);
+      final first = harmony.start();
       await piano.gate.entered.future;
       piano.gate.release();
       await first;
-      expect(drone.isPlaying, isFalse);
-      expect(drone.audioFailed, isTrue);
+      expect(harmony.isPlaying, isFalse);
+      expect(harmony.audioFailed, isTrue);
     });
   });
 

@@ -13,7 +13,7 @@ import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/audio/track_files.dart';
 import 'package:low_end/audio/track_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/metronome_controller.dart';
 import 'package:low_end/features/metronome/subdivision.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
@@ -159,7 +159,7 @@ void main() {
   test('an assistant sets the subdivision and the click on 2 and 4', () async {
     final metronome = MetronomeController(SilentClickOutput());
     final actions = AppActions(
-      drone: DroneController(SilentToneOutput()),
+      harmony: HarmonyController(SilentToneOutput()),
       metronome: metronome,
       tuner: TunerController(FakeMicInput()),
       player: PlayerController(SilentTrackOutput(), FakeTrackFiles()),

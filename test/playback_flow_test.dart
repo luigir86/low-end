@@ -181,8 +181,8 @@ void main() {
       await app.settle();
       await tester.longPress(_harmonyTab);
       await app.settle();
-      expect(app.scope.navigation.section, AppSection.drone);
-      expect(app.scope.drone.isPlaying, isFalse);
+      expect(app.scope.navigation.section, AppSection.harmony);
+      expect(app.scope.harmony.isPlaying, isFalse);
       expect(app.scope.metronome.isPlaying, isFalse);
       expect(app.click.bar, isNull);
       expect(app.tone.frequencies, isEmpty);
@@ -228,7 +228,7 @@ void main() {
       [9, 6, 2, 4],
     );
     expect(piano.chords, isNull);
-    expect(app.scope.drone.isPlaying, isFalse);
+    expect(app.scope.harmony.isPlaying, isFalse);
   });
 
   testWidgets('the piano waits for the sections to stop sliding', (
@@ -246,7 +246,7 @@ void main() {
       await gesture.moveBy(Offset(-width * 0.1, 0));
       await tester.pump(const Duration(milliseconds: 16));
     }
-    expect(app.scope.navigation.section, AppSection.drone);
+    expect(app.scope.navigation.section, AppSection.harmony);
     expect(piano.prepared, isNull);
     await gesture.up();
     await app.settle();
@@ -265,7 +265,7 @@ void main() {
       expect(find.text('Resume'), findsNothing);
     });
 
-    for (final (name, metronome, drone) in [
+    for (final (name, metronome, harmony) in [
       ('the metronome alone', true, false),
       ('the harmony alone', false, true),
     ]) {
@@ -273,20 +273,20 @@ void main() {
           'no notice', (tester) async {
         final app = await _open(tester);
         if (metronome) await app.scope.metronome.start();
-        if (drone) await app.scope.drone.start();
+        if (harmony) await app.scope.harmony.start();
         await app.settle();
 
         await tester.tap(find.tooltip('Tuner'));
         await app.settle();
         expect(app.scope.metronome.isPlaying, metronome);
-        expect(app.scope.drone.isPlaying, drone);
+        expect(app.scope.harmony.isPlaying, harmony);
         expect(app.mic.isCapturing, isFalse);
         expect(find.byKey(const Key('notice')), findsNothing);
 
         await tester.tap(find.byKey(const Key('tunerHub')));
         await app.settle();
         expect(app.scope.metronome.isPlaying, isFalse);
-        expect(app.scope.drone.isPlaying, isFalse);
+        expect(app.scope.harmony.isPlaying, isFalse);
         expect(app.mic.isCapturing, isTrue);
         expect(find.byKey(const Key('notice')), findsNothing);
         // A pause for the tuner is not a pause from the notification.
@@ -328,12 +328,12 @@ void main() {
       );
       await tester.tap(_harmonyTab);
       await app.settle();
-      await app.scope.drone.start();
+      await app.scope.harmony.start();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      expect(app.scope.drone.waitLeft, isNotNull);
+      expect(app.scope.harmony.waitLeft, isNotNull);
       // Two seconds at 80 are three beats to go.
-      expect(app.scope.drone.beatsLeft, 3);
+      expect(app.scope.harmony.beatsLeft, 3);
       expect(find.text('3'), findsOneWidget);
 
       // The tuner pausing it ends the countdown.
@@ -341,8 +341,8 @@ void main() {
       await app.settle();
       await tester.tap(find.byKey(const Key('tunerHub')));
       await app.settle();
-      expect(app.scope.drone.waitLeft, isNull);
-      expect(app.scope.drone.isPlaying, isFalse);
+      expect(app.scope.harmony.waitLeft, isNull);
+      expect(app.scope.harmony.isPlaying, isFalse);
     });
   });
 
@@ -352,20 +352,20 @@ void main() {
     ) async {
       final app = await _open(tester);
       await app.scope.metronome.start();
-      await app.scope.drone.start();
+      await app.scope.harmony.start();
       await app.settle();
       expect(app.audio.state, MediaState.playing);
 
       app.audio.input.add(MediaCommand.stop);
       await app.settle();
       expect(app.scope.metronome.isPlaying, isFalse);
-      expect(app.scope.drone.isPlaying, isFalse);
+      expect(app.scope.harmony.isPlaying, isFalse);
       expect(app.audio.state, MediaState.off);
 
       app.audio.input.add(MediaCommand.play);
       await app.settle();
       expect(app.scope.metronome.isPlaying, isFalse);
-      expect(app.scope.drone.isPlaying, isFalse);
+      expect(app.scope.harmony.isPlaying, isFalse);
       expect(app.audio.state, MediaState.off);
     });
 
@@ -394,7 +394,7 @@ void main() {
       await app.settle();
       expect(app.audio.shown, 0);
       expect(app.scope.metronome.isPlaying, isFalse);
-      expect(app.scope.drone.isPlaying, isFalse);
+      expect(app.scope.harmony.isPlaying, isFalse);
     });
 
     testWidgets('starting again by hand forgets the pause', (tester) async {
@@ -403,21 +403,21 @@ void main() {
       await app.settle();
       app.audio.input.add(MediaCommand.pause);
       await app.settle();
-      // The drone is started from the app; then play must not bring the
+      // The harmony is started from the app; then play must not bring the
       // metronome back behind the player's back.
-      await app.scope.drone.start();
+      await app.scope.harmony.start();
       await app.settle();
       expect(app.audio.state, MediaState.playing);
       app.audio.input.add(MediaCommand.play);
       await app.settle();
       expect(app.scope.metronome.isPlaying, isFalse);
-      expect(app.scope.drone.isPlaying, isTrue);
+      expect(app.scope.harmony.isPlaying, isTrue);
     });
 
     testWidgets('the title follows the notes of the settings', (tester) async {
       final settings = AppSettings();
       final app = await _open(tester, settings: settings);
-      await app.scope.drone.start();
+      await app.scope.harmony.start();
       await app.settle();
       expect(app.audio.title, 'Harmony A');
       settings.setNaming(NoteNaming.solfege);
@@ -451,7 +451,7 @@ void main() {
       await app.settle();
       await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
       await app.settle();
-      expect(app.scope.navigation.section, AppSection.drone);
+      expect(app.scope.navigation.section, AppSection.harmony);
     });
 
     testWidgets('leaves the tabs, the dials and the sound alone', (
@@ -465,7 +465,7 @@ void main() {
 
       await tester.tap(_harmonyTab);
       await app.settle();
-      expect(app.scope.navigation.section, AppSection.drone);
+      expect(app.scope.navigation.section, AppSection.harmony);
       await tester.tap(find.bySemanticsLabel(RegExp('^Play(?!er)')).last);
       await app.settle();
       expect(app.tone.frequencies, isNotEmpty);
@@ -503,7 +503,7 @@ void main() {
       settings.setGesturesLocked(false);
       await app.settle();
       await flick();
-      expect(app.scope.navigation.section, AppSection.drone);
+      expect(app.scope.navigation.section, AppSection.harmony);
       settings.setGesturesLocked(true);
       await app.settle();
 
@@ -557,13 +557,13 @@ void main() {
         'and Harmony, with no notice', (tester) async {
       final app = await openWithTrack(tester);
       await app.scope.metronome.start();
-      await app.scope.drone.start();
+      await app.scope.harmony.start();
       await app.settle();
 
       await tester.tap(_playerTab);
       await app.settle();
       expect(app.scope.metronome.isPlaying, isTrue);
-      expect(app.scope.drone.isPlaying, isTrue);
+      expect(app.scope.harmony.isPlaying, isTrue);
       expect(find.byKey(const Key('notice')), findsNothing);
 
       await tester.tap(find.byKey(const Key('playerHub')));
@@ -571,7 +571,7 @@ void main() {
       expect(app.scope.player.isPlaying, isTrue);
       expect(app.track.playing, isTrue);
       expect(app.scope.metronome.isPlaying, isFalse);
-      expect(app.scope.drone.isPlaying, isFalse);
+      expect(app.scope.harmony.isPlaying, isFalse);
       expect(find.byKey(const Key('notice')), findsNothing);
       // Its notification names the track and the Player.
       expect(app.audio.state, MediaState.playing);
@@ -580,7 +580,7 @@ void main() {
 
     for (final (name, start) in [
       ('the metronome', (_App a) => a.scope.metronome.start()),
-      ('the harmony', (_App a) => a.scope.drone.start()),
+      ('the harmony', (_App a) => a.scope.harmony.start()),
     ]) {
       testWidgets('starting $name pauses it, with no notice', (tester) async {
         final app = await openWithTrack(tester);

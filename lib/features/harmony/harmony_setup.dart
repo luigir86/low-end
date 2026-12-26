@@ -2,18 +2,18 @@ import '../../audio/piano_sound.dart';
 import 'harmony.dart';
 import 'harmony_music.dart';
 
-/// How the drone plays on the piano, in time with the metronome's tempo and
+/// How the harmony plays on the piano, in time with the metronome's tempo and
 /// time signature: the chord struck once a bar, on every beat, one note of
 /// it on every beat (an arpeggio), or a double bass walking under it with
 /// the piano comping above.
-enum DroneStyle {
+enum HarmonyStyle {
   /// Struck on the "one" and left to ring.
   held(PianoStyle.bar),
   beat(PianoStyle.beat),
   arpeggio(PianoStyle.arpeggio),
   walking(PianoStyle.walking);
 
-  const DroneStyle(this.piano);
+  const HarmonyStyle(this.piano);
 
   final PianoStyle piano;
 }
@@ -22,20 +22,20 @@ enum DroneStyle {
 /// metronome's tempo is: the note, what is played on it and how, and the
 /// black keys written with a flat. Whether it plays and where a progression
 /// is are not part of it: the app never starts a sound by itself.
-typedef DroneSetup = ({
+typedef HarmonySetup = ({
   int pitchClass,
-  DroneVoicing voicing,
-  DroneVoicing chordVoicing,
+  HarmonyVoicing voicing,
+  HarmonyVoicing chordVoicing,
   ChordQuality chord,
   Progression progression,
-  DroneStyle style,
+  HarmonyStyle style,
   bool continuous,
   Set<int> flats,
 });
 
 /// [setup] as JSON, in the songs' words ([ExampleSong.toJson]): the key as
 /// a pitch class, the progression and the style by name.
-Map<String, Object> droneSetupToJson(DroneSetup setup) => {
+Map<String, Object> harmonySetupToJson(HarmonySetup setup) => {
   'key': setup.pitchClass,
   'voicing': setup.voicing.name,
   'chordVoicing': setup.chordVoicing.name,
@@ -46,9 +46,9 @@ Map<String, Object> droneSetupToJson(DroneSetup setup) => {
   'flats': [...setup.flats]..sort(),
 };
 
-/// Reads what [droneSetupToJson] wrote, or null without a key from 0 to
+/// Reads what [harmonySetupToJson] wrote, or null without a key from 0 to
 /// 11: any other part that cannot be read falls back to its default.
-DroneSetup? droneSetupFromJson(Object? json) {
+HarmonySetup? harmonySetupFromJson(Object? json) {
   if (json is! Map) return null;
   final key = json['key'];
   if (key is! int || key < 0 || key > 11) return null;
@@ -60,15 +60,19 @@ DroneSetup? droneSetupFromJson(Object? json) {
   final flats = json['flats'];
   return (
     pitchClass: key,
-    voicing: pick(DroneVoicing.values, 'voicing', DroneVoicing.chord),
-    chordVoicing: pick(DroneVoicing.values, 'chordVoicing', DroneVoicing.chord),
+    voicing: pick(HarmonyVoicing.values, 'voicing', HarmonyVoicing.chord),
+    chordVoicing: pick(
+      HarmonyVoicing.values,
+      'chordVoicing',
+      HarmonyVoicing.chord,
+    ),
     chord: pick(ChordQuality.values, 'chord', ChordQuality.major),
     progression: pick(
       Progression.values,
       'progression',
       Progression.values.first,
     ),
-    style: pick(DroneStyle.values, 'style', DroneStyle.beat),
+    style: pick(HarmonyStyle.values, 'style', HarmonyStyle.beat),
     continuous: json['continuous'] == true,
     flats: {
       if (flats is List)

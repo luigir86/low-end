@@ -71,13 +71,13 @@ void main() {
     await _until(
       tester,
       'the harmony sounding',
-      () => scope.drone.isPlaying && !scope.drone.isStarting,
+      () => scope.harmony.isPlaying && !scope.harmony.isStarting,
       timeout: const Duration(seconds: 30),
     );
     await _wait(tester, const Duration(seconds: 2));
-    expect(scope.drone.audioFailed, isFalse, reason: 'the piano failed');
+    expect(scope.harmony.audioFailed, isFalse, reason: 'the piano failed');
     await tester.tap(find.bySemanticsLabel(RegExp('^Stop the harmony')));
-    await _until(tester, 'the harmony stopped', () => !scope.drone.isPlaying);
+    await _until(tester, 'the harmony stopped', () => !scope.harmony.isPlaying);
 
     // Tuner: the microphone opens (the emulator's hears nothing).
     await _open(tester, 'Tuner');

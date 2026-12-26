@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/audio/click_sound.dart';
 import 'package:low_end/audio/piano_sound.dart';
 import 'package:low_end/audio/walking_bass.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/harmony/harmony_music.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 
@@ -107,7 +107,7 @@ void main() {
     test('gives the piano the second halves in the key touched', () {
       final music = HarmonyMusic(
         pitchClass: 10,
-        voicing: DroneVoicing.progression,
+        voicing: HarmonyVoicing.progression,
         giro: Giro([one, two], secondHalves: [six, five]),
       );
       // In B♭: G7 and F7, voiced as the bars are.
@@ -116,7 +116,7 @@ void main() {
         [53, 60, 63, 69],
       ]);
       expect(
-        music.copyWith(voicing: DroneVoicing.chord).pianoSecondHalves,
+        music.copyWith(voicing: HarmonyVoicing.chord).pianoSecondHalves,
         isEmpty,
       );
     });
@@ -151,7 +151,7 @@ void main() {
       });
     }
 
-    test('drone: the second root struck on the half', () {
+    test('harmony: the second root struck on the half', () {
       // The first rings on under it, as every strike of this style rings
       // into the next.
       final s = loop(PianoStyle.drone);

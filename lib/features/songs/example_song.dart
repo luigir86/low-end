@@ -1,5 +1,5 @@
-import '../harmony/drone_controller.dart';
 import '../harmony/harmony.dart';
+import '../harmony/harmony_controller.dart';
 import '../metronome/metronome_controller.dart';
 
 /// Applies [song] as a preset: its key, progression and style on the piano
@@ -13,13 +13,13 @@ import '../metronome/metronome_controller.dart';
 /// does, instead of jumping at the touch.
 void applySong(
   ExampleSong song, {
-  required DroneController drone,
+  required HarmonyController harmony,
   required MetronomeController metronome,
 }) {
-  void harmony() => drone
+  void chords() => harmony
     ..setPitchClass(song.pitchClass)
     ..setProgression(song.progression)
-    ..setVoicing(DroneVoicing.progression)
+    ..setVoicing(HarmonyVoicing.progression)
     ..setContinuous(false)
     ..setStyle(song.style);
   void clicks() {
@@ -30,17 +30,17 @@ void applySong(
     if (song.backbeat case final b?) metronome.setBackbeat(b);
   }
 
-  if (drone.isPlaying && metronome.isPlaying) {
+  if (harmony.isPlaying && metronome.isPlaying) {
     // The piano first: it picks the bar line, on the clicks still at the
     // old tempo; then the clicks are told to change there too. The piano's
     // new loop is mixed after this, at the new tempo.
-    drone.applyAll(harmony);
+    harmony.applyAll(chords);
     metronome.changeAtBarLine(clicks);
     return;
   }
   // All at once: the piano gets one loop ready, for the whole song.
-  drone.applyAll(() {
-    harmony();
+  harmony.applyAll(() {
+    chords();
     clicks();
   });
 }

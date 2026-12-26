@@ -5,8 +5,8 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/tuner/tuner_controller.dart';
 
 /// A microphone whose answers the test releases by hand.
@@ -301,11 +301,11 @@ void main() {
     });
   });
 
-  group('DroneController', () {
+  group('HarmonyController', () {
     test('changes while stopped make no sound', () async {
       final out = SilentToneOutput();
-      final d = DroneController(out);
-      d.setVoicing(DroneVoicing.chord);
+      final d = HarmonyController(out);
+      d.setVoicing(HarmonyVoicing.chord);
       d.setChord(ChordQuality.dominant);
       d.setPitchClass(0);
       d.setReferencePitch(438);
@@ -318,7 +318,7 @@ void main() {
       'stop pressed while the engine is still starting leaves it silent',
       () async {
         final out = SlowToneOutput();
-        final d = DroneController(out);
+        final d = HarmonyController(out);
         final starting = d.tapNote(9);
         expect(d.isPlaying, isTrue);
         // Second tap on the same key, before the engine answered.
@@ -337,14 +337,14 @@ void main() {
 
     test('a failing retune while playing is reported, not thrown', () async {
       final out = SlowToneOutput();
-      final d = DroneController(out);
+      final d = HarmonyController(out);
       final f = d.tapNote(9);
       out.releaseAll();
       await f;
       out.failNextPlay = true;
       final errors = <Object>[];
       await runZonedGuarded(() async {
-        d.setVoicing(DroneVoicing.chord);
+        d.setVoicing(HarmonyVoicing.chord);
         await _flush();
       }, (e, _) => errors.add(e));
       expect(errors, isEmpty, reason: 'unhandled async error from _update');
@@ -352,7 +352,7 @@ void main() {
 
     test('audio failure is reported and cleared on a later success', () async {
       final out = SlowToneOutput()..failNextPlay = true;
-      final d = DroneController(out);
+      final d = HarmonyController(out);
       await d.tapNote(9);
       expect(d.isPlaying, isFalse);
       expect(d.audioFailed, isTrue);

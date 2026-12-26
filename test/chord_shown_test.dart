@@ -8,7 +8,7 @@ import 'package:low_end/audio/loop_transport.dart';
 import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/piano_sound.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 
 class _Clock extends ChangeNotifier implements BarClock {
@@ -71,32 +71,32 @@ void main() {
     fakeAsync((async) {
       final clock = _Clock();
       final piano = _Piano();
-      final drone = DroneController(
+      final harmony = HarmonyController(
         SilentToneOutput(),
         piano: piano,
         clock: clock,
-      )..setVoicing(DroneVoicing.progression);
-      final steps = drone.progression.steps.length;
+      )..setVoicing(HarmonyVoicing.progression);
+      final steps = harmony.progression.steps.length;
       expect(steps, greaterThan(2));
-      drone.start();
+      harmony.start();
       async.flushMicrotasks();
-      expect(drone.step, 0);
+      expect(harmony.step, 0);
       // A tempo change: the loop carries on, 20 ms before its second bar.
       piano.carryOnPosition = const Duration(milliseconds: 380);
       clock
         ..bpm = 121
         ..announce();
       async.flushMicrotasks();
-      expect(drone.step, 0);
+      expect(harmony.step, 0);
       // 510 ms later the loop is at 380 + 510 = 890 ms: its third bar.
       async.elapse(const Duration(milliseconds: 510));
-      expect(drone.step, 2);
+      expect(harmony.step, 2);
       // And a bar later, the fourth.
       async.elapse(const Duration(milliseconds: 400));
-      expect(drone.step, 3 % steps);
-      drone.stop();
+      expect(harmony.step, 3 % steps);
+      harmony.stop();
       async.flushMicrotasks();
-      drone.dispose();
+      harmony.dispose();
     });
   });
 }

@@ -224,7 +224,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('drone keys and the reference pitch are labelled', (
+  testWidgets('harmony keys and the reference pitch are labelled', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();

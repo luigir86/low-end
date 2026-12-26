@@ -23,9 +23,9 @@ import 'package:low_end/audio/take_recorder.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/audio/track_files.dart';
 import 'package:low_end/audio/track_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
-import 'package:low_end/features/harmony/drone_key_sheets.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
+import 'package:low_end/features/harmony/harmony_key_sheets.dart';
 import 'package:low_end/features/metronome/tempo_dialog.dart';
 import 'package:low_end/features/player/player_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -123,26 +123,26 @@ void main() {
         await open(() => showTempoDialog(shell, scope.metronome), 'tempo');
 
         // Harmony: every chord, progression and style, with their menus.
-        scope.navigation.open(AppSection.drone);
+        scope.navigation.open(AppSection.harmony);
         await settle();
-        final drone = scope.drone;
+        final harmony = scope.harmony;
         await menu('voicingMenu', 'mode menu');
-        drone.setVoicing(DroneVoicing.chord);
+        harmony.setVoicing(HarmonyVoicing.chord);
         for (final q in ChordQuality.values) {
-          drone.setChord(q);
+          harmony.setChord(q);
           await settle();
           scan('chord ${q.name}');
         }
         await menu('chordMenu', 'chord menu');
-        drone.setVoicing(DroneVoicing.progression);
+        harmony.setVoicing(HarmonyVoicing.progression);
         for (final p in Progression.values) {
-          drone.setProgression(p);
+          harmony.setProgression(p);
           await settle();
           scan('progression ${p.name}');
         }
         await menu('progressionMenu', 'progression menu');
-        for (final s in DroneStyle.values) {
-          drone.setStyle(s);
+        for (final s in HarmonyStyle.values) {
+          harmony.setStyle(s);
           await settle();
           scan('style ${s.name}');
         }

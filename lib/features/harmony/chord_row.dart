@@ -9,8 +9,8 @@ import '../../audio/pitch.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/dial.dart';
 import '../../widgets/row_controls.dart';
-import 'drone_controller.dart';
 import 'harmony.dart';
+import 'harmony_controller.dart';
 import 'harmony_names.dart';
 
 /// The chords of the progression under the Harmony circle, four bars at a
@@ -31,9 +31,9 @@ import 'harmony_names.dart';
 /// Player's passage strip; off, like the strip with no track, outside a
 /// progression.
 class ChordRow extends StatefulWidget {
-  const ChordRow({super.key, required this.drone, required this.names});
+  const ChordRow({super.key, required this.harmony, required this.names});
 
-  final DroneController drone;
+  final HarmonyController harmony;
   final NoteNames names;
 
   /// Chords in a line: four bars of one chord, as a lead sheet writes
@@ -91,24 +91,24 @@ class _ChordRowState extends State<ChordRow> {
   /// started it while stopped and stopped it on the bar playing).
   void _tap(int bar) {
     HapticFeedback.selectionClick();
-    drone.goToBar(bar);
+    harmony.goToBar(bar);
   }
 
-  DroneController get drone => widget.drone;
+  HarmonyController get harmony => widget.harmony;
 
   /// The bar heard now: while it waits to go to another bar, still the one
   /// playing.
-  int get _heard => drone.leavingBar ?? drone.step;
+  int get _heard => harmony.leavingBar ?? harmony.step;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final steps = drone.music.giro.bars;
-    final perLine = ChordRow.barsPerLine(drone.music.giro);
-    final active = drone.voicing == DroneVoicing.progression;
-    final playing = active && drone.isPlaying ? _heard : null;
+    final steps = harmony.music.giro.bars;
+    final perLine = ChordRow.barsPerLine(harmony.music.giro);
+    final active = harmony.voicing == HarmonyVoicing.progression;
+    final playing = active && harmony.isPlaying ? _heard : null;
     final lines = (steps.length + perLine - 1) ~/ perLine;
-    final home = (playing ?? drone.startBar) ~/ perLine;
+    final home = (playing ?? harmony.startBar) ~/ perLine;
     if (_browsed != null &&
         (!active || (playing != null && home != _playingWhenBrowsed))) {
       _browsed = null;
@@ -127,8 +127,8 @@ class _ChordRowState extends State<ChordRow> {
     // How each bar is written: the chord sign, and its words for screen
     // readers.
     ({String sign, String words}) name(int bar) {
-      final chord = drone.barChord(bar);
-      final root = spell(chord.root, drone.barLetter(bar), widget.names);
+      final chord = harmony.barChord(bar);
+      final root = spell(chord.root, harmony.barLetter(bar), widget.names);
       return (
         sign: chordSign(chord, root),
         words: chordSymbol(chord, root, widget.names),
@@ -144,15 +144,19 @@ class _ChordRowState extends State<ChordRow> {
         playing != null &&
         lines > 1 &&
         _browsed == null &&
-        !drone.goingToBar &&
+        !harmony.goingToBar &&
         playing == from + perLine - 1;
 
     // The chord a bar changes to halfway through (RF-ARM-21), or null.
     ({String sign, String words, String numeral})? second(int bar) {
-      final chord = drone.secondHalfChord(bar);
-      final step = drone.music.giro.secondHalf(bar);
+      final chord = harmony.secondHalfChord(bar);
+      final step = harmony.music.giro.secondHalf(bar);
       if (chord == null || step == null) return null;
-      final root = spell(chord.root, drone.secondHalfLetter(bar), widget.names);
+      final root = spell(
+        chord.root,
+        harmony.secondHalfLetter(bar),
+        widget.names,
+      );
       return (
         sign: chordSign(chord, root),
         words: chordSymbol(chord, root, widget.names),
@@ -175,12 +179,12 @@ class _ChordRowState extends State<ChordRow> {
             '${two == null ? '' : ' ${l10n.chordRowThen} ${two.words}'}',
         lit: lit,
         // In a bar of two chords, only the half heard is lit.
-        litHalf: lit && two != null ? drone.heardHalf : null,
+        litHalf: lit && two != null ? harmony.heardHalf : null,
         // The bar it starts from, stopped or playing, so that stopping holds
         // no surprise; a bar touched while it plays becomes it at once (the
         // music goes there on the bar line). A new style carries on to the
         // bar that follows without moving it.
-        start: active && bar == drone.startBar,
+        start: active && bar == harmony.startBar,
         // The same chord as the bar before, inside the line: the repeat
         // sign, as on a lead sheet; the bar playing still shows its name.
         // A bar of two chords is always written out, as is the bar after
@@ -189,7 +193,7 @@ class _ChordRowState extends State<ChordRow> {
             bar > from &&
             !lit &&
             two == null &&
-            !drone.splits(bar - 1) &&
+            !harmony.splits(bar - 1) &&
             name(bar - 1).sign == written.sign,
         // The number of the line's first bar, as at the start of each line
         // of a score; none for the first line, which plainly starts at bar

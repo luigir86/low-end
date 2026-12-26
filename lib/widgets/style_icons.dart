@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// quarter notes one above the other for the arpeggio. The notes stand a
 /// hair apart, which a score would not do, so that they do not run into one
 /// shape at this size. Two bare footprints, one a step ahead of the other,
-/// for the walking bass; a single wave for the held tone, which is a drone,
+/// for the walking bass; a single wave for the held tone, which is a harmony,
 /// not the piano.
 enum StyleGlyph { heldChord, struckChord, arpeggio, footprints, wave }
 

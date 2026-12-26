@@ -60,7 +60,7 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <!-- Action links for assistants, shortcuts and automation apps, such
-                 as lowend://action/drone_play?note=A. They do only
+                 as lowend://action/harmony_play?note=A. They do only
                  what the on-screen buttons do (a start opens its own
                  section; tuner_start pauses the metronome and Harmony);
                  the names and arguments are in docs/llm-actions.json,

@@ -73,7 +73,7 @@ class TunerController extends ChangeNotifier {
 
   /// Asked before the tuner starts by itself, when it comes back on screen:
   /// false keeps it still, for the player to start it (the app says no while
-  /// the metronome or the drone plays, which listening would stop).
+  /// the metronome or the harmony plays, which listening would stop).
   bool Function()? autoStartAllowed;
 
   /// Starts listening unless the player paused the tuner or [autoStartAllowed]

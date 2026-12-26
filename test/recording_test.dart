@@ -19,7 +19,7 @@ import 'package:low_end/audio/take_recorder.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/audio/track_files.dart';
 import 'package:low_end/audio/track_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/metronome_controller.dart';
 import 'package:low_end/features/player/player_controller.dart';
 import 'package:low_end/features/player/player_dial.dart';
@@ -329,7 +329,7 @@ void main() {
 
     setUp(() {
       actions = AppActions(
-        drone: DroneController(SilentToneOutput()),
+        harmony: HarmonyController(SilentToneOutput()),
         metronome: MetronomeController(SilentClickOutput()),
         tuner: TunerController(FakeMicInput()),
         player: player,

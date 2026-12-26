@@ -34,7 +34,7 @@
         android:shortcutShortLabel="@string/shortcut_harmony">
         <intent
             android:action="android.intent.action.VIEW"
-            android:data="lowend://action/open_section?section=drone"
+            android:data="lowend://action/open_section?section=harmony"
             android:targetPackage="com.luigir86.low_end"
             android:targetClass="com.luigir86.low_end.MainActivity" />
     </shortcut>

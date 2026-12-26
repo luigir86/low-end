@@ -19,7 +19,7 @@ import 'soloud_engine.dart';
 import 'walking_bass.dart';
 import 'web_audio_engine.dart';
 
-/// Plays the chords of the drone on the piano, one bar after another, in
+/// Plays the chords of the harmony on the piano, one bar after another, in
 /// time with the metronome.
 ///
 /// Kept behind an interface so the rest of the app can be tested without a

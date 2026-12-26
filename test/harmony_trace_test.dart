@@ -1,4 +1,4 @@
-// A trace of what DroneController asks of the piano and the tone, and shows
+// A trace of what HarmonyController asks of the piano and the tone, and shows
 // on screen, through a set of scripted changes: it must stay byte for byte
 // the same as test/harmony_trace.txt, so a change meant to tidy the code
 // cannot change what is heard or seen. A change meant to be heard
@@ -12,8 +12,8 @@ import 'package:low_end/audio/loop_transport.dart';
 import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/piano_sound.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/metronome_controller.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 
@@ -127,7 +127,7 @@ class _Tone extends SilentToneOutput {
   }
 }
 
-String shown(DroneController d) =>
+String shown(HarmonyController d) =>
     'playing=${d.isPlaying} starting=${d.isStarting} step=${d.step} '
     'half=${d.half} heardHalf=${d.heardHalf} leaving=${d.leavingBar} '
     'goingTo=${d.goingToBar} beats=${d.beatsLeft} wait=${d.showsWait} '
@@ -140,7 +140,7 @@ void scenario(String name, {required bool withPiano}) {
   fakeAsync((async) {
     final metronome = MetronomeController(SilentClickOutput());
     final piano = withPiano ? _Piano() : null;
-    final d = DroneController(_Tone(), piano: piano, clock: metronome);
+    final d = HarmonyController(_Tone(), piano: piano, clock: metronome);
     var n = 0;
     d.addListener(() => n++);
     void step(String what, void Function() f) {
@@ -170,13 +170,16 @@ void scenario(String name, {required bool withPiano}) {
 typedef _Step = void Function(String, void Function());
 typedef _Run = void Function(Duration);
 final _scripts =
-    <String, void Function(DroneController, MetronomeController, _Step, _Run)>{
+    <
+      String,
+      void Function(HarmonyController, MetronomeController, _Step, _Run)
+    >{
       'progression changes': (d, m, step, run) {
         const s = Duration(seconds: 1);
-        step('progression', () => d.setVoicing(DroneVoicing.progression));
+        step('progression', () => d.setVoicing(HarmonyVoicing.progression));
         step('start', () => d.start());
         run(s * 4);
-        step('style held', () => d.setStyle(DroneStyle.held));
+        step('style held', () => d.setStyle(HarmonyStyle.held));
         run(const Duration(milliseconds: 375));
         step('progression blues', () => d.setProgression(Progression.blues));
         run(s * 5);
@@ -184,9 +187,9 @@ final _scripts =
         run(const Duration(milliseconds: 250));
         step('goToBar 5', () => d.goToBar(5));
         run(s * 3);
-        step('style walking', () => d.setStyle(DroneStyle.walking));
+        step('style walking', () => d.setStyle(HarmonyStyle.walking));
         run(const Duration(milliseconds: 250));
-        step('style beat back', () => d.setStyle(DroneStyle.beat));
+        step('style beat back', () => d.setStyle(HarmonyStyle.beat));
         run(s * 3);
         step('tempo 132', () => m.setBpm(132));
         run(s * 3);
@@ -204,7 +207,7 @@ final _scripts =
           () => d.applyAll(() {
             d
               ..setProgression(Progression.oneSixFourFive)
-              ..setStyle(DroneStyle.arpeggio)
+              ..setStyle(HarmonyStyle.arpeggio)
               ..setPitchClass(7);
             m.setBpm(96);
           }),
@@ -217,7 +220,7 @@ final _scripts =
       },
       'chord on the beat': (d, m, step, run) {
         const s = Duration(seconds: 1);
-        step('chord', () => d.setVoicing(DroneVoicing.chord));
+        step('chord', () => d.setVoicing(HarmonyVoicing.chord));
         step('preparePiano', () => d.preparePiano());
         run(s);
         step('tap E', () => d.tapNote(4));
@@ -226,9 +229,9 @@ final _scripts =
         run(const Duration(milliseconds: 375));
         step('minor', () => d.setChord(ChordQuality.minor));
         run(s * 2);
-        step('root voicing', () => d.setVoicing(DroneVoicing.root));
+        step('root voicing', () => d.setVoicing(HarmonyVoicing.root));
         run(s * 2);
-        step('style held', () => d.setStyle(DroneStyle.held));
+        step('style held', () => d.setStyle(HarmonyStyle.held));
         run(s * 2);
         step('signature 3/4', () => m.setSignature(TimeSignature.threeFour));
         run(s * 2);
@@ -237,13 +240,13 @@ final _scripts =
       },
       'held tone progression': (d, m, step, run) {
         const s = Duration(seconds: 1);
-        step('progression', () => d.setVoicing(DroneVoicing.progression));
+        step('progression', () => d.setVoicing(HarmonyVoicing.progression));
         step('blues', () => d.setProgression(Progression.blues));
         step('start', () => d.start());
         run(s * 8);
         step('goToBar 4', () => d.goToBar(4));
         run(s * 4);
-        step('style held', () => d.setStyle(DroneStyle.held));
+        step('style held', () => d.setStyle(HarmonyStyle.held));
         run(s * 3);
         step('metronome start', () => m.start());
         run(s * 6);

@@ -287,7 +287,7 @@ void main() {
       const Offset(-250, 0),
     );
     await tester.pumpAndSettle();
-    expect(scope.navigation.section, AppSection.drone);
+    expect(scope.navigation.section, AppSection.harmony);
     expect(scope.metronome.bpm, 80);
   });
 }

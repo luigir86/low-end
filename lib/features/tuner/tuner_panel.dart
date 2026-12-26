@@ -87,7 +87,7 @@ class _TunerPanelState extends State<TunerPanel> {
         _tuner,
         _tone,
         settings,
-        scope.drone,
+        scope.harmony,
         scope.metronome,
         scope.player,
       ]),
@@ -115,7 +115,7 @@ class _TunerPanelState extends State<TunerPanel> {
             tolerance: settings.inTuneCents,
             listening: _tuner.isListening,
             soundPlaying:
-                scope.drone.isPlaying ||
+                scope.harmony.isPlaying ||
                 scope.metronome.isPlaying ||
                 scope.player.isPlaying,
             names: names,
@@ -311,7 +311,7 @@ class _StrobeDisc extends StatefulWidget {
   final double tolerance;
   final bool listening;
 
-  /// The metronome or the drone plays: listening will pause it.
+  /// The metronome or the harmony plays: listening will pause it.
   final bool soundPlaying;
   final NoteNames names;
   final OctaveNumbering numbering;
@@ -514,7 +514,7 @@ class _DiscPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final dial = DialGeometry(size);
     // Two bands of segments fill the ring, the inner one turning twice as
-    // fast: the same ring the drone and the metronome use.
+    // fast: the same ring the harmony and the metronome use.
     const step = 2 * math.pi / _count;
     final split = dial.ringInner + dial.ringWidth / 2;
     final bandGap = dial.ringWidth * 0.06;

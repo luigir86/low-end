@@ -1,4 +1,4 @@
-/// Chords and progressions for the drone, in pure (just) intervals so the
+/// Chords and progressions for the harmony, in pure (just) intervals so the
 /// notes do not beat against each other, which is what you want when
 /// checking intonation.
 library;
@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import '../metronome/subdivision.dart';
 import '../metronome/time_signature.dart';
-import 'drone_controller.dart';
+import 'harmony_controller.dart';
 
 /// The kind of a chord: its notes above the root as pure ratios, as
 /// semitones, and as steps up the scale (2 for a third, 3 for a fourth, 6
@@ -459,7 +459,7 @@ class ExampleSong {
       pitchClass,
       named('progression', Progression.values, (p) => p.name),
       bpm,
-      named('style', DroneStyle.values, (s) => s.name),
+      named('style', HarmonyStyle.values, (s) => s.name),
       signature: json['signature'] == null
           ? TimeSignature.fourFour
           : named('signature', TimeSignature.all, (s) => s.label),
@@ -490,7 +490,7 @@ class ExampleSong {
   /// How the piano plays it, as the song is played: a jazz standard over
   /// a walking bass, the bossa nova arpeggiated, the slow anthem held a
   /// bar, the rest struck on every beat (a shuffle blues is not walked).
-  final DroneStyle style;
+  final HarmonyStyle style;
 
   /// What fills each beat of the metronome; null leaves the player's.
   final Subdivision? subdivision;
@@ -522,7 +522,7 @@ const exampleSongs = [
     9,
     Progression.oneSixFourFive,
     118,
-    DroneStyle.beat,
+    HarmonyStyle.beat,
   ),
   ExampleSong(
     'With or Without You',
@@ -530,7 +530,7 @@ const exampleSongs = [
     2,
     Progression.oneFiveSixFour,
     110,
-    DroneStyle.held,
+    HarmonyStyle.held,
   ),
   ExampleSong(
     'Hit the Road Jack',
@@ -538,7 +538,7 @@ const exampleSongs = [
     9,
     Progression.andalusian,
     144,
-    DroneStyle.beat,
+    HarmonyStyle.beat,
   ),
   ExampleSong(
     'Sweet Home Chicago',
@@ -546,7 +546,7 @@ const exampleSongs = [
     4,
     Progression.blues,
     100,
-    DroneStyle.beat,
+    HarmonyStyle.beat,
   ),
   ExampleSong(
     'Mr. P.C.',
@@ -554,7 +554,7 @@ const exampleSongs = [
     0,
     Progression.minorBlues,
     132,
-    DroneStyle.walking,
+    HarmonyStyle.walking,
   ),
   ExampleSong(
     'Tune Up',
@@ -562,7 +562,7 @@ const exampleSongs = [
     2,
     Progression.twoFiveOne,
     120,
-    DroneStyle.walking,
+    HarmonyStyle.walking,
   ),
   ExampleSong(
     'Blue Bossa',
@@ -570,7 +570,7 @@ const exampleSongs = [
     0,
     Progression.minorTwoFiveOne,
     126,
-    DroneStyle.arpeggio,
+    HarmonyStyle.arpeggio,
   ),
   // The whole A section, two chords a bar (RF-ARM-21).
   ExampleSong(
@@ -579,7 +579,7 @@ const exampleSongs = [
     10,
     Progression.rhythmChanges,
     120,
-    DroneStyle.walking,
+    HarmonyStyle.walking,
   ),
   ExampleSong(
     'Autumn Leaves',
@@ -587,6 +587,6 @@ const exampleSongs = [
     7,
     Progression.circleOfFifths,
     112,
-    DroneStyle.walking,
+    HarmonyStyle.walking,
   ),
 ];

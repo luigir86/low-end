@@ -24,9 +24,9 @@ L'app è **solida nelle fondamenta**: i requisiti di prodotto sono quasi tutti r
 
 ### D1. L'Armonia cambia per piccoli passi, e ogni passo rifà il suono (alta)
 
-`DroneController` espone sette setter; ognuno cambia un campo e chiama `_sync()`, che rifà il loop se suona. Chi deve cambiare più cose insieme (un brano, un'azione `drone_play` con più argomenti, il ripristino) passa per stati intermedi che nessuno vuole sentire. Il tempo del metronomo, che arriva con il suo ascoltatore, rifà il loop una volta in più. La coda `_pending`/`_queued` limita i danni ma non li evita: il primo stato intermedio parte comunque.
+`DroneController` espone sette setter; ognuno cambia un campo e chiama `_sync()`, che rifà il loop se suona. Chi deve cambiare più cose insieme (un brano, un'azione `harmony_play` con più argomenti, il ripristino) passa per stati intermedi che nessuno vuole sentire. Il tempo del metronomo, che arriva con il suo ascoltatore, rifà il loop una volta in più. La coda `_pending`/`_queued` limita i danni ma non li evita: il primo stato intermedio parte comunque.
 
-È la causa del blocco cambiando brano (PR #98). La PR lo corregge con un `applyAll` e un flag `_batching`, cioè una pezza sul caso dei brani; `drone_play` con più argomenti e le azioni che toccano insieme Armonia e metronomo restano esposti allo stesso problema.
+È la causa del blocco cambiando brano (PR #98). La PR lo corregge con un `applyAll` e un flag `_batching`, cioè una pezza sul caso dei brani; `harmony_play` con più argomenti e le azioni che toccano insieme Armonia e metronomo restano esposti allo stesso problema.
 
 La forma che toglie il problema alla radice c'è già quasi: `DroneSetup` è un valore immutabile con tutta la scelta del musicista. Se il controller tenesse **uno stato desiderato** (setup + tempo + metro + suona/non suona) e un unico riconciliatore che confronta il desiderato con ciò che sta suonando, ogni modifica, singola o multipla, costerebbe al massimo un mix.
 

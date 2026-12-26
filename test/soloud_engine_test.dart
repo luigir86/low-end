@@ -17,7 +17,7 @@ void main() {
   test('starts once, and later sounds do not wait', () async {
     var started = 0;
     final engine = EngineStarter(() async => started++, warmUp: warmUp);
-    // The drone and the metronome asking together share one start.
+    // The harmony and the metronome asking together share one start.
     await Future.wait([engine.ensure(), engine.ensure()]);
     final clock = Stopwatch()..start();
     await engine.ensure();

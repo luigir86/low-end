@@ -10,8 +10,8 @@ import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/pitch.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/features/harmony/chord_row.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -49,7 +49,7 @@ class _TempoClock extends ChangeNotifier implements BarClock {
 }
 
 double _hz(int pitchClass) =>
-    Note(pitchClass, DroneController.rootOctave).frequency();
+    Note(pitchClass, HarmonyController.rootOctave).frequency();
 
 /// | C  A7 | Dm7 G7 | G7 | C |: two bars of two chords, then two of one.
 final _giro = Giro(
@@ -68,51 +68,51 @@ final _giro = Giro(
 void main() {
   late SilentToneOutput output;
   late _Clock clock;
-  late DroneController drone;
+  late HarmonyController harmony;
 
   setUp(() {
     output = SilentToneOutput();
     clock = _Clock();
-    drone = DroneController(output, clock: clock)
-      ..setVoicing(DroneVoicing.progression)
+    harmony = HarmonyController(output, clock: clock)
+      ..setVoicing(HarmonyVoicing.progression)
       ..debugPlayGiro(_giro);
   });
 
   // testWidgets for its fake clock: the bar timers run without waiting.
   testWidgets('the held tone changes chord in the middle of a bar of two '
       '(RF-ARM-21)', (tester) async {
-    await drone.tapNote(0); // C
+    await harmony.tapNote(0); // C
     await tester.pump();
     // Every chord is made ready at the start, the second halves too.
     expect(output.prepared, hasLength(6));
-    expect((drone.step, drone.half), (0, 0));
-    expect(drone.currentChord?.root, 0);
+    expect((harmony.step, harmony.half), (0, 0));
+    expect(harmony.currentChord?.root, 0);
     expect(output.frequencies.first, closeTo(_hz(0), 1e-9));
     // Halfway through the bar of 2 s: A7.
     await tester.pump(const Duration(seconds: 1));
-    expect((drone.step, drone.half), (0, 1));
-    expect(drone.currentChord?.root, 9);
-    expect(drone.rootLetter, 5); // A
+    expect((harmony.step, harmony.half), (0, 1));
+    expect(harmony.currentChord?.root, 9);
+    expect(harmony.rootLetter, 5); // A
     expect(output.frequencies.first, closeTo(_hz(9), 1e-9));
     // The next bar: Dm7, then G7.
     await tester.pump(const Duration(seconds: 1));
-    expect((drone.step, drone.half), (1, 0));
+    expect((harmony.step, harmony.half), (1, 0));
     expect(output.frequencies.first, closeTo(_hz(2), 1e-9));
     await tester.pump(const Duration(seconds: 1));
-    expect((drone.step, drone.half), (1, 1));
+    expect((harmony.step, harmony.half), (1, 1));
     expect(output.frequencies.first, closeTo(_hz(7), 1e-9));
     // A bar of one chord holds it to its bar line.
     await tester.pump(const Duration(seconds: 1));
-    expect((drone.step, drone.half), (2, 0));
+    expect((harmony.step, harmony.half), (2, 0));
     await tester.pump(const Duration(seconds: 1));
-    expect((drone.step, drone.half), (2, 0));
+    expect((harmony.step, harmony.half), (2, 0));
     await tester.pump(const Duration(seconds: 1));
-    expect((drone.step, drone.half), (3, 0));
+    expect((harmony.step, harmony.half), (3, 0));
     expect(output.frequencies.first, closeTo(_hz(0), 1e-9));
     // And round again, to the first bar's first chord.
     await tester.pump(const Duration(seconds: 2));
-    expect((drone.step, drone.half), (0, 0));
-    await drone.stop();
+    expect((harmony.step, harmony.half), (0, 0));
+    await harmony.stop();
   });
 
   testWidgets('in 3/4 the second chord comes on the third beat', (
@@ -121,32 +121,32 @@ void main() {
     clock
       ..signature = TimeSignature.threeFour
       ..barLength = const Duration(milliseconds: 1500);
-    await drone.tapNote(0);
+    await harmony.tapNote(0);
     await tester.pump(const Duration(milliseconds: 900));
-    expect(drone.half, 0, reason: 'still on the second beat');
+    expect(harmony.half, 0, reason: 'still on the second beat');
     await tester.pump(const Duration(milliseconds: 200));
-    expect(drone.half, 1, reason: 'the third beat, at 1 s');
-    await drone.stop();
+    expect(harmony.half, 1, reason: 'the third beat, at 1 s');
+    await harmony.stop();
   });
 
   testWidgets('on the metronome\'s bar lines, a start late in the first half '
       'changes at its middle', (tester) async {
     clock.barPhase = 0.25; // Half a second into the bar of 2 s.
-    await drone.tapNote(0);
+    await harmony.tapNote(0);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(drone.half, 0);
+    expect(harmony.half, 0);
     await tester.pump(const Duration(milliseconds: 200));
-    expect(drone.half, 1, reason: 'the middle of the bar, 0.5 s on');
-    expect(drone.step, 0);
-    await drone.stop();
+    expect(harmony.half, 1, reason: 'the middle of the bar, 0.5 s on');
+    expect(harmony.step, 0);
+    await harmony.stop();
   });
 
   test('on the piano, the half shown is the one the loop is in', () async {
     // Bars of 0.4 s, real time: the piano's chords follow its own clock.
     clock.barLength = const Duration(milliseconds: 400);
     final piano = SilentPianoOutput();
-    final harmony = DroneController(output, clock: clock, piano: piano)
-      ..setVoicing(DroneVoicing.progression)
+    final harmony = HarmonyController(output, clock: clock, piano: piano)
+      ..setVoicing(HarmonyVoicing.progression)
       ..setPitchClass(0)
       ..debugPlayGiro(_giro);
     await harmony.start();
@@ -171,13 +171,13 @@ void main() {
     final clock = _TempoClock();
     final piano = SilentPianoOutput();
     final harmony =
-        DroneController(
+        HarmonyController(
             output,
             clock: clock,
             piano: piano,
             outputLatency: () => const Duration(milliseconds: 100),
           )
-          ..setVoicing(DroneVoicing.progression)
+          ..setVoicing(HarmonyVoicing.progression)
           ..setPitchClass(0)
           ..debugPlayGiro(_giro);
     await harmony.start();
@@ -203,7 +203,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'seen_guide': true,
       'seen_swipe_hint': true,
-      'section': 'drone',
+      'section': 'harmony',
     });
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.625;
@@ -218,8 +218,8 @@ void main() {
     await tester.pumpAndSettle();
     final semantics = tester.ensureSemantics();
     final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
-    final harmony = scope.drone
-      ..setVoicing(DroneVoicing.progression)
+    final harmony = scope.harmony
+      ..setVoicing(HarmonyVoicing.progression)
       ..debugPlayGiro(_giro);
     await harmony.tapNote(0);
     await tester.pump(const Duration(milliseconds: 100));

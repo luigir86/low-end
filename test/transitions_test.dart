@@ -7,8 +7,8 @@ import 'package:low_end/audio/loop_transport.dart';
 import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/piano_sound.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/metronome_controller.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 
@@ -22,52 +22,52 @@ void main() {
   group('Harmony hands over at the bar line', () {
     late SilentPianoOutput piano;
     late MetronomeController metronome;
-    late DroneController drone;
+    late HarmonyController harmony;
 
     setUp(() async {
       piano = SilentPianoOutput();
       metronome = MetronomeController(SilentClickOutput());
-      drone = DroneController(
+      harmony = HarmonyController(
         SilentToneOutput(),
         piano: piano,
         clock: metronome,
       );
-      drone
-        ..setVoicing(DroneVoicing.progression)
+      harmony
+        ..setVoicing(HarmonyVoicing.progression)
         ..setProgression(Progression.oneSixFourFive);
-      await drone.start();
+      await harmony.start();
       await settle();
-      expect(drone.isStarting, isFalse);
+      expect(harmony.isStarting, isFalse);
     });
 
     tearDown(() async {
-      await drone.stop();
-      drone.dispose();
+      await harmony.stop();
+      harmony.dispose();
       metronome.dispose();
     });
 
     test('a new progression waits for the bar line, beats counted', () async {
       final plays = piano.plays;
-      drone.setProgression(Progression.blues);
-      expect(drone.progression, Progression.blues);
+      harmony.setProgression(Progression.blues);
+      expect(harmony.progression, Progression.blues);
       await settle();
       expect(piano.handOvers, 1);
       expect(piano.handOver, isTrue);
       expect(piano.plays, plays + 1);
       // The old loop goes on meanwhile: nothing stopped, nothing to wait for.
-      expect(drone.isPlaying, isTrue);
-      expect(drone.isStarting, isFalse);
+      expect(harmony.isPlaying, isTrue);
+      expect(harmony.isStarting, isFalse);
       // One second at 80 in 4/4: two beats of 0.75 s to go.
-      expect(drone.beatsLeft, 2);
+      expect(harmony.beatsLeft, 2);
     });
 
     test('several changes at once are one hand-over', () async {
       final plays = piano.plays;
-      drone.applyAll(() {
-        drone
+      harmony.applyAll(() {
+        harmony
           ..setPitchClass(2)
           ..setProgression(Progression.blues)
-          ..setStyle(DroneStyle.walking);
+          ..setStyle(HarmonyStyle.walking);
       });
       await settle();
       expect(piano.handOvers, 1);
@@ -75,15 +75,15 @@ void main() {
     });
 
     test('changes one after the other share the bar line', () async {
-      drone.setProgression(Progression.blues);
-      drone.setStyle(DroneStyle.arpeggio);
+      harmony.setProgression(Progression.blues);
+      harmony.setStyle(HarmonyStyle.arpeggio);
       await settle();
       expect(piano.handOvers, 1);
     });
 
     test('changed and changed back, the loop goes on as it was', () async {
       final plays = piano.plays;
-      drone
+      harmony
         ..setProgression(Progression.blues)
         ..setProgression(Progression.oneSixFourFive);
       await settle();
@@ -91,15 +91,15 @@ void main() {
       expect(piano.handOvers, 1);
       expect(piano.handOversCancelled, 1);
       expect(piano.plays, plays);
-      expect(drone.beatsLeft, isNull);
-      expect(drone.isPlaying, isTrue);
+      expect(harmony.beatsLeft, isNull);
+      expect(harmony.isPlaying, isTrue);
     });
 
     test('a chord in Chord mode still changes on the beat', () async {
-      drone.setVoicing(DroneVoicing.chord);
+      harmony.setVoicing(HarmonyVoicing.chord);
       await settle();
       final handOvers = piano.handOvers;
-      drone.setChord(ChordQuality.minor);
+      harmony.setChord(ChordQuality.minor);
       await settle();
       expect(piano.handOvers, handOvers);
       expect(piano.handOver, isFalse);
@@ -109,95 +109,95 @@ void main() {
   group('Harmony when requests overlap', () {
     late _GatedPiano piano;
     late MetronomeController metronome;
-    late DroneController drone;
+    late HarmonyController harmony;
 
     setUp(() async {
       piano = _GatedPiano();
       metronome = MetronomeController(SilentClickOutput());
-      drone = DroneController(
+      harmony = HarmonyController(
         SilentToneOutput(),
         piano: piano,
         clock: metronome,
       );
-      drone
-        ..setVoicing(DroneVoicing.progression)
+      harmony
+        ..setVoicing(HarmonyVoicing.progression)
         ..setProgression(Progression.oneSixFourFive);
-      await drone.start();
+      await harmony.start();
       await settle();
     });
 
     tearDown(() async {
       piano.open();
-      await drone.stop();
-      drone.dispose();
+      await harmony.stop();
+      harmony.dispose();
       metronome.dispose();
     });
 
     test('a failure during a hand-over leaves no wait behind', () async {
       piano.failNext = true;
-      drone.setProgression(Progression.blues);
+      harmony.setProgression(Progression.blues);
       await settle();
-      expect(drone.audioFailed, isTrue);
-      expect(drone.isPlaying, isFalse);
-      expect(drone.showsWait, isFalse);
-      await drone.start();
+      expect(harmony.audioFailed, isTrue);
+      expect(harmony.isPlaying, isFalse);
+      expect(harmony.showsWait, isFalse);
+      await harmony.start();
       await settle();
-      expect(drone.isPlaying, isTrue);
-      expect(drone.showsWait, isFalse);
-      expect(drone.beatsLeft, isNull);
+      expect(harmony.isPlaying, isTrue);
+      expect(harmony.showsWait, isFalse);
+      expect(harmony.beatsLeft, isNull);
     });
 
     test('the continuous tone during a hand-over shows no wait', () async {
       piano.close();
       metronome.setBpm(100);
       await Future<void>.delayed(const Duration(milliseconds: 10));
-      drone.setStyle(DroneStyle.arpeggio);
+      harmony.setStyle(HarmonyStyle.arpeggio);
       await Future<void>.delayed(const Duration(milliseconds: 10));
-      drone.setContinuous(true);
+      harmony.setContinuous(true);
       piano.open();
       await settle();
-      expect(drone.continuous, isTrue);
-      expect(drone.isPlaying, isTrue);
-      expect(drone.showsWait, isFalse);
-      expect(drone.beatsLeft, isNull);
+      expect(harmony.continuous, isTrue);
+      expect(harmony.isPlaying, isTrue);
+      expect(harmony.showsWait, isFalse);
+      expect(harmony.beatsLeft, isNull);
     });
 
     test('stopped while the first chord is mixed, no loop starts', () async {
-      await drone.stop();
+      await harmony.stop();
       await settle();
       final plays = piano.plays;
       piano.close();
-      final started = drone.start();
+      final started = harmony.start();
       await Future<void>.delayed(const Duration(milliseconds: 10));
-      final stopped = drone.stop();
+      final stopped = harmony.stop();
       piano.open();
       await Future.wait([started, stopped]);
       await settle();
       expect(piano.plays, plays);
       expect(piano.chords, isNull);
-      expect(drone.isPlaying, isFalse);
-      expect(drone.audioFailed, isFalse);
+      expect(harmony.isPlaying, isFalse);
+      expect(harmony.audioFailed, isFalse);
     });
 
     test('start, stop and start while the first chord is mixed: one '
         'start heard', () async {
-      await drone.stop();
+      await harmony.stop();
       await settle();
       final plays = piano.plays;
       piano.close();
-      final first = drone.start();
+      final first = harmony.start();
       await Future<void>.delayed(const Duration(milliseconds: 10));
-      final stopped = drone.stop();
+      final stopped = harmony.stop();
       await Future<void>.delayed(const Duration(milliseconds: 10));
-      final again = drone.start();
+      final again = harmony.start();
       piano.open();
       await Future.wait([first, stopped, again]);
       await settle();
       expect(piano.plays, plays + 1);
       expect(piano.fromTheTop, isTrue);
-      expect(drone.isPlaying, isTrue);
-      expect(drone.isStarting, isFalse);
-      expect(drone.audioFailed, isFalse);
+      expect(harmony.isPlaying, isTrue);
+      expect(harmony.isStarting, isFalse);
+      expect(harmony.audioFailed, isFalse);
     });
   });
 
@@ -206,38 +206,38 @@ void main() {
   group('Harmony hand-overs, stricter:', () {
     late _GatedPiano piano;
     late MetronomeController metronome;
-    late DroneController drone;
+    late HarmonyController harmony;
 
     setUp(() async {
       piano = _GatedPiano();
       metronome = MetronomeController(SilentClickOutput());
-      drone = DroneController(
+      harmony = HarmonyController(
         SilentToneOutput(),
         piano: piano,
         clock: metronome,
       );
-      drone
-        ..setVoicing(DroneVoicing.progression)
+      harmony
+        ..setVoicing(HarmonyVoicing.progression)
         ..setProgression(Progression.oneSixFourFive);
-      await drone.start();
+      await harmony.start();
       await settle();
     });
 
     tearDown(() async {
       piano.open();
-      await drone.stop();
-      drone.dispose();
+      await harmony.stop();
+      harmony.dispose();
       metronome.dispose();
     });
 
     test('a new key while a new style waits for its bar line is a new tune: '
         'the old loop is let down after all', () async {
       piano.close();
-      drone.setStyle(DroneStyle.walking);
+      harmony.setStyle(HarmonyStyle.walking);
       await settle();
       // The same progression in another feel: not let down.
       expect(piano.letDown, isFalse);
-      drone.setPitchClass(2);
+      harmony.setPitchClass(2);
       await settle();
       expect(piano.letDown, isTrue);
       // On the same bar line.
@@ -247,10 +247,10 @@ void main() {
     test('a new progression while another bar of it waits for its bar line '
         'is a new tune too', () async {
       piano.close();
-      drone.goToBar(2);
+      harmony.goToBar(2);
       await settle();
       expect(piano.letDown, isFalse);
-      drone.setProgression(Progression.blues);
+      harmony.setProgression(Progression.blues);
       await settle();
       expect(piano.letDown, isTrue);
       piano.open();
@@ -265,9 +265,9 @@ void main() {
         // The bar line two seconds on is in the second bar.
         piano.handOverWait = const Duration(seconds: 2);
         piano.close();
-        drone.setStyle(DroneStyle.walking);
+        harmony.setStyle(HarmonyStyle.walking);
         await settle();
-        drone.setStyle(DroneStyle.arpeggio);
+        harmony.setStyle(HarmonyStyle.arpeggio);
         piano.open();
         await settle();
         expect(piano.style, PianoStyle.arpeggio);
@@ -278,9 +278,9 @@ void main() {
     test('a song chosen while playing is a new tune: the old loop is let '
         'down, even in a style that carries on', () async {
       piano.close();
-      drone.applyAll(() {
-        drone.setStyle(DroneStyle.walking);
-        drone.setProgression(Progression.blues);
+      harmony.applyAll(() {
+        harmony.setStyle(HarmonyStyle.walking);
+        harmony.setProgression(Progression.blues);
       });
       await settle();
       expect(piano.letDown, isTrue);
@@ -296,9 +296,9 @@ void main() {
       'a new style while a new key waits keeps the old loop let down',
       () async {
         piano.close();
-        drone.setPitchClass(2);
+        harmony.setPitchClass(2);
         await settle();
-        drone.setStyle(DroneStyle.walking);
+        harmony.setStyle(HarmonyStyle.walking);
         await settle();
         expect(piano.letDown, isTrue);
         expect(piano.handOvers, 1);
@@ -307,9 +307,9 @@ void main() {
 
     test('the countdown runs down while the new loop is mixed', () async {
       piano.close();
-      drone.setProgression(Progression.blues);
+      harmony.setProgression(Progression.blues);
       await Future<void>.delayed(const Duration(milliseconds: 300));
-      final left = drone.waitLeft!;
+      final left = harmony.waitLeft!;
       expect(left, lessThan(const Duration(milliseconds: 750)));
       expect(left, greaterThan(const Duration(milliseconds: 400)));
     });
@@ -320,39 +320,39 @@ void main() {
       piano.close();
       metronome.setBpm(100);
       await Future<void>.delayed(const Duration(milliseconds: 10));
-      drone.setProgression(Progression.blues);
+      harmony.setProgression(Progression.blues);
       await Future<void>.delayed(const Duration(milliseconds: 10));
-      final stopped = drone.stop();
+      final stopped = harmony.stop();
       piano.open();
       await stopped;
       await settle();
-      await drone.start();
+      await harmony.start();
       await settle();
       expect(piano.handOver, isFalse);
       expect(piano.fromTheTop, isTrue);
       // Not awaited as a hand-over is: mixed as quickly as a start.
       expect(piano.patient, isFalse);
-      expect(drone.beatsLeft, isNull);
+      expect(harmony.beatsLeft, isNull);
     });
 
     test('a change on the bar line with nothing to hand over from simply '
         'starts', () async {
       piano.noHandOver = true;
       final handOvers = piano.handOvers;
-      drone.setProgression(Progression.blues);
+      harmony.setProgression(Progression.blues);
       await settle();
       expect(piano.handOvers, handOvers);
       expect(piano.handOver, isFalse);
       expect(piano.fromTheTop, isTrue);
-      expect(drone.showsWait, isFalse);
+      expect(harmony.showsWait, isFalse);
     });
 
     test('a change after the new loop is scheduled is a hand-over of its '
         'own', () async {
-      drone.setProgression(Progression.blues);
+      harmony.setProgression(Progression.blues);
       await settle();
       expect(piano.handOvers, 1);
-      drone.setStyle(DroneStyle.walking);
+      harmony.setStyle(HarmonyStyle.walking);
       await settle();
       expect(piano.handOvers, 2);
       expect(piano.handOver, isTrue);
@@ -372,18 +372,18 @@ void main() {
       metronome.setBpm(90);
       await settle();
       expect(piano.fromTheTop, isFalse);
-      await drone.stop();
-      await drone.start();
+      await harmony.stop();
+      await harmony.start();
       await settle();
       expect(piano.fromTheTop, isTrue);
     });
 
     test('a new chord on the beat in Chord mode', () async {
-      drone.setVoicing(DroneVoicing.chord);
+      harmony.setVoicing(HarmonyVoicing.chord);
       await settle();
-      drone.setStyle(DroneStyle.arpeggio);
+      harmony.setStyle(HarmonyStyle.arpeggio);
       await settle();
-      drone.setChord(ChordQuality.minor);
+      harmony.setChord(ChordQuality.minor);
       await settle();
       expect(piano.onTheBeat, isTrue);
       expect(piano.fromTheTop, isFalse);
@@ -451,25 +451,25 @@ void main() {
       'heard until its loop comes in', () {
     fakeAsync((async) {
       final piano = _GatedPiano();
-      final drone = DroneController(SilentToneOutput(), piano: piano);
-      drone
-        ..setVoicing(DroneVoicing.progression)
+      final harmony = HarmonyController(SilentToneOutput(), piano: piano);
+      harmony
+        ..setVoicing(HarmonyVoicing.progression)
         ..setContinuous(true);
-      drone.start();
+      harmony.start();
       async.elapse(const Duration(milliseconds: 500));
-      expect(drone.isStarting, isFalse);
-      drone.setContinuous(false);
+      expect(harmony.isStarting, isFalse);
+      harmony.setContinuous(false);
       piano.close();
       // Past the bar line (80 BPM in 4/4: three seconds a bar): the piano
       // is being mixed.
       async.elapse(const Duration(seconds: 3));
-      expect(drone.usesPiano, isTrue);
-      expect(drone.isStarting, isTrue);
+      expect(harmony.usesPiano, isTrue);
+      expect(harmony.isStarting, isTrue);
       piano.open();
       async.flushMicrotasks();
-      expect(drone.isStarting, isFalse);
-      drone.stop();
-      drone.dispose();
+      expect(harmony.isStarting, isFalse);
+      harmony.stop();
+      harmony.dispose();
     });
   });
 }

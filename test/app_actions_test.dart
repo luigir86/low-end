@@ -16,8 +16,8 @@ import 'package:low_end/audio/pitch.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/audio/track_files.dart';
 import 'package:low_end/audio/track_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/metronome_controller.dart';
 import 'package:low_end/features/player/player_controller.dart';
 import 'package:low_end/features/tuner/tuner_controller.dart';
@@ -48,7 +48,7 @@ void main() {
     );
     navigation = AppNavigation();
     actions = AppActions(
-      drone: DroneController(output),
+      harmony: HarmonyController(output),
       metronome: MetronomeController(SilentClickOutput()),
       tuner: TunerController(mic),
       player: PlayerController(track, files),
@@ -69,7 +69,7 @@ void main() {
   test('rate_app opens the Google Play page, also from a link', () async {
     final opened = <String>[];
     final rating = AppActions(
-      drone: DroneController(output),
+      harmony: HarmonyController(output),
       metronome: MetronomeController(SilentClickOutput()),
       tuner: TunerController(mic),
       player: PlayerController(track, files),
@@ -91,7 +91,7 @@ void main() {
   test('share_app opens the share sheet, also from a link', () async {
     var shared = 0;
     final sharing = AppActions(
-      drone: DroneController(output),
+      harmony: HarmonyController(output),
       metronome: MetronomeController(SilentClickOutput()),
       tuner: TunerController(mic),
       player: PlayerController(track, files),
@@ -125,7 +125,7 @@ void main() {
     );
     expect(settings.a4, 442);
     // The harmless actions still work from a link.
-    expect((await actions.call('drone_stop', const {}, true))['ok'], true);
+    expect((await actions.call('harmony_stop', const {}, true))['ok'], true);
   });
 
   test(
@@ -164,101 +164,117 @@ void main() {
     expect(parseNote('H'), isNull);
   });
 
-  test('plays and stops the drone with its settings', () async {
-    final result = await actions.call('drone_play', {
+  test('plays and stops the harmony with its settings', () async {
+    final result = await actions.call('harmony_play', {
       'note': 'D',
       'voicing': 'chord',
       'chord': 'minor',
     });
     expect(result['ok'], isTrue);
-    final drone = (result['state']! as Map)['drone'] as Map;
-    expect(drone['playing'], isTrue);
-    expect(drone['note'], 'D3');
-    expect(drone['voicing'], 'chord');
-    expect(drone['chord'], 'minor');
+    final harmony = (result['state']! as Map)['harmony'] as Map;
+    expect(harmony['playing'], isTrue);
+    expect(harmony['note'], 'D3');
+    expect(harmony['voicing'], 'chord');
+    expect(harmony['chord'], 'minor');
     expect(output.frequencies, hasLength(3));
 
-    await actions.call('drone_stop');
+    await actions.call('harmony_stop');
     expect(output.frequencies, isEmpty);
   });
 
+  test(
+    'the Harmony actions and section answer to their former names too',
+    () async {
+      expect((await actions.call('drone_play', {'note': 'E'}))['ok'], isTrue);
+      expect(actions.state()['harmony'], containsPair('playing', true));
+      expect((await actions.call('drone_stop'))['ok'], isTrue);
+      expect(actions.state()['harmony'], containsPair('playing', false));
+      await actions.call('open_section', {'section': 'tuner'});
+      await actions.call('open_section', {'section': 'drone'});
+      expect(navigation.section, AppSection.harmony);
+    },
+  );
+
   test('starts a progression from a bar of it (RF-ARM-20)', () async {
-    var result = await actions.call('drone_set', {
+    var result = await actions.call('harmony_set', {
       'voicing': 'progression',
       'progression': 'blues',
       'note': 'F',
       'start_bar': 5,
     });
     expect(result['ok'], isTrue);
-    expect(((result['state']! as Map)['drone'] as Map)['start_bar'], 5);
-    expect(actions.drone.startBar, 4);
+    expect(((result['state']! as Map)['harmony'] as Map)['start_bar'], 5);
+    expect(actions.harmony.startBar, 4);
     // Out of the progression: refused, nothing changed.
-    result = await actions.call('drone_set', {'start_bar': 13});
+    result = await actions.call('harmony_set', {'start_bar': 13});
     expect(result['ok'], isFalse);
-    result = await actions.call('drone_set', {'start_bar': 2.5});
+    result = await actions.call('harmony_set', {'start_bar': 2.5});
     expect(result['ok'], isFalse);
     // A four-bar progression in the same call: checked against it.
-    result = await actions.call('drone_set', {
+    result = await actions.call('harmony_set', {
       'progression': 'twoFiveOne',
       'start_bar': 5,
     });
     expect(result['ok'], isFalse);
-    expect(actions.drone.progression, Progression.blues);
+    expect(actions.harmony.progression, Progression.blues);
     // A new progression starts from its first bar.
-    result = await actions.call('drone_set', {'progression': 'twoFiveOne'});
-    expect(((result['state']! as Map)['drone'] as Map)['start_bar'], 1);
-    result = await actions.call('drone_play', {'start_bar': 3});
-    final drone = (result['state']! as Map)['drone'] as Map;
-    expect(drone['start_bar'], 3);
-    expect(drone['progression_step'], 2);
+    result = await actions.call('harmony_set', {'progression': 'twoFiveOne'});
+    expect(((result['state']! as Map)['harmony'] as Map)['start_bar'], 1);
+    result = await actions.call('harmony_play', {'start_bar': 3});
+    final harmony = (result['state']! as Map)['harmony'] as Map;
+    expect(harmony['start_bar'], 3);
+    expect(harmony['progression_step'], 2);
     // One chord in the bar: no half to tell.
-    expect(drone['progression_half'], isNull);
+    expect(harmony['progression_half'], isNull);
     // A bar of two chords (RF-ARM-21) tells which one plays.
-    actions.drone.debugPlayGiro(
+    actions.harmony.debugPlayGiro(
       Giro(
         const [GiroChord(0, 0, ChordQuality.major)],
         secondHalves: const [GiroChord(4, 7, ChordQuality.dominant)],
       ),
     );
     result = await actions.call('get_state');
-    expect(((result['state']! as Map)['drone'] as Map)['progression_half'], 1);
-    await actions.call('drone_stop');
+    expect(
+      ((result['state']! as Map)['harmony'] as Map)['progression_half'],
+      1,
+    );
+    await actions.call('harmony_stop');
   });
 
   test('sets the held tone of Harmony', () async {
-    var result = await actions.call('drone_set', {'held_tone': true});
+    var result = await actions.call('harmony_set', {'held_tone': true});
     expect(result['ok'], isTrue);
-    expect(((result['state']! as Map)['drone'] as Map)['held_tone'], isTrue);
-    expect(actions.drone.continuous, isTrue);
-    result = await actions.call('drone_set', {'held_tone': 'maybe'});
+    expect(((result['state']! as Map)['harmony'] as Map)['held_tone'], isTrue);
+    expect(actions.harmony.continuous, isTrue);
+    result = await actions.call('harmony_set', {'held_tone': 'maybe'});
     expect(result['ok'], isFalse);
-    result = await actions.call('drone_set', {'held_tone': false});
-    expect(actions.drone.continuous, isFalse);
+    result = await actions.call('harmony_set', {'held_tone': false});
+    expect(actions.harmony.continuous, isFalse);
   });
 
   test('the held tone is also the fifth style, as in the menu', () async {
-    var result = await actions.call('drone_set', {'style': 'arpeggio'});
-    result = await actions.call('drone_set', {'style': 'tone'});
+    var result = await actions.call('harmony_set', {'style': 'arpeggio'});
+    result = await actions.call('harmony_set', {'style': 'tone'});
     expect(result['ok'], isTrue);
-    var drone = (result['state']! as Map)['drone'] as Map;
-    expect(drone['style'], 'tone');
-    expect(drone['held_tone'], isTrue);
+    var harmony = (result['state']! as Map)['harmony'] as Map;
+    expect(harmony['style'], 'tone');
+    expect(harmony['held_tone'], isTrue);
     // A piano style brings the piano back.
-    result = await actions.call('drone_set', {'style': 'walking'});
-    drone = (result['state']! as Map)['drone'] as Map;
-    expect(drone['style'], 'walking');
-    expect(actions.drone.continuous, isFalse);
+    result = await actions.call('harmony_set', {'style': 'walking'});
+    harmony = (result['state']! as Map)['harmony'] as Map;
+    expect(harmony['style'], 'walking');
+    expect(actions.harmony.continuous, isFalse);
     // held_tone false goes back to the style last chosen.
-    await actions.call('drone_set', {'held_tone': true});
-    await actions.call('drone_set', {'held_tone': false});
-    expect(actions.drone.style, DroneStyle.walking);
+    await actions.call('harmony_set', {'held_tone': true});
+    await actions.call('harmony_set', {'held_tone': false});
+    expect(actions.harmony.style, HarmonyStyle.walking);
     // The two must agree.
-    result = await actions.call('drone_set', {
+    result = await actions.call('harmony_set', {
       'style': 'beat',
       'held_tone': true,
     });
     expect(result['ok'], isFalse);
-    expect(actions.drone.style, DroneStyle.walking);
+    expect(actions.harmony.style, HarmonyStyle.walking);
   });
 
   test('changes and reports the settings', () async {
@@ -329,20 +345,20 @@ void main() {
   });
 
   test('an example song and the spelling of the key are actions', () async {
-    var result = await actions.call('drone_set', {'song': 'Blue Bossa'});
+    var result = await actions.call('harmony_set', {'song': 'Blue Bossa'});
     expect(result['ok'], true);
-    expect(actions.drone.voicing, DroneVoicing.progression);
-    expect(actions.drone.note.pitchClass, 0);
+    expect(actions.harmony.voicing, HarmonyVoicing.progression);
+    expect(actions.harmony.note.pitchClass, 0);
     expect(actions.metronome.bpm, 126);
     expect(
-      (await actions.call('drone_set', {'song': 'Yesterday'}))['ok'],
+      (await actions.call('harmony_set', {'song': 'Yesterday'}))['ok'],
       false,
     );
-    result = await actions.call('drone_set', {'note': 'F#', 'flat': true});
-    expect(actions.drone.spelledFlat(6), isTrue);
-    expect(((result['state']! as Map)['drone'] as Map)['flat'], true);
-    await actions.call('drone_set', {'flat': false});
-    expect(actions.drone.spelledFlat(6), isFalse);
+    result = await actions.call('harmony_set', {'note': 'F#', 'flat': true});
+    expect(actions.harmony.spelledFlat(6), isTrue);
+    expect(((result['state']! as Map)['harmony'] as Map)['flat'], true);
+    await actions.call('harmony_set', {'flat': false});
+    expect(actions.harmony.spelledFlat(6), isFalse);
   });
 
   test('the time signature is an action, checked with the tempo', () async {
@@ -367,7 +383,9 @@ void main() {
   });
 
   test('the song list of the actions is the list on screen', () {
-    final action = AppActions.catalog.firstWhere((a) => a.name == 'drone_set');
+    final action = AppActions.catalog.firstWhere(
+      (a) => a.name == 'harmony_set',
+    );
     expect((action.parameters['song']! as Map)['enum'], [
       for (final s in exampleSongs) s.title,
     ]);
@@ -395,20 +413,20 @@ void main() {
       contains('whole number from 415 to 445'),
     );
     expect(
-      (await actions.call('drone_set', {'chord': 'ninth'}))['error'],
+      (await actions.call('harmony_set', {'chord': 'ninth'}))['error'],
       contains('must be one of'),
     );
     expect(
-      (await actions.call('drone_set', {'octave': 2}))['error'],
+      (await actions.call('harmony_set', {'octave': 2}))['error'],
       contains('no parameter'),
     );
   });
 
   test('turns links into actions with typed arguments', () {
     final (name, args) = AppActions.parseLink(
-      Uri.parse('lowend://action/drone_play?note=A&voicing=chord'),
+      Uri.parse('lowend://action/harmony_play?note=A&voicing=chord'),
     )!;
-    expect(name, 'drone_play');
+    expect(name, 'harmony_play');
     expect(args, {'note': 'A', 'voicing': 'chord'});
     expect(
       AppActions.parseLink(
@@ -596,7 +614,7 @@ void main() {
     });
   });
 
-  testWidgets('a link sent to the running app starts the drone', (
+  testWidgets('a link sent to the running app starts the harmony', (
     tester,
   ) async {
     final output = SilentToneOutput();
@@ -605,7 +623,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.binding.handlePushRoute('/drone_play?note=E');
+    await tester.binding.handlePushRoute('/harmony_play?note=E');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
@@ -613,12 +631,12 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
-    // It opens the Drone tab, with the key lit.
+    // It opens the Harmony tab, with the key lit.
     expect(find.bySemanticsLabel('Stop E'), findsOneWidget);
 
-    await tester.binding.handlePushRoute('/open_section?section=drone');
+    await tester.binding.handlePushRoute('/open_section?section=harmony');
     await tester.pump(const Duration(milliseconds: 300));
     final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
-    expect(scope.navigation.section, AppSection.drone);
+    expect(scope.navigation.section, AppSection.harmony);
   });
 }

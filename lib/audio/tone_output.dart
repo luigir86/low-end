@@ -32,7 +32,7 @@ abstract class ToneOutput {
 /// [ToneOutput] backed by the SoLoud audio engine.
 ///
 /// Plays the tone made by DroneSound as a seamless loop. Calls to [play]
-/// are expected one at a time (DroneController waits for each one to
+/// are expected one at a time (HarmonyController waits for each one to
 /// finish before the next).
 class SoLoudToneOutput implements ToneOutput {
   /// On the phone's engine. Tests give an engine of their own, what starts

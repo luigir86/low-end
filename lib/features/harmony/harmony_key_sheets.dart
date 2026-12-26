@@ -8,11 +8,11 @@ import '../../widgets/section_group.dart';
 import '../../widgets/section_icons.dart';
 import '../metronome/time_signature.dart';
 import '../songs/example_song.dart';
-import 'drone_controller.dart';
-import 'drone_panel.dart';
 import 'fifths_ring.dart';
 import 'harmony.dart';
+import 'harmony_controller.dart';
 import 'harmony_names.dart';
+import 'harmony_panel.dart';
 
 /// Tells what each Roman numeral of the progression stands for, and what
 /// the colours of the circle mean. Opened from the style menu's legend.
@@ -25,9 +25,9 @@ Future<void> showKeySheet(BuildContext context) {
     builder: (sheet) => SafeArea(
       child: SingleChildScrollView(
         child: ListenableBuilder(
-          listenable: Listenable.merge([scope.drone, scope.settings]),
+          listenable: Listenable.merge([scope.harmony, scope.settings]),
           builder: (context, _) => _KeySheet(
-            drone: scope.drone,
+            harmony: scope.harmony,
             names: scope.settings.noteNames(Localizations.localeOf(context)),
           ),
         ),
@@ -37,9 +37,9 @@ Future<void> showKeySheet(BuildContext context) {
 }
 
 class _KeySheet extends StatelessWidget {
-  const _KeySheet({required this.drone, required this.names});
+  const _KeySheet({required this.harmony, required this.names});
 
-  final DroneController drone;
+  final HarmonyController harmony;
   final NoteNames names;
 
   @override
@@ -48,12 +48,12 @@ class _KeySheet extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final disc = LowEndColors.of(context).disc;
-    final showsKey = drone.showsKey;
+    final showsKey = harmony.showsKey;
     // Each chord once, in the order of the progression: the circle of fifths
     // has vi (Am7) and VI, the A7 that turns it around.
     final seen = <(String, ChordQuality)>{};
     final steps = [
-      for (final s in drone.music.giro.chords)
+      for (final s in harmony.music.giro.chords)
         if (seen.add((s.numeral, s.quality))) s,
     ];
     Widget heading(String text) => Semantics(
@@ -93,7 +93,7 @@ class _KeySheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (showsKey) ...[
-          heading(l10n.keySheetTitle(keyName(drone, names))),
+          heading(l10n.keySheetTitle(keyName(harmony, names))),
           for (final s in steps)
             ListTile(
               // Each chord has its own row: vi for Am7, VI for A7, and in
@@ -108,17 +108,19 @@ class _KeySheet extends StatelessWidget {
                   ),
                 ),
               ),
-              title: Text(degreeName(l10n, s.degree, minor: drone.keyIsMinor)),
+              title: Text(
+                degreeName(l10n, s.degree, minor: harmony.keyIsMinor),
+              ),
               // In the signs of the dial ("B−7"), read aloud in words.
               subtitle: Builder(
                 builder: (_) {
                   final chord = (
-                    root: (drone.note.pitchClass + s.offset) % 12,
+                    root: (harmony.note.pitchClass + s.offset) % 12,
                     quality: s.quality,
                   );
                   final root = spell(
                     chord.root,
-                    (drone.keyLetter + s.degree) % 7,
+                    (harmony.keyLetter + s.degree) % 7,
                     names,
                   );
                   return Text(
@@ -156,7 +158,7 @@ class _KeySheet extends StatelessWidget {
 Future<void> showSongsSheet(BuildContext context) {
   final scope = AudioScope.of(context);
   // A jazz standard may be chosen: its double bass is read meanwhile.
-  scope.drone.prepareBass();
+  scope.harmony.prepareBass();
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -206,7 +208,7 @@ Future<void> showSongsSheet(BuildContext context) {
                           onTap: () {
                             applySong(
                               song,
-                              drone: scope.drone,
+                              harmony: scope.harmony,
                               metronome: scope.metronome,
                             );
                             Navigator.of(sheet).pop();

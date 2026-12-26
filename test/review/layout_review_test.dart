@@ -14,8 +14,8 @@ import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/audio/track_files.dart';
 import 'package:low_end/audio/track_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/player/player_controller.dart';
 import 'package:low_end/features/player/player_panel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -181,30 +181,30 @@ void main() {
       testWidgets('tuner: mic failed with the harmony playing', (tester) async {
         final h = _H(tester, c, mic: _BrokenMic());
         await h.start();
-        await h.scope.drone.tapNote(10);
-        await h.settle('drone on');
+        await h.scope.harmony.tapNote(10);
+        await h.settle('harmony on');
         h.expectClean();
       });
 
-      testWidgets('drone: idle, root, seventh chord', (tester) async {
+      testWidgets('harmony: idle, root, seventh chord', (tester) async {
         final h = _H(tester, c);
         await h.start();
-        await h.tab(AppSection.drone);
-        final drone = h.scope.drone;
-        await drone.tapNote(1);
+        await h.tab(AppSection.harmony);
+        final harmony = h.scope.harmony;
+        await harmony.tapNote(1);
         await h.settle('play C#');
-        drone.setVoicing(DroneVoicing.chord);
-        drone.setChord(ChordQuality.dominant);
+        harmony.setVoicing(HarmonyVoicing.chord);
+        harmony.setChord(ChordQuality.dominant);
         await h.settle('seventh');
         h.settings.setNaming(NoteNaming.solfege);
         await h.settle('solfege');
         h.expectClean();
       });
 
-      testWidgets('metronome with drone playing', (tester) async {
+      testWidgets('metronome with harmony playing', (tester) async {
         final h = _H(tester, c);
         await h.start();
-        await h.scope.drone.tapNote(8);
+        await h.scope.harmony.tapNote(8);
         await h.tab(AppSection.metronome);
         h.expectClean();
       });
@@ -285,13 +285,13 @@ void main() {
 
   group('language switch', () {
     for (final tab in AppSection.values) {
-      testWidgets('on the ${tab.name} tab while the drone plays', (
+      testWidgets('on the ${tab.name} tab while the harmony plays', (
         tester,
       ) async {
         final h = _H(tester, const _Config('en', scale: 1));
         await h.start();
-        await h.tab(AppSection.drone);
-        await h.scope.drone.tapNote(9);
+        await h.tab(AppSection.harmony);
+        await h.scope.harmony.tapNote(9);
         await h.tab(tab);
         for (final lang in ['it', null, 'it', 'en']) {
           h.settings.setLanguage(lang);
@@ -299,13 +299,13 @@ void main() {
         }
         h.settings.setLanguage('it');
         await h.settle('it');
-        // No tab stops the drone by itself, the tuner included: it waits
+        // No tab stops the harmony by itself, the tuner included: it waits
         // for a touch.
-        expect(h.scope.drone.isPlaying, isTrue);
+        expect(h.scope.harmony.isPlaying, isTrue);
         expect(h.output.frequencies.single, closeTo(220, 1e-9));
         expect((h.mic as FakeMicInput).isCapturing, isFalse);
         expect(h.scope.navigation.section, tab);
-        if (tab == AppSection.drone) {
+        if (tab == AppSection.harmony) {
           // The name alone on the dial: the octave never changes.
           expect(find.text('La3'), findsNothing);
           expect(find.text('220,0 Hz'), findsOneWidget);
@@ -317,9 +317,9 @@ void main() {
     testWidgets('renames the chosen chord in the chord menu', (tester) async {
       final h = _H(tester, const _Config('en', scale: 1));
       await h.start();
-      await h.tab(AppSection.drone);
-      h.scope.drone.setVoicing(DroneVoicing.chord);
-      h.scope.drone.setChord(ChordQuality.minor);
+      await h.tab(AppSection.harmony);
+      h.scope.harmony.setVoicing(HarmonyVoicing.chord);
+      h.scope.harmony.setChord(ChordQuality.minor);
       await h.settle('chord');
       expect(find.text('Minor'), findsOneWidget);
       h.settings.setLanguage('it');
@@ -328,11 +328,13 @@ void main() {
       expect(find.text('Minor'), findsNothing);
     });
 
-    testWidgets('from the settings page while the drone plays', (tester) async {
+    testWidgets('from the settings page while the harmony plays', (
+      tester,
+    ) async {
       final h = _H(tester, const _Config('en', scale: 2));
       await h.start();
-      await h.tab(AppSection.drone);
-      await h.scope.drone.tapNote(9);
+      await h.tab(AppSection.harmony);
+      await h.scope.harmony.tapNote(9);
       await tester.tap(find.byIcon(Icons.settings_outlined));
       await h.settle('open settings');
       await tester.tap(find.byKey(const Key('languageMenu')));
@@ -342,7 +344,7 @@ void main() {
       expect(find.text('Impostazioni'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await h.settle('back');
-      expect(h.scope.drone.isPlaying, isTrue);
+      expect(h.scope.harmony.isPlaying, isTrue);
       expect((h.mic as FakeMicInput).isCapturing, isFalse);
       h.expectClean();
     });
