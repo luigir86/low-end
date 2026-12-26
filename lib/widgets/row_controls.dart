@@ -23,6 +23,7 @@ class LabeledField extends StatelessWidget {
     this.display,
     this.accent = false,
     this.fitValue = false,
+    this.typed = false,
     this.onClear,
     this.clearTooltip,
   });
@@ -43,6 +44,10 @@ class LabeledField extends StatelessWidget {
   /// narrow field with large text it shrinks a little instead of ending
   /// in "…".
   final bool fitValue;
+
+  /// The value is typed in a sheet of numbers (a tempo, the reference
+  /// A), not picked from a list: a pencil in place of the caret.
+  final bool typed;
 
   /// Null: the field is dimmed and does nothing.
   final VoidCallback? onTap;
@@ -91,7 +96,10 @@ class LabeledField extends StatelessWidget {
           onTap: onTap,
           child: InputDecorator(
             decoration: InputDecoration(
-              labelText: showLabel ? label : null,
+              // Shrunk to fit rather than cut short with large text.
+              label: showLabel
+                  ? FittedBox(fit: BoxFit.scaleDown, child: Text(label))
+                  : null,
               floatingLabelBehavior: FloatingLabelBehavior.always,
               border: const OutlineInputBorder(
                 borderRadius: BorderRadius.all(
@@ -111,7 +119,10 @@ class LabeledField extends StatelessWidget {
               contentPadding: const EdgeInsets.fromLTRB(12, 16, 4, 16),
               // The X lies over this room, as wide as its touch.
               suffixIcon: onClear == null
-                  ? const Icon(Icons.arrow_drop_down)
+                  ? Icon(
+                      typed ? Icons.edit_outlined : Icons.arrow_drop_down,
+                      size: typed ? 18 : null,
+                    )
                   : const SizedBox(width: kMinInteractiveDimension - 4),
               suffixIconConstraints: const BoxConstraints(
                 minWidth: 28,

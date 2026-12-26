@@ -632,38 +632,49 @@ class _DialCenterState extends State<_DialCenter> {
     final sign = chord != null ? chordSign(chord, rootName) : rootName;
     final spoken = chord != null ? chordSymbol(chord, rootName, names) : null;
     if (!harmony.isPlaying) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (keyText != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                keyText,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: theme.colorScheme.onSurface,
+      // As while it plays: every line on one line, the whole shrunk to fit.
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (keyText != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  keyText,
+                  softWrap: false,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+              )
+            else
+              // In Chord mode, what will sound, as the other dials show their
+              // value at rest ("80 Andante", "0:00 / 3:12").
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  sign,
+                  key: HarmonyPanel.restSignKey,
+                  softWrap: false,
+                  semanticsLabel: spoken,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurface,
+                  ),
                 ),
               ),
-            )
-          else
-            // In Chord mode, what will sound, as the other dials show their
-            // value at rest ("80 Andante", "0:00 / 3:12").
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                sign,
-                key: HarmonyPanel.restSignKey,
-                semanticsLabel: spoken,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
+            Text(
+              l10n.harmonyHint,
+              textAlign: TextAlign.center,
+              softWrap: false,
+              style: muted,
             ),
-          Text(l10n.harmonyHint, textAlign: TextAlign.center, style: muted),
-        ],
+          ],
+        ),
       );
     }
     // The note in the ink of the text, as on the other dials: the tab's
@@ -1010,6 +1021,7 @@ class _TempoField extends StatelessWidget {
       listenable: metronome,
       builder: (context, _) => LabeledField(
         key: const Key('harmonyTempo'),
+        typed: true,
         label: l10n.tempoLabel,
         // Heard as "Tempo, 80 BPM".
         value: l10n.bpmValue('${metronome.bpm}'),

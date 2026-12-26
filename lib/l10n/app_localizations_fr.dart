@@ -230,7 +230,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chordMajor => 'Majeur';
 
   @override
-  String get chordMinor => 'Mineur';
+  String get chordMinor => 'Mineur (−)';
 
   @override
   String get chordDominant => 'Septième de dominante (7)';
@@ -239,16 +239,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chordDominantFlat9 => 'Dominante ♭9 (7♭9)';
 
   @override
-  String get chordMajor7 => 'Septième majeure (maj7)';
+  String get chordMajor7 => 'Septième majeure (Δ7)';
 
   @override
-  String get chordMinor7 => 'Septième mineure (m7)';
+  String get chordMinor7 => 'Septième mineure (−7)';
 
   @override
-  String get chordHalfDiminished => 'Demi-diminué (m7♭5)';
+  String get chordHalfDiminished => 'Demi-diminué (ø)';
 
   @override
-  String get chordDiminished => 'Diminué (dim)';
+  String get chordDiminished => 'Diminué (o)';
 
   @override
   String get chordSus4 => 'Quarte suspendue (sus4)';

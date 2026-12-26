@@ -231,7 +231,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chordMajor => 'Dur';
 
   @override
-  String get chordMinor => 'Moll';
+  String get chordMinor => 'Moll (−)';
 
   @override
   String get chordDominant => 'Dominantseptakkord (7)';
@@ -240,16 +240,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chordDominantFlat9 => 'Dominante ♭9 (7♭9)';
 
   @override
-  String get chordMajor7 => 'Großer Septakkord (maj7)';
+  String get chordMajor7 => 'Großer Septakkord (Δ7)';
 
   @override
-  String get chordMinor7 => 'Moll-Septakkord (m7)';
+  String get chordMinor7 => 'Moll-Septakkord (−7)';
 
   @override
-  String get chordHalfDiminished => 'Halbvermindert (m7♭5)';
+  String get chordHalfDiminished => 'Halbvermindert (ø)';
 
   @override
-  String get chordDiminished => 'Vermindert (dim)';
+  String get chordDiminished => 'Vermindert (o)';
 
   @override
   String get chordSus4 => 'Quartvorhalt (sus4)';

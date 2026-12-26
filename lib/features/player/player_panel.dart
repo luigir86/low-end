@@ -101,6 +101,8 @@ class _PlayerPanelState extends State<PlayerPanel>
           key: PlayerPanel.trackFieldKey,
           label: label,
           value: value ?? player.title ?? strings.playerChoose,
+          // The words of the app shrink to fit; a long title is cut.
+          fitValue: value != null || player.title == null,
           onTap: () async {
             if (!await confirmDelete(context, player.track)) return;
             await player.pick();
@@ -327,11 +329,13 @@ class _ControlRow extends StatelessWidget {
                 // Already the button's name (its tooltip): not said twice.
                 Flexible(
                   child: ExcludeSemantics(
-                    child: Text(
-                      label,
-                      key: PlayerPanel.loopWordsKey,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        key: PlayerPanel.loopWordsKey,
+                        maxLines: 1,
+                      ),
                     ),
                   ),
                 ),

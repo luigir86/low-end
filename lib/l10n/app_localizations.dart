@@ -496,7 +496,7 @@ abstract class AppLocalizations {
   /// No description provided for @chordMinor.
   ///
   /// In en, this message translates to:
-  /// **'Minor'**
+  /// **'Minor (−)'**
   String get chordMinor;
 
   /// No description provided for @chordDominant.
@@ -514,25 +514,25 @@ abstract class AppLocalizations {
   /// No description provided for @chordMajor7.
   ///
   /// In en, this message translates to:
-  /// **'Major 7th (maj7)'**
+  /// **'Major 7th (Δ7)'**
   String get chordMajor7;
 
   /// No description provided for @chordMinor7.
   ///
   /// In en, this message translates to:
-  /// **'Minor 7th (m7)'**
+  /// **'Minor 7th (−7)'**
   String get chordMinor7;
 
   /// No description provided for @chordHalfDiminished.
   ///
   /// In en, this message translates to:
-  /// **'Half-diminished (m7♭5)'**
+  /// **'Half-diminished (ø)'**
   String get chordHalfDiminished;
 
   /// No description provided for @chordDiminished.
   ///
   /// In en, this message translates to:
-  /// **'Diminished (dim)'**
+  /// **'Diminished (o)'**
   String get chordDiminished;
 
   /// No description provided for @chordSus4.
