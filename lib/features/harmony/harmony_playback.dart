@@ -314,8 +314,9 @@ extension _Playback on HarmonyController {
     }
     if (tone) {
       if (started.delay > Duration.zero) {
-        Timer(started.delay, () {
-          if (!_toneSounding) _output.stop();
+        _toneHandedOver?.cancel();
+        _toneHandedOver = Timer(started.delay, () {
+          if (!_toneSounding && !_disposed) _output.stop();
         });
       } else {
         await _output.stop();

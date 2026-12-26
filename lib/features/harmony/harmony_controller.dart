@@ -143,6 +143,10 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   var _readyWanted = false;
   Timer? _readyAgain;
 
+  /// Lets the continuous tone go once the piano that takes over from it is
+  /// heard (see [_playPiano]).
+  Timer? _toneHandedOver;
+
   // The piano keeps its own count of bars (see [_scheduleBar]): where in
   // its loop the clock started, and how long it waited for the metronome's
   // next bar line before the first chord.
@@ -889,6 +893,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     _barTimer?.cancel();
     _heard.cancelTimers();
     _readyAgain?.cancel();
+    _toneHandedOver?.cancel();
     _clock.removeListener(_onClockChanged);
     _sync();
     super.dispose();
