@@ -90,6 +90,7 @@ Future<_Screen> _open(
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({'seen_guide': true}));
+  _recClockTests();
 
   final hub = find.byKey(const Key('playerHub'));
 
@@ -1120,5 +1121,34 @@ void main() {
       await screen.settle();
       expect(shown(), whole);
     });
+  });
+}
+
+void _recClockTests() {
+  testWidgets('the clock in the middle stays put when a take is done', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'seen_guide': true});
+    final screen = await _open(tester);
+    await tester.tap(find.tooltip('Record'));
+    await screen.settle();
+    Rect clock() => tester.getRect(
+      find.descendant(
+        of: find.byKey(DialLayout.dialKey).hitTestable(),
+        matching: find.textContaining(RegExp(r'^\d+:\d\d$')),
+      ),
+    );
+    final recording = clock();
+    expect(
+      find.descendant(
+        of: find.byKey(DialLayout.dialKey).hitTestable(),
+        matching: find.text('/ 1:00:00'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.tooltip('Stop'));
+    await screen.settle();
+    expect(screen.player.status, PlayerStatus.ready);
+    expect(clock().center.dy, closeTo(recording.center.dy, 0.5));
   });
 }

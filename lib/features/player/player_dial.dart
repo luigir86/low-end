@@ -16,6 +16,7 @@ import 'flag_drag.dart';
 import 'flag_painter.dart';
 import 'marquee.dart';
 import 'player_controller.dart';
+import 'recording_controller.dart';
 import 'ring_wave.dart';
 import 'ring_window.dart';
 import 'time_scale.dart';
@@ -438,22 +439,9 @@ class _PlayerDialState extends State<PlayerDial>
                 // Keep the corners of the hub square available for seeking.
                 child: ClipOval(
                   child: recording
-                      ? Center(
-                          child: ValueListenableBuilder<Duration>(
-                            valueListenable: widget.recordingTime!,
-                            // As the Player's own clock: bold, figures of
-                            // one width so that they do not jump.
-                            builder: (context, time, _) => Text(
-                              clockText(time, decimalSeparator: decimal),
-                              style: theme.textTheme.displaySmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: theme.colorScheme.onSurface,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                          ),
+                      ? _RecordingHub(
+                          time: widget.recordingTime!,
+                          decimal: decimal,
                         )
                       : _Hub(
                           player: widget.player,
@@ -530,34 +518,14 @@ class _Hub extends StatelessWidget {
                 playing: player.isPlaying,
               ),
             ),
+          // Paused: what touching does, as the other dials say it.
           ValueListenableBuilder<int>(
             valueListenable: seconds,
-            builder: (context, s, _) => Text(
-              clockText(Duration(seconds: s), decimalSeparator: decimal),
-              style: theme.textTheme.displaySmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          Text(
-            '/ ${clockText(player.duration, decimalSeparator: decimal)}',
-            style: muted,
-          ),
-          // Paused: what touching does, as the other dials say it. Its line
-          // is kept while it plays, so that the clock does not move.
-          Visibility(
-            visible: !player.isPlaying,
-            maintainSize: true,
-            maintainAnimation: true,
-            maintainState: true,
-            child: Text(
-              l10n.playerHint,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+            builder: (context, s, _) => _ClockLines(
+              clock: clockText(Duration(seconds: s), decimalSeparator: decimal),
+              total:
+                  '/ ${clockText(player.duration, decimalSeparator: decimal)}',
+              hint: !player.isPlaying,
             ),
           ),
         ],
@@ -587,25 +555,104 @@ class _Hub extends StatelessWidget {
                     player.toggle();
                   }
                 },
-          child: LayoutBuilder(
-            builder: (context, box) => Center(
-              child: FractionallySizedBox(
-                // Clear of the ring and of the A and B grips on it.
-                widthFactor: 0.8,
-                heightFactor: 0.8,
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: content(box.biggest.shortestSide),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          child: _HubBox(child: content),
         ),
       ),
     );
   }
+}
+
+/// The lines under the title in the middle: the clock, bold, in figures of
+/// one width so that they do not jump, how long it can be, and what a touch
+/// does. The hint's line is kept when it is hidden, so that the clock sits
+/// in the same place playing, paused and recording.
+class _ClockLines extends StatelessWidget {
+  const _ClockLines({
+    required this.clock,
+    required this.total,
+    required this.hint,
+  });
+
+  final String clock;
+  final String total;
+  final bool hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          clock,
+          style: theme.textTheme.displaySmall?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: theme.colorScheme.onSurface,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        Text(total, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+        Visibility(
+          visible: hint,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: Text(
+            AppLocalizations.of(context).playerHint,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The middle while recording: the take's clock where the Player's stands,
+/// over the longest take, so that it does not jump when the take is done.
+class _RecordingHub extends StatelessWidget {
+  const _RecordingHub({required this.time, required this.decimal});
+
+  final ValueListenable<Duration> time;
+  final String decimal;
+
+  @override
+  Widget build(BuildContext context) => _HubBox(
+    child: (_) => ValueListenableBuilder<Duration>(
+      valueListenable: time,
+      builder: (context, time, _) => _ClockLines(
+        clock: clockText(time, decimalSeparator: decimal),
+        total:
+            '/ ${clockText(RecordingController.longest, decimalSeparator: decimal)}',
+        hint: false,
+      ),
+    ),
+  );
+}
+
+/// Where the middle's content sits: clear of the ring and of the A and B
+/// grips on it, shrunk to fit. [child] gets the middle's diameter.
+class _HubBox extends StatelessWidget {
+  const _HubBox({required this.child});
+
+  final Widget Function(double diameter) child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => Center(
+      child: FractionallySizedBox(
+        widthFactor: 0.8,
+        heightFactor: 0.8,
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: child(box.biggest.shortestSide),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// The times of the track round the ring, once a track is open: a tick at
@@ -775,8 +822,9 @@ class _PlayheadPainter extends CustomPainter {
   final Color color;
   final Color outline;
 
-  /// How far the line sticks out of the ring on each side, and its two
-  /// widths, see [DialGeometry.ringWidth].
+  /// How far the line sticks out past the ring's outer edge, and its two
+  /// widths, see [DialGeometry.ringWidth]. Inside, its round end stops on
+  /// the ring's inner edge: the middle stays as wide as on the other dials.
   static const _overhang = 0.06;
   static const _inner = 3.0;
   static const _outer = 6.0;
@@ -786,8 +834,7 @@ class _PlayheadPainter extends CustomPainter {
     final dial = PlayerDialGeometry(size);
     final angle = window.angleOf(position.value);
     final dir = Offset(math.sin(angle), -math.cos(angle));
-    final from =
-        dial.center + dir * (dial.ringInner - dial.ringWidth * _overhang);
+    final from = dial.center + dir * (dial.ringInner + _outer / 2);
     final to =
         dial.center + dir * (dial.ringOuter + dial.ringWidth * _overhang);
     canvas.drawLine(

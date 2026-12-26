@@ -364,7 +364,7 @@ class _RingPainter extends CustomPainter {
       // December 2026; it grew and gave a small push until then).
       dial.paintSegment(
         canvas,
-        inner: dial.ringInner + 2,
+        inner: dial.ringInner,
         outer: dial.ringOuter - 2,
         startAngle: b * slice + start,
         sweep: slice - start - end,
