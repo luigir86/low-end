@@ -246,10 +246,7 @@ class _PlayerDialState extends State<PlayerDial>
     if (recorded == null) return _dial(context);
     // While recording, the ring grows to the next round length when the
     // take reaches the end of the turn.
-    return ValueListenableBuilder<Duration>(
-      valueListenable: recorded,
-      builder: (context, _, _) => _dial(context),
-    );
+    return _OnTurn(time: recorded, builder: _dial);
   }
 
   /// A layer of the dial drawn by [painter]: drawn again only when it
@@ -893,4 +890,51 @@ class _GripPainter extends CustomPainter {
       old.end != end ||
       old.active != active ||
       old.colors != colors;
+}
+
+/// Builds the dial again while recording only when the take's ring grows
+/// to its next round length, not at every second of the take: the clock in
+/// the middle listens to the time itself.
+class _OnTurn extends StatefulWidget {
+  const _OnTurn({required this.time, required this.builder});
+
+  final ValueListenable<Duration> time;
+  final WidgetBuilder builder;
+
+  @override
+  State<_OnTurn> createState() => _OnTurnState();
+}
+
+class _OnTurnState extends State<_OnTurn> {
+  late Duration _turn;
+
+  @override
+  void initState() {
+    super.initState();
+    _turn = recordingTurn(widget.time.value);
+    widget.time.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(_OnTurn old) {
+    super.didUpdateWidget(old);
+    if (old.time == widget.time) return;
+    old.time.removeListener(_changed);
+    widget.time.addListener(_changed);
+    _turn = recordingTurn(widget.time.value);
+  }
+
+  @override
+  void dispose() {
+    widget.time.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    final turn = recordingTurn(widget.time.value);
+    if (turn != _turn) setState(() => _turn = turn);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context);
 }
