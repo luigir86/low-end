@@ -103,7 +103,7 @@ class RingWave extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final dial = PlayerDialGeometry(size);
+    final dial = PlayerDialGeometry(size, timed: window.length > Duration.zero);
     final peaks = this.peaks;
     if (peaks == null || window.length <= Duration.zero) {
       if (rest != null) {

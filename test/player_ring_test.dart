@@ -415,6 +415,11 @@ void timeScaleTests() {
       expect(player.ringOuter, lessThan(other.ringOuter - 20));
       expect(player.hub, lessThan(player.ringInner));
       expect(PlayerDialGeometry(const Size(200, 200)).labelled, isFalse);
+      // With no track there are no times: the ring is as big as the others.
+      expect(
+        PlayerDialGeometry(const Size(328, 328), timed: false).ringOuter,
+        other.ringOuter,
+      );
     });
   });
 }
