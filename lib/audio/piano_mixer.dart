@@ -26,6 +26,13 @@ typedef PianoLoop = ({
   List<PianoChord?> secondHalves,
 });
 
+/// [loop] as text: two loops with the same text are the same sound.
+String pianoLoopKey(PianoLoop loop) =>
+    '${loop.chords} ${loop.style.name} ${loop.bpm} '
+    '${loop.signature.numerator}/${loop.signature.denominator} '
+    '${loop.signature.groups} ${loop.a4} ${loop.phase} '
+    '${loop.secondHalves}';
+
 /// Every chord [loop] plays: its bars' and their second halves'.
 List<PianoChord> allChords(PianoLoop loop) => [
   ...loop.chords,

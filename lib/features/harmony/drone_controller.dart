@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../audio/latest_request.dart';
 import '../../audio/loop_transport.dart';
+import '../../audio/piano_mixer.dart' show PianoLoop, allChords, pianoLoopKey;
 import '../../audio/piano_output.dart';
 import '../../audio/piano_sound.dart';
 import '../../audio/pitch.dart';
@@ -14,27 +15,13 @@ import '../../audio/sound_section.dart';
 import '../../audio/tone_output.dart';
 import '../metronome/bar_clock.dart';
 import '../metronome/time_signature.dart';
+import 'drone_setup.dart';
 import 'harmony.dart';
 import 'harmony_music.dart';
 
 export '../metronome/bar_clock.dart';
+export 'drone_setup.dart';
 export 'harmony_music.dart' show DroneChord, DroneVoicing, HarmonyMusic;
-
-/// How the drone plays on the piano, in time with the metronome's tempo and
-/// time signature: the chord struck once a bar, on every beat, one note of
-/// it on every beat (an arpeggio), or a double bass walking under it with
-/// the piano comping above.
-enum DroneStyle {
-  /// Struck on the "one" and left to ring.
-  held(PianoStyle.bar),
-  beat(PianoStyle.beat),
-  arpeggio(PianoStyle.arpeggio),
-  walking(PianoStyle.walking);
-
-  const DroneStyle(this.piano);
-
-  final PianoStyle piano;
-}
 
 /// 4/4 at 80 BPM, for when nothing else keeps time.
 class _FixedBar implements BarClock {
@@ -57,66 +44,6 @@ class _FixedBar implements BarClock {
 
   @override
   double? get barPhase => null;
-}
-
-/// What the player chose in the harmony, kept between launches as the
-/// metronome's tempo is: the note, what is played on it and how, and the
-/// black keys written with a flat. Whether it plays and where a progression
-/// is are not part of it: the app never starts a sound by itself.
-typedef DroneSetup = ({
-  int pitchClass,
-  DroneVoicing voicing,
-  DroneVoicing chordVoicing,
-  ChordQuality chord,
-  Progression progression,
-  DroneStyle style,
-  bool continuous,
-  Set<int> flats,
-});
-
-/// [setup] as JSON, in the songs' words ([ExampleSong.toJson]): the key as
-/// a pitch class, the progression and the style by name.
-Map<String, Object> droneSetupToJson(DroneSetup setup) => {
-  'key': setup.pitchClass,
-  'voicing': setup.voicing.name,
-  'chordVoicing': setup.chordVoicing.name,
-  'chord': setup.chord.name,
-  'progression': setup.progression.name,
-  'style': setup.style.name,
-  'continuous': setup.continuous,
-  'flats': [...setup.flats]..sort(),
-};
-
-/// Reads what [droneSetupToJson] wrote, or null without a key from 0 to
-/// 11: any other part that cannot be read falls back to its default.
-DroneSetup? droneSetupFromJson(Object? json) {
-  if (json is! Map) return null;
-  final key = json['key'];
-  if (key is! int || key < 0 || key > 11) return null;
-  T pick<T extends Enum>(List<T> values, String name, T fallback) =>
-      switch (json[name]) {
-        final String text => values.asNameMap()[text] ?? fallback,
-        _ => fallback,
-      };
-  final flats = json['flats'];
-  return (
-    pitchClass: key,
-    voicing: pick(DroneVoicing.values, 'voicing', DroneVoicing.chord),
-    chordVoicing: pick(DroneVoicing.values, 'chordVoicing', DroneVoicing.chord),
-    chord: pick(ChordQuality.values, 'chord', ChordQuality.major),
-    progression: pick(
-      Progression.values,
-      'progression',
-      Progression.values.first,
-    ),
-    style: pick(DroneStyle.values, 'style', DroneStyle.beat),
-    continuous: json['continuous'] == true,
-    flats: {
-      if (flats is List)
-        for (final f in flats)
-          if (f is int && f >= 0 && f < 12) f,
-    },
-  );
 }
 
 /// State and playback of the drone: the piano playing a note, a chord or a
@@ -718,11 +645,12 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// progression, style or key, as a band changes them.
   bool get _handOverWanted => _next.handOver;
 
-  /// True from such a change until the new loop is scheduled: the time to
-  /// its bar line then counts down on [_handOverClock].
-  var _handingOver = false;
-  final _handOverClock = Stopwatch();
-  Duration _handOverWait = Duration.zero;
+  /// From such a change until the new loop is scheduled: how long it was
+  /// to its bar line (`wait`), and the time since (`clock`).
+  ({Stopwatch clock, Duration wait})? _handOverDue;
+
+  /// True while a hand-over waits for its bar line (see [_handOverDue]).
+  bool get _handingOver => _handOverDue != null;
 
   /// Forgets a hand-over asked for or under way (see [_handOver]): the
   /// sound stopped, failed, started again or became the continuous tone,
@@ -730,8 +658,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// is let go by whoever stops it.
   void _endHandOver() {
     _next.endHandOver();
-    _handingOver = false;
-    _handOverClock.stop();
+    _handOverDue = null;
   }
 
   /// True while a sound change waits for the end of the current event, so
@@ -772,8 +699,9 @@ class DroneController extends ChangeNotifier implements SoundSection {
   /// next bar line, or null when it does not wait (or is not playing).
   Duration? get waitLeft {
     if (!_playing) return null;
-    if (_handingOver) {
-      final left = _handOverWait - _handOverClock.elapsed;
+    final due = _handOverDue;
+    if (due != null) {
+      final left = due.wait - due.clock.elapsed;
       return left > Duration.zero ? left : null;
     }
     return _loopClock.waitLeft;
@@ -970,11 +898,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
         _from = (bars + _from) % _music.bars;
       }
       if (wait != null) {
-        _handingOver = true;
-        _handOverWait = wait;
-        _handOverClock
-          ..reset()
-          ..start();
+        _handOverDue = (clock: Stopwatch()..start(), wait: wait);
       } else {
         // Nothing heard yet to hand over from: it simply starts.
         _next.handOver = false;
@@ -1022,24 +946,22 @@ class DroneController extends ChangeNotifier implements SoundSection {
     _readyAgain?.cancel();
     final piano = _piano;
     if (piano == null || !usesPiano || _playing) return;
-    final chords = _music.pianoChords;
-    final secondHalves = _music.pianoSecondHalves;
+    final loop = _pianoLoop();
     final walking =
         _style == DroneStyle.walking && _music.voicing != DroneVoicing.root;
-    final signature = _clock.signature;
     // The piano, and its loop mixed, for the touch that may come now (which
     // then waits for this loop rather than mixing its own); the double bass
     // only for the walking bass (see [prepareBass]).
     Future.wait([
-      piano.prepare([...chords, ...secondHalves.nonNulls], bass: walking),
+      piano.prepare(allChords(loop), bass: walking),
       piano.prerender(
-        chords: chords,
-        secondHalves: secondHalves,
-        style: _pianoStyle,
-        bpm: _clock.soundingBpm * signature.pulsesPerBeat,
-        signature: signature,
-        a4: _a4,
-        phase: _phase,
+        chords: loop.chords,
+        secondHalves: loop.secondHalves,
+        style: loop.style,
+        bpm: loop.bpm,
+        signature: loop.signature,
+        a4: loop.a4,
+        phase: loop.phase,
       ),
     ]).catchError((Object error) {
       debugPrint('Drone could not prepare the piano: $error');
@@ -1239,18 +1161,23 @@ class DroneController extends ChangeNotifier implements SoundSection {
     return _requests.run();
   }
 
-  /// What the piano's loop is mixed from: two loops with the same are the
-  /// same sound.
-  String _loopKey(
-    List<PianoChord> chords,
-    List<PianoChord?> secondHalves,
-    int bpm,
-    TimeSignature signature,
-  ) =>
-      '$chords $secondHalves $_phase ${_pianoStyle.name} $bpm ${signature.numerator}/'
-      '${signature.denominator} ${signature.groups} $_a4';
+  /// The loop the piano plays for the settings now, as [PianoOutput.play]
+  /// and [PianoOutput.prerender] are asked for it. The piano counts pulses,
+  /// like the clicks: three a beat in 6/8.
+  PianoLoop _pianoLoop() {
+    final signature = _clock.signature;
+    return (
+      chords: _music.pianoChords,
+      secondHalves: _music.pianoSecondHalves,
+      style: _pianoStyle,
+      bpm: _clock.soundingBpm * signature.pulsesPerBeat,
+      signature: signature,
+      a4: _a4,
+      phase: _phase,
+    );
+  }
 
-  /// The loop the piano plays now (see [_loopKey]), or null when it plays
+  /// The loop the piano plays now (see [pianoLoopKey]), or null when it plays
   /// nothing, or something being replaced.
   String? _sounding;
 
@@ -1309,18 +1236,16 @@ class DroneController extends ChangeNotifier implements SoundSection {
     final tone = _toneSounding;
     _toneSounding = false;
     final (:handOver, :fromTheTop, :onTheBeat, :patient, :again) = _next.take();
-    final chords = _music.pianoChords;
-    final secondHalves = _music.pianoSecondHalves;
-    final bpm = _lastBpm = _clock.soundingBpm;
-    final signature = _lastSignature = _clock.signature;
+    _lastBpm = _clock.soundingBpm;
+    _lastSignature = _clock.signature;
+    final loop = _pianoLoop();
     // What the change asks for is what already plays (changed and changed
     // back, or set to what it was): the loop goes on, not mixed again.
-    final wanted = _loopKey(chords, secondHalves, bpm, signature);
+    final wanted = pianoLoopKey(loop);
     if (wanted == _sounding && !(fromTheTop && !handOver) && !again) {
       if (handOver) {
         _piano!.cancelHandOver();
-        _handingOver = false;
-        _handOverClock.stop();
+        _handOverDue = null;
         // The chords shown go back to the one the loop is on.
         final at = _loopClock.position;
         if (_music.showsKey && at != null) _placeAt(at);
@@ -1334,14 +1259,13 @@ class DroneController extends ChangeNotifier implements SoundSection {
     final LoopStart started;
     try {
       started = await _piano!.play(
-        chords: chords,
-        secondHalves: secondHalves,
-        style: _pianoStyle,
-        // The piano counts pulses, like the clicks: three a beat in 6/8.
-        bpm: bpm * signature.pulsesPerBeat,
-        signature: signature,
-        a4: _a4,
-        phase: _phase,
+        chords: loop.chords,
+        secondHalves: loop.secondHalves,
+        style: loop.style,
+        bpm: loop.bpm,
+        signature: loop.signature,
+        a4: loop.a4,
+        phase: loop.phase,
         volume: _fullVolume,
         fromTheTop: fromTheTop,
         onTheBeat: onTheBeat,
@@ -1368,10 +1292,7 @@ class DroneController extends ChangeNotifier implements SoundSection {
     }
     _sounding = wanted;
     // Scheduled: from now on the wait is the loop's own (see [waitLeft]).
-    if (handOver) {
-      _handingOver = false;
-      _handOverClock.stop();
-    }
+    if (handOver) _handOverDue = null;
     if (!_playing || _disposed || generation != _generation) return;
     // Lined up with the sound as it is heard, as the metronome does.
     _loopClock.heard(started, latency: _outputLatency(), fresh: fromTheTop);
