@@ -53,53 +53,126 @@ class HarmonyPanel extends StatelessWidget {
     final harmony = scope.harmony;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    // The settings (names, the circle's order) rebuild it all; Harmony's
+    // own changes only the parts that show them: the dial, the chord row
+    // and the tabs at every bar, the rows under them only when what they
+    // show changes (not at every bar of a progression).
     return ListenableBuilder(
-      listenable: Listenable.merge([harmony, scope.settings]),
+      listenable: scope.settings,
       builder: (context, _) {
         final names = scope.settings.noteNames(Localizations.localeOf(context));
+        final order = circleOrder(scope.settings.circleLayout);
+        Widget onHarmony(Widget Function() build) => ListenableBuilder(
+          listenable: harmony,
+          builder: (context, _) => build(),
+        );
         return DialLayout(
-          dial: _FifthsDial(
-            harmony: harmony,
-            names: names,
-            order: circleOrder(scope.settings.circleLayout),
+          dial: onHarmony(
+            () => _FifthsDial(harmony: harmony, names: names, order: order),
           ),
-          upper: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Two halves like the metronome's first row: what plays, and
-              // the tempo it plays at, the metronome's, so that it can be
-              // changed without leaving Harmony.
-              Row(
-                children: [
-                  Expanded(child: _VoicingSwitch(harmony: harmony)),
-                  const SizedBox(width: rowGap),
-                  const Expanded(child: _TempoField()),
-                ],
-              ),
-              if (harmony.audioFailed)
-                Semantics(
-                  liveRegion: true,
-                  // In a browser it is almost always a download that failed.
-                  child: Text(
-                    kIsWeb ? l10n.audioDownloadFailed : l10n.audioUnavailable,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: theme.colorScheme.error),
-                  ),
+          upper: _OnChange(
+            harmony: harmony,
+            builder: (context) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Two halves like the metronome's first row: what plays,
+                // and the tempo it plays at, the metronome's, so that it
+                // can be changed without leaving Harmony.
+                Row(
+                  children: [
+                    Expanded(child: _VoicingSwitch(harmony: harmony)),
+                    const SizedBox(width: rowGap),
+                    const Expanded(child: _TempoField()),
+                  ],
                 ),
-            ],
+                if (harmony.audioFailed)
+                  Semantics(
+                    liveRegion: true,
+                    // In a browser it is almost always a download that
+                    // failed.
+                    child: Text(
+                      kIsWeb ? l10n.audioDownloadFailed : l10n.audioUnavailable,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
+                  ),
+              ],
+            ),
           ),
-          // The bars of the progression, where the Player has its strip.
-          header: ChordRow(harmony: harmony, names: names),
-          lower: _ChordMenu(harmony: harmony),
-          dialOverlay: _RespellTabs(
+          // The bars of the progression, where the Player has its strip; a
+          // layer of its own, as its cells change colour at every bar.
+          header: RepaintBoundary(
+            child: onHarmony(() => ChordRow(harmony: harmony, names: names)),
+          ),
+          lower: _OnChange(
             harmony: harmony,
-            names: names,
-            order: circleOrder(scope.settings.circleLayout),
+            builder: (context) => _ChordMenu(harmony: harmony),
+          ),
+          dialOverlay: onHarmony(
+            () => _RespellTabs(harmony: harmony, names: names, order: order),
           ),
         );
       },
     );
   }
+}
+
+/// Rebuilds [builder] when Harmony changes what the rows under the dial
+/// show (what plays, the chord or progression, the style, a failure), not
+/// at each bar.
+class _OnChange extends StatefulWidget {
+  const _OnChange({required this.harmony, required this.builder});
+
+  final HarmonyController harmony;
+  final WidgetBuilder builder;
+
+  @override
+  State<_OnChange> createState() => _OnChangeState();
+}
+
+class _OnChangeState extends State<_OnChange> {
+  late Object _shown;
+
+  Object _read() {
+    final harmony = widget.harmony;
+    return (
+      harmony.music,
+      _StyleLine.of(harmony),
+      harmony.hasPiano,
+      harmony.audioFailed,
+    );
+  }
+
+  void _changed() {
+    final now = _read();
+    if (now != _shown) setState(() => _shown = now);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _shown = _read();
+    widget.harmony.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(_OnChange old) {
+    super.didUpdateWidget(old);
+    if (old.harmony != widget.harmony) {
+      old.harmony.removeListener(_changed);
+      widget.harmony.addListener(_changed);
+      _shown = _read();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.harmony.removeListener(_changed);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context);
 }
 
 class _FifthsDial extends StatefulWidget {

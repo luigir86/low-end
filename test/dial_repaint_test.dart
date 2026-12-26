@@ -1,7 +1,7 @@
 import 'package:flutter/rendering.dart'
     show debugOnProfilePaint, debugProfilePaintsEnabled;
+import 'package:flutter/widgets.dart' show debugOnRebuildDirtyWidget;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Size;
 import 'package:low_end/app/app_navigation.dart';
 import 'package:low_end/app/home_shell.dart';
 import 'package:low_end/app/low_end_app.dart';
@@ -11,6 +11,9 @@ import 'package:low_end/audio/audio_scope.dart';
 import 'package:low_end/audio/click_output.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
+import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_music.dart';
+import 'package:material_ui/material_ui.dart' show Size;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The dial is a layer of its own (DialLayout): a hub that changes, a beat
@@ -55,5 +58,46 @@ void main() {
     // repainted the page.
     expect(paints, greaterThan(0));
     expect(paints, lessThan(180));
+  });
+
+  testWidgets('a bar of a progression does not rebuild the rows', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      LowEndApp(
+        toneOutput: SilentToneOutput(),
+        clickOutput: SilentClickOutput(),
+        micInput: FakeMicInput(),
+        screenAwake: FakeScreenAwake(),
+        settings: AppSettings()..rememberSection(AppSection.harmony),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final harmony = AudioScope.of(tester.element(find.byType(HomeShell)))
+        .harmony;
+    harmony
+      ..setVoicing(HarmonyVoicing.progression)
+      ..setProgression(Progression.twoFiveOne);
+    await harmony.tapNote(0);
+    await tester.pump(const Duration(seconds: 1));
+    final rebuilt = <String>{};
+    debugOnRebuildDirtyWidget = (element, _) =>
+        rebuilt.add(element.widget.runtimeType.toString());
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+    final step = harmony.currentChord;
+    // Four bars at the metronome's tempo, at most 12 s.
+    for (var i = 0; i < 120 && harmony.currentChord == step; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    debugOnRebuildDirtyWidget = null;
+    expect(harmony.currentChord, isNot(step), reason: 'a bar went by');
+    expect(rebuilt, contains('ChordRow'));
+    expect(rebuilt, isNot(contains('LabeledField')));
+    expect(rebuilt, isNot(contains('_ChordMenu')));
+    await harmony.stop();
+    await tester.pumpAndSettle();
   });
 }
