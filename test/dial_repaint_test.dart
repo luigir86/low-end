@@ -16,8 +16,7 @@ import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/features/harmony/harmony.dart';
 import 'package:low_end/features/harmony/harmony_music.dart';
-import 'package:material_ui/material_ui.dart'
-    show Key, Size;
+import 'package:material_ui/material_ui.dart' show Key, Size;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The dial is a layer of its own (DialLayout): a hub that changes, a beat

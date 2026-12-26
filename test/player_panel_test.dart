@@ -91,6 +91,7 @@ Future<_Screen> _open(
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({'seen_guide': true}));
   _recClockTests();
+  _recPaints();
 
   final hub = find.byKey(const Key('playerHub'));
 
@@ -1188,5 +1189,34 @@ void _recClockTests() {
     await screen.settle();
     expect(screen.player.status, PlayerStatus.ready);
     expect(clock().center.dy, closeTo(recording.center.dy, 0.5));
+  });
+}
+
+void _recPaints() {
+  // While recording, the clock in the field changes every second: it is
+  // painted alone, not the rows round it.
+  testWidgets('recording paints little', (tester) async {
+    SharedPreferences.setMockInitialValues({'seen_guide': true});
+    final screen = await _open(tester);
+    await tester.tap(find.tooltip('Record'));
+    await screen.settle();
+    var paints = 0;
+    debugProfilePaintsEnabled = true;
+    debugOnProfilePaint = (_) => paints++;
+    addTearDown(() {
+      debugProfilePaintsEnabled = false;
+      debugOnProfilePaint = null;
+    });
+    for (var i = 0; i < 180; i++) {
+      await tester.pump(const Duration(microseconds: 16667));
+    }
+    debugProfilePaintsEnabled = false;
+    debugOnProfilePaint = null;
+    // About 470 with the rows and the clocks on layers of their own; some
+    // 660 when each second of the take painted the rows again.
+    expect(paints, greaterThan(0));
+    expect(paints, lessThan(560));
+    await tester.tap(find.tooltip('Stop'));
+    await screen.settle();
   });
 }

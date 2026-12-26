@@ -321,11 +321,11 @@ void main() {
       h.scope.harmony.setVoicing(HarmonyVoicing.chord);
       h.scope.harmony.setChord(ChordQuality.minor);
       await h.settle('chord');
-      expect(find.text('Minor'), findsOneWidget);
+      expect(find.text('Minor (−)'), findsOneWidget);
       h.settings.setLanguage('it');
       await h.settle('italian');
-      expect(find.text('Minore'), findsOneWidget);
-      expect(find.text('Minor'), findsNothing);
+      expect(find.text('Minore (−)'), findsOneWidget);
+      expect(find.text('Minor (−)'), findsNothing);
     });
 
     testWidgets('from the settings page while the harmony plays', (

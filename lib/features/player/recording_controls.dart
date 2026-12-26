@@ -182,11 +182,14 @@ class _RecordingRowState extends State<RecordingRow>
                         ],
                         Expanded(
                           child: started
-                              ? ValueListenableBuilder<Duration>(
-                                  valueListenable: recording.elapsed,
-                                  builder: (context, time, _) => Text(
-                                    clockText(time),
-                                    style: theme.textTheme.bodyLarge,
+                              // Changes every second: painted alone.
+                              ? RepaintBoundary(
+                                  child: ValueListenableBuilder<Duration>(
+                                    valueListenable: recording.elapsed,
+                                    builder: (context, time, _) => Text(
+                                      clockText(time),
+                                      style: theme.textTheme.bodyLarge,
+                                    ),
                                   ),
                                 )
                               : Text(

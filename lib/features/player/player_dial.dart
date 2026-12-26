@@ -520,14 +520,20 @@ class _Hub extends StatelessWidget {
                 playing: player.isPlaying,
               ),
             ),
-          // Paused: what touching does, as the other dials say it.
-          ValueListenableBuilder<int>(
-            valueListenable: seconds,
-            builder: (context, s, _) => _ClockLines(
-              clock: clockText(Duration(seconds: s), decimalSeparator: decimal),
-              total:
-                  '/ ${clockText(player.duration, decimalSeparator: decimal)}',
-              hint: !player.isPlaying,
+          // Paused: what touching does, as the other dials say it. The
+          // clock changes every second: painted alone.
+          RepaintBoundary(
+            child: ValueListenableBuilder<int>(
+              valueListenable: seconds,
+              builder: (context, s, _) => _ClockLines(
+                clock: clockText(
+                  Duration(seconds: s),
+                  decimalSeparator: decimal,
+                ),
+                total:
+                    '/ ${clockText(player.duration, decimalSeparator: decimal)}',
+                hint: !player.isPlaying,
+              ),
             ),
           ),
         ],
@@ -621,13 +627,16 @@ class _RecordingHub extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _HubBox(
-    child: (_) => ValueListenableBuilder<Duration>(
-      valueListenable: time,
-      builder: (context, time, _) => _ClockLines(
-        clock: clockText(time, decimalSeparator: decimal),
-        total:
-            '/ ${clockText(RecordingController.longest, decimalSeparator: decimal)}',
-        hint: false,
+    // Changes every second: painted alone, not the dial round it.
+    child: (_) => RepaintBoundary(
+      child: ValueListenableBuilder<Duration>(
+        valueListenable: time,
+        builder: (context, time, _) => _ClockLines(
+          clock: clockText(time, decimalSeparator: decimal),
+          total:
+              '/ ${clockText(RecordingController.longest, decimalSeparator: decimal)}',
+          hint: false,
+        ),
       ),
     ),
   );

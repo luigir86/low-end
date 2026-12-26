@@ -267,7 +267,10 @@ void main() {
       expect(find.descendant(of: row, matching: fork), findsOneWidget);
       // It took the pencil's place: the field opens the same choice.
       expect(
-        find.descendant(of: row, matching: find.byIcon(Icons.edit_outlined)),
+        find.descendant(
+          of: row,
+          matching: find.widgetWithIcon(IconButton, Icons.edit_outlined),
+        ),
         findsNothing,
       );
       final box = tester.getSize(fork);

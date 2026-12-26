@@ -234,7 +234,11 @@ class DialLayout extends StatelessWidget {
 
   Widget _row(BuildContext context, int index, Widget row, Axis axis) {
     final extent = _rowExtent(context);
-    final content = Center(child: SectionFloat.row(context, row, axis: axis));
+    // Each row a layer of its own: a clock or a scale that changes in one
+    // row does not paint the others again.
+    final content = Center(
+      child: RepaintBoundary(child: SectionFloat.row(context, row, axis: axis)),
+    );
     return ConstrainedBox(
       key: rowKeys[index],
       constraints: const BoxConstraints(
