@@ -247,6 +247,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Version and licenses'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Source code'), 100);
+    await tester.pumpAndSettle();
     expect(find.text('Source code'), findsOneWidget);
     await expectAccessible(tester);
     handle.dispose();

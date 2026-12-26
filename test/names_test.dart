@@ -97,6 +97,9 @@ void main() {
     expect(find.text('Pop e rock'), findsOneWidget);
     expect(find.text('Blues di 12 battute'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    // On so small a screen the menu scrolls.
+    await tester.ensureVisible(find.text('ii–V–i minore'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('ii–V–i minore'));
     await tester.pumpAndSettle();
     expect(find.text('ii–V–i minore'), findsOneWidget);

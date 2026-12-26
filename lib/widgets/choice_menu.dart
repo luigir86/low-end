@@ -38,8 +38,8 @@ class Choice<T> {
 /// progression, the reference A and the in-tune zone in the settings.
 ///
 /// It opens under the control that [anchor] is the context of (over it,
-/// upwards, when the control is in the lower half of the screen, so that
-/// it never covers the tabs), starting at its edge and at least as wide as
+/// upwards, when the control is in the lower half of the screen and the
+/// menu fits above it, so that it does not cover the tabs), starting at its edge and at least as wide as
 /// it, with the round corners and the
 /// raised surface of the theme (`popupMenuTheme`). Every line is at least
 /// 48 dp high, and the [selected] one is marked the same way as in the
@@ -59,24 +59,15 @@ Future<T?> showChoiceMenu<T>({
   final topLeft = box.localToGlobal(Offset.zero, ancestor: overlay);
   final field = topLeft & box.size;
   final padding = MediaQuery.paddingOf(anchor);
-  // About as tall as the menu will be: 48 dp a line, more with a second
-  // line, the headings and rules between the sections, and the menu's own
-  // 8 dp above and below.
-  var tall = 16.0;
-  for (final (i, c) in choices.indexed) {
-    tall += c.subtitle == null ? 48 : 64;
-    if (c.section != null && (i == 0 || choices[i - 1].section != c.section)) {
-      tall += 32 + (i > 0 ? 16 : 0);
-    } else if (c.divided && i > 0) {
-      tall += 16;
-    }
-  }
+  final tall = _menuHeight(anchor, choices, math.max(field.width, 320));
   // A field in the lower half of the screen (the rows under the dials)
-  // opens its menu upwards, over the dial, so that the menu never covers
-  // the tabs; one higher up opens under it. Its bottom edge is then the
-  // bottom of the menu, its top edge otherwise the top.
+  // opens its menu upwards, over the dial, when the whole menu fits there,
+  // so that it does not cover the tabs; one higher up, or a menu too long
+  // for the room above, opens under it and moves up as far as it must.
+  // Its bottom edge is then the bottom of the menu, its top edge otherwise
+  // the top.
   final room = field.top - padding.top - 8;
-  final upwards = field.center.dy > overlay.size.height / 2 && room > 96;
+  final upwards = field.center.dy > overlay.size.height / 2 && tall <= room;
   final top = upwards
       ? math.max(field.top - tall, padding.top + 8)
       : field.bottom;
@@ -96,8 +87,9 @@ Future<T?> showChoiceMenu<T>({
     constraints: BoxConstraints(
       minWidth: field.width,
       maxWidth: math.max(field.width, 320),
-      // Upwards, no further down than the field: a longer list scrolls.
-      maxHeight: upwards ? field.top - top : double.infinity,
+      // Upwards, never down to the tabs: at most over the field itself, if
+      // the menu is a little taller than reckoned.
+      maxHeight: upwards ? field.bottom - top : double.infinity,
     ),
     items: [
       for (final (i, c) in choices.indexed) ...[
@@ -290,4 +282,44 @@ class ChoiceTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// About how tall the menu of [choices] will be at [width]: each line as
+/// its words are laid out (at least 48 dp), the headings and the rules
+/// between the sections, and the menu's own 8 dp above and below.
+double _menuHeight<T>(
+  BuildContext context,
+  List<Choice<T>> choices,
+  double width,
+) {
+  final theme = Theme.of(context);
+  final scaler = MediaQuery.textScalerOf(context);
+  double high(String text, TextStyle? style, double room) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout(maxWidth: math.max(1, room));
+    final height = painter.height;
+    painter.dispose();
+    return height;
+  }
+
+  var tall = 16.0;
+  for (final (i, c) in choices.indexed) {
+    // The line's padding (12 + 8 on each side), the tick's room and the
+    // picture before the words.
+    final room = width - 40 - 36 - (c.leading == null ? 0 : 40);
+    var line = 8 + high(c.title, theme.textTheme.bodyLarge, room);
+    if (c.subtitle case final subtitle?) {
+      line += high(subtitle, theme.textTheme.bodySmall, room);
+    }
+    tall += math.max(kMinInteractiveDimension, line);
+    if (c.section != null && (i == 0 || choices[i - 1].section != c.section)) {
+      tall += 32 + (i > 0 ? 16 : 0);
+    } else if (c.divided && i > 0) {
+      tall += 16;
+    }
+  }
+  return tall;
 }
