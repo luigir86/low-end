@@ -569,41 +569,25 @@ void main() {
       (w) => w is CustomPaint && w.painter.runtimeType.toString() == 'RingWave',
     );
 
-    testWidgets('appears as the file is read, and a track with none still '
-        'plays', (tester) async {
+    testWidgets('rests until the file is read, then fills in, and a track '
+        'with none still plays', (tester) async {
       final screen = await _open(tester);
-      expect(waves(), findsNothing);
+      RingWave wave() =>
+          tester.widget<CustomPaint>(waves()).painter! as RingWave;
+      // No track: the bars rest, with no wave behind them.
+      expect(wave().peaks, isNull);
+      expect(wave().rest, isNotNull);
       await screen.player.open(_song);
       await screen.settle();
-      // Ready, nothing read yet: the layer is there, still clear.
-      expect(waves(), findsOneWidget);
-      expect(
-        tester
-            .widget<AnimatedOpacity>(
-              find.ancestor(
-                of: waves(),
-                matching: find.byType(AnimatedOpacity),
-              ),
-            )
-            .opacity,
-        0,
-      );
+      // Ready, nothing read yet: the wave of the track, still resting.
+      expect(wave().peaks, same(screen.player.peaks));
+      expect(screen.player.peaks!.length, 0);
 
       final stream = screen.files.peakStreams.last;
       stream.add(Uint16List.fromList([for (var i = 0; i < 3000; i++) i * 10]));
       await tester.pump();
       await screen.settle();
-      expect(
-        tester
-            .widget<AnimatedOpacity>(
-              find.ancestor(
-                of: waves(),
-                matching: find.byType(AnimatedOpacity),
-              ),
-            )
-            .opacity,
-        1,
-      );
+      expect(screen.player.peaks!.length, greaterThan(0));
       stream.add(
         Uint16List.fromList([for (var i = 0; i < 3000; i++) 30000 - i * 10]),
       );
