@@ -103,8 +103,11 @@ class RingWave extends CustomPainter {
   static Float32List restingHeights() =>
       Float32List(count)..fillRange(0, count, double.nan);
 
-  Float32List? _heights;
-  (int, RingWindow)? _key;
+  /// The bars last worked out for each track's peaks, with the version of
+  /// the peaks and the window they were for: kept beside the peaks, not in
+  /// the painter, which is made again at every build of the dial (a drag
+  /// of A or B with the loop on).
+  static final _worked = Expando<((int, RingWindow), Float32List)>();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -126,11 +129,15 @@ class RingWave extends CustomPainter {
     // The bars are worked out again only when the peaks or the window
     // change.
     final key = (peaks.version, window);
-    if (key != _key || _heights == null) {
-      _heights = peaks.length == 0
+    var heights = switch (_worked[peaks]) {
+      (final k, final h) when k == key => h,
+      _ => null,
+    };
+    if (heights == null) {
+      heights = peaks.length == 0
           ? restingHeights()
           : peaks.heights(window.from, window.to, count);
-      _key = key;
+      _worked[peaks] = (key, heights);
     }
     final stretch = passage, inside = passageColor;
     Color colorOf(int i) {
@@ -142,7 +149,7 @@ class RingWave extends CustomPainter {
     paintBars(
       canvas,
       dial,
-      _heights!,
+      heights,
       colorOf: colorOf,
       rest: rest,
       restEdge: restEdge,
