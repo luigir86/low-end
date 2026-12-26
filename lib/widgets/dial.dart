@@ -115,7 +115,6 @@ class DialGeometry {
 
   /// A ring segment with rounded corners, from angle [a0] (0 is the right,
   /// as for [Canvas]) across [sweep], between radii [rIn] and [rOut].
-  @visibleForTesting
   Path roundedSegment(
     double a0,
     double sweep,

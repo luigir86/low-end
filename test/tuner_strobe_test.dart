@@ -7,6 +7,7 @@ import 'package:low_end/app/settings.dart';
 import 'package:low_end/app/theme.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
+import 'package:low_end/features/tuner/tuner_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'material_ui_finders.dart';
@@ -63,6 +64,25 @@ void _expectBands(WidgetTester tester, Color color) {
 }
 
 void main() {
+  testWidgets('a change of colour does not build the bands again', (
+    tester,
+  ) async {
+    final mic = await _open(tester);
+    await _play(tester, mic, 2);
+    await tester.pump(Durations.short4);
+    final before = tunerBandBuilds;
+    // Readings either side of the verdicts' edges: each one fades.
+    for (final cents in [30.0, 10.0, -30.0, 2.0, 20.0, -8.0]) {
+      await _play(tester, mic, cents);
+      for (var i = 0; i < 15; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+    expect(tunerBandBuilds, before);
+    await tester.tap(find.byKey(const Key('tunerHub')));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('both bands follow pitch with a short colour transition', (
     tester,
   ) async {

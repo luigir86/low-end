@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/rendering.dart';
@@ -507,59 +506,51 @@ class _StrobeDiscState extends State<_StrobeDisc>
   );
 }
 
-/// The two bands of the strobe at rest, recorded once for a size and its
-/// colours: the last ones drawn are kept, the older let go.
+/// The outlines of the two bands of the strobe at rest, built once for a
+/// size: twenty rounded blocks each, the costly part of a frame. A frame
+/// fills and edges them in the colours of the moment (they fade from one
+/// verdict to the next), so the colour is not part of what is kept.
 class _Bands {
-  _Bands._(this._key, this.outer, this.inner);
+  _Bands._(this.radius, this.outer, this.inner);
 
-  final Object _key;
-  final ui.Picture outer;
-  final ui.Picture inner;
+  final double radius;
+  final Path outer;
+  final Path inner;
 
   static _Bands? _last;
 
-  static _Bands of(
-    DialGeometry dial,
-    Color segments,
-    Color innerSegments,
-    Color edge,
-  ) {
-    final key = (dial.radius, segments, innerSegments, edge);
-    if (_last case final last? when last._key == key) return last;
+  static int _builds = 0;
+
+  static _Bands of(DialGeometry dial) {
+    if (_last case final last? when last.radius == dial.radius) return last;
+    _builds++;
     const step = 2 * math.pi / _DiscPainter._count;
     final split = dial.ringInner + dial.ringWidth / 2;
     final bandGap = dial.ringWidth * 0.06;
-    ui.Picture band(int which) {
-      final recorder = ui.PictureRecorder();
-      final canvas = Canvas(recorder);
+    Path band(double inner, double outer) {
+      final path = Path();
       for (var i = 0; i < _DiscPainter._count; i++) {
-        dial.paintSegment(
-          canvas,
-          startAngle: i * step,
-          // As wide as the gaps between them.
-          sweep: step * 0.5,
-          color: which == 0 ? segments : innerSegments,
-          inner: which == 0 ? split + bandGap / 2 : dial.ringInner,
-          outer: which == 0 ? dial.ringOuter : split - bandGap / 2,
-          border: edge,
-          // The softness of the Harmony circle, on a small block.
-          corner: 5,
+        path.addPath(
+          dial.roundedSegment(
+            i * step - math.pi / 2,
+            // As wide as the gaps between them.
+            step * 0.5,
+            inner,
+            outer,
+            // The softness of the Harmony circle, on a small block.
+            corner: 5,
+          ),
+          Offset.zero,
         );
       }
-      return recorder.endRecording();
+      return path;
     }
 
-    final made = _Bands._(key, band(0), band(1));
-    final old = _last;
-    _last = made;
-    // Let go after this frame: the layer drawn last may still hold it.
-    if (old != null) {
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        old.outer.dispose();
-        old.inner.dispose();
-      });
-    }
-    return made;
+    return _last = _Bands._(
+      dial.radius,
+      band(split + bandGap / 2, dial.ringOuter),
+      band(dial.ringInner, split - bandGap / 2),
+    );
   }
 }
 
@@ -608,15 +599,22 @@ class _DiscPainter extends CustomPainter {
     // drawn once and kept (its 20 rounded blocks are the costly part, 60
     // times a second while a note is heard); a frame only turns it.
     const step = 2 * math.pi / _count;
-    final bands = _Bands.of(dial, segments, innerSegments, edge);
+    final bands = _Bands.of(dial);
+    final rim = Paint()
+      ..color = edge
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = DialGeometry.edgeWidth
+      ..strokeJoin = StrokeJoin.round;
     for (var band = 0; band < 2; band++) {
       final turn = stillCents == null ? phase.value * (band + 1) * step : 0.0;
+      final path = band == 0 ? bands.outer : bands.inner;
       canvas
         ..save()
         ..translate(dial.center.dx, dial.center.dy)
         ..rotate(turn)
         ..translate(-dial.center.dx, -dial.center.dy)
-        ..drawPicture(band == 0 ? bands.outer : bands.inner)
+        ..drawPath(path, Paint()..color = band == 0 ? segments : innerSegments)
+        ..drawPath(path, rim)
         ..restore();
     }
 
@@ -1221,3 +1219,8 @@ Future<void> _explainMic(BuildContext context, String message, bool denied) =>
         );
       },
     );
+
+/// How many times the strobe's outlines were built, for tests: once a size,
+/// never for a colour.
+@visibleForTesting
+int get tunerBandBuilds => _Bands._builds;
