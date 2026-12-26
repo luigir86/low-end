@@ -257,59 +257,44 @@ void main() {
 
   group('the wave', () {
     final dial = DialGeometry(const Size(300, 300));
+    final middle = dial.ringInner + dial.ringWidth / 2;
 
-    test('has as many slices as there are peaks, up to 720', () {
-      expect(RingWave.slicesFor(Duration.zero), 0);
-      expect(RingWave.slicesFor(const Duration(milliseconds: 35)), 3);
-      expect(RingWave.slicesFor(const Duration(minutes: 6)), 720);
+    test('a bar stays inside the ring, centred, and grows with the '
+        'height', () {
+      final (quietIn, quietOut) = RingWave.radii(dial, 0);
+      final (loudIn, loudOut) = RingWave.radii(dial, 1);
+      final (restIn, restOut) = RingWave.radii(dial, RingWave.resting);
+      expect(loudIn, closeTo(dial.ringInner, 0.01));
+      expect(loudOut, closeTo(dial.ringOuter, 0.01));
+      expect((quietIn + quietOut) / 2, closeTo(middle, 0.01));
+      expect(quietOut - quietIn, lessThan(restOut - restIn));
+      expect(restOut - restIn, lessThan(loudOut - loudIn));
+      // A resting bar is about half the ring, like a block of the tuner's
+      // inner band.
+      expect((restOut - restIn) / dial.ringWidth, closeTo(0.47, 0.01));
+      // Out of range heights stay inside the ring.
+      expect(RingWave.radii(dial, 3).$2, closeTo(dial.ringOuter, 0.01));
     });
 
-    test('stays inside the ring, swells with the height and is flat in '
-        'silence', () {
-      final loud = RingWave.shape(
-        dial,
-        Float32List.fromList(List.filled(8, 1)),
-      );
-      final quiet = RingWave.shape(
-        dial,
-        Float32List.fromList(List.filled(8, 0)),
-      );
-      expect(loud, isNotNull);
-      expect(quiet, isNotNull);
-      final l = loud!.getBounds(), q = quiet!.getBounds();
-      // The slices of 8 are centred at 22.5°, 67.5°…: the widest point is at
-      // 67.5° or 112.5°, whose sine is [k].
-      final k = math.sin(math.pi * 0.375);
-      // The loudest reaches 0.9 of the thickness from the inner edge.
-      expect(
-        l.right - dial.center.dx,
-        closeTo(k * (dial.ringInner + dial.ringWidth * 0.9), 1),
-      );
-      expect(l.right - dial.center.dx, lessThan(dial.ringOuter));
-      expect(l.width, greaterThan(q.width));
-      // Silence is a thin line round the middle of the ring.
-      final middle = dial.ringInner + dial.ringWidth / 2;
-      expect(
-        q.right - dial.center.dx,
-        closeTo(k * (middle + dial.ringWidth * 0.01), 1),
-      );
+    test('a ring of resting bars has a bar for every place', () {
+      final rest = RingWave.restingHeights();
+      expect(rest.length, RingWave.count);
+      expect(rest.every((h) => h.isNaN), isTrue);
     });
 
-    test('stops at the first slice not read', () {
-      final heights = Float32List.fromList([
-        1,
-        1,
-        1,
-        double.nan,
-        double.nan,
-        double.nan,
-      ]);
-      final path = RingWave.shape(dial, heights)!;
-      // Three of six slices: half a turn, the bounds are the right half.
-      final b = path.getBounds();
-      expect(b.left, greaterThanOrEqualTo(dial.center.dx));
-      expect(RingWave.shape(dial, Float32List.fromList([double.nan])), isNull);
-      expect(RingWave.shape(dial, Float32List(0)), isNull);
+    test('rests with no track, and with none read and no rest colour paints '
+        'nothing, with no error', () {
+      for (final rest in [null, const Color(0xFF444444)]) {
+        final recorder = PictureRecorder();
+        RingWave(
+          peaks: null,
+          window: RingWindow.whole(Duration.zero),
+          color: const Color(0xFF888888),
+          rest: rest,
+          restEdge: const Color(0xFF999999),
+        ).paint(Canvas(recorder), const Size(300, 300));
+        recorder.endRecording().dispose();
+      }
     });
 
     test('paints, whole or partly read, with or without a passage', () {
@@ -326,8 +311,10 @@ void main() {
           color: const Color(0xFF888888),
           passage: passage,
           passageColor: const Color(0xFFCD7F32),
+          rest: const Color(0xFF444444),
+          restEdge: const Color(0xFF999999),
         );
-        // Nothing read: nothing drawn, and no error.
+        // Nothing read: resting bars, and no error.
         painter.paint(canvas, const Size(300, 300));
         peaks.add(
           Uint16List.fromList([
