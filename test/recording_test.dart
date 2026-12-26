@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/actions/app_actions.dart';
 import 'package:low_end/app/app_navigation.dart';
@@ -297,6 +298,23 @@ void main() {
       expect(height, closeTo(1 - 6.02 / TrackPeaks.rangeDb, 0.01));
       await recording.finish();
       expect(recording.levels, isNull);
+    });
+
+    test('a take stops by itself after an hour and is kept', () {
+      fakeAsync((async) {
+        // Its own, so that its clock is the test's.
+        final timed = RecordingController(recorder, player: player);
+        timed.start();
+        async.flushMicrotasks();
+        expect(timed.status, RecordingStatus.recording);
+        async.elapse(RecordingController.longest - const Duration(seconds: 2));
+        expect(timed.status, RecordingStatus.recording);
+        async.elapse(const Duration(seconds: 3));
+        async.flushMicrotasks();
+        expect(timed.status, RecordingStatus.idle);
+        expect(player.track, isA<RecordedTrack>());
+        timed.dispose();
+      });
     });
 
     test('the ring of a take grows by round lengths', () {

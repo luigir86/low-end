@@ -86,6 +86,11 @@ class RecordingController extends ChangeNotifier {
   /// How often the microphone's loudness is read for the wave.
   static const sampleEvery = Duration(milliseconds: 100);
 
+  /// The longest take: the ring's last turn. Then the recording stops by
+  /// itself and keeps the take, as Stop would; in a browser a take is held
+  /// in memory until it stops, and an hour is already some 170 MB.
+  static const longest = Duration(minutes: 60);
+
   /// The loudness of the take so far, drawn in the ring while it records;
   /// null before the microphone records and once the take is kept or thrown
   /// away.
@@ -128,10 +133,10 @@ class RecordingController extends ChangeNotifier {
       _clock
         ..reset()
         ..start();
-      _tick = Timer.periodic(
-        const Duration(seconds: 1),
-        (_) => _elapsed.value = _clock.elapsed,
-      );
+      _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+        _elapsed.value = _clock.elapsed;
+        if (_clock.elapsed >= longest) finish();
+      });
       _levels = TrackPeaks(fullScale: true);
       _sampler = Timer.periodic(sampleEvery, (_) => _sample());
       notifyListeners();
