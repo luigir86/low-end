@@ -257,16 +257,19 @@ void main() {
 
   group('the wave', () {
     final dial = DialGeometry(const Size(300, 300));
-    final middle = dial.ringInner + dial.ringWidth / 2;
 
-    test('a bar stays inside the ring, centred, and grows with the '
-        'height', () {
+    test('a bar stays inside the ring, stands on its inner edge, and grows '
+        'with the height', () {
       final (quietIn, quietOut) = RingWave.radii(dial, 0);
       final (loudIn, loudOut) = RingWave.radii(dial, 1);
       final (restIn, restOut) = RingWave.radii(dial, RingWave.resting);
       expect(loudIn, closeTo(dial.ringInner, 0.01));
       expect(loudOut, closeTo(dial.ringOuter, 0.01));
-      expect((quietIn + quietOut) / 2, closeTo(middle, 0.01));
+      // The middle of the dial stays as big as on the other tabs: every
+      // bar starts on the ring's inner edge.
+      for (final inner in [quietIn, restIn, loudIn]) {
+        expect(inner, closeTo(dial.ringInner, 0.01));
+      }
       expect(quietOut - quietIn, lessThan(restOut - restIn));
       expect(restOut - restIn, lessThan(loudOut - loudIn));
       // A resting bar is about half the ring, like a block of the tuner's

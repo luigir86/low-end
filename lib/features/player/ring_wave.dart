@@ -9,8 +9,8 @@ import 'time_scale.dart';
 import 'track_peaks.dart';
 
 /// The wave of the track on the ring (RF-PLY-03, RF-PLY-15): thin bars
-/// round the ring, each as long as the loudness of its stretch and centred
-/// on the middle of the ring, like the blocks of the tuner. Where nothing is
+/// round the ring, each as long as the loudness of its stretch, standing on
+/// the inner edge of the ring like the blocks of the tuner's inner band. Where nothing is
 /// read yet, or there is no track, the bars rest: all the same length, off,
 /// with an edge, as the segments of the other dials (26 December 2026). It
 /// fills up in the direction of the clock as the file is read.
@@ -46,8 +46,8 @@ class RingWave extends CustomPainter {
   /// How much of its share of the turn a bar fills: the rest is the gap.
   static const fill = 0.42;
 
-  /// How far a bar reaches from the middle of the ring, as a fraction of
-  /// the ring's thickness: the quietest, and how much more the loudest.
+  /// Half the length of a bar, as a fraction of the ring's thickness: the
+  /// quietest, and how much more the loudest.
   static const flat = 0.06;
   static const swell = 0.44;
 
@@ -59,10 +59,15 @@ class RingWave extends CustomPainter {
   static const corner = 2.0;
 
   /// The inner and outer radius of a bar of [height] (0..1) on [dial].
+  ///
+  /// Every bar stands on the ring's inner edge and grows outwards, as the
+  /// blocks of the tuner's inner band do: so the empty middle of the dial
+  /// is as big as on the other tabs, whatever the bars' length (Luigi,
+  /// 26 December 2026; centred on the ring, short resting bars left a
+  /// larger hole there).
   static (double, double) radii(DialGeometry dial, double height) {
-    final middle = dial.ringInner + dial.ringWidth / 2;
-    final half = dial.ringWidth * (flat + swell * height.clamp(0.0, 1.0));
-    return (middle - half, middle + half);
+    final length = dial.ringWidth * 2 * (flat + swell * height.clamp(0.0, 1.0));
+    return (dial.ringInner, dial.ringInner + length);
   }
 
   /// Paints the bars of [heights] on [dial]: [colorOf] the bar at an index
