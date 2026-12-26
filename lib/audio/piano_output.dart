@@ -364,9 +364,15 @@ class SoLoudPianoOutput implements PianoOutput {
 
   void _forgetAfter(Duration wait) {
     _forget?.cancel();
+    // The loop mixed ahead goes with the recordings: a few seconds of
+    // sound, megabytes kept for a touch that may never come.
     _forget = _keepWhilePageOpen
         ? null
-        : Timer(wait, () => _mixer.then((m) => m.clear()));
+        : Timer(wait, () {
+            _ahead?.work?.cancel();
+            _ahead = null;
+            _mixer.then((m) => m.clear());
+          });
   }
 
   @override
