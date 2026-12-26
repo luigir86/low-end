@@ -8,117 +8,140 @@ import 'ring_window.dart';
 import 'time_scale.dart';
 import 'track_peaks.dart';
 
-/// The wave of the track inside the ring (RF-PLY-03, RF-PLY-15): the
-/// loudness of each stretch, drawn as a shape that swells on both sides of
-/// the middle of the ring. It fills up in the direction of the clock as the
-/// file is read.
+/// The wave of the track on the ring (RF-PLY-03, RF-PLY-15): thin bars
+/// round the ring, each as long as the loudness of its stretch and centred
+/// on the middle of the ring, like the blocks of the tuner. Where nothing is
+/// read yet, or there is no track, the bars rest: all the same length, off,
+/// with an edge, as the segments of the other dials (26 December 2026). It
+/// fills up in the direction of the clock as the file is read.
 class RingWave extends CustomPainter {
   RingWave({
     required this.peaks,
     required this.window,
     required this.color,
-    this.gap = 0,
     this.passage,
     this.passageColor,
+    this.rest,
+    this.restEdge,
   }) : super(repaint: peaks);
 
-  final TrackPeaks peaks;
+  /// The loudness to draw; none for a ring that only rests.
+  final TrackPeaks? peaks;
   final RingWindow window;
   final Color color;
-
-  /// Room left clear on each side of 12 o'clock, in radians (the seam of
-  /// the view of a passage).
-  final double gap;
 
   /// A stretch of the window drawn in [passageColor] instead (the passage
   /// that repeats).
   final (Duration, Duration)? passage;
   final Color? passageColor;
 
-  /// The most slices the wave is cut into.
-  static const maxSlices = 720;
+  /// The fill and edge of a resting bar; without [rest], a bar not read is
+  /// not drawn.
+  final Color? rest;
+  final Color? restEdge;
 
-  /// How far the wave reaches from the middle of the ring, as a fraction of
-  /// the ring's thickness: the quietest and the loudest.
-  static const flat = 0.01;
-  static const reach = 0.40;
+  /// How many bars go round the ring, whatever the length of the track.
+  static const count = 72;
 
-  /// How many slices a window of [length] is cut into: no more than there
-  /// are peaks in it.
-  static int slicesFor(Duration length) => math.max(
-    0,
-    math.min(
-      maxSlices,
-      length.inMicroseconds ~/ TrackPeaks.frame.inMicroseconds,
-    ),
-  );
+  /// How much of its share of the turn a bar fills: the rest is the gap.
+  static const fill = 0.42;
 
-  /// The shape of the wave for [heights] (0..1, NaN for a slice not read:
-  /// the shape stops there), centred on [dial]'s ring. Null when nothing is
-  /// there to draw.
-  static Path? shape(DialGeometry dial, Float32List heights, {double gap = 0}) {
-    var read = 0;
-    while (read < heights.length && !heights[read].isNaN) {
-      read++;
-    }
-    if (read == 0) return null;
+  /// How far a bar reaches from the middle of the ring, as a fraction of
+  /// the ring's thickness: the quietest, and how much more the loudest.
+  static const flat = 0.06;
+  static const swell = 0.44;
+
+  /// The height of a resting bar: about half the ring, as long as a block
+  /// of the tuner's inner band.
+  static const resting = 0.4;
+
+  /// The softness of a bar's corners, in dp.
+  static const corner = 2.0;
+
+  /// The inner and outer radius of a bar of [height] (0..1) on [dial].
+  static (double, double) radii(DialGeometry dial, double height) {
     final middle = dial.ringInner + dial.ringWidth / 2;
-    Offset at(int i, double side) {
-      final angle = gap + (i + 0.5) / heights.length * (2 * math.pi - 2 * gap);
-      final half = dial.ringWidth * (flat + (reach - flat) * heights[i]);
-      final r = middle + side * half;
-      return dial.center + Offset(math.sin(angle) * r, -math.cos(angle) * r);
-    }
-
-    final path = Path()..moveTo(at(0, 1).dx, at(0, 1).dy);
-    for (var i = 1; i < read; i++) {
-      final p = at(i, 1);
-      path.lineTo(p.dx, p.dy);
-    }
-    for (var i = read - 1; i >= 0; i--) {
-      final p = at(i, -1);
-      path.lineTo(p.dx, p.dy);
-    }
-    return path..close();
+    final half = dial.ringWidth * (flat + swell * height.clamp(0.0, 1.0));
+    return (middle - half, middle + half);
   }
 
+  /// Paints the bars of [heights] on [dial]: [colorOf] the bar at an index
+  /// that is read, and a resting bar in [rest] with [restEdge] where the
+  /// height is NaN (only up to the first NaN without [rest]).
+  static void paintBars(
+    Canvas canvas,
+    DialGeometry dial,
+    Float32List heights, {
+    required Color Function(int index) colorOf,
+    Color? rest,
+    Color? restEdge,
+  }) {
+    final step = 2 * math.pi / heights.length;
+    for (var i = 0; i < heights.length; i++) {
+      final h = heights[i];
+      if (h.isNaN && rest == null) return;
+      final (inner, outer) = radii(dial, h.isNaN ? resting : h);
+      dial.paintSegment(
+        canvas,
+        startAngle: i * step + step * (1 - fill) / 2,
+        sweep: step * fill,
+        color: h.isNaN ? rest! : colorOf(i),
+        inner: inner,
+        outer: outer,
+        border: h.isNaN ? restEdge : null,
+        corner: corner,
+      );
+    }
+  }
+
+  /// A whole ring of resting bars.
+  static Float32List restingHeights() =>
+      Float32List(count)..fillRange(0, count, double.nan);
+
   Float32List? _heights;
-  (int, RingWindow, int)? _key;
+  (int, RingWindow)? _key;
 
   @override
   void paint(Canvas canvas, Size size) {
     final dial = PlayerDialGeometry(size);
-    final count = slicesFor(window.length);
-    if (count == 0 || peaks.length == 0) return;
-    // The slices are worked out again only when the peaks, the window or
-    // their number change.
-    final key = (peaks.version, window, count);
+    final peaks = this.peaks;
+    if (peaks == null || window.length <= Duration.zero) {
+      if (rest != null) {
+        paintBars(
+          canvas,
+          dial,
+          restingHeights(),
+          colorOf: (_) => color,
+          rest: rest,
+          restEdge: restEdge,
+        );
+      }
+      return;
+    }
+    // The bars are worked out again only when the peaks or the window
+    // change.
+    final key = (peaks.version, window);
     if (key != _key || _heights == null) {
-      _heights = peaks.heights(window.from, window.to, count);
+      _heights = peaks.length == 0
+          ? restingHeights()
+          : peaks.heights(window.from, window.to, count);
       _key = key;
     }
-    final path = shape(dial, _heights!, gap: gap);
-    if (path == null) return;
-    canvas.drawPath(path, Paint()..color = color);
     final stretch = passage, inside = passageColor;
-    if (stretch != null && inside != null) {
-      final from = window.angleOf(stretch.$1);
-      final to = window.angleOf(stretch.$2);
-      final sector = Path()
-        ..moveTo(dial.center.dx, dial.center.dy)
-        ..arcTo(
-          Rect.fromCircle(center: dial.center, radius: dial.ringOuter),
-          from - math.pi / 2,
-          to - from,
-          false,
-        )
-        ..close();
-      canvas
-        ..save()
-        ..clipPath(sector)
-        ..drawPath(path, Paint()..color = inside)
-        ..restore();
+    Color colorOf(int i) {
+      if (stretch == null || inside == null) return color;
+      final at = window.from + window.length * ((i + 0.5) / count);
+      return at >= stretch.$1 && at <= stretch.$2 ? inside : color;
     }
+
+    paintBars(
+      canvas,
+      dial,
+      _heights!,
+      colorOf: colorOf,
+      rest: rest,
+      restEdge: restEdge,
+    );
   }
 
   @override
@@ -126,7 +149,8 @@ class RingWave extends CustomPainter {
       old.peaks != peaks ||
       old.window != window ||
       old.color != color ||
-      old.gap != gap ||
       old.passage != passage ||
-      old.passageColor != passageColor;
+      old.passageColor != passageColor ||
+      old.rest != rest ||
+      old.restEdge != restEdge;
 }
