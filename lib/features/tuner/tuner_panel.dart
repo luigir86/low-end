@@ -139,54 +139,60 @@ class _TunerPanelState extends State<TunerPanel> {
           // microphone is denied, a message takes its place. Paused, the
           // middle of the dial already says Listen: the scale stays, empty,
           // and only screen readers hear that the tuner paused.
-          header: ListenableBuilder(
-            listenable: _tuner,
-            builder: (context, _) {
-              final message = _statusMessage(l10n);
-              if (message == null || _tuner.status == TunerStatus.idle) {
+          // Moves at every reading: a layer of its own, so that the rows
+          // under it are not painted again.
+          header: RepaintBoundary(
+            child: ListenableBuilder(
+              listenable: _tuner,
+              builder: (context, _) {
+                final message = _statusMessage(l10n);
+                if (message == null || _tuner.status == TunerStatus.idle) {
+                  return Semantics(
+                    liveRegion: message != null,
+                    label: message,
+                    child: _CentsBar(
+                      reading: readingNow(),
+                      held: _tuner.held,
+                      tolerance: settings.inTuneCents,
+                      listening: _tuner.isListening,
+                    ),
+                  );
+                }
+                // One short line, so that the rows under it never move: the
+                // whole reason, and the way out, open from the button beside
+                // it. Screen readers hear the whole reason at once.
+                final denied = _tuner.status == TunerStatus.permissionDenied;
                 return Semantics(
-                  liveRegion: message != null,
+                  liveRegion: true,
                   label: message,
-                  child: _CentsBar(
-                    reading: readingNow(),
-                    held: _tuner.held,
-                    tolerance: settings.inTuneCents,
-                    listening: _tuner.isListening,
-                  ),
-                );
-              }
-              // One short line, so that the rows under it never move: the
-              // whole reason, and the way out, open from the button beside
-              // it. Screen readers hear the whole reason at once.
-              final denied = _tuner.status == TunerStatus.permissionDenied;
-              return Semantics(
-                liveRegion: true,
-                label: message,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: ExcludeSemantics(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            denied ? l10n.micDeniedShort : l10n.micFailedShort,
-                            maxLines: 1,
-                            style: TextStyle(color: theme.colorScheme.error),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: ExcludeSemantics(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              denied
+                                  ? l10n.micDeniedShort
+                                  : l10n.micFailedShort,
+                              maxLines: 1,
+                              style: TextStyle(color: theme.colorScheme.error),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    IconButton(
-                      key: TunerPanel.micWhyKey,
-                      tooltip: l10n.micWhy,
-                      icon: const Icon(Icons.help_outline),
-                      onPressed: () => _explainMic(context, message, denied),
-                    ),
-                  ],
-                ),
-              );
-            },
+                      IconButton(
+                        key: TunerPanel.micWhyKey,
+                        tooltip: l10n.micWhy,
+                        icon: const Icon(Icons.help_outline),
+                        onPressed: () => _explainMic(context, message, denied),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
           // Chromatic or an instrument, in the place of the harmony's
           // Chord / Progression.
@@ -487,15 +493,18 @@ class _StrobeDiscState extends State<_StrobeDisc>
               child: SizedBox(
                 width: size,
                 height: size,
-                child: _NoteDisplay(
-                  reading: r,
-                  held: widget.held,
-                  tolerance: widget.tolerance,
-                  listening: widget.listening,
-                  soundPlaying: widget.soundPlaying,
-                  names: widget.names,
-                  numbering: widget.numbering,
-                  transposition: widget.transposition,
+                // Changes at every reading: painted alone.
+                child: RepaintBoundary(
+                  child: _NoteDisplay(
+                    reading: r,
+                    held: widget.held,
+                    tolerance: widget.tolerance,
+                    listening: widget.listening,
+                    soundPlaying: widget.soundPlaying,
+                    names: widget.names,
+                    numbering: widget.numbering,
+                    transposition: widget.transposition,
+                  ),
                 ),
               ),
             );
