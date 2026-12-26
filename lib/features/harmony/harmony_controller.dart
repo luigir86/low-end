@@ -15,6 +15,7 @@ import '../../audio/sound_section.dart';
 import '../../audio/tone_output.dart';
 import '../metronome/bar_clock.dart';
 import '../metronome/time_signature.dart';
+import 'bar_still_heard.dart';
 import 'harmony.dart';
 import 'harmony_music.dart';
 import 'harmony_setup.dart';
@@ -340,7 +341,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
       atBarLine: true,
       from: _From.asSet,
     );
-    if (_handingOver || _handOverWanted) _leave(leaving, toBar: true);
+    if (_handingOver || _handOverWanted) _heard.follow(leaving, toBar: true);
   }
 
   /// The bar still heard while the progression waits for its bar line to
@@ -349,23 +350,16 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   /// the wait crosses a bar line of its own (a change asked for late in a
   /// bar waits for the bar line after the next).
   int? get leavingBar {
-    final leaving = _leaving;
-    if (leaving == null || !_playing) return null;
+    if (_heard.place == null || !_playing) return null;
     if (!_handOverWanted && waitLeft == null) return null;
-    final bar = _clock.barLength.inMicroseconds;
-    final crossed = bar <= 0
-        ? 0
-        : (leaving.into + leaving.clock.elapsed).inMicroseconds ~/ bar;
-    return (leaving.bar + crossed) % _music.bars;
+    return _heard.barOf(_music.bars);
   }
 
   /// The half of [leavingBar] heard (see [half]); 0 when nothing waits.
   int get leavingHalf {
-    final leaving = _leaving, bar = leavingBar;
-    final length = _clock.barLength.inMicroseconds;
-    if (leaving == null || bar == null || length <= 0) return 0;
-    final into = (leaving.into + leaving.clock.elapsed).inMicroseconds % length;
-    return _halfOf(bar, Duration(microseconds: into));
+    final bar = leavingBar, into = _heard.intoBar;
+    if (bar == null || into == null) return 0;
+    return _halfOf(bar, into);
   }
 
   /// The half of the bar heard: of [leavingBar] while the progression waits
@@ -375,20 +369,20 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   /// Whether the bar coming in after [leavingBar] is one the player went
   /// to (see [goToBar]), to be shown as such; not for a new style, which
   /// carries on to the bar that follows.
-  bool get goingToBar => _goingToBar && leavingBar != null;
-  var _goingToBar = false;
+  bool get goingToBar => _heard.toBar && leavingBar != null;
 
-  /// The bar heard when the wait began, how far into it, and the time since.
-  ({int bar, Duration into, Stopwatch clock})? _leaving;
-  Timer? _landTimer;
+  /// The bar still heard while a change waits (see [leavingBar]).
+  late final _heard = BarStillHeard(
+    barLength: () => _clock.barLength,
+    changeShare: () => _changeShare,
+    stillHeard: () => leavingBar != null,
+    onChange: _notify,
+  );
 
-  /// Shows the old loop's bar going by while the wait lasts.
-  Timer? _crossTimer;
-
-  /// Where the progression is heard now, for [_leave]: the wait under way
+  /// Where the progression is heard now, for [BarStillHeard.follow]: the wait under way
   /// keeps its own (a second change while the first waits).
-  ({int bar, Duration into, Stopwatch clock}) _leavingNow() {
-    final under = _leaving;
+  HeardPlace _leavingNow() {
+    final under = _heard.place;
     if (under != null && leavingBar != null) return under;
     final at = _patterned ? _loopClock.position : null;
     final bar = _clock.barLength.inMicroseconds;
@@ -402,35 +396,6 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
           : Duration(microseconds: at.inMicroseconds % bar),
       clock: wall.clock.stopwatch()..start(),
     );
-  }
-
-  void _leave(
-    ({int bar, Duration into, Stopwatch clock}) leaving, {
-    required bool toBar,
-  }) {
-    _leaving = leaving;
-    _goingToBar = toBar;
-    _crossTimer?.cancel();
-    final bar = _clock.barLength;
-    if (bar > Duration.zero) {
-      final into =
-          (leaving.into + leaving.clock.elapsed).inMicroseconds %
-          bar.inMicroseconds;
-      // At each bar line of the old loop, and at the change of chord in
-      // the middle of its bars of two.
-      final change = (bar * _changeShare).inMicroseconds;
-      void cross(int into) {
-        final next = into < change ? change : bar.inMicroseconds;
-        _crossTimer = Timer(Duration(microseconds: next - into), () {
-          if (_disposed || leavingBar == null) return;
-          _notify();
-          cross(next == change ? change : 0);
-        });
-      }
-
-      cross(into);
-    }
-    _notify();
   }
 
   /// The chord heard now: as [currentChord], but while the progression
@@ -621,8 +586,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     final tone = _continuousAtBar;
     _continuousAtBar = null;
     if (tone != null) _continuous = tone;
-    _landTimer?.cancel();
-    _crossTimer?.cancel();
+    _heard.cancelTimers();
     _endHandOver();
     _slowTimer?.cancel();
     _barTimer?.cancel();
@@ -737,7 +701,9 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
       // on (see [_From.barLine]).
       from: keep ? _From.barLine : _From.startBar,
     );
-    if (keep && (_handingOver || _handOverWanted)) _leave(heard, toBar: toBar);
+    if (keep && (_handingOver || _handOverWanted)) {
+      _heard.follow(heard, toBar: toBar);
+    }
   }
 
   void setReferencePitch(double a4) {
@@ -764,9 +730,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     final tone = _continuousAtBar;
     _continuousAtBar = null;
     if (tone != null) _continuous = tone;
-    _leaving = null;
-    _goingToBar = false;
-    _crossTimer?.cancel();
+    _heard.forget();
     change();
     if (restart) {
       _step = 0;
@@ -963,12 +927,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
         wait = left + (_music.splits(_bar(_step)) ? change : bar);
         // Going to another bar: the bar heard till now goes out of the
         // screen when the new one comes in (see [leavingBar]).
-        if (_leaving != null) {
-          _landTimer?.cancel();
-          _landTimer = Timer(left, () {
-            if (!_disposed) _notify();
-          });
-        }
+        _heard.landIn(left);
       } else {
         // The next bar line, or the change of chord before it, a little
         // ahead of now: what is that close counts as passed (see
@@ -1277,8 +1236,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     _playing = false;
     _slowTimer?.cancel();
     _barTimer?.cancel();
-    _landTimer?.cancel();
-    _crossTimer?.cancel();
+    _heard.cancelTimers();
     _readyAgain?.cancel();
     _clock.removeListener(_onClockChanged);
     _sync();
