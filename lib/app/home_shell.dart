@@ -597,9 +597,6 @@ class _SettingsButton extends StatelessWidget {
   }
 }
 
-/// The icon of a tab, with a dot while its section plays: from the tuner or
-/// the other section, the click, the harmony or the track going on is seen,
-/// not only heard. The tuner's dot is its tuning fork sounding.
 /// The open tab's filled icon over a dark copy of itself, a little down and
 /// to the right: a shadow, as Threads marks its open tab (no pill).
 class _ShadowedIcon extends StatelessWidget {
@@ -630,6 +627,9 @@ class _ShadowedIcon extends StatelessWidget {
   }
 }
 
+/// The icon of a tab, with a dot while its section plays: from the tuner or
+/// the other section, the click, the harmony or the track going on is seen,
+/// not only heard. The tuner's dot is its tuning fork sounding.
 class _TabIcon extends StatelessWidget {
   const _TabIcon({required this.section, required this.icon});
 
