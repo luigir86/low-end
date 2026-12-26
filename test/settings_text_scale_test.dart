@@ -98,7 +98,7 @@ void main() {
             for (final box in tester.renderObjectList<RenderFittedBox>(
               find.descendant(of: field, matching: find.byType(FittedBox)),
             )) {
-              final child = box.child! as RenderBox;
+              final child = box.child!;
               expect(
                 child.size.width,
                 // "Wissenschaftlich" loses 3%, which nobody sees.

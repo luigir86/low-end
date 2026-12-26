@@ -37,8 +37,10 @@ class Choice<T> {
 /// instrument of the tuner, what fills the beat, the chord and the
 /// progression, the reference A and the in-tune zone in the settings.
 ///
-/// It opens under the control that [anchor] is the context of, starting at
-/// its edge and at least as wide as it, with the round corners and the
+/// It opens under the control that [anchor] is the context of (over it,
+/// upwards, when the control is in the lower half of the screen, so that
+/// it never covers the tabs), starting at its edge and at least as wide as
+/// it, with the round corners and the
 /// raised surface of the theme (`popupMenuTheme`). Every line is at least
 /// 48 dp high, and the [selected] one is marked the same way as in the
 /// lists of the sheets: its words in the accent and a tick at the end, so
@@ -56,12 +58,33 @@ Future<T?> showChoiceMenu<T>({
   final overlay = Overlay.of(anchor).context.findRenderObject()! as RenderBox;
   final topLeft = box.localToGlobal(Offset.zero, ancestor: overlay);
   final field = topLeft & box.size;
-  // Under the field: its bottom edge is the top of the menu.
+  final padding = MediaQuery.paddingOf(anchor);
+  // About as tall as the menu will be: 48 dp a line, more with a second
+  // line, the headings and rules between the sections, and the menu's own
+  // 8 dp above and below.
+  var tall = 16.0;
+  for (final (i, c) in choices.indexed) {
+    tall += c.subtitle == null ? 48 : 64;
+    if (c.section != null && (i == 0 || choices[i - 1].section != c.section)) {
+      tall += 32 + (i > 0 ? 16 : 0);
+    } else if (c.divided && i > 0) {
+      tall += 16;
+    }
+  }
+  // A field in the lower half of the screen (the rows under the dials)
+  // opens its menu upwards, over the dial, so that the menu never covers
+  // the tabs; one higher up opens under it. Its bottom edge is then the
+  // bottom of the menu, its top edge otherwise the top.
+  final room = field.top - padding.top - 8;
+  final upwards = field.center.dy > overlay.size.height / 2 && room > 96;
+  final top = upwards
+      ? math.max(field.top - tall, padding.top + 8)
+      : field.bottom;
   final position = RelativeRect.fromLTRB(
     field.left,
-    field.bottom,
+    top,
     overlay.size.width - field.right,
-    overlay.size.height - field.bottom,
+    overlay.size.height - top,
   );
   return showMenu<T>(
     context: anchor,
@@ -73,6 +96,8 @@ Future<T?> showChoiceMenu<T>({
     constraints: BoxConstraints(
       minWidth: field.width,
       maxWidth: math.max(field.width, 320),
+      // Upwards, no further down than the field: a longer list scrolls.
+      maxHeight: upwards ? field.top - top : double.infinity,
     ),
     items: [
       for (final (i, c) in choices.indexed) ...[
