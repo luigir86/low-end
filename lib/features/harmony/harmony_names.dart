@@ -126,7 +126,7 @@ String progressionNote(AppLocalizations l10n, Progression p) => switch (p) {
 /// The key written out: "La maggiore", "C minor", spelled as the key is
 /// (D♭ major, not C♯). Its words are held together by no-break spaces, so
 /// that a line that wraps does not leave "A" on one line and "major" on the
-/// next.
+/// next; a word joiner after the hyphen holds German "A-Dur" together.
 String keyName(HarmonyController harmony, NoteNames names) {
   final tonic = spell(
     harmony.music.note.pitchClass,
@@ -137,7 +137,7 @@ String keyName(HarmonyController harmony, NoteNames names) {
     tonic,
     names,
     minor: harmony.music.keyIsMinor,
-  ).replaceAll(' ', '\u00A0');
+  ).replaceAll(' ', '\u00A0').replaceAll('-', '-\u2060');
 }
 
 /// A key on [tonic] written out in the words of [names]: "La maggiore",

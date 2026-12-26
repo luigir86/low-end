@@ -213,7 +213,10 @@ class _FirstRow extends StatelessWidget {
                       ? Duration.zero
                       : Durations.medium2,
                   curve: Easing.standard,
-                  child: PassageStrip(player: player, empty: recording),
+                  child: PassageStrip(
+                    player: player,
+                    empty: recording || !ready,
+                  ),
                 ),
               ),
             )

@@ -67,9 +67,13 @@ Future<T?> showChoiceMenu<T>({
   // Its bottom edge is then the bottom of the menu, its top edge otherwise
   // the top.
   final room = field.top - padding.top - 8;
-  final upwards = field.center.dy > overlay.size.height / 2 && tall <= room;
+  // Upwards, 8 dp clear of the field, so that its name on the border shows,
+  // and with as much again kept in case the words take a little more room.
+  const gap = 8.0;
+  final upwards =
+      field.center.dy > overlay.size.height / 2 && tall + 2 * gap <= room;
   final top = upwards
-      ? math.max(field.top - tall, padding.top + 8)
+      ? math.max(field.top - tall - 2 * gap, padding.top + 8)
       : field.bottom;
   final position = RelativeRect.fromLTRB(
     field.left,
@@ -87,9 +91,8 @@ Future<T?> showChoiceMenu<T>({
     constraints: BoxConstraints(
       minWidth: field.width,
       maxWidth: math.max(field.width, 320),
-      // Upwards, never down to the tabs: at most over the field itself, if
-      // the menu is a little taller than reckoned.
-      maxHeight: upwards ? field.bottom - top : double.infinity,
+      // Upwards, never over the field nor down to the tabs.
+      maxHeight: upwards ? field.top - gap - top : double.infinity,
     ),
     items: [
       for (final (i, c) in choices.indexed) ...[

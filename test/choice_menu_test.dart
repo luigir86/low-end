@@ -88,9 +88,9 @@ void main() {
     final menu = find
         .ancestor(of: find.text('Zero'), matching: find.byType(Material))
         .last;
-    expect(tester.getBottomLeft(menu).dy, lessThanOrEqualTo(fieldTop + 1));
+    expect(tester.getBottomLeft(menu).dy, lessThanOrEqualTo(fieldTop - 4));
     // Near it, not floating far above.
-    expect(tester.getBottomLeft(menu).dy, greaterThan(fieldTop - 24));
+    expect(tester.getBottomLeft(menu).dy, greaterThan(fieldTop - 32));
     expect(
       tester.getBottomLeft(menu).dy,
       lessThan(tester.getTopLeft(find.byKey(const Key('tabs'))).dy),
