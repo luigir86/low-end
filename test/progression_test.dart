@@ -62,7 +62,7 @@ void main() {
     );
     expect(harmony.chordTones, {5, 9, 0}); // F, A and C
     // The numerals stay on their notes while it plays.
-    expect(harmony.degreeLabels, {2: 'ii', 7: 'V', 0: 'I', 9: 'VI'});
+    expect(harmony.music.degreeLabels, {2: 'ii', 7: 'V', 0: 'I', 9: 'VI'});
     // Every chord is made ready at the start.
     expect(output.prepared, hasLength(4));
 
@@ -94,13 +94,13 @@ void main() {
       ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.minorBlues)
       ..setPitchClass(8);
-    expect(harmony.keyLetter, 4); // G: G♯ minor, five sharps
-    expect(harmony.keyLetterOf(3), 1); // D: its V is D♯7, not E♭7
+    expect(harmony.music.keyLetter, 4); // G: G♯ minor, five sharps
+    expect(harmony.music.keyLetterOf(3), 1); // D: its V is D♯7, not E♭7
     harmony.setProgression(Progression.blues);
-    expect(harmony.keyLetter, 5); // A: A♭ major, four flats
+    expect(harmony.music.keyLetter, 5); // A: A♭ major, four flats
     // Outside a progression the note keeps its usual name.
     harmony.setVoicing(HarmonyVoicing.chord);
-    expect(harmony.keyLetter, 5);
+    expect(harmony.music.keyLetter, 5);
   });
 
   test('on the piano, a bar timer late by more than a bar shows the chord '
@@ -149,7 +149,7 @@ void main() {
     expect(harmony.currentChord?.root, 9);
     harmony.setProgression(Progression.blues);
     expect(harmony.step, 0);
-    expect(harmony.progression.steps, hasLength(12));
+    expect(harmony.music.progression.steps, hasLength(12));
     await harmony.stop();
   });
 
@@ -161,7 +161,7 @@ void main() {
       ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.blues)
       ..setStartBar(4); // Bar 5: B♭7.
-    expect(harmony.startBar, 4);
+    expect(harmony.music.startBar, 4);
     expect(harmony.step, 4);
     // The chords of the bars are written as in the progression, whatever
     // the bar it starts from.
@@ -202,7 +202,7 @@ void main() {
     expect(() => harmony.setStartBar(-1), throwsRangeError);
     // Another progression starts from its first bar.
     harmony.setProgression(Progression.twoFiveOne);
-    expect(harmony.startBar, 0);
+    expect(harmony.music.startBar, 0);
     expect(harmony.step, 0);
     await harmony.stop();
   });
@@ -272,14 +272,14 @@ void main() {
       ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.andalusian)
       ..setPitchClass(9);
-    expect(harmony.keyIsMinor, isTrue);
+    expect(harmony.music.keyIsMinor, isTrue);
     expect(Progression.andalusian.steps.map((s) => (s.offset + 9) % 12), [
       9,
       7,
       5,
       4,
     ]);
-    expect(harmony.keyNotes, contains(7)); // G is in A minor.
+    expect(harmony.music.keyNotes, contains(7)); // G is in A minor.
   });
 
   group('chords are spelled as in their key', () {
@@ -333,9 +333,9 @@ void main() {
     });
 
     test('C♯ can be written D♭, and its chords follow: G♭, A♭', () {
-      expect(harmony.spelledFlat(1), isFalse);
+      expect(harmony.music.spelledFlat(1), isFalse);
       harmony.toggleSpelling(1);
-      expect(harmony.spelledFlat(1), isTrue);
+      expect(harmony.music.spelledFlat(1), isTrue);
       expect(names(harmony, 1, Progression.oneFiveSixFour), [
         'D♭',
         'A♭',
@@ -350,13 +350,13 @@ void main() {
         'E♭',
       ]);
       // In solfège too.
-      expect(spell(6, harmony.keyLetter, NoteNames.solfege), 'Sol♭');
+      expect(spell(6, harmony.music.keyLetter, NoteNames.solfege), 'Sol♭');
       // Only C♯/D♭ and F♯/G♭ change: E♭ stays E♭.
       harmony.toggleSpelling(3);
-      expect(harmony.spelledFlat(3), isFalse);
+      expect(harmony.music.spelledFlat(3), isFalse);
       harmony.toggleSpelling(1);
       harmony.setPitchClass(1);
-      expect(spell(1, harmony.keyLetter, NoteNames.letters), 'C♯');
+      expect(spell(1, harmony.music.keyLetter, NoteNames.letters), 'C♯');
     });
   });
 
@@ -427,7 +427,7 @@ void main() {
     // Em7 for a bar, then E7 back to Am7.
     expect(p.steps[6].quality, ChordQuality.minor7);
     expect(p.steps[7].quality, ChordQuality.dominant);
-    expect(harmony.keyIsMinor, isFalse);
+    expect(harmony.music.keyIsMinor, isFalse);
   });
 
   test('the minor blues in C minor has A♭7 and G7 in bars 9 and 10', () {
@@ -435,7 +435,7 @@ void main() {
       ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.minorBlues)
       ..setPitchClass(0);
-    expect(harmony.keyIsMinor, isTrue);
+    expect(harmony.music.keyIsMinor, isTrue);
     const p = Progression.minorBlues;
     expect(
       spell(

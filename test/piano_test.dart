@@ -873,7 +873,7 @@ void main() {
       harmony.setVoicing(HarmonyVoicing.chord);
       harmony.setStyle(HarmonyStyle.beat);
       expect(harmony.octave, 3);
-      expect(harmony.note.octave, 3);
+      expect(harmony.music.note.octave, 3);
       await harmony.tapNote(9); // A
       // A3 in the bass, then C♯ and E from C4 up.
       expect(piano.chords!.single, [57, 61, 64]);

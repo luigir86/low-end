@@ -49,7 +49,7 @@ void main() {
     test('a new progression waits for the bar line, beats counted', () async {
       final plays = piano.plays;
       harmony.setProgression(Progression.blues);
-      expect(harmony.progression, Progression.blues);
+      expect(harmony.music.progression, Progression.blues);
       await settle();
       expect(piano.handOvers, 1);
       expect(piano.handOver, isTrue);

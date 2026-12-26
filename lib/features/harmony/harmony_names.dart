@@ -126,8 +126,12 @@ String progressionNote(AppLocalizations l10n, Progression p) => switch (p) {
 /// The key written out: "La maggiore", "C minor", spelled as the key is
 /// (D♭ major, not C♯).
 String keyName(HarmonyController harmony, NoteNames names) {
-  final tonic = spell(harmony.note.pitchClass, harmony.keyLetter, names);
-  return writtenKey(tonic, names, minor: harmony.keyIsMinor);
+  final tonic = spell(
+    harmony.music.note.pitchClass,
+    harmony.music.keyLetter,
+    names,
+  );
+  return writtenKey(tonic, names, minor: harmony.music.keyIsMinor);
 }
 
 /// A key on [tonic] written out in the words of [names]: "La maggiore",
@@ -151,7 +155,7 @@ String keyLine(
   HarmonyController harmony,
   NoteNames names,
 ) => l10n.keyLine(
-  progressionShort(l10n, harmony.progression),
+  progressionShort(l10n, harmony.music.progression),
   keyName(harmony, names),
 );
 
@@ -176,15 +180,15 @@ String hubKeyLine(
   AppLocalizations l10n,
   HarmonyController harmony,
   NoteNames names,
-) => switch (harmony.progression) {
+) => switch (harmony.music.progression) {
   Progression.blues ||
   Progression.minorBlues ||
   Progression.rhythmChanges ||
   Progression.circleOfFifths => l10n.keyLine(
-    progressionShort(l10n, harmony.progression),
-    harmony.keyIsMinor
+    progressionShort(l10n, harmony.music.progression),
+    harmony.music.keyIsMinor
         ? keyName(harmony, names)
-        : spell(harmony.note.pitchClass, harmony.keyLetter, names),
+        : spell(harmony.music.note.pitchClass, harmony.music.keyLetter, names),
   ),
   _ => keyName(harmony, names),
 };

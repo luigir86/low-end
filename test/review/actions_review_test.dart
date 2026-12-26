@@ -102,7 +102,7 @@ void main() {
       });
       expect(r['ok'], isFalse);
       expect(
-        harmony.note.pitchClass,
+        harmony.music.note.pitchClass,
         9,
         reason: 'note applied although the call was rejected',
       );
@@ -127,9 +127,9 @@ void main() {
         ]) {
           final r = await actions.call('harmony_set', {'note': text});
           expect(r['ok'], isTrue, reason: text);
-          expect(harmony.note.pitchClass, pc, reason: text);
+          expect(harmony.music.note.pitchClass, pc, reason: text);
           expect(
-            harmony.note.octave,
+            harmony.music.note.octave,
             HarmonyController.rootOctave,
             reason: text,
           );

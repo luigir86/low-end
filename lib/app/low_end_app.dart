@@ -558,10 +558,14 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
       final chord = _harmony.currentChord;
       // A progression is named by its key, not by the chord of the moment:
       // the notification would otherwise change at every bar.
-      final what = _harmony.voicing == HarmonyVoicing.progression
+      final what = _harmony.music.voicing == HarmonyVoicing.progression
           ? l10n.progressionInKey(
-              progressionName(l10n, _harmony.progression),
-              spell(_harmony.note.pitchClass, _harmony.keyLetter, names),
+              progressionName(l10n, _harmony.music.progression),
+              spell(
+                _harmony.music.note.pitchClass,
+                _harmony.music.keyLetter,
+                names,
+              ),
             )
           : chord == null
           ? root

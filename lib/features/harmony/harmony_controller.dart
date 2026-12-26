@@ -116,7 +116,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   var _halfNext = false;
 
   /// The bar of the progression the loop playing now starts from: the
-  /// [startBar] chosen, or, after a change of style, the bar it came in on
+  /// [HarmonyMusic.startBar] chosen, or, after a change of style, the bar it came in on
   /// (the progression goes on where it was).
   int _from = 0;
   Timer? _barTimer;
@@ -174,19 +174,8 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   var _slow = false;
   Timer? _slowTimer;
 
-  /// The note touched: the root, or the key of a progression.
-  Note get note => _music.note;
-
   /// The octave the root is played in: always [rootOctave].
   int get octave => rootOctave;
-
-  HarmonyVoicing get voicing => _music.voicing;
-
-  /// What the chord menu holds: the note alone or a chord, the last chosen
-  /// of the two, also while a progression is selected.
-  HarmonyVoicing get chordVoicing => _music.chordVoicing;
-  ChordQuality get chord => _music.chord;
-  Progression get progression => _music.progression;
 
   HarmonyStyle get style => _style;
 
@@ -301,30 +290,14 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   int _halfOf(int bar, Duration into) =>
       _music.splits(bar) && into >= _clock.barLength * _changeShare ? 1 : 0;
 
-  /// Whether [bar] of the progression holds two chords (see
-  /// HarmonyMusic.splits).
-  bool splits(int bar) => _music.splits(bar);
-
   /// The chord [bar] of the progression changes to halfway through, as it
   /// sounds; null for a bar of one chord.
   HarmonyChord? secondHalfChord(int bar) =>
       _music.secondHalfChord(bar, held: !usesPiano);
 
-  /// The letter the root of [secondHalfChord] is spelled with.
-  int secondHalfLetter(int bar) => _music.secondHalfLetter(bar);
-
-  /// The bar a progression starts from, 0 for the first (RF-ARM-20): the
-  /// loop plays from it to the end and round again, as a musician who
-  /// starts a blues from its second line. Back to the first bar with
-  /// another progression.
-  int get startBar => _music.startBar;
-
   /// The chord of [bar] of the progression as written (0 for the first),
   /// in the key touched, as it sounds (see [currentChord]).
   HarmonyChord barChord(int bar) => _music.barChord(bar, held: !usesPiano);
-
-  /// The letter (0 = C … 6 = B) [bar] of the progression is spelled with.
-  int barLetter(int bar) => _music.barLetter(bar);
 
   /// Starts the progression from [bar] (0 for the first). While it plays,
   /// the loop goes there on the next bar line, as for a new progression.
@@ -493,12 +466,6 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   /// The chord sounding (or that would sound), or null for the note alone.
   HarmonyChord? get currentChord => _chordAt(_step, _half);
 
-  /// The Roman numerals of the progression by the pitch class of the root
-  /// they stand on (see HarmonyMusic.degreeLabels). The notes they stand on
-  /// are lit on the circle; the numerals themselves are in the hub and the
-  /// key sheet.
-  Map<int, String> get degreeLabels => _music.degreeLabels;
-
   /// What sounds at [step], counted from the bar the loop starts from; as
   /// the held tone plays it when the piano does not play.
   HarmonyChord? _chordAt(int step, [int half = 0]) => _music.chordAt(
@@ -506,10 +473,6 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     held: !usesPiano,
     half: half,
   );
-
-  /// The letter (0 = C … 6 = B) the key is written with (see
-  /// HarmonyMusic.keyLetter).
-  int get keyLetter => _music.keyLetter;
 
   /// The letter of the chord root at [step], counted from the bar the loop
   /// starts from (see HarmonyMusic.barLetter).
@@ -522,28 +485,11 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   /// The black keys that may be written either way, C♯/D♭ and F♯/G♭.
   static const respellable = HarmonyMusic.respellable;
 
-  /// True when [pitchClass] is written with a flat (D♭, G♭).
-  bool spelledFlat(int pitchClass) => _music.spelledFlat(pitchClass);
-
   /// Writes [pitchClass] the other way, C♯ as D♭ and back, if it can be.
   void toggleSpelling(int pitchClass) {
     _music = _music.respelled(pitchClass);
     _notify();
   }
-
-  /// Whether the circle shows the key: with a progression selected, the
-  /// note chosen is its key, playing or not.
-  bool get showsKey => _music.showsKey;
-
-  /// The key is minor (see [Giro.minor]).
-  bool get keyIsMinor => _music.keyIsMinor;
-
-  /// The seven notes of the key (see HarmonyMusic.keyNotes).
-  Set<int> get keyNotes => _music.keyNotes;
-
-  /// The letter [pitchClass] is written with in the key (see
-  /// HarmonyMusic.keyLetterOf).
-  int? keyLetterOf(int pitchClass) => _music.keyLetterOf(pitchClass);
 
   /// The letter [pitchClass] is written with on the circle now, by the key
   /// and the chord heard (see HarmonyMusic.circleLetter).
@@ -552,14 +498,6 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     heard: isPlaying ? heardChord : null,
     heardLetter: heardRootLetter,
   );
-
-  /// Whether [pitchClass] may be written the other way now (see
-  /// HarmonyMusic.canRespell).
-  bool canRespell(int pitchClass) => _music.canRespell(pitchClass);
-
-  /// The letter [pitchClass] would be written with the other way (see
-  /// HarmonyMusic.respellingLetter).
-  int respellingLetter(int pitchClass) => _music.respellingLetter(pitchClass);
 
   /// The root sounding now: the note, or the root of the current chord.
   int get rootPitchClass => currentChord?.root ?? _music.pitchClass;
@@ -774,7 +712,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   /// A new style. While a progression plays, it comes in on the next bar
   /// line, on the bar that follows: the progression goes on where it was
   /// (the blues on its seventh bar), not from the top. The bar chosen to
-  /// start from ([startBar]) stays.
+  /// start from ([HarmonyMusic.startBar]) stays.
   void setStyle(HarmonyStyle style) {
     if (style == _style) return;
     // The held tone plays on: the piano's style waits for it to come back.

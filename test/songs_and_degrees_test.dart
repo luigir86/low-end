@@ -277,7 +277,7 @@ void main() {
     await tester.tap(find.byKey(ChordRow.barKey(4)));
     await tester.pump(const Duration(milliseconds: 500));
     expect(harmony.isPlaying, isFalse);
-    expect(harmony.startBar, 4);
+    expect(harmony.music.startBar, 4);
     expect(edge(4), 'Starts here');
     expect(edge(5), isNot('Starts here'));
     // The centre starts the blues there: B♭7 sounds.
@@ -299,7 +299,7 @@ void main() {
     await tester.tap(find.byKey(ChordRow.barKey(6)));
     await tester.pump(const Duration(milliseconds: 500));
     expect(harmony.isPlaying, isTrue);
-    expect(harmony.startBar, 6);
+    expect(harmony.music.startBar, 6);
     expect(edge(6), 'Starts here');
     expect(edge(4), isNot('Starts here'));
     // A touch on the bar playing does not stop it: it goes back to its top
@@ -309,7 +309,7 @@ void main() {
     await tester.tap(find.byKey(ChordRow.barKey(playing)));
     await tester.pump(const Duration(milliseconds: 500));
     expect(harmony.isPlaying, isTrue);
-    expect(harmony.startBar, playing);
+    expect(harmony.music.startBar, playing);
     // Stopped from the centre, the edge is where it was.
     await harmony.stop();
     await tester.pumpAndSettle();
@@ -323,7 +323,7 @@ void main() {
     await tester.pumpAndSettle();
     // Another progression starts from its first bar again.
     harmony.setProgression(Progression.minorBlues);
-    expect(harmony.startBar, 0);
+    expect(harmony.music.startBar, 0);
     semantics.dispose();
   });
 
@@ -532,12 +532,12 @@ void main() {
             .opacity,
         1,
       );
-      expect(harmony.spelledFlat(6), isTrue);
+      expect(harmony.music.spelledFlat(6), isTrue);
       expect(find.text('G♭'), findsOneWidget);
       expect(find.text('D♭'), findsNothing);
       await tester.tap(tab);
       await tester.pumpAndSettle();
-      expect(harmony.spelledFlat(1), isTrue);
+      expect(harmony.music.spelledFlat(1), isTrue);
       expect(harmony.isPlaying, isFalse);
       expect(find.text('D♭'), findsOneWidget);
       expect(find.text('C♯'), findsNothing);
@@ -545,7 +545,7 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('C♯')), findsWidgets);
       await tester.tap(tab);
       await tester.pumpAndSettle();
-      expect(harmony.spelledFlat(1), isFalse);
+      expect(harmony.music.spelledFlat(1), isFalse);
     },
   );
 
@@ -717,9 +717,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Blue Bossa'));
     await tester.pumpAndSettle();
-    expect(scope.harmony.voicing, HarmonyVoicing.progression);
-    expect(scope.harmony.progression, Progression.minorTwoFiveOne);
-    expect(scope.harmony.note.pitchClass, 0);
+    expect(scope.harmony.music.voicing, HarmonyVoicing.progression);
+    expect(scope.harmony.music.progression, Progression.minorTwoFiveOne);
+    expect(scope.harmony.music.note.pitchClass, 0);
     expect(scope.metronome.bpm, 126);
   });
 

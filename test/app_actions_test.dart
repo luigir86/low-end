@@ -204,7 +204,7 @@ void main() {
     });
     expect(result['ok'], isTrue);
     expect(((result['state']! as Map)['harmony'] as Map)['start_bar'], 5);
-    expect(actions.harmony.startBar, 4);
+    expect(actions.harmony.music.startBar, 4);
     // Out of the progression: refused, nothing changed.
     result = await actions.call('harmony_set', {'start_bar': 13});
     expect(result['ok'], isFalse);
@@ -216,7 +216,7 @@ void main() {
       'start_bar': 5,
     });
     expect(result['ok'], isFalse);
-    expect(actions.harmony.progression, Progression.blues);
+    expect(actions.harmony.music.progression, Progression.blues);
     // A new progression starts from its first bar.
     result = await actions.call('harmony_set', {'progression': 'twoFiveOne'});
     expect(((result['state']! as Map)['harmony'] as Map)['start_bar'], 1);
@@ -347,18 +347,18 @@ void main() {
   test('an example song and the spelling of the key are actions', () async {
     var result = await actions.call('harmony_set', {'song': 'Blue Bossa'});
     expect(result['ok'], true);
-    expect(actions.harmony.voicing, HarmonyVoicing.progression);
-    expect(actions.harmony.note.pitchClass, 0);
+    expect(actions.harmony.music.voicing, HarmonyVoicing.progression);
+    expect(actions.harmony.music.note.pitchClass, 0);
     expect(actions.metronome.bpm, 126);
     expect(
       (await actions.call('harmony_set', {'song': 'Yesterday'}))['ok'],
       false,
     );
     result = await actions.call('harmony_set', {'note': 'F#', 'flat': true});
-    expect(actions.harmony.spelledFlat(6), isTrue);
+    expect(actions.harmony.music.spelledFlat(6), isTrue);
     expect(((result['state']! as Map)['harmony'] as Map)['flat'], true);
     await actions.call('harmony_set', {'flat': false});
-    expect(actions.harmony.spelledFlat(6), isFalse);
+    expect(actions.harmony.music.spelledFlat(6), isFalse);
   });
 
   test('the time signature is an action, checked with the tempo', () async {

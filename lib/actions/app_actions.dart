@@ -1181,8 +1181,8 @@ class AppActions {
       if (startBar != null) harmony.setStartBar(startBar);
       if (style != null) harmony.setStyle(style);
       if (heldTone != null) harmony.setContinuous(heldTone);
-      final key = harmony.note.pitchClass;
-      if (flat != null && flat != harmony.spelledFlat(key)) {
+      final key = harmony.music.note.pitchClass;
+      if (flat != null && flat != harmony.music.spelledFlat(key)) {
         harmony.toggleSpelling(key);
       }
     });
@@ -1246,24 +1246,24 @@ class AppActions {
       },
       'harmony': {
         'playing': harmony.isPlaying,
-        'note': noteId(harmony.note),
+        'note': noteId(harmony.music.note),
         'frequency_hz': _round(harmony.frequency),
-        'voicing': harmony.voicing.name,
-        'chord': harmony.chord.name,
-        'progression': harmony.progression.name,
+        'voicing': harmony.music.voicing.name,
+        'chord': harmony.music.chord.name,
+        'progression': harmony.music.progression.name,
         'style': harmony.continuous ? 'tone' : harmony.style.name,
         'held_tone': harmony.continuous,
-        'flat': harmony.spelledFlat(harmony.note.pitchClass),
-        'progression_step': harmony.voicing == HarmonyVoicing.progression
+        'flat': harmony.music.spelledFlat(harmony.music.note.pitchClass),
+        'progression_step': harmony.music.voicing == HarmonyVoicing.progression
             ? harmony.step
             : null,
         // In a bar of two chords, which one plays: 1 or 2 (RF-ARM-21).
         'progression_half':
-            harmony.voicing == HarmonyVoicing.progression &&
-                harmony.splits(harmony.step)
+            harmony.music.voicing == HarmonyVoicing.progression &&
+                harmony.music.splits(harmony.step)
             ? harmony.half + 1
             : null,
-        'start_bar': harmony.startBar + 1,
+        'start_bar': harmony.music.startBar + 1,
         'audio_failed': harmony.audioFailed,
       },
       'player': {

@@ -317,7 +317,7 @@ void main() {
       await _settle(tester);
       await tester.tap(find.text('Maggiore').last);
       await _settle(tester);
-      expect(scope.harmony.voicing, HarmonyVoicing.chord);
+      expect(scope.harmony.music.voicing, HarmonyVoicing.chord);
       // Written as on a lead sheet, the root once: "La", "La−", "La7",
       // with the notes of the chord under it, each over its interval.
       expect(_chordLine('La Do♯ Mi'), findsOneWidget);
@@ -339,19 +339,19 @@ void main() {
       await _settle(tester);
       await tester.tap(find.text('Progressione').last);
       await _settle(tester);
-      expect(scope.harmony.voicing, HarmonyVoicing.progression);
+      expect(scope.harmony.music.voicing, HarmonyVoicing.progression);
       await tester.tap(find.byKey(const Key('voicingMenu')));
       await _settle(tester);
       await tester.tap(find.text('Accordo').last);
       await _settle(tester);
-      expect(scope.harmony.voicing, HarmonyVoicing.chord);
+      expect(scope.harmony.music.voicing, HarmonyVoicing.chord);
 
       // And the note alone again, from the menu.
       await tester.tap(find.byKey(const Key('chordMenu')));
       await _settle(tester);
       await tester.tap(find.text('Solo la nota').last);
       await _settle(tester);
-      expect(scope.harmony.voicing, HarmonyVoicing.root);
+      expect(scope.harmony.music.voicing, HarmonyVoicing.root);
       expect(tester.takeException(), isNull);
       await scope.harmony.stop();
     });

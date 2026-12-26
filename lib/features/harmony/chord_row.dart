@@ -105,10 +105,10 @@ class _ChordRowState extends State<ChordRow> {
     final l10n = AppLocalizations.of(context);
     final steps = harmony.music.giro.bars;
     final perLine = ChordRow.barsPerLine(harmony.music.giro);
-    final active = harmony.voicing == HarmonyVoicing.progression;
+    final active = harmony.music.voicing == HarmonyVoicing.progression;
     final playing = active && harmony.isPlaying ? _heard : null;
     final lines = (steps.length + perLine - 1) ~/ perLine;
-    final home = (playing ?? harmony.startBar) ~/ perLine;
+    final home = (playing ?? harmony.music.startBar) ~/ perLine;
     if (_browsed != null &&
         (!active || (playing != null && home != _playingWhenBrowsed))) {
       _browsed = null;
@@ -128,7 +128,11 @@ class _ChordRowState extends State<ChordRow> {
     // readers.
     ({String sign, String words}) name(int bar) {
       final chord = harmony.barChord(bar);
-      final root = spell(chord.root, harmony.barLetter(bar), widget.names);
+      final root = spell(
+        chord.root,
+        harmony.music.barLetter(bar),
+        widget.names,
+      );
       return (
         sign: chordSign(chord, root),
         words: chordSymbol(chord, root, widget.names),
@@ -154,7 +158,7 @@ class _ChordRowState extends State<ChordRow> {
       if (chord == null || step == null) return null;
       final root = spell(
         chord.root,
-        harmony.secondHalfLetter(bar),
+        harmony.music.secondHalfLetter(bar),
         widget.names,
       );
       return (
@@ -184,7 +188,7 @@ class _ChordRowState extends State<ChordRow> {
         // no surprise; a bar touched while it plays becomes it at once (the
         // music goes there on the bar line). A new style carries on to the
         // bar that follows without moving it.
-        start: active && bar == harmony.startBar,
+        start: active && bar == harmony.music.startBar,
         // The same chord as the bar before, inside the line: the repeat
         // sign, as on a lead sheet; the bar playing still shows its name.
         // A bar of two chords is always written out, as is the bar after
@@ -193,7 +197,7 @@ class _ChordRowState extends State<ChordRow> {
             bar > from &&
             !lit &&
             two == null &&
-            !harmony.splits(bar - 1) &&
+            !harmony.music.splits(bar - 1) &&
             name(bar - 1).sign == written.sign,
         // The number of the line's first bar, as at the start of each line
         // of a score; none for the first line, which plainly starts at bar

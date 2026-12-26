@@ -48,7 +48,7 @@ class _KeySheet extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final disc = LowEndColors.of(context).disc;
-    final showsKey = harmony.showsKey;
+    final showsKey = harmony.music.showsKey;
     // Each chord once, in the order of the progression: the circle of fifths
     // has vi (Am7) and VI, the A7 that turns it around.
     final seen = <(String, ChordQuality)>{};
@@ -109,18 +109,18 @@ class _KeySheet extends StatelessWidget {
                 ),
               ),
               title: Text(
-                degreeName(l10n, s.degree, minor: harmony.keyIsMinor),
+                degreeName(l10n, s.degree, minor: harmony.music.keyIsMinor),
               ),
               // In the signs of the dial ("B−7"), read aloud in words.
               subtitle: Builder(
                 builder: (_) {
                   final chord = (
-                    root: (harmony.note.pitchClass + s.offset) % 12,
+                    root: (harmony.music.note.pitchClass + s.offset) % 12,
                     quality: s.quality,
                   );
                   final root = spell(
                     chord.root,
-                    (harmony.keyLetter + s.degree) % 7,
+                    (harmony.music.keyLetter + s.degree) % 7,
                     names,
                   );
                   return Text(

@@ -135,11 +135,11 @@ void main() {
         'progression, a chord on every beat', (tester) async {
       final scope = await _open(tester, await AppSettings.load());
       expect(scope.navigation.section, AppSection.harmony);
-      expect(scope.harmony.voicing, HarmonyVoicing.progression);
-      expect(scope.harmony.progression, Progression.oneSixFourFive);
-      expect(scope.harmony.note.pitchClass, 9);
+      expect(scope.harmony.music.voicing, HarmonyVoicing.progression);
+      expect(scope.harmony.music.progression, Progression.oneSixFourFive);
+      expect(scope.harmony.music.note.pitchClass, 9);
       // Chord, from there, is a chord and not the note alone.
-      expect(scope.harmony.chordVoicing, HarmonyVoicing.chord);
+      expect(scope.harmony.music.chordVoicing, HarmonyVoicing.chord);
       expect(scope.harmony.style, HarmonyStyle.beat);
       expect(scope.harmony.isPlaying, isFalse);
     });

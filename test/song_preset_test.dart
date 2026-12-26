@@ -199,7 +199,7 @@ void main() {
       expect(metronome.subdivision, Subdivision.swungEighths);
       expect(metronome.backbeat, isFalse);
       expect(harmony.style, HarmonyStyle.arpeggio);
-      expect(harmony.note.pitchClass, 7);
+      expect(harmony.music.note.pitchClass, 7);
 
       // A song without them leaves the player's.
       metronome.setBackbeat(true);

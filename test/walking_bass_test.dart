@@ -422,7 +422,7 @@ void main() {
         expect(harmony.leavingBar, 5);
         expect(harmony.step, 6);
         expect(piano.phase, 6);
-        expect(harmony.startBar, 1);
+        expect(harmony.music.startBar, 1);
         async.elapse(const Duration(seconds: 2));
         expect(harmony.leavingBar, isNull);
         expect(harmony.step, 6);
@@ -538,7 +538,7 @@ void main() {
         async.elapse(const Duration(milliseconds: 1600));
         expect(harmony.usesPiano, isFalse);
         expect(harmony.step, 6);
-        expect(harmony.startBar, 1);
+        expect(harmony.music.startBar, 1);
         // A style picked meanwhile waits for the piano.
         harmony.setStyle(HarmonyStyle.walking);
         expect(harmony.step, 6);
@@ -552,7 +552,7 @@ void main() {
         expect(piano.style, PianoStyle.walking);
         expect(piano.phase, 7);
         expect(harmony.step, 7);
-        expect(harmony.startBar, 1);
+        expect(harmony.music.startBar, 1);
         harmony.stop();
         harmony.dispose();
       });
@@ -614,8 +614,8 @@ void main() {
           '4/4 (RF-ARM-21)', () {
         metronome.setSignature(TimeSignature.threeFour);
         apply('I Got Rhythm');
-        expect(harmony.note.pitchClass, 10);
-        expect(harmony.progression, Progression.rhythmChanges);
+        expect(harmony.music.note.pitchClass, 10);
+        expect(harmony.music.progression, Progression.rhythmChanges);
         expect(harmony.style, HarmonyStyle.walking);
         expect(metronome.signature, TimeSignature.fourFour);
         expect(metronome.bpm, 120);

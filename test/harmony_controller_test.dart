@@ -83,14 +83,14 @@ void keyTests() {
   setUp(() => harmony = HarmonyController(SilentToneOutput()));
 
   test('only a progression shows a key, with its seven notes', () async {
-    expect(harmony.keyNotes, isEmpty);
+    expect(harmony.music.keyNotes, isEmpty);
     harmony.setVoicing(HarmonyVoicing.progression);
     await harmony.tapNote(0); // C major: the white keys.
-    expect(harmony.keyNotes, {0, 2, 4, 5, 7, 9, 11});
+    expect(harmony.music.keyNotes, {0, 2, 4, 5, 7, 9, 11});
     await harmony.tapNote(9); // A minor would share them, but it is major here.
-    expect(harmony.keyNotes, {9, 11, 1, 2, 4, 6, 8});
+    expect(harmony.music.keyNotes, {9, 11, 1, 2, 4, 6, 8});
     harmony.setProgression(Progression.minorTwoFiveOne);
-    expect(harmony.keyNotes, {9, 11, 0, 2, 4, 5, 7}); // A natural minor.
+    expect(harmony.music.keyNotes, {9, 11, 0, 2, 4, 5, 7}); // A natural minor.
   });
 
   test('the notes of the key are written with a letter each', () async {
@@ -98,9 +98,9 @@ void keyTests() {
     harmony.toggleSpelling(6); // G♭ rather than F♯.
     await harmony.tapNote(6);
     // G♭ major has C♭ (letter 0) and not B, and F (3) and not E♯.
-    expect(harmony.keyLetterOf(6), 4); // G
-    expect(harmony.keyLetterOf(11), 0); // C♭
-    expect(harmony.keyLetterOf(5), 3); // F
-    expect(harmony.keyLetterOf(0), isNull); // C is not in the key
+    expect(harmony.music.keyLetterOf(6), 4); // G
+    expect(harmony.music.keyLetterOf(11), 0); // C♭
+    expect(harmony.music.keyLetterOf(5), 3); // F
+    expect(harmony.music.keyLetterOf(0), isNull); // C is not in the key
   });
 }

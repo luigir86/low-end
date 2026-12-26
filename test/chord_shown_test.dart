@@ -76,7 +76,7 @@ void main() {
         piano: piano,
         clock: clock,
       )..setVoicing(HarmonyVoicing.progression);
-      final steps = harmony.progression.steps.length;
+      final steps = harmony.music.progression.steps.length;
       expect(steps, greaterThan(2));
       harmony.start();
       async.flushMicrotasks();

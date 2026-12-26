@@ -92,8 +92,8 @@ void main() {
     await tester.tap(find.text('Minor').last);
     await _settle(tester);
 
-    expect(harmony.voicing, HarmonyVoicing.chord);
-    expect(harmony.chord, ChordQuality.minor);
+    expect(harmony.music.voicing, HarmonyVoicing.chord);
+    expect(harmony.music.chord, ChordQuality.minor);
     // One start only, the hand-over: before the fix the note was first
     // struck again from the top (setChord alone), then the hand-over began
     // while that start was under way and was lost.

@@ -139,7 +139,8 @@ class _FifthsDialState extends State<_FifthsDial>
   HarmonyController get harmony => widget.harmony;
 
   Map<int, bool> _flats() => {
-    for (final pc in HarmonyController.respellable) pc: harmony.spelledFlat(pc),
+    for (final pc in HarmonyController.respellable)
+      pc: harmony.music.spelledFlat(pc),
   };
 
   @override
@@ -193,15 +194,15 @@ class _FifthsDialState extends State<_FifthsDial>
     // an ivory outline; a progression's tonic has its bronze dot already.
     final selected = harmony.isPlaying
         ? null
-        : harmony.showsKey
-        ? harmony.note.pitchClass
+        : harmony.music.showsKey
+        ? harmony.music.note.pitchClass
         : harmony.rootPitchClass;
-    final chosen = harmony.showsKey ? null : selected;
+    final chosen = harmony.music.showsKey ? null : selected;
     // With a progression the seven notes of the key are lit, its tonic
     // marked by a small bronze dot; the chords it plays are in the hub, in
     // Roman numerals.
-    final keyNotes = harmony.keyNotes;
-    final tonic = harmony.showsKey ? harmony.note.pitchClass : null;
+    final keyNotes = harmony.music.keyNotes;
+    final tonic = harmony.music.showsKey ? harmony.music.note.pitchClass : null;
     // The rest of the chord sounding, in the second ivory: both ivories are
     // for the notes heard now, no other segment takes them.
     final chord = harmony.isPlaying ? harmony.heardTones : const <int>{};
@@ -213,7 +214,7 @@ class _FifthsDialState extends State<_FifthsDial>
       for (var pc = 0; pc < 12; pc++)
         if (pc != playing &&
             !chord.contains(pc) &&
-            (harmony.showsKey ? !keyNotes.contains(pc) : playing != null))
+            (harmony.music.showsKey ? !keyNotes.contains(pc) : playing != null))
           pc,
     };
     // Each note written as the key, the chord heard or the player's choice
@@ -223,7 +224,7 @@ class _FifthsDialState extends State<_FifthsDial>
 
     final tabs = {
       for (final pc in order)
-        if (harmony.canRespell(pc)) pc,
+        if (harmony.music.canRespell(pc)) pc,
     };
     final swapping = this.swapping;
     if (swapping != null) {
@@ -302,8 +303,8 @@ class _FifthsDialState extends State<_FifthsDial>
                       ? l10n.harmonyStop
                       : l10n.playSound(
                           spell(
-                            harmony.note.pitchClass,
-                            harmony.keyLetter,
+                            harmony.music.note.pitchClass,
+                            harmony.music.keyLetter,
                             names,
                           ),
                         ),
@@ -344,7 +345,7 @@ class _FifthsDialState extends State<_FifthsDial>
 
 /// The other name of [pc]: D♭ when it is written C♯, and back.
 String respellingOf(HarmonyController harmony, NoteNames names, int pc) =>
-    spell(pc, harmony.respellingLetter(pc), names);
+    spell(pc, harmony.music.respellingLetter(pc), names);
 
 /// The touch areas of the cards that peek out of the ring under C♯ and F♯
 /// (painted by [FifthsPainter]): touching one brings it to the front, so
@@ -375,7 +376,7 @@ class _RespellTabs extends StatelessWidget {
         return Stack(
           children: [
             for (var i = 0; i < 12; i++)
-              if (harmony.canRespell(order[i]))
+              if (harmony.music.canRespell(order[i]))
                 Positioned.fromRect(
                   rect: Rect.fromCenter(
                     center:
@@ -543,7 +544,9 @@ class _DialCenterState extends State<_DialCenter> {
       color: theme.colorScheme.onSurfaceVariant,
     );
     // In a progression, the key in words: "ii–V–I in La maggiore".
-    final keyText = harmony.showsKey ? keyLine(l10n, harmony, names) : null;
+    final keyText = harmony.music.showsKey
+        ? keyLine(l10n, harmony, names)
+        : null;
     if (!harmony.isPlaying) {
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -632,7 +635,7 @@ class _DialCenterState extends State<_DialCenter> {
         ),
       );
     }
-    final inProgression = harmony.voicing == HarmonyVoicing.progression;
+    final inProgression = harmony.music.voicing == HarmonyVoicing.progression;
     // Every line stays on one line, and the hub shrinks as a whole when the
     // widest is too wide (large text, a long name): all lines keep their
     // sizes to each other, nothing breaks in two or is cut at the circle.
@@ -864,7 +867,7 @@ class _VoicingSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final progression = harmony.voicing == HarmonyVoicing.progression;
+    final progression = harmony.music.voicing == HarmonyVoicing.progression;
     // A field like the metronome's and the tuner's first row.
     return Builder(
       builder: (field) => LabeledField(
@@ -891,7 +894,7 @@ class _VoicingSwitch extends StatelessWidget {
           if (p == null) return;
           // Back from a progression, the note alone or the chord last chosen.
           harmony.setVoicing(
-            p ? HarmonyVoicing.progression : harmony.chordVoicing,
+            p ? HarmonyVoicing.progression : harmony.music.chordVoicing,
           );
         },
       ),
@@ -946,10 +949,10 @@ class _ChordMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     const _ChordChoice alone = (voicing: HarmonyVoicing.root, quality: null);
-    final _ChordChoice current = harmony.voicing == HarmonyVoicing.chord
-        ? (voicing: HarmonyVoicing.chord, quality: harmony.chord)
+    final _ChordChoice current = harmony.music.voicing == HarmonyVoicing.chord
+        ? (voicing: HarmonyVoicing.chord, quality: harmony.music.chord)
         : alone;
-    final inProgression = harmony.voicing == HarmonyVoicing.progression;
+    final inProgression = harmony.music.voicing == HarmonyVoicing.progression;
     return Row(
       children: [
         // The example songs set the key, the progression and the tempo:
@@ -972,11 +975,11 @@ class _ChordMenu extends StatelessWidget {
                     label: l10n.progressionLabel,
                     // The switch above already names it.
                     showLabel: false,
-                    value: progressionName(l10n, harmony.progression),
+                    value: progressionName(l10n, harmony.music.progression),
                     onTap: () async {
                       final p = await showChoiceMenu(
                         anchor: field,
-                        selected: harmony.progression,
+                        selected: harmony.music.progression,
                         choices: [
                           for (final p in Progression.values)
                             Choice(
