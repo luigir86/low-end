@@ -22,7 +22,15 @@ void main(List<String> args) {
     final path = file.path
         .substring(root.path.length + 1)
         .replaceAll(Platform.pathSeparator, '/');
-    if (!_kept(path)) continue;
+    if (!_kept(path)) {
+      // Kept on first use, but a new one must still reach the phones: it
+      // changes the version, and with it the worker, which drops the old.
+      if (_keptLater(path)) {
+        hash = _fnv(hash, utf8.encode(path));
+        hash = _fnv(hash, file.readAsBytesSync());
+      }
+      continue;
+    }
     if (_isSound(path)) {
       sounds.add(path);
       soundsHash = _fnv(soundsHash, utf8.encode(path));
@@ -70,8 +78,7 @@ void main(List<String> args) {
 /// shown a few days a year) are kept the first time they are asked for,
 /// not at install.
 bool _kept(String path) =>
-    path != 'assets/NOTICES' &&
-    !(path.startsWith('brand-mark-') && path.endsWith('.png')) &&
+    !_keptLater(path) &&
     !path.startsWith('canvaskit/') &&
     !path.startsWith('main.dart.') &&
     !const {
@@ -244,3 +251,9 @@ self.addEventListener('fetch', (event) => {
   }));
 });
 ''';
+
+/// The licences and the holiday pictures: kept the first time they are
+/// asked for (see [_kept]), counted in the version all the same.
+bool _keptLater(String path) =>
+    path == 'assets/NOTICES' ||
+    (path.startsWith('brand-mark-') && path.endsWith('.png'));
