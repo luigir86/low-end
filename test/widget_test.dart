@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:low_end/app/about.dart';
 import 'package:low_end/app/app_navigation.dart';
 import 'package:low_end/app/background_audio.dart';
 import 'package:low_end/app/home_shell.dart';
@@ -641,7 +642,7 @@ void main() {
     expect(find.text('Solo la nota'), findsWidgets);
   });
 
-  testWidgets('the About dialog shows the licence and the package notices', (
+  testWidgets('the About page shows the licence and the package notices', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -666,13 +667,11 @@ void main() {
       ),
       findsOneWidget,
     );
+    await tester.scrollUntilVisible(find.text('View licenses'), 100);
     expect(find.text('View licenses'), findsOneWidget);
     // The way to the stars is no longer hidden here: it is in the settings.
     expect(
-      find.descendant(
-        of: find.byType(AboutDialog),
-        matching: find.text('Rate'),
-      ),
+      find.descendant(of: find.byType(AboutPage), matching: find.text('Rate')),
       findsNothing,
     );
   });
@@ -962,7 +961,8 @@ void main() {
   ) async {
     final settings = await firstLaunch(tester);
     expect(find.text('What would you like to do?'), findsOneWidget);
-    expect(settings.seenGuide, isTrue);
+    // Seen only once closed: on the web the page may reload meanwhile.
+    expect(settings.seenGuide, isFalse);
     // The four sections in the order of the tabs, with the tabs' names.
     expect(find.byType(ListTile), findsNWidgets(4));
     final scope = AudioScope.of(tester.element(find.byType(HomeShell)));

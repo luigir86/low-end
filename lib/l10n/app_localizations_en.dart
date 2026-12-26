@@ -215,7 +215,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get harmonyHint => 'Tap a note to start';
+  String get harmonyHint => 'Tap to start';
 
   @override
   String get chordLabel => 'Chord';
@@ -549,7 +549,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideRing =>
-      'Each section starts and stops when you tap the middle of its circle. In Harmony, tap a note.';
+      'Each section starts and stops when you tap the middle of its circle.';
 
   @override
   String get guideTempo =>
@@ -689,9 +689,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tunerHeld => 'Holding the last note';
 
   @override
-  String aboutSource(String url) {
-    return 'Source code: $url';
-  }
+  String get aboutSoundsTitle => 'Sounds';
+
+  @override
+  String get aboutCodeTitle => 'Code and licenses';
+
+  @override
+  String get aboutSourceRow => 'Source code';
 
   @override
   String get aboutVersionLicences => 'Version and licenses';

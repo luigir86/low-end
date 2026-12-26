@@ -259,6 +259,6 @@ void main() {
     expect(find.text('Octave of the root'), findsNothing);
     expect(find.textContaining('faint on the phone'), findsNothing);
     expect(find.text('Chord position'), findsNothing);
-    expect(scope.harmony.octave, 3);
+    expect(HarmonyMusic.rootOctave, 3);
   });
 }

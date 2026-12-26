@@ -864,7 +864,7 @@ void main() {
         // The notes are what the chord says, wherever they sit.
         expect({
           for (final n in piano.chords!.single) n % 12,
-        }, harmony.chordTones.union({pc}));
+        }, harmony.heardTones.union({pc}));
         await harmony.stop();
       }
     });
@@ -872,7 +872,7 @@ void main() {
     test('the root is in octave 3, and the chord stays above it', () async {
       harmony.setVoicing(HarmonyVoicing.chord);
       harmony.setStyle(HarmonyStyle.beat);
-      expect(harmony.octave, 3);
+      expect(HarmonyMusic.rootOctave, 3);
       expect(harmony.music.note.octave, 3);
       await harmony.tapNote(9); // A
       // A3 in the bass, then C♯ and E from C4 up.

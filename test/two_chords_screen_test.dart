@@ -49,7 +49,7 @@ class _TempoClock extends ChangeNotifier implements BarClock {
 }
 
 double _hz(int pitchClass) =>
-    Note(pitchClass, HarmonyController.rootOctave).frequency();
+    Note(pitchClass, HarmonyMusic.rootOctave).frequency();
 
 /// | C  A7 | Dm7 G7 | G7 | C |: two bars of two chords, then two of one.
 final _giro = Giro(
@@ -138,6 +138,24 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(harmony.half, 1, reason: 'the middle of the bar, 0.5 s on');
     expect(harmony.step, 0);
+    await harmony.stop();
+  });
+
+  testWidgets('a start just before the middle of a bar of two keeps its '
+      'chord to the bar line', (tester) async {
+    // 0.96 s into the bar of 2 s: the A7 would come 40 ms after the C, too
+    // soon to be heard as a chord of its own (the 150 ms rule).
+    clock.barPhase = 0.48;
+    await harmony.tapNote(0);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect((harmony.step, harmony.half), (0, 0));
+    expect(output.frequencies.first, closeTo(_hz(0), 1e-9));
+    await tester.pump(const Duration(milliseconds: 900));
+    expect((harmony.step, harmony.half), (0, 0), reason: 'still the C');
+    // The bar line, 1.04 s after the touch: Dm7.
+    await tester.pump(const Duration(milliseconds: 100));
+    expect((harmony.step, harmony.half), (1, 0));
+    expect(output.frequencies.first, closeTo(_hz(2), 1e-9));
     await harmony.stop();
   });
 

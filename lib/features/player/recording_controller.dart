@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:clock/clock.dart' as wall;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -59,7 +60,7 @@ class RecordingController extends ChangeNotifier {
   late final AppLifecycleListener _lifecycle;
 
   var _status = RecordingStatus.idle;
-  final _clock = Stopwatch();
+  final _clock = wall.clock.stopwatch();
   final _elapsed = ValueNotifier<Duration>(Duration.zero);
   final _problems = StreamController<RecordingProblem>.broadcast();
   Timer? _tick;

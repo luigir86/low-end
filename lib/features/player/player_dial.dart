@@ -75,9 +75,6 @@ class _PlayerDialState extends State<PlayerDial>
   /// The size of the dial, for the gestures.
   var _size = Size.zero;
 
-  /// True when the phone asks for no animation.
-  var _reduce = false;
-
   /// The grip held on the ring, and how the finger goes round: the angle
   /// counted on past a whole turn, so that 12 o'clock is a wall, not a jump
   /// from the end to the start.
@@ -256,7 +253,6 @@ class _PlayerDialState extends State<PlayerDial>
       _takeTime = take == null ? null : _TakeTime(take);
     }
     final takeTime = _takeTime;
-    _reduce = MediaQuery.disableAnimationsOf(context);
     final ready = player.status == PlayerStatus.ready;
     final duration = player.duration;
     final position = player.position;
@@ -284,12 +280,11 @@ class _PlayerDialState extends State<PlayerDial>
         return Stack(
           fit: StackFit.expand,
           children: [
-            // Drawn again only when the track changes.
+            // The times round the ring, drawn again only when the track
+            // changes.
             _layer(
               _RingPainter(
                 window: window,
-                fill: theme.colorScheme.outlineVariant,
-                edge: theme.colorScheme.outline,
                 tick: theme.colorScheme.onSurfaceVariant,
                 label: theme.textTheme.bodySmall!.copyWith(
                   fontSize: LowEndType.small,
@@ -299,30 +294,28 @@ class _PlayerDialState extends State<PlayerDial>
                 ),
               ),
             ),
-            // The wave fills in as the file is read (RF-PLY-15); a track
-            // with none (too long for a web page) has none.
-            if (!recording && ready && peaks != null)
-              RepaintBoundary(
-                child: ExcludeSemantics(
-                  child: ListenableBuilder(
-                    listenable: peaks,
-                    builder: (context, _) => AnimatedOpacity(
-                      opacity: peaks.length > 0 ? 1 : 0,
-                      duration: _reduce ? Duration.zero : Durations.medium1,
-                      curve: Easing.standard,
-                      child: CustomPaint(
-                        painter: RingWave(
-                          peaks: peaks,
-                          window: window,
-                          color: Theme.of(context).colorScheme.secondary,
-                          passage: loopOn ? (stretch.$1!, stretch.$2!) : null,
-                          passageColor: LowEndColors.of(context).activeFill,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+            // The bars: resting with no track, the wave filling in as the
+            // file is read (RF-PLY-15), the take while recording. A track
+            // with no wave (too long for a web page) keeps them resting.
+            _layer(
+              RingWave(
+                peaks: recording
+                    ? take
+                    : ready
+                    ? peaks
+                    : null,
+                window: window,
+                color: recording
+                    ? theme.colorScheme.error
+                    : theme.colorScheme.secondary,
+                passage: !recording && loopOn
+                    ? (stretch.$1!, stretch.$2!)
+                    : null,
+                passageColor: LowEndColors.of(context).activeFill,
+                rest: theme.colorScheme.outlineVariant,
+                restEdge: theme.colorScheme.outline,
               ),
+            ),
             if (!recording && ready)
               _layer(
                 _PassageArc(
@@ -338,14 +331,7 @@ class _PlayerDialState extends State<PlayerDial>
                 ),
               ),
             // The take as it is recorded, and where the recording is.
-            if (take != null && takeTime != null) ...[
-              _layer(
-                RingWave(
-                  peaks: take,
-                  window: window,
-                  color: theme.colorScheme.error,
-                ),
-              ),
+            if (takeTime != null) ...[
               _layer(
                 _PlayheadPainter(
                   position: takeTime,
@@ -584,21 +570,13 @@ class _Hub extends StatelessWidget {
   }
 }
 
-/// The ring and the times of the track round it: a whole ring, off, until a
-/// track is open; then a tick at round times outside the ring, clear of the
-/// wave, with the time on the longer ones (RF-PLY-03).
+/// The times of the track round the ring, once a track is open: a tick at
+/// round times outside the ring, clear of the bars, with the time on the
+/// longer ones (RF-PLY-03).
 class _RingPainter extends CustomPainter {
-  _RingPainter({
-    required this.window,
-    required this.fill,
-    required this.edge,
-    required this.tick,
-    required this.label,
-  });
+  _RingPainter({required this.window, required this.tick, required this.label});
 
   final RingWindow window;
-  final Color fill;
-  final Color edge;
   final Color tick;
   final TextStyle label;
 
@@ -611,13 +589,6 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final dial = PlayerDialGeometry(size);
-    dial.paintSegment(
-      canvas,
-      startAngle: 0,
-      sweep: 2 * math.pi,
-      color: fill,
-      border: edge,
-    );
     final length = window.length;
     if (length <= Duration.zero) return;
     final scale = TimeScale.of(length);
@@ -658,17 +629,15 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.window != window ||
-      old.fill != fill ||
-      old.edge != edge ||
-      old.tick != tick ||
-      old.label != label;
+      old.window != window || old.tick != tick || old.label != label;
 }
 
 /// The selected passage stays visible even for a track without peaks.
 class _PassageArc extends CustomPainter {
+  // It follows the playhead only while the passage has a start and no end
+  // yet: once both are set the arc stands still.
   _PassageArc(this.window, this.start, this.end, this.position, this.color)
-    : super(repaint: position);
+    : super(repaint: start != null && end == null ? position : null);
   final RingWindow window;
   final Duration? start;
   final Duration? end;

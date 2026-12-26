@@ -216,7 +216,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get harmonyHint => 'Zum Starten eine Note antippen';
+  String get harmonyHint => 'Zum Start tippen';
 
   @override
   String get chordLabel => 'Akkord';
@@ -553,7 +553,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideRing =>
-      'Jeder Bereich startet und stoppt, wenn du die Mitte seines Kreises antippst. Im Bereich Harmonie tippe eine Note an.';
+      'Jeder Bereich startet und stoppt, wenn du die Mitte seines Kreises antippst.';
 
   @override
   String get guideTempo =>
@@ -695,9 +695,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tunerHeld => 'Letzter Ton gehalten';
 
   @override
-  String aboutSource(String url) {
-    return 'Quellcode: $url';
-  }
+  String get aboutSoundsTitle => 'Klänge';
+
+  @override
+  String get aboutCodeTitle => 'Code und Lizenzen';
+
+  @override
+  String get aboutSourceRow => 'Quellcode';
 
   @override
   String get aboutVersionLicences => 'Version und Lizenzen';

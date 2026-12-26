@@ -130,7 +130,7 @@ void main() {
           expect(harmony.music.note.pitchClass, pc, reason: text);
           expect(
             harmony.music.note.octave,
-            HarmonyController.rootOctave,
+            HarmonyMusic.rootOctave,
             reason: text,
           );
         }
@@ -239,7 +239,6 @@ void main() {
       s.setReferencePitch(445);
       await tester.pump();
       expect(output.frequencies.single, closeTo(445 / 2, 1e-9));
-      expect(scope.harmony.a4, 445);
       await scope.harmony.stop();
     });
 

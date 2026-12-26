@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart' as wall;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -643,7 +644,7 @@ class _TapButton extends StatefulWidget {
 }
 
 class _TapButtonState extends State<_TapButton> {
-  final _clock = Stopwatch()..start();
+  final _clock = wall.clock.stopwatch()..start();
 
   @override
   Widget build(BuildContext context) {
@@ -673,6 +674,8 @@ class _TapButtonState extends State<_TapButton> {
               width: math.max(0, box.maxWidth - rowButtonInset),
               child: Center(
                 child: Text(
+                  // The same word in every language, as on the drum
+                  // machines; screen readers hear l10n.tapTempo instead.
                   'TAP',
                   style: rowButtonStyle(
                     context,

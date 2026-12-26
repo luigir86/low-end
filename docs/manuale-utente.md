@@ -80,14 +80,14 @@ L'ingranaggio in alto apre le impostazioni, divise in gruppi:
 | Generale | Tieni lo schermo acceso | Mentre suona o l'accordatore ascolta (attivo di default) |
 | Generale | Blocca i gesti | Disattiva gli scorrimenti tra le sezioni |
 | Generale | Numeri delle ottave | Scientifica (La4 = 440 Hz, la corda più grave del basso è Mi1; di default) o Italiana (La3 = 440 Hz); cambia solo il numero |
-| Accordatore | Diapason | ogni hertz da 415 a 445, per l'accordatore e l'armonia |
+| Generale | Diapason | ogni hertz da 415 a 445, per l'accordatore e l'armonia |
 | Accordatore | Tolleranza di intonazione | ±2, ±5 o ±10 cent |
 | Accordatore | Strumento traspositore | Do (suono reale), Si♭, Mi♭, Fa |
 | Armonia | Cerchio dell'armonia | Cerchio delle quinte, oppure in semitoni |
 
 In fondo, **Gesti e consigli** mostra di nuovo la guida, su una pagina.
 
-**Informazioni**, in fondo alle impostazioni, riunisce *Gesti e consigli* e *Versione e licenze*: quest'ultima mostra la licenza, il link al codice sorgente (aperto nel browser) e, sotto *Visualizza licenze*, le licenze di tutto ciò con cui l'app è costruita, font e suoni del pianoforte compresi. Sotto, la sezione **Low End** ha due pulsanti: *Recensisci* apre la pagina dell'app su Google Play per dare le stelle e scrivere una recensione (non nella web app); *Condividi* prepara un messaggio con il link di Google Play per Android e quello della web app per iPhone e iPad, da mandare su WhatsApp o un'altra app (se il browser non sa condividere, il messaggio si copia). Nella web app aperta nel browser c'è un terzo pulsante, *Installa l'app* (anche l'icona in alto a sinistra in ogni sezione), che mette Low End nella schermata Home, sul desktop o nel Dock: in Chrome ed Edge apre la finestra di installazione del browser, su iPhone, iPad e Mac mostra i pochi passi per farlo. Per ultimi, i **Ringraziamenti** vanno alla Power Flower Orchestra di Fossano, che ha ispirato e provato quest'app; il suo pulsante apre la loro pagina Instagram nel browser del telefono.
+**Informazioni**, in fondo alle impostazioni, riunisce *Gesti e consigli* e *Versione e licenze*: quest'ultima è una pagina con la versione e la licenza, da dove vengono i suoni, il codice sorgente (aperto nel browser) e, sotto *Visualizza licenze*, le licenze di tutto ciò con cui l'app è costruita, font e suoni del pianoforte compresi. Sotto, la sezione **Low End** ha due pulsanti: *Recensisci* apre la pagina dell'app su Google Play per dare le stelle e scrivere una recensione (non nella web app); *Condividi* prepara un messaggio con il link di Google Play per Android e quello della web app per iPhone e iPad, da mandare su WhatsApp o un'altra app (se il browser non sa condividere, il messaggio si copia). Nella web app aperta nel browser c'è un terzo pulsante, *Installa l'app* (anche l'icona in alto a sinistra in ogni sezione), che mette Low End nella schermata Home, sul desktop o nel Dock: in Chrome ed Edge apre la finestra di installazione del browser, su iPhone, iPad e Mac mostra i pochi passi per farlo. Per ultimi, i **Ringraziamenti** vanno alla Power Flower Orchestra di Fossano, che ha ispirato e provato quest'app; il suo pulsante apre la loro pagina Instagram nel browser del telefono.
 
 ## Suonare con lo schermo spento
 
