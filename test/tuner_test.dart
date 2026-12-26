@@ -142,6 +142,36 @@ void main() {
     expect(mic.isCapturing, isFalse);
   });
 
+  testWidgets('a reading redraws the dial and the scale, not the rows under '
+      'them', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    final mic = FakeMicInput();
+    await tester.pumpWidget(
+      LowEndApp(toneOutput: SilentToneOutput(), micInput: mic),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.tooltip('Tuner'));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 5; i++) {
+      mic.add(_sine(98, 1600, chunk: i));
+      await tester.pump();
+    }
+    final rebuilt = <String>{};
+    debugOnRebuildDirtyWidget = (element, _) =>
+        rebuilt.add(element.widget.runtimeType.toString());
+    for (var i = 5; i < 15; i++) {
+      // A little sharp, then a little flat: the readings move.
+      mic.add(_sine(98 + (i % 2) * 0.8, 1600, chunk: i));
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    debugOnRebuildDirtyWidget = null;
+    expect(rebuilt, containsAll(['_StrobeDisc', '_CentsBar']));
+    expect(rebuilt, isNot(contains('ReferencePitchRow')));
+    expect(rebuilt, isNot(contains('LabeledField')));
+  });
+
   /// Opens the tuner on a narrow phone and plays [hz] until a reading shows.
   Future<void> play(
     WidgetTester tester,

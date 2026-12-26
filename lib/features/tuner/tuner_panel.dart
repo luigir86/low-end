@@ -83,87 +83,100 @@ class _TunerPanelState extends State<TunerPanel> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scope = AudioScope.of(context);
+    // The microphone gives a reading many times a second: only the dial and
+    // the scale above it follow it; the rows under the dial are built again
+    // only when the settings change.
     return ListenableBuilder(
-      listenable: Listenable.merge([
-        _tuner,
-        _tone,
-        settings,
-        scope.harmony,
-        scope.metronome,
-        scope.player,
-      ]),
+      listenable: settings,
       builder: (context, _) {
         final names = settings.noteNames(Localizations.localeOf(context));
-        final hz = _tuner.frequency;
-        final reading = hz == null
-            ? null
-            : TunerReading.of(
-                hz,
-                a4: settings.a4,
-                tolerance: settings.inTuneCents,
-                tuning: settings.tuning,
-              );
-        final message = _statusMessage(l10n);
+        TunerReading? readingNow() {
+          final hz = _tuner.frequency;
+          return hz == null
+              ? null
+              : TunerReading.of(
+                  hz,
+                  a4: settings.a4,
+                  tolerance: settings.inTuneCents,
+                  tuning: settings.tuning,
+                );
+        }
+
         // A transposing instrument reads its own notes; the strings of the
         // instruments in the menu sound as written.
         final transposition = settings.tuning.isChromatic
             ? settings.transposition
             : Transposition.c;
         return DialLayout(
-          dial: _StrobeDisc(
-            reading: reading,
-            held: _tuner.held,
-            tolerance: settings.inTuneCents,
-            listening: _tuner.isListening,
-            soundPlaying:
-                scope.harmony.isPlaying ||
-                scope.metronome.isPlaying ||
-                scope.player.isPlaying,
-            names: names,
-            numbering: settings.octaveNumbering,
-            transposition: transposition,
-            onToggle: _tuner.toggle,
+          dial: ListenableBuilder(
+            listenable: Listenable.merge([
+              _tuner,
+              scope.harmony,
+              scope.metronome,
+              scope.player,
+            ]),
+            builder: (context, _) => _StrobeDisc(
+              reading: readingNow(),
+              held: _tuner.held,
+              tolerance: settings.inTuneCents,
+              listening: _tuner.isListening,
+              soundPlaying:
+                  scope.harmony.isPlaying ||
+                  scope.metronome.isPlaying ||
+                  scope.player.isPlaying,
+              names: names,
+              numbering: settings.octaveNumbering,
+              transposition: transposition,
+              onToggle: _tuner.toggle,
+            ),
           ),
           // The cents scale sits in the first row, next to the strobe, which the
           // other tabs leave empty. Announced by screen readers, e.g. when the
           // microphone is denied, a message takes its place. Paused, the
           // middle of the dial already says Listen: the scale stays, empty,
           // and only screen readers hear that the tuner paused.
-          header: message == null || _tuner.status == TunerStatus.idle
-              ? Semantics(
+          header: ListenableBuilder(
+            listenable: _tuner,
+            builder: (context, _) {
+              final message = _statusMessage(l10n);
+              if (message == null || _tuner.status == TunerStatus.idle) {
+                return Semantics(
                   liveRegion: message != null,
                   label: message,
                   child: _CentsBar(
-                    reading: reading,
+                    reading: readingNow(),
                     held: _tuner.held,
                     tolerance: settings.inTuneCents,
                     listening: _tuner.isListening,
                   ),
-                )
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        message,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: theme.colorScheme.error),
-                      ),
+                );
+              }
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: theme.colorScheme.error),
                     ),
-                    // A way out of a no: straight to the app's settings
-                    // (a web page cannot open them).
-                    if (_tuner.status == TunerStatus.permissionDenied &&
-                        !kIsWeb) ...[
-                      const SizedBox(height: 8),
-                      FilledButton.icon(
-                        onPressed: openAppSettings,
-                        icon: const Icon(Icons.settings_outlined),
-                        label: Text(l10n.openSettings),
-                      ),
-                    ],
+                  ),
+                  // A way out of a no: straight to the app's settings
+                  // (a web page cannot open them).
+                  if (_tuner.status == TunerStatus.permissionDenied &&
+                      !kIsWeb) ...[
+                    const SizedBox(height: 8),
+                    FilledButton.icon(
+                      onPressed: openAppSettings,
+                      icon: const Icon(Icons.settings_outlined),
+                      label: Text(l10n.openSettings),
+                    ),
                   ],
-                ),
+                ],
+              );
+            },
+          ),
           // Chromatic or an instrument, in the place of the harmony's
           // Chord / Progression.
           upper: _InstrumentField(settings: settings),
