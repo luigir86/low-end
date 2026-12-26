@@ -49,10 +49,26 @@ class _FixedBar implements BarClock {
   double? get barPhase => null;
 }
 
-/// State and playback of the harmony: the piano playing a note, a chord or a
-/// progression, in time with the metronome, to practise on.
+/// State and playback of Harmony: the piano playing a note, a chord or a
+/// progression, in time with the metronome, to practise on, or a held tone
+/// instead (the only sound without a piano, as in tests).
 ///
-/// Without a piano (in tests) it falls back to a sustained tone.
+/// What it can be doing, at a glance:
+///
+/// - **stopped**: [isPlaying] false; the settings may change freely.
+/// - **starting**: playing, the first sound not heard yet ([isStarting]):
+///   the samples or, in a browser, the audio engine are still on their way.
+/// - **playing**: the loop sounds; [step] and [half] follow the bar heard.
+/// - **a change waiting for its bar line**, on top of playing: a new key,
+///   progression, style or bar comes in on the next bar line, the old loop
+///   let down meanwhile ([waitLeft], [beatsLeft]), the bar still heard on
+///   screen ([leavingBar], see BarStillHeard).
+/// - **the tone or the piano chosen for the next bar line**, on top of
+///   playing a progression ([continuous], see [setContinuous]).
+///
+/// How the sound is played lives in harmony_playback.dart; what plays, as
+/// music, in [HarmonyMusic]; the settings kept between launches in
+/// harmony_setup.dart.
 class HarmonyController extends ChangeNotifier implements SoundSection {
   HarmonyController(
     this._output, {
@@ -119,8 +135,8 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   var _halfNext = false;
 
   /// The bar of the progression the loop playing now starts from: the
-  /// [HarmonyMusic.startBar] chosen, or, after a change of style, the bar it came in on
-  /// (the progression goes on where it was).
+  /// [HarmonyMusic.startBar] chosen, or, after a change of style, the bar
+  /// it came in on (the progression goes on where it was).
   int _from = 0;
   Timer? _barTimer;
 
@@ -381,8 +397,8 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     onChange: _notify,
   );
 
-  /// Where the progression is heard now, for [BarStillHeard.follow]: the wait under way
-  /// keeps its own (a second change while the first waits).
+  /// Where the progression is heard now, for [BarStillHeard.follow]: a
+  /// wait under way keeps its own (a second change while the first waits).
   HeardPlace _leavingNow() {
     final under = _heard.place;
     if (under != null && leavingBar != null) return under;

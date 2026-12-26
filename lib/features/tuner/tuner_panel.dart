@@ -25,9 +25,10 @@ import 'tuner_controller.dart';
 import 'tuner_reading.dart';
 import 'tuner_tuning.dart';
 
-/// The tuner: listens to the microphone, names whatever note it hears (no
-/// tuning to choose) and shows how far off it is on a round strobe, like
-/// the Peterson tuners, with the note in the middle.
+/// The tuner: listens to the microphone, names the note it hears (any
+/// note, or the nearest string of the instrument chosen) and shows how far
+/// off it is on a round strobe, like the Peterson tuners, with the note in
+/// the middle.
 class TunerPanel extends StatefulWidget {
   const TunerPanel({super.key});
 

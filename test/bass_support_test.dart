@@ -286,7 +286,7 @@ void main() {
     });
   });
 
-  group('the harmony tone for a low root', () {
+  group('the held tone for a low root', () {
     test('keeps its pitch and is heard by the detector on its overtones', () {
       final samples = DroneSound.loop([41.2], [1]);
       final peak = samples.fold<double>(0, (m, s) => math.max(m, s.abs()));

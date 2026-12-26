@@ -3,7 +3,7 @@
     <!-- The tuner listens to the instrument through the microphone, and REC
          in the Player records a take. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- The drone and the metronome keep playing with the screen off, kept
+    <!-- Harmony and the metronome keep playing with the screen off, kept
          alive by a foreground service with a notification. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

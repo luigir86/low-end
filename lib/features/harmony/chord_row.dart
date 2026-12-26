@@ -86,9 +86,8 @@ class _ChordRowState extends State<ChordRow> {
   /// bar the progression starts from. While nothing plays, nothing sounds:
   /// the centre of the circle starts it from there. While it plays, the
   /// music goes there on the next bar line (the bar playing starts again
-  /// from its top). Only the centre of the circle starts and stops the
-  /// music, as in every section (decided by Luigi on 12/12: before, a touch
-  /// started it while stopped and stopped it on the bar playing).
+  /// from its top). A bar never starts or stops the music: the centre of
+  /// the circle does, or a note.
   void _tap(int bar) {
     HapticFeedback.selectionClick();
     harmony.goToBar(bar);

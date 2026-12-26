@@ -125,8 +125,8 @@ class NowPlayingNotification {
 /// microphone would hear the click instead of the instrument, RF-ACC-08),
 /// the headphones are pulled out (it pauses as a music player does, the
 /// notification left paused), or the phone's browser cut the sound (a
-/// call, the locked screen). The Player starting pauses the other two, with
-/// a notice (RF-PLY-04); they starting stop the Player, with none.
+/// call, the locked screen). The Player starting pauses the other two, and
+/// either of them starting stops the Player, with no notice (RF-PLY-04).
 class PauseRules {
   PauseRules({
     required this.harmony,

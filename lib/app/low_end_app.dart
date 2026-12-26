@@ -231,14 +231,14 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
 
   // The reference A last given to the harmony: the settings also change for
   // the language and the note names, which must not retune it.
-  late double _droneA4 = _settings.a4;
+  late double _harmonyA4 = _settings.a4;
 
   @override
   void initState() {
     super.initState();
     // The harmony plays at the reference A chosen in the settings.
-    _harmony.setReferencePitch(_droneA4);
-    _referenceTone.setReferencePitch(_droneA4);
+    _harmony.setReferencePitch(_harmonyA4);
+    _referenceTone.setReferencePitch(_harmonyA4);
     // The metronome comes back as it was left: time signature first, since
     // the fastest tempo depends on it.
     _metronome.setSignature(_settings.metronomeSignature);
@@ -366,11 +366,11 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _notification.refresh();
     // The tuner listens as high as the instrument chosen plays.
     _tuner.highestHz = _settings.tuning.highestHz;
-    if (_settings.a4 == _droneA4) return;
-    _droneA4 = _settings.a4;
-    _harmony.setReferencePitch(_droneA4);
+    if (_settings.a4 == _harmonyA4) return;
+    _harmonyA4 = _settings.a4;
+    _harmony.setReferencePitch(_harmonyA4);
     // The tuning fork, sounding, glides to the new A.
-    _referenceTone.setReferencePitch(_droneA4);
+    _referenceTone.setReferencePitch(_harmonyA4);
   }
 
   /// The tuner listens whenever it is on screen, and only then; coming back
