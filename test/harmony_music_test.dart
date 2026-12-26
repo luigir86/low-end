@@ -4,6 +4,8 @@ import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/features/harmony/harmony.dart';
 import 'package:low_end/features/harmony/harmony_controller.dart';
 
+import 'degree_labels.dart';
+
 /// The giro as data and what Harmony plays as music (HarmonyMusic), apart
 /// from the controller that plays it: the ten progressions read the same
 /// as before, and a giro that is not one of them goes through all the same.
@@ -97,7 +99,7 @@ void main() {
       expect(c.keyNotes, {0, 2, 4, 5, 7, 9, 11});
       expect(c.keyLetterOf(11), letterOf(11));
       expect(c.keyLetterOf(1), isNull);
-      expect(c.degreeLabels[9], 'vi · VI');
+      expect(degreeLabels(c)[9], 'vi · VI');
       // G♭ major has C♭, not B.
       final gFlat = HarmonyMusic(
         pitchClass: 6,
@@ -106,7 +108,7 @@ void main() {
       );
       expect(gFlat.keyLetterOf(11), letterOf(0));
       expect(HarmonyMusic().keyNotes, isEmpty);
-      expect(HarmonyMusic().degreeLabels, isEmpty);
+      expect(degreeLabels(HarmonyMusic()), isEmpty);
     });
 
     test('a chord is spelled by thirds from its root\'s letter', () {
@@ -223,7 +225,7 @@ void main() {
       expect(m.bars, 4);
       expect(m.barChord(1), (root: 7, quality: ChordQuality.major));
       expect(m.barLetter(1), letterOf(7));
-      expect(m.degreeLabels[7], '♭III');
+      expect(degreeLabels(m)[7], '♭III');
       expect(m.pianoChords, hasLength(4));
       expect(m.copyWith(pitchClass: 5).giro, giro);
     });

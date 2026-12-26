@@ -340,24 +340,6 @@ abstract final class LowEndTheme {
     );
   }
 
-  /// Preview another accent on the neutrals of a palette (the active one
-  /// unless [on] says otherwise).
-  static ThemeData withAccent(Color accent, {BrandPalette? on}) {
-    final base = on ?? LowEndBrand.palette;
-    return forPalette(
-      BrandPalette(
-        name: 'Preview',
-        brand: accent,
-        accent: accent,
-        dark: base.dark,
-        light: base.light,
-        active: base.active,
-        activeSoft: base.activeSoft,
-        tint: base.tint,
-      ),
-    );
-  }
-
   static ThemeData _build(ColorScheme scheme, LowEndColors colors) {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),

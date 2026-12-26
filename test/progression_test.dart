@@ -9,6 +9,8 @@ import 'package:low_end/features/harmony/harmony.dart';
 import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 
+import 'degree_labels.dart';
+
 /// A bar clock set by hand, as the metronome would be.
 class _Clock extends ChangeNotifier implements BarClock {
   @override
@@ -62,7 +64,7 @@ void main() {
     );
     expect(harmony.heardTones, {5, 9, 0}); // F, A and C
     // The numerals stay on their notes while it plays.
-    expect(harmony.music.degreeLabels, {2: 'ii', 7: 'V', 0: 'I', 9: 'VI'});
+    expect(degreeLabels(harmony.music), {2: 'ii', 7: 'V', 0: 'I', 9: 'VI'});
     // Every chord is made ready at the start.
     expect(output.prepared, hasLength(4));
 

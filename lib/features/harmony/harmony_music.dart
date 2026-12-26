@@ -264,20 +264,6 @@ class HarmonyMusic {
     return letterOf(pitchClass, flat: spelledFlat(pitchClass));
   }
 
-  /// The Roman numerals of the giro by the pitch class of the root they
-  /// stand on ("ii" on E in D, or "vi · VI" where two chords share a root);
-  /// empty outside a progression.
-  Map<int, String> get degreeLabels {
-    if (!showsKey) return const {};
-    final labels = <int, List<String>>{};
-    for (final chord in giro.bars) {
-      final root = (pitchClass + chord.offset) % 12;
-      final list = labels.putIfAbsent(root, () => []);
-      if (!list.contains(chord.numeral)) list.add(chord.numeral);
-    }
-    return {for (final e in labels.entries) e.key: e.value.join(' · ')};
-  }
-
   /// The frequencies of [chord] tuned to [a4], the root first; the note
   /// alone for null.
   List<double> frequenciesOf(HarmonyChord? chord, {required double a4}) {
