@@ -8,7 +8,7 @@ extension _Playback on HarmonyController {
   /// Gets every chord of the progression ready, so each change of chord
   /// sounds on time.
   void _prepareProgression() {
-    if (!_music.showsKey || _patterned) return;
+    if (!_music.showsKey || usesPiano) return;
     final chords = [
       for (var i = 0; i < _music.bars; i++) ...[
         _frequenciesOf(_chordAt(i)),
@@ -53,7 +53,7 @@ extension _Playback on HarmonyController {
     // In a bar of two chords (RF-ARM-21), the second comes in here.
     final change = bar * _changeShare;
     Duration wait;
-    if (_patterned) {
+    if (usesPiano) {
       // The piano reads the half from its clock: nothing left from the held
       // tone (see the timer below).
       _halfNext = false;
@@ -110,7 +110,7 @@ extension _Playback on HarmonyController {
       // a change of tempo landed just before it, does not leave the chords
       // shown behind the sound. A timer a little early still counts as on
       // its bar line.
-      final at = _patterned ? _loopClock.position : null;
+      final at = usesPiano ? _loopClock.position : null;
       if (at != null) {
         _placeAt(at + HarmonyController._early);
       } else if (_halfNext) {
@@ -137,7 +137,7 @@ extension _Playback on HarmonyController {
         return;
       }
       _notify();
-      if (!_patterned) _sync();
+      if (!usesPiano) _sync();
       _scheduleBar();
     });
   }
@@ -164,7 +164,7 @@ extension _Playback on HarmonyController {
     if (signature != _lastSignature) _next.fromTheTop = true;
     _lastBpm = bpm;
     _lastSignature = signature;
-    if (!changed || !_playing || !_patterned || _disposed || _batching > 0) {
+    if (!changed || !_playing || !usesPiano || _disposed || _batching > 0) {
       return;
     }
     _sync();
@@ -214,7 +214,7 @@ extension _Playback on HarmonyController {
     // not to one pressed since (a stop, or a stop and a start again).
     final generation = _generation;
     try {
-      if (_patterned) {
+      if (usesPiano) {
         await _playPiano(generation);
       } else {
         // Not awaited when there is no piano: sound starts without delay.

@@ -49,7 +49,7 @@ class _TempoClock extends ChangeNotifier implements BarClock {
 }
 
 double _hz(int pitchClass) =>
-    Note(pitchClass, HarmonyController.rootOctave).frequency();
+    Note(pitchClass, HarmonyMusic.rootOctave).frequency();
 
 /// | C  A7 | Dm7 G7 | G7 | C |: two bars of two chords, then two of one.
 final _giro = Giro(

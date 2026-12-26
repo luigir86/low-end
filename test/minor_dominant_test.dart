@@ -113,7 +113,7 @@ void main() {
       expect(harmony.step, 1);
       // Bar 2 of the held tone: a plain G7, G B D F.
       expect(harmony.currentChord?.quality, ChordQuality.dominant);
-      final g = Note(7, HarmonyController.rootOctave).frequency();
+      final g = Note(7, HarmonyMusic.rootOctave).frequency();
       expect(tone.frequencies, hasLength(4));
       expect(tone.frequencies.first, closeTo(g, 1e-6));
       expect(tone.frequencies.last, closeTo(g * 16 / 9, 1e-6));

@@ -256,8 +256,8 @@ void main() {
     });
 
     test('one octave, A3 = 220 Hz, every root above what a speaker loses', () {
-      expect(HarmonyController.rootOctave, 3);
-      expect(harmony.octave, 3);
+      expect(HarmonyMusic.rootOctave, 3);
+      expect(HarmonyMusic.rootOctave, 3);
       expect(harmony.frequency, closeTo(220, 0.01));
       // C3, the lowest root, at the lowest reference A still clears the
       // 120 Hz under which a phone speaker hardly plays it.

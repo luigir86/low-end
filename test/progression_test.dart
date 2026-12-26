@@ -34,7 +34,7 @@ Matcher _sounds(List<double> hz) => pairwiseCompare<double, double>(
 );
 
 double _hz(int pitchClass) =>
-    Note(pitchClass, HarmonyController.rootOctave).frequency();
+    Note(pitchClass, HarmonyMusic.rootOctave).frequency();
 
 void main() {
   late SilentToneOutput output;
@@ -60,7 +60,7 @@ void main() {
       output.frequencies,
       _sounds([_hz(2), _hz(2) * 6 / 5, _hz(2) * 3 / 2, _hz(2) * 9 / 5]),
     );
-    expect(harmony.chordTones, {5, 9, 0}); // F, A and C
+    expect(harmony.heardTones, {5, 9, 0}); // F, A and C
     // The numerals stay on their notes while it plays.
     expect(harmony.music.degreeLabels, {2: 'ii', 7: 'V', 0: 'I', 9: 'VI'});
     // Every chord is made ready at the start.
@@ -81,7 +81,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(harmony.step, 3);
     expect(output.frequencies.first, closeTo(_hz(9), 1e-9));
-    expect(harmony.chordTones, {1, 4, 7}); // C♯, E and G
+    expect(harmony.heardTones, {1, 4, 7}); // C♯, E and G
 
     // And round again.
     await tester.pump(const Duration(seconds: 2));
@@ -292,7 +292,7 @@ void main() {
         for (var i = 0; i < p.steps.length; i++)
           spell(
             (key + p.steps[i].offset) % 12,
-            d.letterAt(i),
+            d.music.letterAt(i),
             NoteNames.letters,
           ),
       ];
@@ -415,7 +415,7 @@ void main() {
         for (var i = 0; i < p.steps.length; i++)
           spell(
             (7 + p.steps[i].offset) % 12,
-            harmony.letterAt(i),
+            harmony.music.letterAt(i),
             NoteNames.letters,
           ),
       ],
@@ -440,7 +440,7 @@ void main() {
     expect(
       spell(
         (0 + p.steps[8].offset) % 12,
-        harmony.letterAt(8),
+        harmony.music.letterAt(8),
         NoteNames.letters,
       ),
       'A♭',

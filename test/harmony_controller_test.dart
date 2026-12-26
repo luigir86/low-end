@@ -64,13 +64,13 @@ void main() {
 
   test('names the other notes of the chord', () {
     harmony.setPitchClass(9); // A
-    expect(harmony.chordTones, isEmpty, reason: 'root only');
+    expect(harmony.heardTones, isEmpty, reason: 'root only');
     harmony.setVoicing(HarmonyVoicing.chord);
-    expect(harmony.chordTones, {1, 4}); // C# and E
+    expect(harmony.heardTones, {1, 4}); // C# and E
     harmony.setChord(ChordQuality.minor);
-    expect(harmony.chordTones, {0, 4}); // C and E
+    expect(harmony.heardTones, {0, 4}); // C and E
     harmony.setChord(ChordQuality.dominant);
-    expect(harmony.chordTones, {1, 4, 7}); // C#, E and G
+    expect(harmony.heardTones, {1, 4, 7}); // C#, E and G
   });
 }
 

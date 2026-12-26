@@ -673,6 +673,8 @@ class _TapButtonState extends State<_TapButton> {
               width: math.max(0, box.maxWidth - rowButtonInset),
               child: Center(
                 child: Text(
+                  // The same word in every language, as on the drum
+                  // machines; screen readers hear l10n.tapTempo instead.
                   'TAP',
                   style: rowButtonStyle(
                     context,

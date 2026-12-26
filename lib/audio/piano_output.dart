@@ -118,13 +118,8 @@ Future<Float32List> decodeFlacWithEngine(Uint8List flac, int frames) async {
 /// The piano recordings, read and decoded when a chord first needs them,
 /// and kept while they may be needed again.
 class PianoLibrary {
-  PianoLibrary(this._decode, {AssetBundle? bundle, this.oneAtATime = true})
+  PianoLibrary(this._decode, {AssetBundle? bundle})
     : _bundle = bundle ?? rootBundle;
-
-  /// Whether the double bass is read ten files at a time, leaving the screen
-  /// a frame between them (see [_doubleBass]): on Android too, where the
-  /// files are decoded on the screen's thread as well.
-  final bool oneAtATime;
 
   final FlacDecoder _decode;
   final AssetBundle _bundle;
@@ -186,27 +181,16 @@ class PianoLibrary {
       () async {
         final files = BassSamples.all.toList();
         final watch = Stopwatch()..start();
-        final List<Int16List> takes;
-        if (oneAtATime) {
-          takes = [];
-          const batch = 10;
-          for (var i = 0; i < files.length; i += batch) {
-            takes.addAll(
-              (await Future.wait([
-                for (final (root, layer, take) in files.skip(i).take(batch))
-                  _channel(BassSamples.assetOf(root, layer, take)),
-              ])).map(BassSamples.voiced),
-            );
-            await Future<void>.delayed(Duration.zero);
-          }
-        } else {
-          takes = [
-            for (final take in await Future.wait([
-              for (final (root, layer, take) in files)
+        final takes = <Int16List>[];
+        const batch = 10;
+        for (var i = 0; i < files.length; i += batch) {
+          takes.addAll(
+            (await Future.wait([
+              for (final (root, layer, take) in files.skip(i).take(batch))
                 _channel(BassSamples.assetOf(root, layer, take)),
-            ]))
-              BassSamples.voiced(take),
-          ];
+            ])).map(BassSamples.voiced),
+          );
+          await Future<void>.delayed(Duration.zero);
         }
         // How long it takes on a real phone, to look at in the logs.
         if (kDebugMode) {

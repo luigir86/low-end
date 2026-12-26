@@ -107,9 +107,6 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
 
   static Duration _noLatency() => Duration.zero;
 
-  /// The one octave the root is played in (see HarmonyMusic.rootOctave).
-  static const rootOctave = HarmonyMusic.rootOctave;
-
   /// How loud it all is, the phone's volume buttons aside.
   static const _fullVolume = 0.8;
 
@@ -193,9 +190,6 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   var _slow = false;
   Timer? _slowTimer;
 
-  /// The octave the root is played in: always [rootOctave].
-  int get octave => rootOctave;
-
   HarmonyStyle get style => _style;
 
   /// What the player chose, to keep for the next launch.
@@ -232,10 +226,6 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     _next.fromTheTop = true;
     _notify();
   }
-
-  /// True when the piano plays: always, except in tests and when the player
-  /// chose a continuous tone (see the class).
-  bool get _patterned => usesPiano;
 
   /// True when a new note or chord should keep the piano's place in the
   /// bar: struck on every beat (or arpeggiated), the pulse carries on and
@@ -374,7 +364,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   }
 
   /// The half of [leavingBar] heard (see [half]); 0 when nothing waits.
-  int get leavingHalf {
+  int get _leavingHalf {
     final bar = leavingBar, into = _heard.intoBar;
     if (bar == null || into == null) return 0;
     return _halfOf(bar, into);
@@ -382,7 +372,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
 
   /// The half of the bar heard: of [leavingBar] while the progression waits
   /// to go to another bar, of [step] otherwise.
-  int get heardHalf => leavingBar == null ? _half : leavingHalf;
+  int get heardHalf => leavingBar == null ? _half : _leavingHalf;
 
   /// Whether the bar coming in after [leavingBar] is one the player went
   /// to (see [goToBar]), to be shown as such; not for a new style, which
@@ -402,7 +392,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   HeardPlace _leavingNow() {
     final under = _heard.place;
     if (under != null && leavingBar != null) return under;
-    final at = _patterned ? _loopClock.position : null;
+    final at = usesPiano ? _loopClock.position : null;
     final bar = _clock.barLength.inMicroseconds;
     return (
       // Read from the loop as it is heard, as the bar timer does.
@@ -423,15 +413,15 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     final leaving = leavingBar;
     return leaving == null
         ? currentChord
-        : _music.chordAt(leaving, held: !usesPiano, half: leavingHalf);
+        : _music.chordAt(leaving, held: !usesPiano, half: _leavingHalf);
   }
 
   /// The letter the root of [heardChord] is spelled with.
-  int get heardRootLetter {
+  int get _heardRootLetter {
     final leaving = leavingBar;
     return leaving == null
         ? rootLetter
-        : _music.letterAt(leaving, half: leavingHalf);
+        : _music.letterAt(leaving, half: _leavingHalf);
   }
 
   /// The root of [heardChord].
@@ -443,8 +433,6 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     if (c == null) return const {};
     return {for (final s in c.quality.semitones) (c.root + s) % 12};
   }
-
-  double get a4 => _a4;
 
   /// The chord sounding (or that would sound), or null for the note alone.
   HarmonyChord? get currentChord => _chordAt(_step, _half);
@@ -459,11 +447,11 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
 
   /// The letter of the chord root at [step], counted from the bar the loop
   /// starts from (see HarmonyMusic.barLetter).
-  int letterAt(int step, [int half = 0]) =>
+  int _letterAt(int step, [int half = 0]) =>
       _music.letterAt(_music.showsKey ? _bar(step) : 0, half: half);
 
   /// The letter of the root sounding now.
-  int get rootLetter => letterAt(_step, _half);
+  int get rootLetter => _letterAt(_step, _half);
 
   /// The black keys that may be written either way, C♯/D♭ and F♯/G♭.
   static const respellable = HarmonyMusic.respellable;
@@ -479,21 +467,15 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   int circleLetterOf(int pitchClass) => _music.circleLetter(
     pitchClass,
     heard: isPlaying ? heardChord : null,
-    heardLetter: heardRootLetter,
+    heardLetter: _heardRootLetter,
   );
 
   /// The root sounding now: the note, or the root of the current chord.
   int get rootPitchClass => currentChord?.root ?? _music.pitchClass;
 
   /// Frequency of the root sounding, in Hz.
-  double get frequency => Note(rootPitchClass, rootOctave).frequency(a4: _a4);
-
-  /// The pitch classes of the other notes of the chord sounding.
-  Set<int> get chordTones {
-    final c = currentChord;
-    if (c == null) return const {};
-    return {for (final s in c.quality.semitones) (c.root + s) % 12};
-  }
+  double get frequency =>
+      Note(rootPitchClass, HarmonyMusic.rootOctave).frequency(a4: _a4);
 
   /// Frequencies currently sounding: the root, then the rest of the chord.
   List<double> get frequencies => _frequenciesOf(currentChord);
@@ -592,7 +574,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     if (_soundStarted) return;
     _soundStarted = true;
     _slowTimer?.cancel();
-    if (!_patterned) _scheduleBar();
+    if (!usesPiano) _scheduleBar();
     _notify();
   }
 
@@ -706,7 +688,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     final keep =
         _playing &&
         _music.showsKey &&
-        _patterned &&
+        usesPiano &&
         _soundStarted &&
         _batching == 0;
     final heard = _leavingNow();
@@ -756,7 +738,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     }
     // Started again: from the bar chosen, unless the music carries on.
     if (restart && from == _From.startBar) _from = _music.startBar;
-    if (atBarLine && _playing && _patterned && _soundStarted) {
+    if (atBarLine && _playing && usesPiano && _soundStarted) {
       _next.handOver = true;
     } else if (onTheBeat) {
       _next.onTheBeat = true;
@@ -778,7 +760,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   /// Brings the sound in line with a change made while playing.
   void _apply({required bool restart, required _From from}) {
     _restartWanted = false;
-    if (_handOverWanted && _patterned) {
+    if (_handOverWanted && usesPiano) {
       _handOver(from);
       return;
     }
