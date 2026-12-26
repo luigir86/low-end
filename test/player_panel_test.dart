@@ -852,6 +852,44 @@ void main() {
       expect(screen.player.loopStart, a);
     });
 
+    testWidgets('A and B close together: both grips seen and taken', (
+      tester,
+    ) async {
+      final screen = await track(tester);
+      final close = a + const Duration(seconds: 1);
+      await screen.player.setLoop(a, close);
+      await screen.settle();
+      final dial = dialRect(tester);
+      final geometry = PlayerDialGeometry(dial.size);
+      Offset at(LoopEdge edge) =>
+          dial.topLeft +
+          gripCentre(
+            geometry,
+            whole,
+            edge,
+            time: edge == LoopEdge.start ? a : close,
+            other: edge == LoopEdge.start ? close : a,
+          );
+      final r = gripRadius(geometry);
+      expect(
+        (at(LoopEdge.start) - at(LoopEdge.end)).distance,
+        greaterThanOrEqualTo(2 * r + 2),
+      );
+      // A stays on the ring, nearer the middle.
+      expect(
+        (at(LoopEdge.start) - dial.topLeft - geometry.center).distance - r,
+        greaterThanOrEqualTo(geometry.ringInner),
+      );
+      await tester.tapAt(at(LoopEdge.start));
+      await screen.settle();
+      expect(screen.player.activeEdge, LoopEdge.start);
+      await tester.tapAt(at(LoopEdge.end));
+      await screen.settle();
+      expect(screen.player.activeEdge, LoopEdge.end);
+      expect(screen.player.loopStart, a);
+      expect(screen.player.loopEnd, close);
+    });
+
     testWidgets(
       'the passage button is a switch: bronze edge until the loop is on',
       (tester) async {

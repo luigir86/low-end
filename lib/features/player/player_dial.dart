@@ -167,14 +167,16 @@ class _PlayerDialState extends State<PlayerDial>
     player.seek(_window.timeAt(touchAngle(at, _size)));
   }
 
-  /// The centre of the grip of a flag at [time]: on the ring, inside its
-  /// outer edge, so that the whole grip can be touched.
-  Offset _gripCentre(Duration time) {
-    final dial = PlayerDialGeometry(_size);
-    final angle = _window.angleOf(time);
-    return dial.center +
-        Offset(math.sin(angle), -math.cos(angle)) *
-            (dial.ringOuter - gripRadius(dial));
+  /// The centre of the grip of [edge] at [time] (see [gripCentre]).
+  Offset _gripCentre(LoopEdge edge, Duration time) {
+    final player = widget.player;
+    return gripCentre(
+      PlayerDialGeometry(_size),
+      _window,
+      edge,
+      time: time,
+      other: edge == LoopEdge.start ? player.loopEnd : player.loopStart,
+    );
   }
 
   /// The grip under [at], within a 48 dp target; of two, the nearer.
@@ -189,7 +191,7 @@ class _PlayerDialState extends State<PlayerDial>
       (LoopEdge.end, player.loopEnd),
     ]) {
       if (time == null) continue;
-      final away = (at - _gripCentre(time)).distance;
+      final away = (at - _gripCentre(edge, time)).distance;
       if (away <= PlayerDial.gripReach && away < bestAway) {
         best = edge;
         bestAway = away;
@@ -867,6 +869,34 @@ class _PlayheadPainter extends CustomPainter {
 double gripRadius(DialGeometry dial) =>
     (dial.ringWidth * 0.32).clamp(10.0, 13.0);
 
+/// Where the grip of a flag at [time] sits on the ring: inside the ring's
+/// outer edge, so that the whole grip can be touched. When A and B are so
+/// close that their grips would cover each other (a short passage), A
+/// steps in to the ring's inner edge and B out, so that both can be seen
+/// and taken (the finger takes the nearer).
+Offset gripCentre(
+  DialGeometry dial,
+  RingWindow window,
+  LoopEdge edge, {
+  required Duration time,
+  Duration? other,
+}) {
+  final r = gripRadius(dial);
+  final angle = window.angleOf(time);
+  final dir = Offset(math.sin(angle), -math.cos(angle));
+  final edgeward = dial.ringOuter - r;
+  if (other == null) return dial.center + dir * edgeward;
+  final there = window.angleOf(other);
+  final apart =
+      (dir - Offset(math.sin(there), -math.cos(there))).distance * edgeward;
+  if (apart >= 2 * r + 4) return dial.center + dir * edgeward;
+  // A on the ring's inner edge, B a grip and a gap further out, past the
+  // ring's outer edge if the ring is too thin for both.
+  final inner = math.min(edgeward, dial.ringInner + r);
+  final outer = math.max(edgeward, inner + 2 * r + 4);
+  return dial.center + dir * (edge == LoopEdge.start ? inner : outer);
+}
+
 /// A and B on the ring: a round grip with the letter, solid for the flag the
 /// strip's arrows move, hollow for the other, as on the strip (RF-PLY-08).
 class _GripPainter extends CustomPainter {
@@ -894,10 +924,13 @@ class _GripPainter extends CustomPainter {
       (LoopEdge.end, end, 'B'),
     ]) {
       if (time == null) continue;
-      final angle = window.angleOf(time);
-      final centre =
-          dial.center +
-          Offset(math.sin(angle), -math.cos(angle)) * (dial.ringOuter - r);
+      final centre = gripCentre(
+        dial,
+        window,
+        edge,
+        time: time,
+        other: edge == LoopEdge.start ? end : start,
+      );
       final solid = edge == active || end == null;
       canvas.drawCircle(centre, r + 2, Paint()..color = colors.surface);
       canvas.drawCircle(
