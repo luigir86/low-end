@@ -11,19 +11,23 @@ import 'guide.dart';
 /// in the order of the tabs, with the tabs' own icons and names, so the bar
 /// below is learnt on the way. Closing it without a choice stays on
 /// Harmony. The gestures guide is one tap away at the bottom (and in the
-/// settings).
-Future<void> showWelcome(BuildContext context) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
-  builder: (_) => _Welcome(openGuide: () => showGuide(context)),
-);
+/// settings). Done once the question, and the guide if asked for, are
+/// closed.
+Future<void> showWelcome(BuildContext context) async {
+  var guide = false;
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => _Welcome(openGuide: () => guide = true),
+  );
+  if (guide && context.mounted) await showGuide(context);
+}
 
 class _Welcome extends StatelessWidget {
   const _Welcome({required this.openGuide});
 
-  /// Opens the gestures guide from the screen below, once this sheet is
-  /// gone.
+  /// Asks for the gestures guide, opened once this sheet is gone.
   final VoidCallback openGuide;
 
   @override

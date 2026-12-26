@@ -80,14 +80,14 @@ The gear at the top opens the settings, in groups:
 | General | Keep the screen on | While something plays or the tuner listens (on by default) |
 | General | Lock gestures | Turns off the swipes between sections |
 | General | Octave numbers | Scientific (A4 = 440 Hz, the lowest string of the bass is E1; the default) or Italian (La3 = 440 Hz); only the number changes |
-| Tuner | Reference A | every hertz from 415 to 445, for the tuner and the harmony |
+| General | Reference A | every hertz from 415 to 445, for the tuner and the harmony |
 | Tuner | In tune within | ±2, ±5 or ±10 cents |
 | Tuner | Transposing instrument | C (concert pitch), B♭, E♭, F |
 | Harmony | Harmony circle | Circle of fifths, or in semitones |
 
 At the bottom, **Gestures and tips** shows the one-page guide again.
 
-**About**, at the bottom of the settings, holds *Gestures and tips* and *Version and licenses*: the latter shows the license, the source-code link (opened in the browser) and, under *View licenses*, the licenses of everything the app is built with, fonts and piano sounds included. Under it, the **Low End** section has two buttons: *Rate* opens the app's page on Google Play to give stars and write a review (not in the web app); *Share* prepares a message with the Google Play link for Android and the web app link for iPhone and iPad, to send on WhatsApp or any other app (if the browser cannot share, the message is copied). In the web app open in a browser, a third button, *Install the app* (also the icon at the top left of every section), puts Low End on the Home Screen, the desktop or the Dock: in Chrome and Edge it opens the browser's install window, on iPhone, iPad and Mac it shows the few steps to do it. Last, **Thanks** is for the Power Flower Orchestra of Fossano, who inspired this app and put it to the test; its button opens their Instagram page in the phone's browser.
+**About**, at the bottom of the settings, holds *Gestures and tips* and *Version and licenses*: the latter is a page with the version and the license, where the sounds come from, the source code (opened in the browser) and, under *View licenses*, the licenses of everything the app is built with, fonts and piano sounds included. Under it, the **Low End** section has two buttons: *Rate* opens the app's page on Google Play to give stars and write a review (not in the web app); *Share* prepares a message with the Google Play link for Android and the web app link for iPhone and iPad, to send on WhatsApp or any other app (if the browser cannot share, the message is copied). In the web app open in a browser, a third button, *Install the app* (also the icon at the top left of every section), puts Low End on the Home Screen, the desktop or the Dock: in Chrome and Edge it opens the browser's install window, on iPhone, iPad and Mac it shows the few steps to do it. Last, **Thanks** is for the Power Flower Orchestra of Fossano, who inspired this app and put it to the test; its button opens their Instagram page in the phone's browser.
 
 ## Playing with the screen off
 

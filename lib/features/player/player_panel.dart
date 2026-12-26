@@ -340,11 +340,11 @@ class _ControlRow extends StatelessWidget {
         // Always in its place, off until a point is set: a button that comes
         // and goes is harder to find. Beside the passage button, as REC is
         // beside the track, so that the strip has its whole row.
+        // An action, so filled like every action (docs/style.md, Buttons).
         RowButton(
           key: PlayerPanel.newPassageKey,
-          outlined: true,
           tooltip: l10n.playerNewPassage,
-          label: const Icon(Icons.deselect, size: 24),
+          label: const Icon(Icons.restart_alt, size: 24),
           onPressed: marked ? player.clearPassage : null,
         ),
         const SizedBox(width: rowGap),

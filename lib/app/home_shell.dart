@@ -19,6 +19,9 @@ import 'notice.dart';
 import 'settings.dart';
 import 'settings_page.dart';
 import 'style.dart';
+import 'system_io.dart'
+    if (dart.library.js_interop) 'system_web.dart'
+    as system;
 import 'theme.dart';
 import 'welcome.dart';
 
@@ -60,6 +63,10 @@ class _HomeShellState extends State<HomeShell> {
   /// True while the welcome of the first launch is open.
   var _guideOpen = false;
 
+  /// The web page is opening again under its service worker, once the
+  /// first-launch question closed: nothing more is shown on this one.
+  var _pageGoing = false;
+
   /// What this screen follows, out of its build: the section chosen
   /// elsewhere (the page slides to it) and the settings (the swipe hint).
   AppNavigation? _navigation;
@@ -82,9 +89,15 @@ class _HomeShellState extends State<HomeShell> {
       }
       // The swipe hint waits for the guide to close, then still comes the
       // first time the phone is sideways (see [_hintSwipe]).
-      settings.markGuideSeen();
+      // Seen once closed: on the web the page may reload itself under its
+      // service worker meanwhile, and the question would be lost with it;
+      // the reload waits for it.
       _guideOpen = true;
+      system.holdPageReload(true);
       showWelcome(context).whenComplete(() {
+        settings.markGuideSeen();
+        // A page about to open again shows its hint once it has.
+        _pageGoing = system.holdPageReload(false);
         _guideOpen = false;
         // A phone already sideways gets its hint now.
         if (mounted) _hintSwipe();
@@ -179,6 +192,7 @@ class _HomeShellState extends State<HomeShell> {
         !DialLayout.isLandscape(context) ||
         settings.gesturesLocked ||
         _guideOpen ||
+        _pageGoing ||
         settings.seenSwipeHint ||
         !settings.seenGuide) {
       return;

@@ -215,7 +215,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get harmonyHint => 'Tocca una nota per avviare';
+  String get harmonyHint => 'Tocca per avviare';
 
   @override
   String get chordLabel => 'Accordo';
@@ -551,7 +551,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get guideRing =>
-      'Ogni sezione parte e si ferma quando tocchi il centro del suo cerchio. In Armonia tocca una nota.';
+      'Ogni sezione parte e si ferma quando tocchi il centro del suo cerchio.';
 
   @override
   String get guideTempo =>
@@ -691,9 +691,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tunerHeld => 'Ultima nota';
 
   @override
-  String aboutSource(String url) {
-    return 'Codice sorgente: $url';
-  }
+  String get aboutSoundsTitle => 'Suoni';
+
+  @override
+  String get aboutCodeTitle => 'Codice e licenze';
+
+  @override
+  String get aboutSourceRow => 'Codice sorgente';
 
   @override
   String get aboutVersionLicences => 'Versione e licenze';

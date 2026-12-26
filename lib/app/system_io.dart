@@ -27,3 +27,8 @@ Future<bool> openExternal(String url) async {
     return false;
   }
 }
+
+/// Holds the web page's own reload under its service worker while
+/// something must not be lost (the first-launch question). Nothing outside
+/// the web. Let go, true if the page is going (never here).
+bool holdPageReload(bool hold) => false;
