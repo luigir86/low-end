@@ -330,6 +330,25 @@ class _PassageStripState extends State<PassageStrip>
     final b = empty ? null : player.loopEnd;
     final peaks = empty ? null : player.peaks;
     final looping = !empty && player.looping;
+    _StripPainter strip(RingWindow window, {bool pennants = false}) =>
+        _StripPainter(
+          window: window,
+          peaks: peaks,
+          start: a,
+          end: b,
+          active: player.activeEdge,
+          looping: looping,
+          colors: FlagColors.of(theme, looping: looping),
+          fill: theme.colorScheme.outlineVariant,
+          outline: theme.colorScheme.outline,
+          tick: theme.colorScheme.onSurfaceVariant,
+          wave: theme.colorScheme.secondary,
+          startLabel: a == null ? '' : 'A ${_clock(a, l10n)}',
+          endLabel: b == null ? '' : '${_clock(b, l10n)} B',
+          textScaler: scale,
+          peaksVersion: peaks?.version ?? 0,
+          pennants: pennants,
+        );
     return SizedBox(
       key: PassageStrip.stripKey,
       width: double.infinity,
@@ -354,23 +373,7 @@ class _PassageStripState extends State<PassageStrip>
                         listenable: peaks ?? _still,
                         builder: (context, _) => CustomPaint(
                           size: Size(constraints.maxWidth, height),
-                          painter: _StripPainter(
-                            window: window,
-                            peaks: peaks,
-                            start: a,
-                            end: b,
-                            active: player.activeEdge,
-                            looping: looping,
-                            colors: FlagColors.of(theme, looping: looping),
-                            fill: theme.colorScheme.outlineVariant,
-                            outline: theme.colorScheme.outline,
-                            tick: theme.colorScheme.onSurfaceVariant,
-                            wave: theme.colorScheme.secondary,
-                            startLabel: a == null ? '' : 'A ${_clock(a, l10n)}',
-                            endLabel: b == null ? '' : '${_clock(b, l10n)} B',
-                            textScaler: scale,
-                            peaksVersion: peaks?.version ?? 0,
-                          ),
+                          painter: strip(window),
                         ),
                       ),
                     ),
@@ -392,6 +395,19 @@ class _PassageStripState extends State<PassageStrip>
                           color: theme.colorScheme.onSurface,
                           outline: theme.colorScheme.surface,
                         ),
+                      ),
+                    ),
+                  ),
+                ),
+              // The labels of A and B over the listening point.
+              if (a != null || b != null)
+                RepaintBoundary(
+                  child: ExcludeSemantics(
+                    child: AnimatedBuilder(
+                      animation: _morph,
+                      builder: (context, _) => CustomPaint(
+                        size: Size(constraints.maxWidth, height),
+                        painter: strip(_window, pennants: true),
                       ),
                     ),
                   ),
@@ -469,7 +485,13 @@ class _StripPainter extends CustomPainter {
     required this.endLabel,
     required this.textScaler,
     required this.peaksVersion,
+    this.pennants = false,
   });
+
+  /// Only the labels of A and B, on a layer of their own over the
+  /// listening point, so that the line never crosses their words; without
+  /// it, all the rest.
+  final bool pennants;
 
   final RingWindow window;
   final TrackPeaks? peaks;
@@ -491,6 +513,7 @@ class _StripPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (pennants) return _paintPennants(canvas, size);
     const inset = PassageStrip.inset;
     final box = RRect.fromRectAndRadius(
       Rect.fromLTRB(0, inset, size.width, size.height - inset),
@@ -577,14 +600,10 @@ class _StripPainter extends CustomPainter {
       }
     }
 
-    // The poles and the pennants: the active flag solid, the other hollow.
-    for (final (edge, time, label) in [
-      (LoopEdge.start, start, startLabel),
-      (LoopEdge.end, end, endLabel),
-    ]) {
+    // The poles: the label of each is drawn over the listening point.
+    for (final time in [start, end]) {
       if (time == null) continue;
       final px = x(time);
-      final look = edge == active ? FlagLook.solid : FlagLook.hollow;
       canvas.drawLine(
         Offset(px, inset),
         Offset(px, size.height - inset),
@@ -592,6 +611,23 @@ class _StripPainter extends CustomPainter {
           ..color = colors.primary
           ..strokeWidth = 2.5,
       );
+    }
+  }
+
+  /// The pennants of A and B: the active flag solid, the other hollow.
+  void _paintPennants(Canvas canvas, Size size) {
+    const inset = PassageStrip.inset;
+    if (window.length <= Duration.zero) return;
+    final inner = size.width - 2 * PassageStrip.margin;
+    double x(Duration t) => PassageStrip.margin + window.fractionOf(t) * inner;
+    final pennantH = math.max(20.0, textScaler.scale(20));
+    for (final (edge, time, label) in [
+      (LoopEdge.start, start, startLabel),
+      (LoopEdge.end, end, endLabel),
+    ]) {
+      if (time == null) continue;
+      final px = x(time);
+      final look = edge == active ? FlagLook.solid : FlagLook.hollow;
       final text = TextPainter(
         text: TextSpan(
           text: label,
@@ -632,7 +668,8 @@ class _StripPainter extends CustomPainter {
       old.startLabel != startLabel ||
       old.endLabel != endLabel ||
       old.textScaler != textScaler ||
-      old.peaksVersion != peaksVersion;
+      old.peaksVersion != peaksVersion ||
+      old.pennants != pennants;
 }
 
 /// The listening point on the strip: a vertical line over the whole height,
