@@ -247,6 +247,56 @@ void main() {
       await tester.pumpAndSettle();
       expect(scope.navigation.section, AppSection.tuner);
     });
+
+    // On the web a touch lands on the accessible node under it: a centre
+    // button whose node covered the page started the sound from anywhere.
+    testWidgets('every button on the dial stays inside the dial', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester);
+      for (final tab in ['Metronome', 'Harmony', 'Player', 'Tuner']) {
+        await tester.tap(_railTab(tab));
+        await tester.pumpAndSettle();
+        final dial = tester.getRect(
+          find.byKey(DialLayout.dialKey).hitTestable(),
+        );
+        final rail = tester.getRect(find.byKey(const Key('tabRail')));
+        void check(SemanticsNode node, Matrix4 parent) {
+          final transform = parent.clone();
+          if (node.transform != null) transform.multiply(node.transform!);
+          final data = node.getSemanticsData();
+          final px = MatrixUtils.transformRect(transform, node.rect);
+          final k = tester.view.devicePixelRatio;
+          final rect = Rect.fromLTRB(
+            px.left / k,
+            px.top / k,
+            px.right / k,
+            px.bottom / k,
+          );
+          if (data.hasAction(SemanticsAction.tap) &&
+              rect.left < dial.right &&
+              rect.right > rail.right) {
+            expect(
+              dial.inflate(1).contains(rect.topLeft) &&
+                  dial.inflate(1).contains(rect.bottomRight),
+              isTrue,
+              reason: '$tab: "${data.label}" at $rect, dial $dial',
+            );
+          }
+          node.visitChildren((child) {
+            check(child, transform);
+            return true;
+          });
+        }
+
+        check(
+          tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!,
+          Matrix4.identity(),
+        );
+      }
+      semantics.dispose();
+    });
   });
 
   testWidgets('harmony and metronome play together, pause on the tuner with a '

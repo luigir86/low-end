@@ -244,6 +244,7 @@ class _BeatRingState extends State<_BeatRing>
               child: SizedBox.square(
                 dimension: hub * 2,
                 child: Semantics(
+                  container: true,
                   button: true,
                   label: playing ? l10n.metronomeStop : l10n.metronomeStart,
                   value:

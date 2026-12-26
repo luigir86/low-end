@@ -340,9 +340,11 @@ class DialLayout extends StatelessWidget {
                     key: dialKey,
                     dimension: m.size,
                     // A layer of its own: a hub that changes (a beat, the
-                    // clock, a chord) does not repaint the rows under it.
-                    child: RepaintBoundary(
-                      child: SectionFloat.ring(context, dial),
+                    // clock, a chord) does not repaint the rows under it. Its
+                    // own accessible node, so that the hub stays its own size.
+                    child: Semantics(
+                      container: true,
+                      child: RepaintBoundary(child: dial),
                     ),
                   ),
                   SizedBox(height: m.gap),
@@ -449,8 +451,9 @@ class DialLayout extends StatelessWidget {
                         dimension: size,
                         // A layer of its own: a hub that changes (a beat, the
                         // clock, a chord) does not repaint the rows under it.
-                        child: RepaintBoundary(
-                          child: SectionFloat.ring(context, dial),
+                        child: Semantics(
+                          container: true,
+                          child: RepaintBoundary(child: dial),
                         ),
                       ),
                     ),

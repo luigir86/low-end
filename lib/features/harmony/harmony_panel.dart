@@ -374,6 +374,7 @@ class _FifthsDialState extends State<_FifthsDial>
               child: SizedBox.square(
                 dimension: dial.hub * 2,
                 child: Semantics(
+                  container: true,
                   button: true,
                   label: harmony.isPlaying
                       ? l10n.harmonyStop

@@ -456,6 +456,7 @@ class _StrobeDiscState extends State<_StrobeDisc>
   /// The hub: listening starts and stops here, and the note heard shows in
   /// its middle.
   Widget _listenButton(BuildContext context, TunerReading? r) => Semantics(
+    container: true,
     button: true,
     label: widget.listening
         ? AppLocalizations.of(context).stopListening

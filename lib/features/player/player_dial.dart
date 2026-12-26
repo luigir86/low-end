@@ -377,6 +377,7 @@ class _PlayerDialState extends State<PlayerDial>
             // the listening point. The middle is a button above it.
             if (!recording)
               Semantics(
+                container: true,
                 slider: true,
                 enabled: ready,
                 label: l10n.playerTrack,
@@ -563,6 +564,7 @@ class _Hub extends StatelessWidget {
       ),
     };
     return Semantics(
+      container: true,
       button: true,
       label: label,
       excludeSemantics: true,
