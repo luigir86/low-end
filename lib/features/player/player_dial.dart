@@ -634,8 +634,10 @@ class _RingPainter extends CustomPainter {
 
 /// The selected passage stays visible even for a track without peaks.
 class _PassageArc extends CustomPainter {
+  // It follows the playhead only while the passage has a start and no end
+  // yet: once both are set the arc stands still.
   _PassageArc(this.window, this.start, this.end, this.position, this.color)
-    : super(repaint: position);
+    : super(repaint: start != null && end == null ? position : null);
   final RingWindow window;
   final Duration? start;
   final Duration? end;
