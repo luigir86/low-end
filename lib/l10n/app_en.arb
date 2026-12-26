@@ -251,8 +251,16 @@
   },
   "languageLabel": "Language",
   "languageSystem": "System language",
+  "languageSystemShort": "System",
+  "@languageSystemShort": {
+    "description": "The language field when it follows the phone's language: one short word, the menu keeps the whole name."
+  },
   "noteNamesLabel": "Note names",
   "noteNamesAuto": "Follow the language",
+  "noteNamesAutoShort": "Automatic",
+  "@noteNamesAutoShort": {
+    "description": "The note names field when the names follow the language: one short word, the menu keeps the whole name."
+  },
   "noteNamesSolfege": "Do Re Mi",
   "noteNamesLetters": "C D E",
   "noteNamesGerman": "C D E … H",

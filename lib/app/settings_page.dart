@@ -62,7 +62,11 @@ class SettingsPage extends StatelessWidget {
                       // choice gives null.
                       selected: settings.languageCode ?? '',
                       choices: [
-                        Choice(value: '', title: l10n.languageSystem),
+                        Choice(
+                          value: '',
+                          title: l10n.languageSystem,
+                          short: l10n.languageSystemShort,
+                        ),
                         // Each language in its own name, so it can be found
                         // whatever the app is showing.
                         const Choice(value: 'en', title: 'English'),
@@ -88,6 +92,7 @@ class SettingsPage extends StatelessWidget {
                         Choice(
                           value: NoteNaming.auto,
                           title: l10n.noteNamesAuto,
+                          short: l10n.noteNamesAutoShort,
                         ),
                         Choice(
                           value: NoteNaming.solfege,
@@ -465,8 +470,8 @@ class _MenuField<T> extends StatelessWidget {
   });
 
   /// One width for every menu of the page, so that their edges line up
-  /// (26 December 2026): wide enough for words such as "Follow the
-  /// language".
+  /// (26 December 2026). A long choice has a short name for the field
+  /// ("System" for "System language"), so that nothing shrinks in it.
   static const double width = 176;
 
   /// Around a tile whose only line is its title, so that two such fields

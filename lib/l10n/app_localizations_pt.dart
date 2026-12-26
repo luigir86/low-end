@@ -352,10 +352,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get languageSystem => 'Idioma do sistema';
 
   @override
+  String get languageSystemShort => 'Sistema';
+
+  @override
   String get noteNamesLabel => 'Nomes das notas';
 
   @override
   String get noteNamesAuto => 'Conforme o idioma';
+
+  @override
+  String get noteNamesAutoShort => 'Automático';
 
   @override
   String get noteNamesSolfege => 'Dó Ré Mi';

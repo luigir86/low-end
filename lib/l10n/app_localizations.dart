@@ -697,6 +697,12 @@ abstract class AppLocalizations {
   /// **'System language'**
   String get languageSystem;
 
+  /// The language field when it follows the phone's language: one short word, the menu keeps the whole name.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get languageSystemShort;
+
   /// No description provided for @noteNamesLabel.
   ///
   /// In en, this message translates to:
@@ -708,6 +714,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Follow the language'**
   String get noteNamesAuto;
+
+  /// The note names field when the names follow the language: one short word, the menu keeps the whole name.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get noteNamesAutoShort;
 
   /// No description provided for @noteNamesSolfege.
   ///

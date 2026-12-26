@@ -353,10 +353,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get languageSystem => 'Systemsprache';
 
   @override
+  String get languageSystemShort => 'System';
+
+  @override
   String get noteNamesLabel => 'Notennamen';
 
   @override
   String get noteNamesAuto => 'Wie die Sprache';
+
+  @override
+  String get noteNamesAutoShort => 'Automatisch';
 
   @override
   String get noteNamesSolfege => 'Do Re Mi';
@@ -463,7 +469,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein gleichmäßiger Ton statt des immer neu angeschlagenen Klaviers.';
 
   @override
-  String get octaveNumberingLabel => 'Oktavnummern';
+  String get octaveNumberingLabel => 'Oktavzahlen';
 
   @override
   String get octaveNumberingHint =>

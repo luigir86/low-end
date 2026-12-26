@@ -75,8 +75,8 @@ L'ingranaggio in alto apre le impostazioni, divise in gruppi:
 
 | Gruppo | Impostazione | Scelte |
 | --- | --- | --- |
-| Generale | Lingua | Lingua del sistema, inglese, italiano, spagnolo, francese, tedesco, portoghese |
-| Generale | Nomi delle note | Come la lingua (Do Re Mi in italiano, spagnolo, francese e portoghese, tedeschi in tedesco, C D E altrimenti), Do Re Mi, C D E, tedeschi C D E … H (H è il Si, B il Si♭). Con C D E gli accordi si scrivono in inglese (C major), con i nomi tedeschi in tedesco (C-Dur, a-Moll), con Do Re Mi nella lingua dell'app (Do maggiore, Do mayor, Do majeur, Dó maior) |
+| Generale | Lingua | Lingua del sistema (nel campo: Sistema), inglese, italiano, spagnolo, francese, tedesco, portoghese |
+| Generale | Nomi delle note | Come la lingua (nel campo: Automatico; Do Re Mi in italiano, spagnolo, francese e portoghese, tedeschi in tedesco, C D E altrimenti), Do Re Mi, C D E, tedeschi C D E … H (H è il Si, B il Si♭). Con C D E gli accordi si scrivono in inglese (C major), con i nomi tedeschi in tedesco (C-Dur, a-Moll), con Do Re Mi nella lingua dell'app (Do maggiore, Do mayor, Do majeur, Dó maior) |
 | Generale | Tieni lo schermo acceso | Mentre suona o l'accordatore ascolta (attivo di default) |
 | Generale | Blocca i gesti | Disattiva gli scorrimenti tra le sezioni |
 | Generale | Numeri delle ottave | Scientifica (La4 = 440 Hz, la corda più grave del basso è Mi1; di default) o Italiana (La3 = 440 Hz); cambia solo il numero |
