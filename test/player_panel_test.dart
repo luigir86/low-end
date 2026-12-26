@@ -7,6 +7,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
+import 'package:flutter/rendering.dart'
+    show RenderCustomPaint, debugOnProfilePaint, debugProfilePaintsEnabled;
 import 'package:flutter/semantics.dart' show SemanticsAction, SemanticsNode;
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
@@ -458,6 +460,37 @@ void main() {
       find.descendant(of: hub, matching: find.text('Tap to start')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('playing, the playheads are drawn when they move a pixel, '
+      'not every frame', (tester) async {
+    final screen = await _open(tester);
+    await screen.player.open(_song);
+    await screen.settle();
+    await tester.tap(hub);
+    await screen.settle();
+    expect(screen.player.isPlaying, isTrue);
+
+    var paints = 0;
+    debugProfilePaintsEnabled = true;
+    debugOnProfilePaint = (object) {
+      final name = object is RenderCustomPaint
+          ? '${object.painter.runtimeType}'
+          : '';
+      if (name.contains('Playhead') || name.contains('Cursor')) paints++;
+    };
+    addTearDown(() {
+      debugProfilePaintsEnabled = false;
+      debugOnProfilePaint = null;
+    });
+    // A second of a six-minute track, in 60 frames: the dial's edge is
+    // about a thousand pixels long, so the point goes about three pixels.
+    for (var i = 0; i < 60; i++) {
+      screen.output.advance(const Duration(microseconds: 16667));
+      await tester.pump(const Duration(microseconds: 16667));
+    }
+    expect(paints, greaterThan(0));
+    expect(paints, lessThan(30));
   });
 
   testWidgets('a touch on the ring moves the listening point', (tester) async {

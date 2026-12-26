@@ -67,7 +67,7 @@ class PassageStrip extends StatefulWidget {
 
 class _PassageStripState extends State<PassageStrip>
     with TickerProviderStateMixin {
-  late final Ticker _ticker = createTicker((_) => _read());
+  late final Ticker _ticker = createTicker((_) => _tick());
 
   /// Where the track is, read every frame while it plays.
   final _position = ValueNotifier<Duration>(Duration.zero);
@@ -130,6 +130,19 @@ class _PassageStripState extends State<PassageStrip>
   static final _still = ValueNotifier(0);
 
   void _read() => _position.value = widget.player.position;
+
+  /// A frame while the track plays: the playhead moves once it has gone
+  /// half a pixel, not 60 times a second for a move nobody sees.
+  void _tick() {
+    final at = widget.player.position;
+    final length = _window.length;
+    final inner = _width - 2 * PassageStrip.margin;
+    if (inner > 0 && length > Duration.zero) {
+      final step = length.inMicroseconds / (2 * inner);
+      if ((at - _position.value).inMicroseconds.abs() < step) return;
+    }
+    _position.value = at;
+  }
 
   RingWindow _wanted() {
     final player = widget.player;

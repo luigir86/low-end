@@ -63,7 +63,7 @@ class PlayerDial extends StatefulWidget {
 
 class _PlayerDialState extends State<PlayerDial>
     with SingleTickerProviderStateMixin {
-  late final Ticker _ticker = createTicker((_) => _read());
+  late final Ticker _ticker = createTicker((_) => _tick());
 
   /// Where the track is, read every frame while it plays.
   final _position = ValueNotifier<Duration>(Duration.zero);
@@ -113,6 +113,21 @@ class _PlayerDialState extends State<PlayerDial>
     final at = widget.player.position;
     _position.value = at;
     _seconds.value = at.inSeconds;
+  }
+
+  /// A frame while the track plays: the ring is drawn again only once the
+  /// listening point has gone half a pixel round its edge, not 60 times a
+  /// second for a move nobody sees.
+  void _tick() {
+    final at = widget.player.position;
+    _seconds.value = at.inSeconds;
+    final length = _window.length;
+    if (!_size.isEmpty && length > Duration.zero) {
+      final edge = 2 * math.pi * PlayerDialGeometry(_size).ringOuter;
+      final step = length.inMicroseconds / (2 * edge);
+      if ((at - _position.value).inMicroseconds.abs() < step) return;
+    }
+    _position.value = at;
   }
 
   /// The frames run only while the track plays, to save battery.
