@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/rendering.dart';
@@ -494,6 +495,62 @@ class _StrobeDiscState extends State<_StrobeDisc>
   );
 }
 
+/// The two bands of the strobe at rest, recorded once for a size and its
+/// colours: the last ones drawn are kept, the older let go.
+class _Bands {
+  _Bands._(this._key, this.outer, this.inner);
+
+  final Object _key;
+  final ui.Picture outer;
+  final ui.Picture inner;
+
+  static _Bands? _last;
+
+  static _Bands of(
+    DialGeometry dial,
+    Color segments,
+    Color innerSegments,
+    Color edge,
+  ) {
+    final key = (dial.radius, segments, innerSegments, edge);
+    if (_last case final last? when last._key == key) return last;
+    const step = 2 * math.pi / _DiscPainter._count;
+    final split = dial.ringInner + dial.ringWidth / 2;
+    final bandGap = dial.ringWidth * 0.06;
+    ui.Picture band(int which) {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      for (var i = 0; i < _DiscPainter._count; i++) {
+        dial.paintSegment(
+          canvas,
+          startAngle: i * step,
+          // As wide as the gaps between them.
+          sweep: step * 0.5,
+          color: which == 0 ? segments : innerSegments,
+          inner: which == 0 ? split + bandGap / 2 : dial.ringInner,
+          outer: which == 0 ? dial.ringOuter : split - bandGap / 2,
+          border: edge,
+          // The softness of the Harmony circle, on a small block.
+          corner: 5,
+        );
+      }
+      return recorder.endRecording();
+    }
+
+    final made = _Bands._(key, band(0), band(1));
+    final old = _last;
+    _last = made;
+    // Let go after this frame: the layer drawn last may still hold it.
+    if (old != null) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        old.outer.dispose();
+        old.inner.dispose();
+      });
+    }
+    return made;
+  }
+}
+
 class _DiscPainter extends CustomPainter {
   _DiscPainter({
     required this.phase,
@@ -535,26 +592,20 @@ class _DiscPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final dial = DialGeometry(size);
     // Two bands of segments fill the ring, the inner one turning twice as
-    // fast: the same ring the harmony and the metronome use.
+    // fast: the same ring the harmony and the metronome use. Each band is
+    // drawn once and kept (its 20 rounded blocks are the costly part, 60
+    // times a second while a note is heard); a frame only turns it.
     const step = 2 * math.pi / _count;
-    final split = dial.ringInner + dial.ringWidth / 2;
-    final bandGap = dial.ringWidth * 0.06;
+    final bands = _Bands.of(dial, segments, innerSegments, edge);
     for (var band = 0; band < 2; band++) {
       final turn = stillCents == null ? phase.value * (band + 1) * step : 0.0;
-      for (var i = 0; i < _count; i++) {
-        dial.paintSegment(
-          canvas,
-          startAngle: i * step + turn,
-          // As wide as the gaps between them.
-          sweep: step * 0.5,
-          color: band == 0 ? segments : innerSegments,
-          inner: band == 0 ? split + bandGap / 2 : dial.ringInner,
-          outer: band == 0 ? dial.ringOuter : split - bandGap / 2,
-          border: edge,
-          // The softness of the Harmony circle, on a small block.
-          corner: 5,
-        );
-      }
+      canvas
+        ..save()
+        ..translate(dial.center.dx, dial.center.dy)
+        ..rotate(turn)
+        ..translate(-dial.center.dx, -dial.center.dy)
+        ..drawPicture(band == 0 ? bands.outer : bands.inner)
+        ..restore();
     }
 
     if (locked case final rail?) {
