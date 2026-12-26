@@ -421,9 +421,11 @@ class _Hub extends StatelessWidget {
             tempoUnitCaption(metronome.signature, metronome.bpm),
             textAlign: TextAlign.center,
             // A little taller than the text: the note symbol comes from
-            // another font and was clipped at the top.
+            // another font and was clipped at the top. In the ink of the
+            // tempo, not muted as the hint under it: two grey lines one
+            // under the other read as one.
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+              color: theme.colorScheme.onSurface,
               height: 1.35,
             ),
           ),
