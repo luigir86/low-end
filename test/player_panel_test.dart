@@ -379,7 +379,8 @@ void main() {
     expect(find.text('/ 6:00'), findsOneWidget);
     await tester.tap(hub);
     await screen.settle();
-    expect(find.text('Tap to start'), findsNothing);
+    // Playing, the hint is hidden; its line stays, so the clock keeps still.
+    expect(find.text('Tap to start').hitTestable(), findsNothing);
     expect(find.text('Blue Bossa · Kenny Dorham'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
@@ -438,7 +439,8 @@ void main() {
       find.descendant(of: hub, matching: find.byIcon(Icons.pause)),
       findsNothing,
     );
-    expect(find.text('Tap to start'), findsNothing);
+    // Playing, the hint is hidden; its line stays, so the clock keeps still.
+    expect(find.text('Tap to start').hitTestable(), findsNothing);
     expect(find.bySemanticsLabel('Pause'), findsWidgets);
 
     screen.output.advance(const Duration(seconds: 72));

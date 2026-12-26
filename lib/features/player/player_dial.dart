@@ -443,9 +443,17 @@ class _PlayerDialState extends State<PlayerDial>
                       ? Center(
                           child: ValueListenableBuilder<Duration>(
                             valueListenable: widget.recordingTime!,
+                            // As the Player's own clock: bold, figures of
+                            // one width so that they do not jump.
                             builder: (context, time, _) => Text(
-                              clockText(time),
-                              style: theme.textTheme.displaySmall,
+                              clockText(time, decimalSeparator: decimal),
+                              style: theme.textTheme.displaySmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: theme.colorScheme.onSurface,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
                           ),
                         )
@@ -496,12 +504,13 @@ class _Hub extends StatelessWidget {
       PlayerStatus.empty => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // The folder alone: "Choose a track" is already in the Track
+          // field under the dial, and the screen reader hears it here.
           Icon(
             Icons.folder_open,
             size: 32,
             color: LowEndColors.of(context).pressFill,
           ),
-          Text(l10n.playerChoose, style: muted, textAlign: TextAlign.center),
         ],
       ),
       PlayerStatus.opening => const SizedBox.square(
@@ -538,15 +547,21 @@ class _Hub extends StatelessWidget {
             '/ ${clockText(player.duration, decimalSeparator: decimal)}',
             style: muted,
           ),
-          // Paused: what touching does, as the other dials say it.
-          if (!player.isPlaying)
-            Text(
+          // Paused: what touching does, as the other dials say it. Its line
+          // is kept while it plays, so that the clock does not move.
+          Visibility(
+            visible: !player.isPlaying,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: Text(
               l10n.playerHint,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+          ),
         ],
       ),
     };

@@ -21,7 +21,7 @@ Stesso `DialLayout` degli altri tab: quadrante con il centro allineato tra i qua
 | Posto | Senza traccia | Traccia aperta | Durante la registrazione |
 | --- | --- | --- | --- |
 | Toro | Barrette spente, tutte uguali | Forma d'onda a barrette, tacche e tempi fuori dal toro, cursore, arco del passaggio | Le barrette rosse della ripresa, lunghe quanto il volume del microfono (le altre restano spente), e la linea dove si è arrivati; giro di 1 minuto, poi 2, 5, 10… quando è pieno; il brano aperto prima non si vede |
-| Centro | Cartella e "Scegli una traccia" | Titolo/autore, tempo, durata, play/pausa | Tempo della ripresa |
+| Centro | Cartella (la scritta "Scegli una traccia" è nel campo Traccia, 26/12) | Titolo/autore, tempo, durata, "Tocca per avviare" in pausa | Tempo della ripresa, in grassetto come quello del Player |
 | Prima riga | Vuota, o l'errore del file | Striscia, a tutta riga | Inattiva |
 | Seconda riga | Spenta | Pulsante del passaggio, Nuovo passaggio (spento senza A né B), Velocità | Inattiva |
 | Terza riga | Traccia, REC | Traccia (con la X Rimuovi quando c'è qualcosa), Salva e Condividi solo con una ripresa, REC | Campo Registrazione con pallino, tempo e X Rimuovi; Stop al posto di REC |
