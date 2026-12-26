@@ -195,6 +195,21 @@ void main() {
     },
   );
 
+  test('a link with a former Harmony name still plays', () async {
+    final link = AppActions.parseLink(
+      Uri.parse('lowend://action/drone_play?note=A&voicing=chord'),
+    );
+    expect(link, isNotNull);
+    final (name, args) = link!;
+    expect(name, 'harmony_play');
+    expect((await actions.call(name, args, true))['ok'], isTrue);
+    expect(actions.state()['harmony'], containsPair('playing', true));
+    expect(
+      AppActions.parseLink(Uri.parse('lowend://action/drone_stop'))?.$1,
+      'harmony_stop',
+    );
+  });
+
   test('starts a progression from a bar of it (RF-ARM-20)', () async {
     var result = await actions.call('harmony_set', {
       'voicing': 'progression',

@@ -1313,7 +1313,7 @@ class AppActions {
   static (String, Map<String, Object?>)? parseLink(Uri uri) {
     final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
     if (segments.isEmpty) return null;
-    final name = segments.last;
+    final name = formerNames[segments.last] ?? segments.last;
     final action = catalog.where((a) => a.name == name).firstOrNull;
     if (action == null) return null;
     return (
