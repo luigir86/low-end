@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:clock/clock.dart' as wall;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_soloud/flutter_soloud.dart';
 
@@ -301,7 +302,7 @@ class BarLoopPlayer {
         : oldWaits != null
         ? -oldWaits
         : _soloud.getPosition(old);
-    final since = Stopwatch()..start();
+    final since = wall.clock.stopwatch()..start();
     var position = Duration.zero;
     var delay = Duration.zero;
     if (carryOn) {
@@ -752,7 +753,7 @@ class BarLoopPlayer {
         heardTail != null &&
         _soloud.getIsValidVoiceHandle(heard.handle)) {
       try {
-        final since = Stopwatch()..start();
+        final since = wall.clock.stopwatch()..start();
         final tail = await _Tail.load(
           heardTail,
           _soloud.getPosition(heard.handle),

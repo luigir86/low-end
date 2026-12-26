@@ -1,3 +1,5 @@
+import 'package:clock/clock.dart' as wall;
+
 import 'loop_transport.dart';
 
 /// The screen's clock for a loop the audio engine plays: where in the loop
@@ -5,7 +7,7 @@ import 'loop_transport.dart';
 /// not before it, and how long until a sound that waits comes in. The
 /// sound keeps its own perfect time in the engine; this only follows it.
 class SoundClock {
-  SoundClock([Stopwatch? watch]) : _watch = watch ?? Stopwatch();
+  SoundClock([Stopwatch? watch]) : _watch = watch ?? wall.clock.stopwatch();
 
   final Stopwatch _watch;
 

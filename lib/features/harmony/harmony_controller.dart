@@ -800,7 +800,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
         _from = (bars + _from) % _music.bars;
       }
       if (wait != null) {
-        _handOverDue = (clock: Stopwatch()..start(), wait: wait);
+        _handOverDue = (clock: wall.clock.stopwatch()..start(), wait: wait);
       } else {
         // Nothing heard yet to hand over from: it simply starts.
         _next.handOver = false;

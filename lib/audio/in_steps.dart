@@ -57,6 +57,8 @@ Future<void> runInSlices(
   SlicedWork work, {
   Duration slice = const Duration(milliseconds: 6),
 }) async {
+  // The phone's own time, not a test's fake clock: it measures the work
+  // done, which a fake clock would never see pass.
   final watch = Stopwatch()..start();
   // Started on a later turn of the event loop: the caller's frame first.
   await Future<void>.delayed(Duration.zero);
