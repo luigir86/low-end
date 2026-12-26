@@ -64,7 +64,14 @@ void main(List<String> args) {
 /// the page is not isolated; if a browser ever keeps using it, the worker
 /// keeps it the first time it is asked for. The sources and build scripts
 /// that flutter_soloud ships next to its WebAssembly are never asked for.
+///
+/// The licences (assets/NOTICES, 1.5 MB, read only when the page of the
+/// licences opens) and the holiday pictures of the loading screen (each
+/// shown a few days a year) are kept the first time they are asked for,
+/// not at install.
 bool _kept(String path) =>
+    path != 'assets/NOTICES' &&
+    !(path.startsWith('brand-mark-') && path.endsWith('.png')) &&
     !path.startsWith('canvaskit/') &&
     !path.startsWith('main.dart.') &&
     !const {

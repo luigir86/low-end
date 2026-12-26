@@ -72,6 +72,7 @@ class JustAudioTrackOutput implements TrackOutput {
   var _clipLooping = false;
   var _playing = false;
   Timer? _loopWatch;
+  var _jumping = false;
 
   /// How far before the end of the stretch the timer jumps back: the timer
   /// ticks every 16 ms, and the jump itself takes a moment. In the track's
@@ -299,8 +300,12 @@ class JustAudioTrackOutput implements TrackOutput {
       final stretch = _loop;
       final player = _player;
       if (stretch == null || player == null) return;
+      // One jump at a time: until it lands, the next ticks still read the
+      // old position and would ask for it again.
+      if (_jumping) return;
       if (player.position >= stretch.$2 - _loopLead * _speed) {
-        unawaited(player.seek(stretch.$1));
+        _jumping = true;
+        unawaited(player.seek(stretch.$1).whenComplete(() => _jumping = false));
       }
     });
   }

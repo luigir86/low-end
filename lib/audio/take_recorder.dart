@@ -92,11 +92,11 @@ class RecordTakeRecorder implements TakeRecorder {
   /// until the app was closed. Never asking for the headset's microphone
   /// keeps it in music mode, and the phone's microphone is the better one
   /// for an instrument anyway.
-  @visibleForTesting
   ///
   /// In a browser the take is a WAV held in memory until it stops: at
   /// 24 kHz (sound up to 12 kHz, enough to hear how one played) it is half
   /// the size of one at 48 kHz, some 2.9 MB a minute.
+  @visibleForTesting
   static const takeConfig = RecordConfig(
     encoder: kIsWeb ? AudioEncoder.wav : AudioEncoder.aacLc,
     sampleRate: kIsWeb ? 24000 : 44100,

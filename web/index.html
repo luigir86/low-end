@@ -60,7 +60,13 @@
       else if (fromEaster === 0 || fromEaster === 1) name = 'easter';
       else if (month === 10 && day >= 30) name = 'halloween';
       else if (month === 12 && day >= 24 && day <= 29) name = 'christmas';
-      if (name) document.querySelector('#loading img').src = 'brand-mark-' + name + '.png';
+      if (name) {
+        // Kept by the worker only once seen: offline, a holiday picture not
+        // seen yet falls back to the plain one.
+        var img = document.querySelector('#loading img');
+        img.onerror = function () { img.onerror = null; img.src = 'brand-mark.png'; };
+        img.src = 'brand-mark-' + name + '.png';
+      }
     })();
   </script>
   <script>
