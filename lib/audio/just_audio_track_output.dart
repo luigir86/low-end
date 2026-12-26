@@ -74,7 +74,9 @@ class JustAudioTrackOutput implements TrackOutput {
   Timer? _loopWatch;
 
   /// How far before the end of the stretch the timer jumps back: the timer
-  /// ticks every 16 ms, and the jump itself takes a moment.
+  /// ticks every 16 ms, and the jump itself takes a moment. In the track's
+  /// time at normal speed: slowed down the track goes less far in a tick,
+  /// sped up further, so the lead is scaled by the speed.
   static const _loopLead = Duration(milliseconds: 15);
 
   AudioPlayer _create() {
@@ -297,7 +299,7 @@ class JustAudioTrackOutput implements TrackOutput {
       final stretch = _loop;
       final player = _player;
       if (stretch == null || player == null) return;
-      if (player.position >= stretch.$2 - _loopLead) {
+      if (player.position >= stretch.$2 - _loopLead * _speed) {
         unawaited(player.seek(stretch.$1));
       }
     });
