@@ -374,7 +374,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noteNamesGerman => 'C D E … H';
 
   @override
-  String get circleLayoutLabel => 'Harmonie-Kreis';
+  String get circleLayoutLabel => 'Kreis';
 
   @override
   String get circleLayoutFifths => 'Quintenzirkel';
@@ -769,7 +769,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get transpositionSubtitle =>
-      'Für Instrumente in B, Es und F zeigt das chromatische Stimmgerät den notierten Ton';
+      'Für Instrumente in B, E♭ und F zeigt das chromatische Stimmgerät den notierten Ton';
 
   @override
   String get transpositionConcert => 'Klingend';
@@ -806,7 +806,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get playerMissing => 'Die Datei ist nicht mehr verfügbar.';
 
   @override
-  String get playerSpeed => 'Tempo';
+  String get playerSpeed => 'Geschw.';
 
   @override
   String get playerCaptureStart => 'Start setzen';
