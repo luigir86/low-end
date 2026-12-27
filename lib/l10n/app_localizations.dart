@@ -1537,6 +1537,12 @@ abstract class AppLocalizations {
   /// **'Bars'**
   String get songBars;
 
+  /// How long a song is (4, 8 or 12 bars), before its key: "12 bars · F major".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bars'**
+  String songBarsCount(String count);
+
   /// The time signature of a song, in a narrow field: as short as can be.
   ///
   /// In en, this message translates to:

@@ -239,6 +239,7 @@
   "songNumbered": "Música {number}",
   "songCopyOf": "Cópia de {title}: o original fica como está",
   "songBars": "N.º de compassos",
+  "songBarsCount": "{count} compassos",
   "songMeter": "Compasso",
   "songKey": "Tonalidade",
   "songKeyQuestion": "Em que tonalidade está?",

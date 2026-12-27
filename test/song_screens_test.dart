@@ -186,7 +186,7 @@ void main() {
     // In the list it is on the player's own page, which opens first.
     await _tapKey(tester, _songs);
     expect(find.byKey(const ValueKey('own-Stand by Me 2')), findsOneWidget);
-    expect(find.text('A | C♯− | D | E7'), findsOneWidget);
+    expect(find.text('4 bars · A major'), findsOneWidget);
   });
 
   testWidgets('a new song asks its key first, then the chords', (tester) async {
@@ -974,6 +974,17 @@ void main() {
     await _choose(tester, 0);
     await _choose(tester, 3);
     expect(find.byKey(const Key('songRestore')), findsNothing);
+  });
+
+  testWidgets('a song with the chords of the menu still goes by its title', (
+    tester,
+  ) async {
+    await _open(tester, songs: [_ballad], playing: _ballad);
+    expect(Progression.of(_ballad.giro), isNotNull);
+    // In the middle of the dial and in the field.
+    expect(find.text('Ballad'), findsNWidgets(2));
+    await _tapKey(tester, _songs);
+    expect(find.text('I–V–vi–IV · G major'), findsOneWidget);
   });
 
   testWidgets('the menu has the progression of the song on screen, and '

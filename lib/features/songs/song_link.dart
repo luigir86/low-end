@@ -80,6 +80,19 @@ String songMessage(Song song, AppLocalizations l10n, NoteNames names) {
   ].join('\n');
 }
 
+/// What [song] is in a line, as the examples say it: "Blues · F major", or
+/// by its length when its chords are none of the menu's, "12 bars · F major".
+/// The chords themselves, up to twenty-four, are for its page.
+String songSummary(AppLocalizations l10n, Song song, NoteNames names) {
+  final music = songMusic(song);
+  final tonic = spell(song.pitchClass, music.keyLetter, names);
+  final what = switch (music.progression) {
+    final p? => progressionShort(l10n, p),
+    null => l10n.songBarsCount('${song.giro.length}'),
+  };
+  return '$what · ${writtenKey(tonic, names, minor: song.giro.minor)}';
+}
+
 /// The music of [song], to write its chords and key out.
 HarmonyMusic songMusic(Song song) => HarmonyMusic(
   pitchClass: song.pitchClass,

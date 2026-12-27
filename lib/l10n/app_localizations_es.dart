@@ -842,6 +842,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get songBars => 'N.º de compases';
 
   @override
+  String songBarsCount(String count) {
+    return '$count compases';
+  }
+
+  @override
   String get songMeter => 'Compás';
 
   @override

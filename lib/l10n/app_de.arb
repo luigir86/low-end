@@ -239,6 +239,7 @@
   "songNumbered": "Song {number}",
   "songCopyOf": "Kopie von {title}: Das Original bleibt, wie es ist",
   "songBars": "Takte",
+  "songBarsCount": "{count} Takte",
   "songMeter": "Taktart",
   "songKey": "Tonart",
   "songKeyQuestion": "In welcher Tonart?",

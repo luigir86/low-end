@@ -239,6 +239,7 @@
   "songNumbered": "Morceau {number}",
   "songCopyOf": "Copie de {title} : l’original reste tel quel",
   "songBars": "Nombre de mesures",
+  "songBarsCount": "{count} mesures",
   "songMeter": "Mesure",
   "songKey": "Tonalité",
   "songKeyQuestion": "Dans quelle tonalité ?",

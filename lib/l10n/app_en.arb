@@ -613,6 +613,8 @@
   "@songBars": {
     "description": "How many bars the song has: 4, 8 or 12."
   },
+  "songBarsCount": "{count} bars",
+  "@songBarsCount": {"description": "How long a song is (4, 8 or 12 bars), before its key: \"12 bars · F major\".", "placeholders": {"count": {"type": "String"}}},
   "songMeter": "Meter",
   "@songMeter": {
     "description": "The time signature of a song, in a narrow field: as short as can be."

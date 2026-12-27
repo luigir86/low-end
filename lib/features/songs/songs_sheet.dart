@@ -342,7 +342,6 @@ class _OwnSongTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scope = AudioScope.of(context);
-    final music = songMusic(song);
     return ListTile(
       key: ValueKey('own-${song.title}'),
       selected: open,
@@ -355,12 +354,7 @@ class _OwnSongTile extends StatelessWidget {
           if (song.artist.isNotEmpty)
             Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis),
           Text(
-            giroChords(music, names),
-            semanticsLabel: giroChords(
-              music,
-              names,
-              chord: (chord, root) => chordSpoken(chord, root, names),
-            ).replaceAll(' | ', ', '),
+            songSummary(l10n, song, names),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
