@@ -19,8 +19,7 @@ Fuori dal limite dei due lavori, perché non sono codice: la **Fondazione Fossan
 
 ## Prossimi, in ordine
 
-1. **Personalizzazione temporanea delle progressioni (1.9)** (nome scelto da Luigi il 18/12): il giro come dato è fatto (18/12, `HarmonyMusic` e `Giro`). Resta il passo visibile: toccando una casella della riga degli accordi si cambia il suo accordo (il giro diventa "Personale" e resta finché non se ne sceglie un altro, senza salvataggio). A ogni passo grande, una prova con un musicista che non conosce l'app.
-2. **Salvare i brani dell'utente** ("I miei brani": scrivere un giro proprio, salvarlo e condividerlo), **non nella 1.9 ma più avanti** (deciso da Luigi il 7/12: complica molto l'app). Il piano resta in `proposte/brani-e-giri/` nei file del progetto.
+1. **I brani propri** (RF-ARM-22, 23 e 24; deciso da Luigi il 26/12, al posto di "Personalizzazione temporanea delle progressioni" e di "Salvare i brani dell'utente", rimandata il 7/12): scrivere un brano da zero o da un esempio, salvarlo, condividerlo con un link. **Costruito sul ramo parallelo** (thread "Creare e modificare brani custom"), da provare sul telefono. Dopo l'unione su `main`: provare dal vero il link con l'app dallo Store, dal browser e dall'iPhone, e una prova con un musicista che non conosce l'app.
 
 ## Idee, non ora
 
@@ -32,7 +31,8 @@ Fuori dal limite dei due lavori, perché non sono codice: la **Fondazione Fossan
 - Ghiera del tempo nell'Armonia: scartata per ora (9 e 13 novembre), da ripensare più avanti. I cerchi uguali in tutte le schede sono stati ripresi il 20/12 in un altro modo (stesso centro di 85 dp, anelli divisi per sezione) nel thread "Allineare il cerchio del Player all'Armonia".
 - F-Droid: compila l'app dal codice, e un'app Flutter con il motore audio in C++ richiede una ricetta di build da mantenere; la sua politica sull'AI è ancora in discussione. Da rivalutare dopo la 1.9.
 - **Temperamenti storici** (Vallotti, Werckmeister III, Mesotonico, Pitagorico; idea di un utente di Reddit, studio dell'8 dicembre 2026): rimandati al 2027, o a prima se più utenti li chiedono, perché ora conta far conoscere l'app (deciso da Luigi l'8/12). Lo studio è pronto: un'impostazione sola sotto il Diapason (Temperamento e Nota di partenza), che vale per l'accordatore e per l'Armonia come il Diapason, con la scritta "Vallotti · Do" in alto a sinistra; dodici interventi elencati, rischi, le schermate dell'app vera e le demo dal motore dell'app (Stand by Me, il blues in Mi con il lupo). Restano da scegliere la scritta, quanti temperamenti, l'ordine delle note di partenza e se la partenza segue l'Armonia. Tutto in `proposte/temperamenti/` (con il prototipo, `prototipo-commit.patch.txt`) e `audio-demo/temperamenti/` nei file del progetto.
-- **Importare i brani di iReal Pro** (idea di Luigi del 19/12, valutazione nel thread "Valutare l'importazione dei brani iReal"): aprire un link `irealb://` o una playlist e suonare il brano nell'Armonia come giro "Personale", senza salvarlo. Si appoggia alla 1.9; i due accordi per battuta che servono al jazz ci sono dal 19/12. Low End apre solo i link dell'utente e non include mai brani di iReal; "iReal" non va nel titolo dell'app né sullo Store. Primo passo, se si riprende: misurare su una playlist vera quanti brani entrano così come sono.
+- **Importare i brani di iReal Pro** (idea di Luigi del 19/12, valutazione nel thread "Valutare l'importazione dei brani iReal"): aprire un link `irealb://` o una playlist e aprire il brano nella pagina di RF-ARM-23, da salvare o no. Si appoggia ai brani propri, che però arrivano a 12 battute: i brani veri di iReal ne hanno quasi sempre 32; i due accordi per battuta che servono al jazz ci sono dal 19/12. Low End apre solo i link dell'utente e non include mai brani di iReal; "iReal" non va nel titolo dell'app né sullo Store. Primo passo, se si riprende: misurare su una playlist vera quanti brani entrano così come sono.
+- Brani propri di **16 battute** o più (26/12): la prima richiesta probabile; i dati lo permettono già, manca un modo chiaro di mostrarli.
 - Un'impostazione per scegliere il microfono, se la registrazione con cuffie Bluetooth dovesse ancora prendere quello sbagliato.
 
 ## No, deciso di non fare
@@ -47,5 +47,6 @@ Fuori dal limite dei due lavori, perché non sono codice: la **Fondazione Fossan
 - Tema chiaro: l'app è sempre scura.
 - Ritmi del metronomo (clave, bossa).
 - Un'impostazione di bilanciamento dei volumi.
+- Backup o file di esportazione dei brani propri: chi vuole una copia se la manda con *Condividi* (deciso il 26 dicembre 2026).
 - Timbri diversi per il tono continuo.
 - Riscrivere da capo il motore audio: solo correzioni mirate, ognuna dimostrata prima da un test che fallisce.

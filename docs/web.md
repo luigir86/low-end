@@ -14,6 +14,12 @@ The Android app stays the main one: the web app has the same four sections, but 
 
 The files are then kept on the phone: from the second opening it starts fast and works with no network. The very first opening reloads itself once, a moment after it appears, so that the sound is steady from the start (see *Sound* below). The recordings of the piano and the double bass (13 MB) are kept afterwards, in the background; until they all are, a sound not yet kept needs the network. The licences (1.5 MB) and the holiday pictures of the loading screen are kept only once they are first shown; offline, a holiday picture not seen yet gives way to the usual lion, and the licences open only once they have been opened online. A new picture or licence still counts in the version, so it reaches the phones (`test/web_offline_test.dart`). A new version arrives by itself and is used from the opening after.
 
+## A song sent by a friend
+
+`web/song.html` is the page the link of a shared song opens (`…/low-end/song.html#title=…&key=…&chords=…`, `lib/features/songs/song_link.dart`): a small static page, in the six languages of the app, that reads the song after the `#` (which the browser does not send to the site) and passes it on. On Android *Open in Low End* is an `intent://` link to the app, with Google Play for whoever does not have it; everywhere *Play in the browser* opens the web app on the page of that song. The web app on an iPhone's Home Screen keeps its own files and no link opens it, so there the page also has *Copy the song*, and the song is taken with *Paste* in Harmony, Songs, My songs. `test/web_song_page_test.dart` keeps the page's words and fields equal to the app's.
+
+The page is part of the site: until a build that has it is published from `main`, the links of the songs shared open nothing.
+
 ## Limits
 
 | | Android app | Web app on iPhone |
