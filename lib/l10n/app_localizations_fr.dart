@@ -114,7 +114,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get faster => 'Plus rapide';
 
   @override
-  String get tapTempo => 'Taper le tempo';
+  String get tapTempo => 'TAP, taper le tempo';
 
   @override
   String get harmonyStop => 'Arrêter l’harmonie';
@@ -290,6 +290,31 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String chordSpokenSeventh(String note) {
+    return '$note septième';
+  }
+
+  @override
+  String chordSpokenFlat9(String note) {
+    return '$note septième, neuvième bémol';
+  }
+
+  @override
+  String chordSpokenMajor7(String note) {
+    return '$note septième majeure';
+  }
+
+  @override
+  String chordSpokenMinor7(String note) {
+    return '$note mineur septième';
+  }
+
+  @override
+  String chordSpokenSus4(String note) {
+    return '$note quarte suspendue';
+  }
+
+  @override
   String get audioUnavailable => 'Le son n’a pas pu démarrer sur cet appareil.';
 
   @override
@@ -317,7 +342,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String tuningForkLabel(String note, String hz) {
-    return 'Diapason, $note $hz Hz';
+    return 'Jouer le $note, $hz Hz';
   }
 
   @override
@@ -585,7 +610,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guideTempo =>
-      'Maintenez − ou + et le tempo défile, de plus en plus vite.';
+      'Faites glisser l’échelle du tempo sous le cercle, ou maintenez − ou + : le tempo défile, de plus en plus vite.';
 
   @override
   String get guideSwipe =>
@@ -1001,7 +1026,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get playerResumeLoop => 'Réactiver';
 
   @override
-  String get playerNewPassage => 'Nouveau passage';
+  String get playerNewPassage => 'Effacer A et B';
 
   @override
   String get playerMarkStart => 'Fixer le début ici';

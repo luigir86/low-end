@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart' show kTouchSlop;
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +10,7 @@ import '../../app/style.dart';
 import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/dial.dart';
+import '../../widgets/rows_to_fit.dart';
 import '../../widgets/selected.dart';
 import '../../widgets/touch_gate.dart';
 import 'clock_text.dart';
@@ -18,6 +18,7 @@ import 'flag_drag.dart';
 import 'flag_painter.dart';
 import 'marquee.dart';
 import 'player_controller.dart';
+import 'player_pace.dart';
 import 'recording_controller.dart';
 import 'ring_wave.dart';
 import 'ring_window.dart';
@@ -69,11 +70,16 @@ class PlayerDial extends StatefulWidget {
   State<PlayerDial> createState() => _PlayerDialState();
 }
 
-class _PlayerDialState extends State<PlayerDial>
-    with SingleTickerProviderStateMixin {
-  late final Ticker _ticker = createTicker((_) => _tick());
+class _PlayerDialState extends State<PlayerDial> {
+  late final _pace = PaceTimer(
+    _tick,
+    () => paceOf(widget.player, _window.length, _edgeLength),
+  );
 
-  /// Where the track is, read every frame while it plays.
+  /// Whether the section is the one on the screen.
+  var _seen = true;
+
+  /// Where the track is, read as it moves while it plays.
   final _position = ValueNotifier<Duration>(Duration.zero);
 
   /// The same in whole seconds: the clock in the middle changes once a
@@ -111,7 +117,7 @@ class _PlayerDialState extends State<PlayerDial>
   @override
   void dispose() {
     widget.player.removeListener(_sync);
-    _ticker.dispose();
+    _pace.stop();
     _position.dispose();
     _seconds.dispose();
     super.dispose();
@@ -123,34 +129,36 @@ class _PlayerDialState extends State<PlayerDial>
     _seconds.value = at.inSeconds;
   }
 
-  /// A frame while the track plays: the ring is drawn again only once the
-  /// listening point has gone half a pixel round its edge, not 60 times a
-  /// second for a move nobody sees.
+  /// How long the ring is round its outer edge, in pixels.
+  double get _edgeLength =>
+      _size.isEmpty ? 0.0 : 2 * math.pi * PlayerDialGeometry(_size).ringOuter;
+
+  /// While the track plays: the ring is drawn again only once the listening
+  /// point has gone half a pixel round its edge (see [paceOf]).
   void _tick() {
     final at = widget.player.position;
     _seconds.value = at.inSeconds;
-    final edge = _size.isEmpty
-        ? 0.0
-        : 2 * math.pi * PlayerDialGeometry(_size).ringOuter;
     if (movedHalfPixel(
       _position.value,
       at,
       length: _window.length,
-      pixels: edge,
+      pixels: _edgeLength,
     )) {
       _position.value = at;
     }
   }
 
-  /// The frames run only while the track plays, to save battery.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _seen = TickerMode.valuesOf(context).enabled;
+    _sync();
+  }
+
+  /// It follows the track only while it plays and is seen, to save battery.
   void _sync() {
     _read();
-    final turning = widget.player.isPlaying;
-    if (turning && !_ticker.isActive) {
-      _ticker.start();
-    } else if (!turning && _ticker.isActive) {
-      _ticker.stop();
-    }
+    widget.player.isPlaying && _seen ? _pace.start() : _pace.stop();
   }
 
   RingWindow get _window {
@@ -346,6 +354,9 @@ class _PlayerDialState extends State<PlayerDial>
                     : null,
                 passageColor: LowEndColors.of(context).activeFill,
                 rest: theme.colorScheme.outlineVariant,
+                // Short from the first moment of a recording, before the
+                // microphone gives a level, and not only after it.
+                restHeight: recording ? RingWave.resting : RingWave.idle,
                 restEdge: theme.colorScheme.outline,
               ),
             ),
@@ -544,8 +555,7 @@ class _Hub extends StatelessWidget {
         dimension: 32,
         child: CircularProgressIndicator(strokeWidth: 3),
       ),
-      PlayerStatus.ready => Column(
-        mainAxisSize: MainAxisSize.min,
+      PlayerStatus.ready => RowsToFit(
         children: [
           if (player.hasTags)
             SizedBox(
@@ -559,21 +569,17 @@ class _Hub extends StatelessWidget {
                 playing: player.isPlaying,
               ),
             ),
-          // Paused: what touching does, as the other dials say it. The
-          // clock changes every second: painted alone.
-          RepaintBoundary(
-            child: ValueListenableBuilder<int>(
+          // Paused: what touching does, as the other dials say it.
+          ..._clockLines(
+            context,
+            clock: ValueListenableBuilder<int>(
               valueListenable: seconds,
-              builder: (context, s, _) => _ClockLines(
-                clock: clockText(
-                  Duration(seconds: s),
-                  decimalSeparator: decimal,
-                ),
-                total:
-                    '/ ${clockText(player.duration, decimalSeparator: decimal)}',
-                hint: !player.isPlaying,
+              builder: (context, s, _) => _Clock(
+                clockText(Duration(seconds: s), decimalSeparator: decimal),
               ),
             ),
+            total: '/ ${clockText(player.duration, decimalSeparator: decimal)}',
+            hint: !player.isPlaying,
           ),
         ],
       ),
@@ -606,56 +612,59 @@ class _Hub extends StatelessWidget {
           key: PlayerDial.hubKey,
           customBorder: const CircleBorder(),
           onTap: onTap,
-          child: _HubBox(child: content),
+          child: _HubBox(rows: status == PlayerStatus.ready, child: content),
         ),
       ),
     );
   }
 }
 
-/// The lines under the title in the middle: the clock, bold, in figures of
-/// one width so that they do not jump, how long it can be, and what a touch
-/// does. The hint's line is kept when it is hidden, so that the clock sits
-/// in the same place playing, paused and recording.
-class _ClockLines extends StatelessWidget {
-  const _ClockLines({
-    required this.clock,
-    required this.total,
-    required this.hint,
-  });
+/// The lines under the title in the middle: the [clock], how long it can be,
+/// and what a touch does. The hint's line is kept when it is hidden, so that
+/// the clock sits in the same place playing, paused and recording.
+List<Widget> _clockLines(
+  BuildContext context, {
+  required Widget clock,
+  required String total,
+  required bool hint,
+}) {
+  final theme = Theme.of(context);
+  final muted = theme.colorScheme.onSurfaceVariant;
+  return [
+    // Changes every second: painted alone, not the dial round it.
+    RepaintBoundary(child: clock),
+    Text(total, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+    Visibility(
+      visible: hint,
+      maintainSize: true,
+      maintainAnimation: true,
+      maintainState: true,
+      child: Text(
+        AppLocalizations.of(context).playerHint,
+        textAlign: TextAlign.center,
+        style: theme.textTheme.bodySmall?.copyWith(color: muted),
+      ),
+    ),
+  ];
+}
 
-  final String clock;
-  final String total;
-  final bool hint;
+/// The clock in the middle: bold, in figures of one width so that they do
+/// not jump.
+class _Clock extends StatelessWidget {
+  const _Clock(this.text);
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          clock,
-          style: theme.textTheme.displaySmall?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: theme.colorScheme.onSurface,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-        Text(total, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
-        Visibility(
-          visible: hint,
-          maintainSize: true,
-          maintainAnimation: true,
-          maintainState: true,
-          child: Text(
-            AppLocalizations.of(context).playerHint,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(color: muted),
-          ),
-        ),
-      ],
+    return Text(
+      text,
+      style: theme.textTheme.displaySmall?.copyWith(
+        fontWeight: FontWeight.bold,
+        color: theme.colorScheme.onSurface,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
     );
   }
 }
@@ -697,16 +706,18 @@ class _RecordingHub extends StatelessWidget {
           },
         },
         child: _HubBox(
-          // Changes every second: painted alone, not the dial round it.
-          child: (_) => RepaintBoundary(
-            child: ValueListenableBuilder<Duration>(
-              valueListenable: time,
-              builder: (context, time, _) => _ClockLines(
-                clock: clockText(time, decimalSeparator: decimal),
-                total:
-                    '/ ${clockText(RecordingController.longest, decimalSeparator: decimal)}',
-                hint: false,
+          rows: true,
+          child: (_) => RowsToFit(
+            children: _clockLines(
+              context,
+              clock: ValueListenableBuilder<Duration>(
+                valueListenable: time,
+                builder: (context, time, _) =>
+                    _Clock(clockText(time, decimalSeparator: decimal)),
               ),
+              total:
+                  '/ ${clockText(RecordingController.longest, decimalSeparator: decimal)}',
+              hint: false,
             ),
           ),
         ),
@@ -716,9 +727,12 @@ class _RecordingHub extends StatelessWidget {
 }
 
 /// Where the middle's content sits: clear of the ring and of the A and B
-/// grips on it, shrunk to fit. [child] gets the middle's diameter.
+/// grips on it, shrunk to fit. [child] gets the middle's diameter; one made
+/// of [rows] shrinks by itself, to the round room.
 class _HubBox extends StatelessWidget {
-  const _HubBox({required this.child});
+  const _HubBox({required this.child, this.rows = false});
+
+  final bool rows;
 
   final Widget Function(double diameter) child;
 
@@ -726,13 +740,15 @@ class _HubBox extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) => Center(
       child: FractionallySizedBox(
-        widthFactor: 0.8,
-        heightFactor: 0.8,
+        widthFactor: rows ? 0.9 : 0.8,
+        heightFactor: rows ? 0.9 : 0.8,
         child: Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: child(box.biggest.shortestSide),
-          ),
+          child: rows
+              ? child(box.biggest.shortestSide)
+              : FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: child(box.biggest.shortestSide),
+                ),
         ),
       ),
     ),

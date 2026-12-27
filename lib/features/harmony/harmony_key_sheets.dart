@@ -120,7 +120,7 @@ class _KeySheet extends StatelessWidget {
                   );
                   return Text(
                     chordSign(chord, root),
-                    semanticsLabel: chordSymbol(chord, root, names),
+                    semanticsLabel: chordSpoken(chord, root, names),
                   );
                 },
               ),

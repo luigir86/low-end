@@ -26,6 +26,22 @@ String chordName(AppLocalizations l10n, ChordQuality chord) => switch (chord) {
 String chordSymbol(HarmonyChord chord, String note, NoteNames names) =>
     _chordSymbol(chordWords(names), chord, note, names);
 
+/// The same chord as a screen reader says it, with its seventh and its
+/// suspended fourth in words too: "A minor 7th", "Re settima maggiore".
+String chordSpoken(HarmonyChord chord, String note, NoteNames names) {
+  final words = chordWords(names);
+  return switch (chord.quality) {
+    ChordQuality.dominant => words.chordSpokenSeventh(note),
+    ChordQuality.dominantFlat9 => words.chordSpokenFlat9(note),
+    ChordQuality.major7 => words.chordSpokenMajor7(note),
+    ChordQuality.minor7 => words.chordSpokenMinor7(
+      names == NoteNames.german ? note.toLowerCase() : note,
+    ),
+    ChordQuality.sus4 => words.chordSpokenSus4(note),
+    _ => chordSymbol(chord, note, names),
+  };
+}
+
 /// What a lead sheet writes after the root, as iReal Pro does: "−7",
 /// "Δ7", "ø", "°", nothing for a major triad. Signs, not words, so the same
 /// in every language and beside any note names. The minor is the minus sign,

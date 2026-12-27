@@ -134,7 +134,7 @@ class _ChordRowState extends State<ChordRow> {
       );
       return (
         sign: chordSign(chord, root),
-        words: chordSymbol(chord, root, widget.names),
+        words: chordSpoken(chord, root, widget.names),
       );
     }
 
@@ -162,7 +162,7 @@ class _ChordRowState extends State<ChordRow> {
       );
       return (
         sign: chordSign(chord, root),
-        words: chordSymbol(chord, root, widget.names),
+        words: chordSpoken(chord, root, widget.names),
         numeral: step.numeral,
       );
     }
@@ -353,6 +353,7 @@ class _BarCell extends StatelessWidget {
       selected: lit,
       value: start ? l10n.chordRowStart : null,
       label: label,
+      onTap: onTap,
       excludeSemantics: true,
       child: Stack(
         clipBehavior: Clip.none,
@@ -582,6 +583,7 @@ class _NextChord extends StatelessWidget {
     return Semantics(
       button: true,
       label: '$then ${name.words}',
+      onTap: onTap,
       excludeSemantics: true,
       child: Tooltip(
         message: tooltip,

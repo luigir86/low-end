@@ -1,10 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/notice.dart';
-import '../../app/theme.dart';
 import '../../audio/audio_scope.dart';
 import '../../audio/recorded_track.dart';
 import '../../audio/track_output.dart';
@@ -12,6 +12,7 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/dial.dart';
 import '../../widgets/row_controls.dart';
+import '../../widgets/selected.dart';
 import 'clock_text.dart';
 import 'passage_strip.dart';
 import 'player_controller.dart';
@@ -94,10 +95,26 @@ class _PlayerPanelState extends State<PlayerPanel>
     final player = AudioScope.of(context).player;
     final recorder = _recording!;
     final strings = AppLocalizations.of(context);
-    return ListenableBuilder(
+    // The rows are built again only when what they show changes: while A or B
+    // is dragged the player speaks at every move of the finger, and only the
+    // ring and the strip follow it.
+    return Selected<Object?>(
       listenable: Listenable.merge([player, recorder]),
-      builder: (context, _) {
+      select: () => (
+        recorder.status,
+        recorder.levels,
+        player.track,
+        player.title,
+        player.duration,
+        player.status,
+        player.problem,
+      ),
+      builder: (context) {
         final recording = recorder.active;
+        Widget onPlayer(Widget Function() build) => ListenableBuilder(
+          listenable: player,
+          builder: (context, _) => build(),
+        );
         Widget source(String label, {String? value}) => LabeledField(
           key: PlayerPanel.trackFieldKey,
           label: label,
@@ -139,23 +156,37 @@ class _PlayerPanelState extends State<PlayerPanel>
         );
         final track = player.track;
         return DialLayout(
-          dial: PlayerDial(
-            player: player,
-            recordingTime: recording ? recorder.elapsed : null,
-            takeLevels: recorder.levels,
-            onStopRecording: recorder.status == RecordingStatus.recording
-                ? recorder.finish
-                : null,
+          dial: onPlayer(
+            () => PlayerDial(
+              player: player,
+              recordingTime: recording ? recorder.elapsed : null,
+              takeLevels: recorder.levels,
+              onStopRecording: recorder.status == RecordingStatus.recording
+                  ? recorder.finish
+                  : null,
+            ),
           ),
           // While recording, the ring shows the take: the rows under it are
           // off and empty, as with no track, and not still those of the
           // track that waits under it.
-          header: _FirstRow(player: player, recording: recording),
+          header: onPlayer(
+            () => _FirstRow(player: player, recording: recording),
+          ),
           upper: AbsorbPointer(
             absorbing: recording,
             child: ExcludeSemantics(
               excluding: recording,
-              child: _ControlRow(player: player, recording: recording),
+              child: Selected<Object?>(
+                listenable: player,
+                select: () => (
+                  player.speed,
+                  player.loopStart == null,
+                  player.loopEnd == null,
+                  player.looping,
+                ),
+                builder: (_) =>
+                    _ControlRow(player: player, recording: recording),
+              ),
             ),
           ),
           lower: recording
@@ -183,7 +214,7 @@ class _PlayerPanelState extends State<PlayerPanel>
 }
 
 /// The passage button: as wide as three buttons of the row and the gaps
-/// between them.
+/// between them, where the row has the room.
 const loopSwitchWidth = 3 * kMinInteractiveDimension + 2 * rowGap;
 
 /// Show file errors in the space normally occupied by the waveform.
@@ -283,8 +314,15 @@ class _ControlRow extends StatelessWidget {
     if (picked != null) player.setSpeed(picked);
   }
 
+  /// What stands beside the passage button: the button that clears it, two
+  /// gaps and a speed field wide enough to be read.
+  static const _besideLoop = kMinInteractiveDimension + 2 * rowGap + 92.0;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, box) => _row(context, box.maxWidth));
+
+  Widget _row(BuildContext context, double room) {
     final l10n = AppLocalizations.of(context);
     final ready = !recording && player.status == PlayerStatus.ready;
     final hasLoop = !recording && player.hasLoop;
@@ -314,7 +352,7 @@ class _ControlRow extends StatelessWidget {
         // reader it is an action while it marks a point, and a toggle once
         // there is a passage.
         SizedBox(
-          width: loopSwitchWidth,
+          width: math.min(loopSwitchWidth, room - _besideLoop),
           child: RowButton(
             key: PlayerPanel.loopSwitchKey,
             tooltip: label,
@@ -356,11 +394,7 @@ class _ControlRow extends StatelessWidget {
           tooltip: l10n.playerNewPassage,
           // The loop sign struck through: this button throws the loop away
           // (Luigi, 27 December 2026: the circling arrow did not say so).
-          // The cut takes the colour of the button it sits on: filled while
-          // there is a loop to clear, seen through when there is none.
-          label: LoopOffIcon(
-            ground: marked ? LowEndColors.of(context).pressFill : null,
-          ),
+          label: LoopOffIcon(),
           onPressed: marked ? player.clearPassage : null,
         ),
         const SizedBox(width: rowGap),
@@ -382,69 +416,76 @@ class _ControlRow extends StatelessWidget {
   }
 }
 
-/// The loop sign struck through, on the button that throws the passage away.
+/// The loop sign struck through, on the button that throws the passage away:
+/// a line from the top left to the bottom right, as on the system's "off"
+/// icons, in a gap that cuts the arrows, so that it stands out from them
+/// (Luigi, 27 December 2026: a thin line on the arrows was not seen).
 class LoopOffIcon extends StatelessWidget {
-  const LoopOffIcon({super.key, this.ground});
-
-  /// The colour behind the icon, which cuts the arrows under the line; the
-  /// screen's when null.
-  final Color? ground;
+  const LoopOffIcon({super.key});
 
   static const size = 24.0;
 
   @override
-  Widget build(BuildContext context) {
-    final color = IconTheme.of(context).color;
-    return SizedBox.square(
-      dimension: size,
-      child: CustomPaint(
-        foregroundPainter: _Strike(
-          color ?? const Color(0x00000000),
-          ground ?? Theme.of(context).colorScheme.surface,
-        ),
-        child: const Icon(Icons.repeat, size: size),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => CustomPaint(
+    size: const Size.square(size),
+    painter: _LoopOffPainter(IconTheme.of(context).color!),
+  );
 }
 
-/// A line from the top left to the bottom right, as on the system's "off"
-/// icons: a band in the colour behind the button first cuts the arrows, so
-/// the line stands out from them (Luigi, 27 December 2026: a thin line on
-/// the arrows was not seen).
-class _Strike extends CustomPainter {
-  _Strike(this.color, this.ground);
+class _LoopOffPainter extends CustomPainter {
+  _LoopOffPainter(this.color);
 
   final Color color;
-  final Color ground;
 
   @override
   void paint(Canvas canvas, Size size) {
+    const icon = Icons.repeat;
+    // Drawn opaque and faded as a whole: a disabled button's ink is seen
+    // through, and would show the arrows under the line.
+    final ink = color.withValues(alpha: 1);
+    final arrows = TextPainter(
+      text: TextSpan(
+        text: String.fromCharCode(icon.codePoint),
+        style: TextStyle(
+          fontFamily: icon.fontFamily,
+          package: icon.fontPackage,
+          fontSize: size.width,
+          height: 1,
+          color: ink,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
     final from = Offset(size.width * 0.1, size.height * 0.1);
     final to = Offset(size.width * 0.9, size.height * 0.9);
-    // The cut, a little below the line, as Material draws it.
-    final cut = Offset(-size.width * 0.06, size.height * 0.06);
+    canvas.saveLayer(
+      Offset.zero & size,
+      Paint()..color = Color.fromRGBO(0, 0, 0, color.a),
+    );
+    arrows.paint(canvas, Offset.zero);
     canvas
       ..drawLine(
-        from + cut,
-        to + cut,
+        from,
+        to,
         Paint()
-          ..color = ground
-          ..strokeWidth = 3
+          ..blendMode = BlendMode.clear
+          ..strokeWidth = 4.5
           ..strokeCap = StrokeCap.round,
       )
       ..drawLine(
         from,
         to,
         Paint()
-          ..color = color
+          ..color = ink
           ..strokeWidth = 2.5
           ..strokeCap = StrokeCap.round,
-      );
+      )
+      ..restore();
+    arrows.dispose();
   }
 
   @override
-  bool shouldRepaint(_Strike old) => old.color != color || old.ground != ground;
+  bool shouldRepaint(_LoopOffPainter old) => old.color != color;
 }
 
 /// A circle with its [letter] in the colour behind the button it sits in, so

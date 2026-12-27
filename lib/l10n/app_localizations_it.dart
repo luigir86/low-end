@@ -114,7 +114,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get faster => 'Più veloce';
 
   @override
-  String get tapTempo => 'Batti il tempo';
+  String get tapTempo => 'TAP, batti il tempo';
 
   @override
   String get harmonyStop => 'Ferma l\'armonia';
@@ -290,6 +290,31 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String chordSpokenSeventh(String note) {
+    return '$note settima';
+  }
+
+  @override
+  String chordSpokenFlat9(String note) {
+    return '$note settima, nona bemolle';
+  }
+
+  @override
+  String chordSpokenMajor7(String note) {
+    return '$note settima maggiore';
+  }
+
+  @override
+  String chordSpokenMinor7(String note) {
+    return '$note minore settima';
+  }
+
+  @override
+  String chordSpokenSus4(String note) {
+    return '$note quarta sospesa';
+  }
+
+  @override
   String get audioUnavailable =>
       'Non è stato possibile avviare l\'audio su questo dispositivo.';
 
@@ -318,7 +343,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String tuningForkLabel(String note, String hz) {
-    return 'Diapason, $note $hz Hz';
+    return 'Suona il $note, $hz Hz';
   }
 
   @override
@@ -584,7 +609,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get guideTempo =>
-      'Tieni premuto − o + e il tempo scorre, sempre più veloce.';
+      'Trascina la scala del tempo sotto il cerchio, oppure tieni premuto − o +: il tempo scorre, sempre più veloce.';
 
   @override
   String get guideSwipe => 'Scorri a destra e a sinistra per cambiare sezione.';
@@ -999,7 +1024,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get playerResumeLoop => 'Riattiva loop';
 
   @override
-  String get playerNewPassage => 'Nuovo passaggio';
+  String get playerNewPassage => 'Cancella A e B';
 
   @override
   String get playerMarkStart => 'Segna l\'inizio qui';

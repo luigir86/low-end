@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart' show kTouchSlop;
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +13,7 @@ import 'clock_text.dart';
 import 'flag_drag.dart';
 import 'flag_painter.dart';
 import 'player_controller.dart';
+import 'player_pace.dart';
 import 'ring_window.dart';
 import 'track_peaks.dart';
 
@@ -66,10 +66,17 @@ class PassageStrip extends StatefulWidget {
 }
 
 class _PassageStripState extends State<PassageStrip>
-    with TickerProviderStateMixin {
-  late final Ticker _ticker = createTicker((_) => _tick());
+    with SingleTickerProviderStateMixin {
+  late final _pace = PaceTimer(
+    _tick,
+    () =>
+        paceOf(widget.player, _window.length, _width - 2 * PassageStrip.margin),
+  );
 
-  /// Where the track is, read every frame while it plays.
+  /// Whether the section is the one on the screen.
+  var _seen = true;
+
+  /// Where the track is, read as it moves while it plays.
   final _position = ValueNotifier<Duration>(Duration.zero);
 
   /// The window on its way from [_from] to [_to] (RF-PLY-17): [_morph] runs
@@ -103,7 +110,6 @@ class _PassageStripState extends State<PassageStrip>
     widget.player.addListener(_sync);
     _to = _from = _wanted();
     _read();
-    _sync();
   }
 
   @override
@@ -120,7 +126,7 @@ class _PassageStripState extends State<PassageStrip>
     widget.player.removeListener(_sync);
     _quiet?.cancel();
     _push?.cancel();
-    _ticker.dispose();
+    _pace.stop();
     _morph.dispose();
     _position.dispose();
     super.dispose();
@@ -131,8 +137,8 @@ class _PassageStripState extends State<PassageStrip>
 
   void _read() => _position.value = widget.player.position;
 
-  /// A frame while the track plays: the playhead moves once it has gone
-  /// half a pixel, not 60 times a second for a move nobody sees.
+  /// While the track plays: the playhead moves once it has gone half a
+  /// pixel (see [paceOf]).
   void _tick() {
     final at = widget.player.position;
     if (movedHalfPixel(
@@ -152,15 +158,17 @@ class _PassageStripState extends State<PassageStrip>
     return RingWindow.passage(a, b, player.duration);
   }
 
-  /// The frames run only while the track plays, to save battery.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _seen = TickerMode.valuesOf(context).enabled;
+    _sync();
+  }
+
+  /// It follows the track only while it plays and is seen, to save battery.
   void _sync() {
     _read();
-    final turning = widget.player.isPlaying;
-    if (turning && !_ticker.isActive) {
-      _ticker.start();
-    } else if (!turning && _ticker.isActive) {
-      _ticker.stop();
-    }
+    widget.player.isPlaying && _seen ? _pace.start() : _pace.stop();
     _retarget();
   }
 
@@ -559,7 +567,9 @@ class _StripPainter extends CustomPainter {
     // than the frames of the window.
     final read = peaks;
     final pennantH = math.max(20.0, textScaler.scale(20));
-    final top = pennantH + 2, bottom = size.height - pennantH - 2;
+    // Between the pennants, once there is one; until then, the whole strip.
+    final edge = start == null && end == null ? inset + 6.0 : pennantH;
+    final top = edge + 2, bottom = size.height - edge - 2;
     if (read != null && read.length > 0 && bottom > top) {
       final count = math.max(
         0,

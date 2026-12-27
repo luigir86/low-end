@@ -18,6 +18,7 @@ import '../../widgets/row_controls.dart';
 import '../../widgets/selected.dart';
 import '../../widgets/style_icons.dart';
 import '../../widgets/touch_gate.dart';
+import '../metronome/note_icon.dart';
 import '../metronome/tempo_dialog.dart';
 import '../songs/song_book.dart';
 import '../songs/song_editor.dart';
@@ -457,6 +458,7 @@ class _RespellTabs extends StatelessWidget {
                   child: Semantics(
                     button: true,
                     label: l10n.writeAs(respellingOf(harmony, names, order[i])),
+                    onTap: () => harmony.toggleSpelling(order[i]),
                     excludeSemantics: true,
                     child: GestureDetector(
                       key: ValueKey('respell-${order[i]}'),
@@ -521,6 +523,8 @@ class _NoteKey extends StatelessWidget {
       label: playing ? l10n.stopSound(name) : l10n.playSound(name),
       value: tonic ? l10n.tonic : null,
       onLongPressHint: respelling == null ? null : l10n.writeAs(respelling),
+      onTap: onTap,
+      onLongPress: respelling == null ? null : onLongPress,
       excludeSemantics: true,
       child: Material(
         type: MaterialType.transparency,
@@ -626,7 +630,7 @@ class _DialCenterState extends State<_DialCenter> {
     // The chord as a lead sheet writes it ("Sol⁷"), read aloud in words; a
     // note alone by its name.
     final sign = chord != null ? chordSign(chord, rootName) : rootName;
-    final spoken = chord != null ? chordSymbol(chord, rootName, names) : null;
+    final spoken = chord != null ? chordSpoken(chord, rootName, names) : null;
     if (!harmony.isPlaying) {
       final line = theme.textTheme.titleMedium?.copyWith(
         color: theme.colorScheme.onSurface,
@@ -1086,7 +1090,7 @@ class _TempoField extends StatelessWidget {
         value: l10n.bpmValue('${metronome.bpm}'),
         // The note comes from the music font, taller than the text: the line
         // keeps the height of the text, so the field matches the one beside it.
-        display: Text(
+        display: NoteText(
           '${metronome.signature.beatUnit.symbol} = ${metronome.bpm}',
           maxLines: 1,
           style: style,

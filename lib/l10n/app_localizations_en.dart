@@ -290,6 +290,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String chordSpokenSeventh(String note) {
+    return '$note 7th';
+  }
+
+  @override
+  String chordSpokenFlat9(String note) {
+    return '$note 7th flat 9';
+  }
+
+  @override
+  String chordSpokenMajor7(String note) {
+    return '$note major 7th';
+  }
+
+  @override
+  String chordSpokenMinor7(String note) {
+    return '$note minor 7th';
+  }
+
+  @override
+  String chordSpokenSus4(String note) {
+    return '$note suspended 4th';
+  }
+
+  @override
   String get audioUnavailable => 'Sound could not start on this device.';
 
   @override
@@ -317,7 +342,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tuningForkLabel(String note, String hz) {
-    return 'Tuning fork, $note $hz Hz';
+    return 'Play the $note, $hz Hz';
   }
 
   @override
@@ -582,7 +607,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideTempo =>
-      'Hold − or + and the tempo keeps changing, faster the longer you hold.';
+      'Drag the tempo scale under the circle, or hold − or +: the tempo keeps changing, faster the longer you hold.';
 
   @override
   String get guideSwipe => 'Swipe left and right to switch sections.';
@@ -998,7 +1023,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerResumeLoop => 'Resume loop';
 
   @override
-  String get playerNewPassage => 'New passage';
+  String get playerNewPassage => 'Clear A and B';
 
   @override
   String get playerMarkStart => 'Mark the start here';

@@ -16,6 +16,7 @@ class Choice<T> {
     required this.title,
     this.subtitle,
     this.leading,
+    this.leadingWidth = 24,
     this.section,
     this.divided = false,
     this.short,
@@ -25,6 +26,9 @@ class Choice<T> {
   final String title;
   final String? subtitle;
   final Widget? leading;
+
+  /// How wide [leading] is, to know how tall the menu will be.
+  final double leadingWidth;
   final String? section;
   final bool divided;
 
@@ -312,7 +316,8 @@ double _menuHeight<T>(
   for (final (i, c) in choices.indexed) {
     // The line's padding (12 + 8 on each side), the tick's room and the
     // picture before the words.
-    final room = width - 40 - 36 - (c.leading == null ? 0 : 40);
+    final room =
+        width - 40 - 36 - (c.leading == null ? 0 : c.leadingWidth + 12);
     var line = 8 + high(c.title, theme.textTheme.bodyLarge, room);
     if (c.subtitle case final subtitle?) {
       line += high(subtitle, theme.textTheme.bodySmall, room);

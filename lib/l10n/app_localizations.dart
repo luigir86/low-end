@@ -589,6 +589,36 @@ abstract class AppLocalizations {
   /// **'{note}7'**
   String harmonyChordSeventh(String note);
 
+  /// G7, the dominant seventh, as a screen reader says it.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} 7th'**
+  String chordSpokenSeventh(String note);
+
+  /// G7♭9 as a screen reader says it.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} 7th flat 9'**
+  String chordSpokenFlat9(String note);
+
+  /// Cmaj7 as a screen reader says it.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} major 7th'**
+  String chordSpokenMajor7(String note);
+
+  /// Dm7 as a screen reader says it.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} minor 7th'**
+  String chordSpokenMinor7(String note);
+
+  /// Csus4 as a screen reader says it.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} suspended 4th'**
+  String chordSpokenSus4(String note);
+
   /// No description provided for @audioUnavailable.
   ///
   /// In en, this message translates to:
@@ -640,7 +670,7 @@ abstract class AppLocalizations {
   /// The tuning fork at the end of the reference A row of the tuner, a toggle, for screen readers and its tooltip: it sounds the reference A, held, for tuning by ear. note is A in the note names chosen (A, La); hz the reference frequency, such as 440.
   ///
   /// In en, this message translates to:
-  /// **'Tuning fork, {note} {hz} Hz'**
+  /// **'Play the {note}, {hz} Hz'**
   String tuningForkLabel(String note, String hz);
 
   /// No description provided for @playAString.
@@ -1114,7 +1144,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideTempo.
   ///
   /// In en, this message translates to:
-  /// **'Hold − or + and the tempo keeps changing, faster the longer you hold.'**
+  /// **'Drag the tempo scale under the circle, or hold − or +: the tempo keeps changing, faster the longer you hold.'**
   String get guideTempo;
 
   /// No description provided for @guideSwipe.
@@ -1840,7 +1870,7 @@ abstract class AppLocalizations {
   /// No description provided for @playerNewPassage.
   ///
   /// In en, this message translates to:
-  /// **'New passage'**
+  /// **'Clear A and B'**
   String get playerNewPassage;
 
   /// Screen reader action on the Player's circle: marks the start of the loop (point A) at the point being heard, as the Mark start button does.

@@ -291,6 +291,31 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String chordSpokenSeventh(String note) {
+    return '$note-Septakkord';
+  }
+
+  @override
+  String chordSpokenFlat9(String note) {
+    return '$note-Septakkord mit kleiner None';
+  }
+
+  @override
+  String chordSpokenMajor7(String note) {
+    return '$note, großer Septakkord';
+  }
+
+  @override
+  String chordSpokenMinor7(String note) {
+    return '$note-Moll-Septakkord';
+  }
+
+  @override
+  String chordSpokenSus4(String note) {
+    return '$note mit Quartvorhalt';
+  }
+
+  @override
   String get audioUnavailable =>
       'Der Ton konnte auf diesem Gerät nicht starten.';
 
@@ -319,7 +344,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String tuningForkLabel(String note, String hz) {
-    return 'Stimmgabel, $note $hz Hz';
+    return '$note spielen, $hz Hz';
   }
 
   @override
@@ -586,7 +611,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideTempo =>
-      'Halte − oder + gedrückt: Das Tempo ändert sich immer schneller.';
+      'Zieh die Temposkala unter dem Kreis, oder halte − oder + gedrückt: Das Tempo ändert sich immer schneller.';
 
   @override
   String get guideSwipe =>
@@ -1004,7 +1029,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get playerResumeLoop => 'Schleife an';
 
   @override
-  String get playerNewPassage => 'Neue Stelle';
+  String get playerNewPassage => 'A und B löschen';
 
   @override
   String get playerMarkStart => 'Start hier setzen';

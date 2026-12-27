@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +18,7 @@ import '../../widgets/choice_menu.dart';
 import '../../widgets/dial.dart';
 import '../../widgets/reference_pitch_row.dart';
 import '../../widgets/row_controls.dart';
+import '../../widgets/rows_to_fit.dart';
 import '../../widgets/scale_look.dart';
 import 'calm_reading.dart';
 import 'reference_tone.dart';
@@ -708,7 +708,14 @@ class _NoteDisplay extends StatelessWidget {
       // metronome's "Allegro" and "Tap to start".
       final children = [
         Icon(Icons.mic, size: 32, color: LowEndColors.of(context).pressFill),
-        Text(l10n.startListening, style: muted, textAlign: TextAlign.center),
+        // Already the button's name: not said twice.
+        ExcludeSemantics(
+          child: Text(
+            l10n.startListening,
+            style: muted,
+            textAlign: TextAlign.center,
+          ),
+        ),
         // Something sounds: touching will pause it, and the player is told
         // before, not after. It wraps on two lines inside the hub rather
         // than shrinking the whole block to one long line.
@@ -786,7 +793,7 @@ class _NoteDisplay extends StatelessWidget {
         // The note keeps its own size, whatever the words under it say
         // ("In tune" or "Flat −9 cents"), so it does not jump while tuning.
         child: Center(
-          child: _RowsToFit(
+          child: RowsToFit(
             children: [
               // A note that is only held fades: the string has stopped. Not
               // the line that says so, which must stay readable.
@@ -1093,98 +1100,6 @@ class _BalancedText extends StatelessWidget {
         );
       },
     );
-  }
-}
-
-/// The rows of a reading in a column, centred, shrunk to the room they get.
-/// When they are too tall together they all shrink alike, and that does not
-/// depend on how long the words are; a row still too wide then shrinks alone,
-/// in its own height, to the width of the round middle where it stands, so
-/// that large text stays off the ring. Each row is scaled once: a row first fitted to the
-/// width and then shrunk again with the block came out smaller the larger
-/// the phone's text was.
-class _RowsToFit extends MultiChildRenderObjectWidget {
-  const _RowsToFit({required super.children});
-
-  @override
-  RenderObject createRenderObject(BuildContext context) => _RenderRowsToFit();
-}
-
-class _RowParentData extends ContainerBoxParentData<RenderBox> {
-  double scale = 1;
-
-  Matrix4 get transform =>
-      Matrix4.translationValues(offset.dx, offset.dy, 0)
-        ..scaleByDouble(scale, scale, 1, 1);
-}
-
-class _RenderRowsToFit extends RenderBox
-    with ContainerRenderObjectMixin<RenderBox, _RowParentData> {
-  @override
-  void setupParentData(RenderBox child) {
-    if (child.parentData is! _RowParentData) {
-      child.parentData = _RowParentData();
-    }
-  }
-
-  @override
-  void performLayout() {
-    var width = 0.0, height = 0.0;
-    for (var c = firstChild; c != null; c = childAfter(c)) {
-      c.layout(const BoxConstraints(), parentUsesSize: true);
-      width = math.max(width, c.size.width);
-      height += c.size.height;
-    }
-    final all = height > constraints.maxHeight
-        ? constraints.maxHeight / height
-        : 1.0;
-    size = constraints.constrain(Size(width * all, height * all));
-    // The room is a circle: a row away from its middle has a shorter chord.
-    final radius = constraints.biggest.shortestSide / 2;
-    double chord(double from, double to) {
-      final away = math.max(from.abs(), to.abs());
-      return !radius.isFinite || away >= radius
-          ? size.width
-          : 2 * math.sqrt(radius * radius - away * away);
-    }
-
-    var top = 0.0;
-    for (var c = firstChild; c != null; c = childAfter(c)) {
-      final from = top - height * all / 2;
-      // Never less than half: the corners of the first and last lines are
-      // empty, and a word must stay readable.
-      final room = math.max(
-        size.width / 2,
-        math.min(size.width, chord(from, from + c.size.height * all)),
-      );
-      final scale = c.size.width * all > room ? room / c.size.width : all;
-      final row = c.size.height * all;
-      (c.parentData! as _RowParentData)
-        ..scale = scale
-        ..offset = Offset(
-          (size.width - c.size.width * scale) / 2,
-          top + (row - c.size.height * scale) / 2,
-        );
-      top += row;
-    }
-  }
-
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    for (var c = firstChild; c != null; c = childAfter(c)) {
-      final child = c;
-      context.pushTransform(
-        needsCompositing,
-        offset,
-        (child.parentData! as _RowParentData).transform,
-        (context, offset) => context.paintChild(child, offset),
-      );
-    }
-  }
-
-  @override
-  void applyPaintTransform(RenderBox child, Matrix4 transform) {
-    transform.multiply((child.parentData! as _RowParentData).transform);
   }
 }
 

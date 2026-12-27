@@ -38,7 +38,7 @@ class _Writer {
 
   /// "Mi minore", for screen readers.
   String words(GiroChord c) =>
-      chordSymbol((root: _root(c), quality: c.quality), _name(c), names);
+      chordSpoken((root: _root(c), quality: c.quality), _name(c), names);
 }
 
 /// The bars of the song being written, all in sight, in the lines of

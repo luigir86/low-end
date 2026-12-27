@@ -322,7 +322,7 @@ class _OwnSongTile extends StatelessWidget {
             semanticsLabel: giroChords(
               music,
               names,
-              chord: (chord, root) => chordSymbol(chord, root, names),
+              chord: (chord, root) => chordSpoken(chord, root, names),
             ).replaceAll(' | ', ', '),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

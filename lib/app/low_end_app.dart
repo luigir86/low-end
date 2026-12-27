@@ -150,6 +150,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
           ? (kIsWeb ? SpeakerAudioRoute() : AndroidAudioRoute())
           : FakeAudioRoute());
   StreamSubscription<void>? _unplugged;
+  StreamSubscription<void>? _moved;
   StreamSubscription<void>? _interrupted;
   StreamSubscription<void>? _playerInterrupted;
   StreamSubscription<TrackRef>? _received;
@@ -274,6 +275,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     final track = _settings.player;
     if (track != null) _player.restore(track);
     _player.addListener(_rememberPlayer);
+    _hidden;
     _tuner.highestHz = _settings.tuning.highestHz;
     _settings.addListener(_onSettingsChanged);
     _navigation.addListener(_onNavigationChanged);
@@ -298,6 +300,11 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _referenceTone.addListener(_onReferenceToneChanged);
     _commands = _background.commands.listen(_notification.command);
     // Headphones pulled out: the sound stops before it reaches the speaker.
+    // The sound comes out elsewhere: the lights keep to it.
+    _moved = _route.moved.listen((_) {
+      _metronome.realign();
+      _harmony.realign();
+    });
     _unplugged = _route.unplugged.listen(
       (_) => _pauseFor(PauseReason.unplugged),
     );
@@ -395,8 +402,30 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     // While a new track opens the old one is gone and the new one not yet
     // there: nothing is written until it is known which stays.
     if (_player.status == PlayerStatus.opening) return;
+    if (_player.track != _rememberedTrack) return _writePlayer();
+    // The same track: A or B under the finger moves tens of times a second,
+    // and is written once it rests.
+    _playerWrite?.cancel();
+    _playerWrite = Timer(PlayerController.settleAfter, _writePlayer);
+  }
+
+  /// The track last kept for the next launch, and the write that waits.
+  TrackRef? _rememberedTrack;
+  Timer? _playerWrite;
+
+  void _writePlayer() {
+    _playerWrite?.cancel();
+    _playerWrite = null;
+    _rememberedTrack = _player.track;
     _settings.rememberPlayer(_player.setup);
   }
+
+  /// Out of sight, the app may be closed at any time: nothing waits.
+  late final _hidden = AppLifecycleListener(
+    onHide: () {
+      if (_playerWrite != null) _writePlayer();
+    },
+  );
 
   void _onSettingsChanged() {
     _keepScreenOn();
@@ -631,7 +660,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     final parts = <String>[];
     if (_metronome.isPlaying) {
       parts.add(
-        '${l10n.metronomeTab} ${l10n.bpmValue('${_metronome.bpm}')} · '
+        '${l10n.metronomeTab} ${l10n.bpmValue('${_metronome.soundingBpm}')} · '
         '${_metronome.signature.label}',
       );
     }
@@ -742,6 +771,8 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _metronome.removeListener(_rememberMetronome);
     _player.removeListener(_onPlayerChanged);
     _player.removeListener(_rememberPlayer);
+    _hidden.dispose();
+    if (_playerWrite != null) _writePlayer();
     _recording.removeListener(_keepScreenOn);
     _tuner.removeListener(_onTunerChanged);
     _referenceTone.removeListener(_onReferenceToneChanged);
@@ -749,6 +780,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _received?.cancel();
     _troubles?.cancel();
     _unplugged?.cancel();
+    _moved?.cancel();
     _interrupted?.cancel();
     _playerInterrupted?.cancel();
     if (widget.audioRoute == null) _route.dispose();

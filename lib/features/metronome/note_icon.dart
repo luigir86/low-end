@@ -144,3 +144,58 @@ class _NotePainter extends CustomPainter {
   bool shouldRepaint(_NotePainter old) =>
       old.notes != notes || old.triplet != triplet || old.color != color;
 }
+
+/// A line of text with note signs in it ("♩. Andante · ♪ = 210"): all of them
+/// from the music font, a size larger than the words. Left to the text font
+/// the ♪ came from it and the ♩ from the other, tiny beside it.
+class NoteText extends StatelessWidget {
+  const NoteText(
+    this.text, {
+    super.key,
+    required this.style,
+    this.strutStyle,
+    this.textAlign,
+    this.maxLines,
+  });
+
+  final String text;
+  final TextStyle? style;
+  final StrutStyle? strutStyle;
+  final TextAlign? textAlign;
+  final int? maxLines;
+
+  static final _sign = RegExp('[♩♪]');
+
+  @override
+  Widget build(BuildContext context) {
+    final style = DefaultTextStyle.of(context).style.merge(this.style);
+    final spans = <InlineSpan>[];
+    text.splitMapJoin(
+      _sign,
+      onMatch: (m) {
+        spans.add(
+          TextSpan(
+            text: m[0],
+            style: TextStyle(
+              fontFamily: 'NotoMusic',
+              fontSize: (style.fontSize ?? 14) * 1.35,
+              height: 1,
+            ),
+          ),
+        );
+        return '';
+      },
+      onNonMatch: (words) {
+        if (words.isNotEmpty) spans.add(TextSpan(text: words));
+        return '';
+      },
+    );
+    return Text.rich(
+      TextSpan(children: spans),
+      style: style,
+      strutStyle: strutStyle,
+      textAlign: textAlign,
+      maxLines: maxLines,
+    );
+  }
+}

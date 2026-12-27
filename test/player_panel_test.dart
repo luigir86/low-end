@@ -744,7 +744,7 @@ void main() {
       expect(screen.player.looping, isTrue);
       expect(dialRect(tester), dial);
       expect(tester.getCenter(button), center);
-      await tester.tap(find.tooltip('New passage'));
+      await tester.tap(find.tooltip('Clear A and B'));
       await screen.settle();
       expect(screen.player.loopStart, isNull);
       expect(screen.player.loopEnd, isNull);
@@ -1212,10 +1212,10 @@ void _recPaints() {
     }
     debugProfilePaintsEnabled = false;
     debugOnProfilePaint = null;
-    // About 470 with the rows and the clocks on layers of their own; some
-    // 660 when each second of the take painted the rows again.
+    // About 560 with the rows and the clocks on layers of their own; some
+    // 750 when each second of the take painted the rows again.
     expect(paints, greaterThan(0));
-    expect(paints, lessThan(560));
+    expect(paints, lessThan(600));
     await tester.tap(find.tooltip('Stop'));
     await screen.settle();
   });

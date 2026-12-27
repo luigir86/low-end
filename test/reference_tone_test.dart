@@ -254,7 +254,7 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
     final app = await _open(tester);
-    final fork = find.bySemanticsLabel('Tuning fork, A 440 Hz');
+    final fork = find.bySemanticsLabel('Play the A, 440 Hz');
     expect(fork, findsOneWidget);
     expect(
       tester.getSemantics(fork),
@@ -328,7 +328,7 @@ void main() {
           )
           .style!;
       final colors = LowEndColors.of(tester.element(fork));
-      final label = find.bySemanticsLabel(RegExp('^Tuning fork, '));
+      final label = find.bySemanticsLabel(RegExp('^Play the '));
       Tristate toggled() =>
           tester.getSemantics(label).flagsCollection.isToggled;
 

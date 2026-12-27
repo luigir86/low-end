@@ -20,6 +20,9 @@ class SoundClock {
   /// Where in the loop the clock started (see [heard]).
   Duration get startedAt => _startedAt;
 
+  /// How long after the engine plays it the sound is heard.
+  Duration _latency = Duration.zero;
+
   /// Lines the clock up with a loop that began as [start] says, heard
   /// [latency] after the engine plays it. A [fresh] start (from the top of
   /// the loop) lights up once its first sound comes out; a loop carrying
@@ -29,6 +32,7 @@ class SoundClock {
     required Duration latency,
     required bool fresh,
   }) {
+    _latency = latency;
     if (fresh) {
       _startedAt = start.position;
       _waiting = start.delay + latency;
@@ -49,6 +53,18 @@ class SoundClock {
     _watch
       ..reset()
       ..start();
+  }
+
+  /// The same sound is now heard [latency] after the engine plays it (it
+  /// comes out of other headphones): the clock moves by the difference.
+  void realign(Duration latency) {
+    final later = latency - _latency;
+    _latency = latency;
+    if (waitLeft == null) {
+      _startedAt -= later;
+    } else {
+      _waiting += later;
+    }
   }
 
   void stop() => _watch.stop();

@@ -114,7 +114,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get faster => 'Mais rápido';
 
   @override
-  String get tapTempo => 'Marcar o andamento';
+  String get tapTempo => 'TAP, marcar o andamento';
 
   @override
   String get harmonyStop => 'Parar a harmonia';
@@ -290,6 +290,31 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String chordSpokenSeventh(String note) {
+    return '$note com sétima';
+  }
+
+  @override
+  String chordSpokenFlat9(String note) {
+    return '$note com sétima e nona bemol';
+  }
+
+  @override
+  String chordSpokenMajor7(String note) {
+    return '$note com sétima maior';
+  }
+
+  @override
+  String chordSpokenMinor7(String note) {
+    return '$note menor com sétima';
+  }
+
+  @override
+  String chordSpokenSus4(String note) {
+    return '$note com quarta suspensa';
+  }
+
+  @override
   String get audioUnavailable =>
       'Não foi possível iniciar o som neste aparelho.';
 
@@ -318,7 +343,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String tuningForkLabel(String note, String hz) {
-    return 'Diapasão, $note $hz Hz';
+    return 'Tocar o $note, $hz Hz';
   }
 
   @override
@@ -584,7 +609,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get guideTempo =>
-      'Segure − ou + e o andamento muda sem parar, cada vez mais rápido.';
+      'Arraste a escala do andamento sob o círculo ou segure − ou +: o andamento muda sem parar, cada vez mais rápido.';
 
   @override
   String get guideSwipe =>
@@ -998,7 +1023,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get playerResumeLoop => 'Retomar loop';
 
   @override
-  String get playerNewPassage => 'Novo trecho';
+  String get playerNewPassage => 'Apagar A e B';
 
   @override
   String get playerMarkStart => 'Marcar o início aqui';

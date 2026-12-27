@@ -23,6 +23,7 @@ class RingWave extends CustomPainter {
     this.passageColor,
     this.rest,
     this.restEdge,
+    this.restHeight = idle,
   }) : super(repaint: peaks);
 
   /// The loudness to draw; none for a ring that only rests.
@@ -39,6 +40,9 @@ class RingWave extends CustomPainter {
   /// not drawn.
   final Color? rest;
   final Color? restEdge;
+
+  /// How tall the ring rests when there are no [peaks].
+  final double restHeight;
 
   /// How many bars go round the ring, whatever the length of the track.
   static const count = 72;
@@ -130,7 +134,7 @@ class RingWave extends CustomPainter {
           colorOf: (_) => color,
           rest: rest,
           restEdge: restEdge,
-          restHeight: idle,
+          restHeight: restHeight,
         );
       }
       return;
@@ -173,5 +177,6 @@ class RingWave extends CustomPainter {
       old.passage != passage ||
       old.passageColor != passageColor ||
       old.rest != rest ||
-      old.restEdge != restEdge;
+      old.restEdge != restEdge ||
+      old.restHeight != restHeight;
 }

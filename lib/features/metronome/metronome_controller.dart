@@ -300,11 +300,20 @@ class MetronomeController extends ChangeNotifier
 
   /// Moves the tempo to the next multiple of [unit] above ([direction] > 0)
   /// or below it, so that holding + or − lands on round numbers.
-  void nudge(int direction, int unit) {
-    final target = direction > 0
-        ? (_bpm ~/ unit + 1) * unit
-        : (_bpm - 1) ~/ unit * unit;
-    _adjust(target, adjustRest);
+  void nudge(int direction, int unit) =>
+      _adjust(nudged(direction, unit), adjustRest);
+
+  /// The tempo [nudge] goes to.
+  int nudged(int direction, int unit) =>
+      (direction > 0 ? (_bpm ~/ unit + 1) * unit : (_bpm - 1) ~/ unit * unit)
+          .clamp(minBpm, maxTempo);
+
+  /// The sound now comes out elsewhere (headphones put on, a Bluetooth
+  /// speaker), sooner or later than before: the light follows it.
+  void realign() {
+    if (!_playing || _starting) return;
+    _clock.realign(_outputLatency());
+    _notify();
   }
 
   /// One tap of the TAP button: after two taps or more, sets the tempo to

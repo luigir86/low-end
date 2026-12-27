@@ -458,6 +458,15 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
   /// The letter of the root sounding now.
   int get rootLetter => _letterAt(_step, _half);
 
+  /// The sound now comes out elsewhere, sooner or later than before: the
+  /// chord shown follows it.
+  void realign() {
+    if (!_playing || !usesPiano || !_soundStarted) return;
+    _loopClock.realign(_outputLatency());
+    _scheduleBar();
+    _notify();
+  }
+
   /// The black keys that may be written either way, C♯/D♭ and F♯/G♭.
   static const respellable = HarmonyMusic.respellable;
 

@@ -5,12 +5,13 @@ import '../../widgets/choice_menu.dart';
 import 'time_signature.dart';
 
 /// Asks for the time signature, [current] being ticked; null when the sheet
-/// is closed without a choice. [below] are other settings of the bar, under
-/// the list (the metronome's click on 2 and 4).
+/// is closed without a choice. [above] are other settings of the bar, over
+/// the list, where they are seen without scrolling (the metronome's click on
+/// 2 and 4).
 Future<TimeSignature?> askSignature(
   BuildContext context, {
   required TimeSignature current,
-  List<Widget> below = const [],
+  List<Widget> above = const [],
 }) => showModalBottomSheet<TimeSignature>(
   context: context,
   isScrollControlled: true,
@@ -28,6 +29,7 @@ Future<TimeSignature?> askSignature(
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
+          ...above,
           for (final s in TimeSignature.all)
             ChoiceTile(
               title: Text(s.label),
@@ -36,7 +38,6 @@ Future<TimeSignature?> askSignature(
               selected: s == current,
               onTap: () => Navigator.of(context).pop(s),
             ),
-          ...below,
         ],
       ),
     ),

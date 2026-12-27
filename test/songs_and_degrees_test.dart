@@ -104,7 +104,7 @@ void main() {
     scope.harmony.setChord(ChordQuality.dominant);
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('7'), findsOneWidget);
-    expect(tester.getSemantics(find.text('7')).label, contains('A7'));
+    expect(tester.getSemantics(find.text('7')).label, contains('A 7th'));
     await scope.harmony.stop();
     await tester.pumpAndSettle();
     semantics.dispose();
@@ -141,7 +141,7 @@ void main() {
     expect(inRow('I'), findsNWidgets(4));
     // The bar playing is said in words, with its chord, and is selected.
     final first = tester.getSemantics(find.byKey(ChordRow.barKey(0)));
-    expect(first.label, 'Bar 1 of 12, F7');
+    expect(first.label, 'Bar 1 of 12, F 7th');
     expect(first.flagsCollection.isSelected, Tristate.isTrue);
     // The arrows show the next line, and the one before; on the first line
     // there is none before, and its arrow is hidden.
@@ -217,7 +217,7 @@ void main() {
     expect(inRow('then'), findsOneWidget);
     expect(
       tester.getSemantics(find.byKey(ChordRow.nextKey)).label,
-      contains('then B♭7'),
+      contains('then B♭ 7th'),
     );
     // Touching it shows the next line, as the arrow; the music stays.
     await tester.tap(find.byKey(ChordRow.nextKey));
@@ -235,7 +235,7 @@ void main() {
     await reach(11);
     expect(
       tester.getSemantics(find.byKey(ChordRow.nextKey)).label,
-      contains('then F7'),
+      contains('then F 7th'),
     );
     await harmony.stop();
     await tester.pumpAndSettle();
