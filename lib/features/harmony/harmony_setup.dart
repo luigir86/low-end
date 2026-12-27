@@ -34,7 +34,7 @@ typedef HarmonySetup = ({
   Set<int> flats,
 });
 
-/// [setup] as JSON, in the songs' words ([ExampleSong.toJson]): the key as
+/// [setup] as JSON, in the words of the actions: the key as
 /// a pitch class, the progression and the style by name; a giro the player
 /// wrote, which has no name, by its chords.
 Map<String, Object> harmonySetupToJson(HarmonySetup setup) => {

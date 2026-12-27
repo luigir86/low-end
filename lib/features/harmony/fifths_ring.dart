@@ -9,8 +9,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../widgets/dial.dart';
 
-/// The colours of the ring's segments, shared with the legend: ivory for
-/// the root sounding, a second ivory for the rest of its chord, and two neutrals.
+/// The shades of the ring's segments beyond the theme's own (ivory for the
+/// root sounding, a second ivory for the rest of its chord), shared with the
+/// legend, and the measures of its cards.
 abstract final class RingShades {
   /// A note that recedes into the disc.
   static Color receded(ColorScheme colors, Color disc) =>

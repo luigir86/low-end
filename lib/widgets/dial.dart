@@ -206,16 +206,18 @@ class DialLayout extends StatelessWidget {
   /// How far [dialOverlay] reaches above and below the dial's square.
   static const overlayBleed = 48.0;
 
-  /// The first row under the dial: the tuner's cents scale (or its messages).
-  /// The metronome and Harmony leave it empty.
-  /// Their controls sit lower, nearer the thumb, in the same place as the tuner's.
+  /// The first row under the dial: the metronome's tempo scale, the chords of
+  /// Harmony's progression, the Player's strip, the tuner's cents scale (or
+  /// its messages).
   final Widget header;
 
-  /// The second row: the tempo, Root or Chord, the tuner's Chromatic /
-  /// instrument switch.
+  /// The second row: the time signature and what fills the beat, Harmony's
+  /// mode, tempo and style, the Player's passage and speed, the tuner's
+  /// instrument.
   final Widget upper;
 
-  /// The third row: TAP, the chord, Pause, the tuner's reference A.
+  /// The third row: TAP between − and +, the chord or the progression, the
+  /// track and REC, the tuner's reference A.
   final Widget lower;
 
   /// Largest dial, on tablets.
@@ -223,9 +225,8 @@ class DialLayout extends StatelessWidget {
 
   /// The height of each of the three rows, spacing included: the same for
   /// all, so that every tab is a dial and three equal rows whatever is in
-  /// them (or in none, as the first of the metronome and the harmony). With
-  /// large text a row grows and
-  /// the screen scrolls.
+  /// them (or nothing, as Harmony's first row in Chord mode). With large
+  /// text a row grows and the screen scrolls.
   static const rowHeight = LowEndShape.controlRowHeight;
 
   /// Between two rows. Their buttons and fields are 56 dp in a 64 dp row,

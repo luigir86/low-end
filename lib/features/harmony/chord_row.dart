@@ -125,18 +125,11 @@ class _ChordRowState extends State<ChordRow> {
 
     // How each bar is written: the chord sign, and its words for screen
     // readers.
-    ({String sign, String words}) name(int bar) {
-      final chord = harmony.barChord(bar);
-      final root = spell(
-        chord.root,
-        harmony.music.barLetter(bar),
-        widget.names,
-      );
-      return (
-        sign: chordSign(chord, root),
-        words: chordSpoken(chord, root, widget.names),
-      );
-    }
+    ({String sign, String words}) name(int bar) => writtenChord(
+      harmony.barChord(bar),
+      harmony.music.barLetter(bar),
+      widget.names,
+    );
 
     // While the last bar of a line of a longer progression plays, the chord
     // the next line starts with (the first bar, after the last line), in
@@ -155,16 +148,12 @@ class _ChordRowState extends State<ChordRow> {
       final chord = harmony.secondHalfChord(bar);
       final step = harmony.music.giro.secondHalf(bar);
       if (chord == null || step == null) return null;
-      final root = spell(
-        chord.root,
+      final (:sign, :words) = writtenChord(
+        chord,
         harmony.music.secondHalfLetter(bar),
         widget.names,
       );
-      return (
-        sign: chordSign(chord, root),
-        words: chordSpoken(chord, root, widget.names),
-        numeral: step.numeral,
-      );
+      return (sign: sign, words: words, numeral: step.numeral);
     }
 
     Widget cell(int bar) {

@@ -424,10 +424,9 @@ enum ProgressionSection { popRock, blues, jazz }
 /// (as a pitch class) and progression in Harmony with the way the piano
 /// plays it, and the metronome's time signature and tempo, with its
 /// subdivision and its click on 2 and 4 when the song asks for them. The
-/// example songs are written here; a song can also be read from and written
-/// to JSON ([ExampleSong.fromJson], [ExampleSong.toJson]), so that one made elsewhere (by an
-/// assistant, or one day by the player) is the same object. The names are
-/// the songs' own and are not translated.
+/// example songs are written here; the player's own are written by
+/// the app's song page, with chords
+/// of their own. The names are the songs' own and are not translated.
 class ExampleSong {
   const ExampleSong(
     this.title,
@@ -440,42 +439,6 @@ class ExampleSong {
     this.subdivision,
     this.backbeat,
   });
-
-  /// Reads a song written by [toJson]; throws a [FormatException] naming
-  /// the field that is missing or wrong.
-  factory ExampleSong.fromJson(Map<String, Object?> json) {
-    T field<T>(String name) => switch (json[name]) {
-      final T value => value,
-      _ => throw FormatException('"$name" is missing or wrong in a song.'),
-    };
-    T named<T>(String name, Iterable<T> values, String Function(T) id) {
-      final text = field<String>(name);
-      return values.where((v) => id(v) == text).firstOrNull ??
-          (throw FormatException('"$name" cannot be "$text" in a song.'));
-    }
-
-    final pitchClass = field<int>('key');
-    final bpm = field<int>('bpm');
-    if (pitchClass < 0 || pitchClass > 11) {
-      throw const FormatException('"key" must be from 0 (C) to 11 (B).');
-    }
-    if (bpm <= 0) throw const FormatException('"bpm" must be positive.');
-    return ExampleSong(
-      field<String>('title'),
-      json['artist'] == null ? '' : field<String>('artist'),
-      pitchClass,
-      named('progression', Progression.values, (p) => p.name),
-      bpm,
-      named('style', HarmonyStyle.values, (s) => s.name),
-      signature: json['signature'] == null
-          ? TimeSignature.fourFour
-          : named('signature', TimeSignature.all, (s) => s.label),
-      subdivision: json['subdivision'] == null
-          ? null
-          : named<Subdivision>('subdivision', Subdivision.values, (s) => s.id),
-      backbeat: json['backbeat'] == null ? null : field<bool>('backbeat'),
-    );
-  }
 
   final String title;
 
@@ -504,20 +467,6 @@ class ExampleSong {
 
   /// Whether the click falls on 2 and 4 only; null leaves the player's.
   final bool? backbeat;
-
-  /// The song as JSON, with the names the actions use; the fields left to
-  /// the player are left out.
-  Map<String, Object> toJson() => {
-    'title': title,
-    if (artist.isNotEmpty) 'artist': artist,
-    'key': pitchClass,
-    'progression': progression.name,
-    'bpm': bpm,
-    'style': style.name,
-    'signature': signature.label,
-    if (subdivision case final s?) 'subdivision': s.id,
-    'backbeat': ?backbeat,
-  };
 }
 
 /// The songs offered, in the order of the progression menu; none is in

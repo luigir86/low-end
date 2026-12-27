@@ -270,7 +270,7 @@ void main() {
     expect(size('C'), size('A7'));
     // Said in words: the bar, then its two chords.
     final first = tester.getSemantics(find.byKey(ChordRow.barKey(0)));
-    expect(first.label, 'Bar 1 of 4, C major then A7');
+    expect(first.label, 'Bar 1 of 4, C major then A 7th');
     expect(first.flagsCollection.isSelected, Tristate.isTrue);
     // The first half is lit, then the second.
     Color? fill(String text) => tester

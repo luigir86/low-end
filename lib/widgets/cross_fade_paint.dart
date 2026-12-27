@@ -40,9 +40,11 @@ class _CrossFadePaintState extends State<CrossFadePaint>
         !widget.painter.shouldRepaint(old.painter)) {
       return;
     }
-    _previous = old.painter;
+    final fading = _previous = old.painter;
     _controller.forward(from: 0).whenCompleteOrCancel(() {
-      if (mounted) setState(() => _previous = null);
+      // A second change within the fade cancels the first: its picture is
+      // no longer the one going out.
+      if (mounted && _previous == fading) setState(() => _previous = null);
     });
   }
 

@@ -28,18 +28,12 @@ class _Writer {
   final HarmonyMusic music;
   final NoteNames names;
 
-  int _root(GiroChord c) => (music.pitchClass + c.offset) % 12;
-
-  String _name(GiroChord c) =>
-      spell(_root(c), (music.keyLetter + c.degree) % 7, names);
-
-  /// "Mi−".
-  String sign(GiroChord c) =>
-      chordSign((root: _root(c), quality: c.quality), _name(c));
-
-  /// "Mi minore", for screen readers.
-  String words(GiroChord c) =>
-      chordSpoken((root: _root(c), quality: c.quality), _name(c), names);
+  /// "Mi−", and "Mi minore" for screen readers.
+  ({String sign, String words}) call(GiroChord c) => writtenChord(
+    (root: (music.pitchClass + c.offset) % 12, quality: c.quality),
+    (music.keyLetter + c.degree) % 7,
+    names,
+  );
 }
 
 /// The bars of the song being written, all in sight, in the lines of
@@ -195,7 +189,7 @@ class _SongBarsState extends State<SongBars> {
         selected: chosen,
         label:
             '${_barName(l10n, bar, split ? half : null)}, '
-            '${writer.words(chord)}',
+            '${writer(chord).words}',
         onTap: choose,
         excludeSemantics: true,
         child: InkWell(
@@ -213,7 +207,7 @@ class _SongBarsState extends State<SongBars> {
               child: Column(
                 children: [
                   Text(
-                    writer.sign(chord),
+                    writer(chord).sign,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: lit ? colors.onActiveFill : scheme.onSurface,
@@ -416,8 +410,8 @@ class SongChordPanel extends StatelessWidget {
     required ValueChanged<GiroChord> put,
     bool selected = false,
   }) => (
-    text: writer.sign(chord),
-    spoken: writer.words(chord),
+    text: writer(chord).sign,
+    spoken: writer(chord).words,
     strong: strong,
     selected: selected,
     onTap: () => put(chord),

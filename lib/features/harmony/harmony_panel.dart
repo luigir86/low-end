@@ -16,7 +16,6 @@ import '../../widgets/cross_fade_paint.dart';
 import '../../widgets/dial.dart';
 import '../../widgets/row_controls.dart';
 import '../../widgets/selected.dart';
-import '../../widgets/style_icons.dart';
 import '../../widgets/touch_gate.dart';
 import '../metronome/note_icon.dart';
 import '../metronome/tempo_dialog.dart';
@@ -29,6 +28,7 @@ import 'harmony.dart';
 import 'harmony_controller.dart';
 import 'harmony_key_sheets.dart';
 import 'harmony_names.dart';
+import 'harmony_styles.dart';
 
 /// The twelve notes in circle-of-fifths order, C at the top and clockwise:
 /// each step is a fifth up, so the neighbours of a key are its closest
@@ -135,7 +135,7 @@ Widget _onChange(HarmonyController harmony, WidgetBuilder builder) =>
       listenable: harmony,
       select: () => (
         harmony.music,
-        _StyleLine.of(harmony),
+        StyleLine.of(harmony),
         harmony.hasPiano,
         harmony.audioFailed,
       ),
@@ -960,10 +960,6 @@ class _SoftChange extends StatelessWidget {
   }
 }
 
-/// The whole progression in Roman numerals, in rows of four bars as a lead
-/// sheet is written (twelve-bar blues as three phrases of four), the bar
-/// playing in the ink of the text and bold: where you are, and what comes.
-/// Every row in the same muted ink, so that only the bar playing stands out.
 /// A chord in the hub, as a lead sheet writes it: the root in the size of
 /// every dial's value, what kind of chord raised beside it in the size of a
 /// headline ("Re−7", "Mi♭Δ7"). Read aloud in words: "Re minore 7" would be
@@ -1238,49 +1234,6 @@ class _ChordMenu extends StatelessWidget {
   }
 }
 
-/// The lines of the style menu: the four ways the piano plays, at the
-/// metronome's tempo, then the held tone and, apart, the legend.
-enum _StyleLine {
-  held(HarmonyStyle.held),
-  beat(HarmonyStyle.beat),
-  arpeggio(HarmonyStyle.arpeggio),
-  walking(HarmonyStyle.walking),
-  tone(null),
-  legend(null);
-
-  const _StyleLine(this.piano);
-
-  /// The style of the piano, null for the held tone and the legend.
-  final HarmonyStyle? piano;
-
-  /// The line of what Harmony plays now.
-  static _StyleLine of(HarmonyController harmony) => harmony.usesPiano
-      ? values.firstWhere((l) => l.piano == harmony.style)
-      : tone;
-}
-
-/// The picture of a line: the piano's chord written as in a score (whole
-/// notes held a bar, quarter notes on every beat, quarter notes one after
-/// the other for the arpeggio), footprints for the walking bass, a wave for
-/// the held tone.
-Widget _styleIcon(_StyleLine line) => switch (line) {
-  _StyleLine.held => const StyleIcon(StyleGlyph.heldChord),
-  _StyleLine.beat => const StyleIcon(StyleGlyph.struckChord),
-  _StyleLine.arpeggio => const StyleIcon(StyleGlyph.arpeggio),
-  _StyleLine.walking => const StyleIcon(StyleGlyph.footprints),
-  _StyleLine.tone => const StyleIcon(StyleGlyph.wave),
-  _StyleLine.legend => const Icon(Icons.info_outline),
-};
-
-String _styleName(AppLocalizations l10n, _StyleLine line) => switch (line) {
-  _StyleLine.held => l10n.styleHeld,
-  _StyleLine.beat => l10n.styleBeat,
-  _StyleLine.arpeggio => l10n.styleArpeggio,
-  _StyleLine.walking => l10n.styleWalking,
-  _StyleLine.tone => l10n.continuousToneTitle,
-  _StyleLine.legend => l10n.legendButton,
-};
-
 /// The button beside the tempo, in both modes: the picture of the style
 /// playing, so that it is in sight, and under it the menu of the styles.
 /// The screen reader hears its name ("Style: Walking bass").
@@ -1293,12 +1246,12 @@ class _StyleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final metronome = AudioScope.of(context).metronome;
-    final current = _StyleLine.of(harmony);
+    final current = StyleLine.of(harmony);
     return Builder(
       builder: (button) => RowIconButton(
         key: const Key('styleButton'),
-        picture: _styleIcon(current),
-        tooltip: l10n.styleButton(_styleName(l10n, current)),
+        picture: styleLineIcon(current),
+        tooltip: l10n.styleButton(styleLineName(l10n, current)),
         onPressed: () async {
           // The piano keeps the metronome's time, wherever it is set: said
           // over its four styles.
@@ -1306,34 +1259,34 @@ class _StyleButton extends StatelessWidget {
             '${metronome.signature.beatUnit.symbol} = ${metronome.bpm}',
             metronome.signature.label,
           );
-          final line = await showChoiceMenu<_StyleLine>(
+          final line = await showChoiceMenu<StyleLine>(
             anchor: button,
             selected: current,
             choices: [
-              for (final l in _StyleLine.values)
+              for (final l in StyleLine.values)
                 if (l.piano == null || harmony.hasPiano)
                   Choice(
                     value: l,
-                    title: _styleName(l10n, l),
-                    subtitle: l == _StyleLine.tone
+                    title: styleLineName(l10n, l),
+                    subtitle: l == StyleLine.tone
                         ? l10n.continuousToneSubtitle
                         : null,
-                    leading: _styleIcon(l),
+                    leading: styleLineIcon(l),
                     section: l.piano != null ? tempo : null,
                     // The held tone after the piano, the legend after all.
                     divided:
-                        l == _StyleLine.legend ||
-                        (l == _StyleLine.tone && harmony.hasPiano),
+                        l == StyleLine.legend ||
+                        (l == StyleLine.tone && harmony.hasPiano),
                   ),
             ],
           );
           if (line == null) return;
-          if (line == _StyleLine.legend) {
+          if (line == StyleLine.legend) {
             if (context.mounted) unawaited(showKeySheet(context));
             return;
           }
           if (line.piano case final piano?) harmony.setStyle(piano);
-          harmony.setContinuous(line == _StyleLine.tone);
+          harmony.setContinuous(line == StyleLine.tone);
         },
       ),
     );
@@ -1347,12 +1300,3 @@ List<String> _chordNotes(HarmonyChord chord, int rootLetter, NoteNames names) =>
       for (final n in HarmonyMusic.spelledChord(chord, rootLetter))
         spell(n.pitchClass, n.letter, names),
     ];
-
-/// The picture of a piano style, the same as in the style menu: what the
-/// example songs show beside the style they set.
-Widget styleIconOf(HarmonyStyle style) =>
-    _styleIcon(_StyleLine.values.firstWhere((l) => l.piano == style));
-
-/// The name of a piano style, as in the style menu.
-String styleNameOf(AppLocalizations l10n, HarmonyStyle style) =>
-    _styleName(l10n, _StyleLine.values.firstWhere((l) => l.piano == style));

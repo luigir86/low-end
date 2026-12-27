@@ -114,19 +114,15 @@ class _KeySheet extends StatelessWidget {
               // In the signs of the dial ("B−7"), read aloud in words.
               subtitle: Builder(
                 builder: (_) {
-                  final chord = (
-                    root: (harmony.music.note.pitchClass + s.offset) % 12,
-                    quality: s.quality,
-                  );
-                  final root = spell(
-                    chord.root,
+                  final (:sign, :words) = writtenChord(
+                    (
+                      root: (harmony.music.note.pitchClass + s.offset) % 12,
+                      quality: s.quality,
+                    ),
                     (harmony.music.keyLetter + s.degree) % 7,
                     names,
                   );
-                  return Text(
-                    chordSign(chord, root),
-                    semanticsLabel: chordSpoken(chord, root, names),
-                  );
+                  return Text(sign, semanticsLabel: words);
                 },
               ),
             ),

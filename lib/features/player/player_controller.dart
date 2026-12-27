@@ -77,9 +77,7 @@ class PlayerController extends ChangeNotifier implements SoundSection {
   /// The shortest loop.
   static const minLoop = Duration(seconds: 1);
 
-  /// How far [nudge] moves an end: a hundredth, or a tenth of a second as
-  /// the screen reader's slider on each end does (RF-PLY-10).
-  static const fineStep = Duration(milliseconds: 10);
+  /// How far the screen reader's slider on each end moves it (RF-PLY-10).
   static const coarseStep = Duration(milliseconds: 100);
 
   /// How long the ends must be left alone before the sound follows.

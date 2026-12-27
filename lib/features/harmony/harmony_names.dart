@@ -42,6 +42,17 @@ String chordSpoken(HarmonyChord chord, String note, NoteNames names) {
   };
 }
 
+/// A chord as a lead sheet writes it ("Re−7") and as a screen reader says it
+/// ("Re minore settima"), its root written with [letter] in [names].
+({String sign, String words}) writtenChord(
+  HarmonyChord chord,
+  int letter,
+  NoteNames names,
+) {
+  final root = spell(chord.root, letter, names);
+  return (sign: chordSign(chord, root), words: chordSpoken(chord, root, names));
+}
+
 /// What a lead sheet writes after the root, as iReal Pro does: "−7",
 /// "Δ7", "ø", "°", nothing for a major triad. Signs, not words, so the same
 /// in every language and beside any note names. The minor is the minus sign,

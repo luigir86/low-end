@@ -3,7 +3,7 @@ import '../../audio/pitch.dart';
 import '../../l10n/app_localizations.dart';
 import '../harmony/harmony_music.dart';
 import '../harmony/harmony_names.dart';
-import '../harmony/harmony_panel.dart';
+import '../harmony/harmony_styles.dart';
 import 'song.dart';
 
 // A song travels as a message: its chords, for whoever reads it, and a link
