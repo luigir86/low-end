@@ -221,6 +221,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerHint => 'Tap to start';
 
   @override
+  String get playerOpenHint => 'Tap to open';
+
+  @override
   String get chordLabel => 'Chord';
 
   @override

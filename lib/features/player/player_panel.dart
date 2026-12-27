@@ -323,8 +323,13 @@ class _ControlRow extends StatelessWidget {
               children: [
                 if (capturing)
                   LetterBadge(pending ? 'B' : 'A')
+                else if (active)
+                  const Icon(Icons.repeat, size: 24)
                 else
-                  const Icon(Icons.repeat, size: 24),
+                  // Off, with A and B kept: the loop sign struck through,
+                  // as a muted microphone is, so that it does not read as a
+                  // loop that plays (Luigi, 27 December 2026).
+                  const LoopOffIcon(),
                 const SizedBox(width: 8),
                 // Already the button's name (its tooltip): not said twice.
                 Flexible(
@@ -371,6 +376,48 @@ class _ControlRow extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The loop sign struck through: a passage is kept and does not repeat.
+class LoopOffIcon extends StatelessWidget {
+  const LoopOffIcon({super.key});
+
+  static const size = 24.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = IconTheme.of(context).color;
+    return SizedBox.square(
+      dimension: size,
+      child: CustomPaint(
+        foregroundPainter: _Strike(color ?? const Color(0x00000000)),
+        child: const Icon(Icons.repeat, size: size),
+      ),
+    );
+  }
+}
+
+/// A line from the top left to the bottom right, as on the system's "off"
+/// icons.
+class _Strike extends CustomPainter {
+  _Strike(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawLine(
+      Offset(size.width * 0.15, size.height * 0.12),
+      Offset(size.width * 0.85, size.height * 0.88),
+      Paint()
+        ..color = color
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Strike old) => old.color != color;
 }
 
 /// A circle with its [letter] in the colour behind the button it sits in, so

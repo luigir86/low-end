@@ -139,21 +139,27 @@ object TrackPeaks {
             var outputDone = false
             var lastSend = System.currentTimeMillis()
             while (!outputDone && !stop.get()) {
-                if (!inputDone) {
-                    val index = decoder.dequeueInputBuffer(TIMEOUT_US)
-                    if (index >= 0) {
-                        val buffer = decoder.getInputBuffer(index)!!
-                        val size = extractor.readSampleData(buffer, 0)
-                        if (size < 0) {
-                            decoder.queueInputBuffer(index, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                            inputDone = true
-                        } else {
-                            decoder.queueInputBuffer(index, 0, size, extractor.sampleTime, 0)
-                            extractor.advance()
-                        }
+                // The decoder is kept full: every free input buffer is
+                // filled, and every decoded one is read, without waiting;
+                // only when neither moved is there a short wait. One input
+                // and one wait at a time left the decoder idle between
+                // them: a 9-minute M4A took far too long (Luigi, 27/12).
+                var moved = false
+                while (!inputDone) {
+                    val index = decoder.dequeueInputBuffer(0)
+                    if (index < 0) break
+                    val buffer = decoder.getInputBuffer(index)!!
+                    val size = extractor.readSampleData(buffer, 0)
+                    if (size < 0) {
+                        decoder.queueInputBuffer(index, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                        inputDone = true
+                    } else {
+                        decoder.queueInputBuffer(index, 0, size, extractor.sampleTime, 0)
+                        extractor.advance()
                     }
+                    moved = true
                 }
-                val index = decoder.dequeueOutputBuffer(info, TIMEOUT_US)
+                val index = decoder.dequeueOutputBuffer(info, if (moved) 0 else TIMEOUT_US)
                 if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                     val f = decoder.outputFormat
                     sampleRate = f.getInteger(MediaFormat.KEY_SAMPLE_RATE)

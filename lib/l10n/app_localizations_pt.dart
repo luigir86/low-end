@@ -221,6 +221,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get playerHint => 'Toque para iniciar';
 
   @override
+  String get playerOpenHint => 'Toque para abrir';
+
+  @override
   String get chordLabel => 'Acorde';
 
   @override

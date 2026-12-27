@@ -51,9 +51,15 @@ class RingWave extends CustomPainter {
   static const flat = 0.06;
   static const swell = 0.44;
 
-  /// The height of a resting bar: about half the ring, as long as a block
-  /// of the tuner's inner band.
+  /// The height of a resting bar while a track is open and its wave not
+  /// read yet: about half the ring, as long as a block of the tuner's inner
+  /// band.
   static const resting = 0.4;
+
+  /// The height of the resting bars of a Player with no track: nearly the
+  /// whole ring, so that the empty dial is as full as the other tabs'
+  /// (Luigi, 27 December 2026: half the ring looked too short).
+  static const idle = 0.9;
 
   /// The softness of a bar's corners, in dp.
   static const corner = 2.0;
@@ -71,8 +77,9 @@ class RingWave extends CustomPainter {
   }
 
   /// Paints the bars of [heights] on [dial]: [colorOf] the bar at an index
-  /// that is read, and a resting bar in [rest] with [restEdge] where the
-  /// height is NaN (only up to the first NaN without [rest]).
+  /// that is read, and a resting bar of [restHeight] in [rest] with
+  /// [restEdge] where the height is NaN (only up to the first NaN without
+  /// [rest]).
   static void paintBars(
     Canvas canvas,
     DialGeometry dial,
@@ -80,12 +87,13 @@ class RingWave extends CustomPainter {
     required Color Function(int index) colorOf,
     Color? rest,
     Color? restEdge,
+    double restHeight = resting,
   }) {
     final step = 2 * math.pi / heights.length;
     for (var i = 0; i < heights.length; i++) {
       final h = heights[i];
       if (h.isNaN && rest == null) return;
-      final (inner, outer) = radii(dial, h.isNaN ? resting : h);
+      final (inner, outer) = radii(dial, h.isNaN ? restHeight : h);
       dial.paintSegment(
         canvas,
         startAngle: i * step + step * (1 - fill) / 2,
@@ -122,6 +130,7 @@ class RingWave extends CustomPainter {
           colorOf: (_) => color,
           rest: rest,
           restEdge: restEdge,
+          restHeight: idle,
         );
       }
       return;

@@ -62,6 +62,7 @@
   "playSound": "Tocar {name}",
   "harmonyHint": "Toque para iniciar",
   "playerHint": "Toque para iniciar",
+  "playerOpenHint": "Toque para abrir",
   "chordLabel": "Acorde",
   "noteAlone": "Só a nota",
   "chordMajor": "Maior",

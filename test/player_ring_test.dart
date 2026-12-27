@@ -275,6 +275,10 @@ void main() {
       // A resting bar is about half the ring, like a block of the tuner's
       // inner band.
       expect((restOut - restIn) / dial.ringWidth, closeTo(0.47, 0.01));
+      // With no track they are much longer, nearly the whole ring.
+      final (idleIn, idleOut) = RingWave.radii(dial, RingWave.idle);
+      expect(idleIn, closeTo(dial.ringInner, 0.01));
+      expect((idleOut - idleIn) / dial.ringWidth, closeTo(0.91, 0.01));
       // Out of range heights stay inside the ring.
       expect(RingWave.radii(dial, 3).$2, closeTo(dial.ringOuter, 0.01));
     });

@@ -62,6 +62,7 @@
   "playSound": "{name} spielen",
   "harmonyHint": "Zum Start tippen",
   "playerHint": "Zum Start tippen",
+  "playerOpenHint": "Zum Öffnen tippen",
   "chordLabel": "Akkord",
   "noteAlone": "Nur der Ton",
   "chordMajor": "Dur",

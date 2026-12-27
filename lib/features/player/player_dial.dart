@@ -504,12 +504,20 @@ class _Hub extends StatelessWidget {
       PlayerStatus.empty => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // The folder alone: "Choose a track" is already in the Track
-          // field under the dial, and the screen reader hears it here.
+          // The folder and what a touch does, as the other dials say
+          // "Tap to start" (Luigi, 27 December 2026: the folder alone did
+          // not say what to do).
           Icon(
             Icons.folder_open,
             size: 32,
             color: LowEndColors.of(context).pressFill,
+          ),
+          Text(
+            l10n.playerOpenHint,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

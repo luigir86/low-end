@@ -222,6 +222,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get playerHint => 'Zum Start tippen';
 
   @override
+  String get playerOpenHint => 'Zum Öffnen tippen';
+
+  @override
   String get chordLabel => 'Akkord';
 
   @override

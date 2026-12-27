@@ -475,6 +475,12 @@ abstract class AppLocalizations {
   /// **'Tap to start'**
   String get playerHint;
 
+  /// In the middle of the empty Player's dial, under the folder: touching the middle opens the system's file chooser. Built like playerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open'**
+  String get playerOpenHint;
+
   /// No description provided for @chordLabel.
   ///
   /// In en, this message translates to:

@@ -143,6 +143,10 @@
   "@playerHint": {
     "description": "Under the time in the middle of the Player's dial while the track is paused: touching the middle plays it. Same words as metronomeHint and harmonyHint."
   },
+  "playerOpenHint": "Tap to open",
+  "@playerOpenHint": {
+    "description": "In the middle of the empty Player's dial, under the folder: touching the middle opens the system's file chooser. Built like playerHint."
+  },
   "chordLabel": "Chord",
   "noteAlone": "Note only",
   "chordMajor": "Major",
