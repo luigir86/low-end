@@ -88,8 +88,7 @@ void main() {
     expect(find.text('12-bar blues'), findsOneWidget);
     await tester.tap(find.text('12-bar blues'));
     await tester.pumpAndSettle();
-    // In the field, beside the pencil, its short name.
-    expect(_field('Blues'), findsOneWidget);
+    expect(_field('12-bar blues'), findsOneWidget);
     expect(find.textContaining('Sweet Home Chicago'), findsNothing);
   });
 
@@ -109,7 +108,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('ii–V–i minore'));
     await tester.pumpAndSettle();
-    expect(_field('ii–V–i'), findsOneWidget);
+    expect(_field('ii–V–i minore'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

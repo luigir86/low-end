@@ -133,7 +133,7 @@ class LabeledField extends StatelessWidget {
                 minHeight: 24,
               ),
             ),
-            child: display ?? _value(context, theme),
+            child: _value(context, theme),
           ),
         ),
       ),
@@ -141,15 +141,17 @@ class LabeledField extends StatelessWidget {
   }
 
   Widget _value(BuildContext context, ThemeData theme) {
-    final text = Text(
-      value,
-      maxLines: 1,
-      overflow: fitValue ? TextOverflow.visible : TextOverflow.ellipsis,
-      softWrap: false,
-      style: theme.textTheme.bodyLarge?.copyWith(
-        color: accent ? LowEndColors.of(context).pressFill : null,
-      ),
-    );
+    final text =
+        display ??
+        Text(
+          value,
+          maxLines: 1,
+          overflow: fitValue ? TextOverflow.visible : TextOverflow.ellipsis,
+          softWrap: false,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: accent ? LowEndColors.of(context).pressFill : null,
+          ),
+        );
     if (!fitValue) return text;
     // The field keeps the height of a whole line, as tall as the buttons
     // beside it; only the words shrink.
