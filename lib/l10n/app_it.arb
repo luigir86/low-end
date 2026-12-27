@@ -239,6 +239,7 @@
   "songNumbered": "Brano {number}",
   "songCopyOf": "Copia di {title}: l'originale resta com'è",
   "songBars": "Battute",
+  "songBarsCount": "{count} battute",
   "songMeter": "Misura",
   "songKey": "Tonalità",
   "songKeyQuestion": "In che tonalità è?",

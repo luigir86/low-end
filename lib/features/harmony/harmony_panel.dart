@@ -21,6 +21,7 @@ import '../metronome/note_icon.dart';
 import '../metronome/tempo_dialog.dart';
 import '../songs/song_book.dart';
 import '../songs/song_editor.dart';
+import '../songs/song_link.dart';
 import '../songs/songs_sheet.dart';
 import 'chord_row.dart';
 import 'fifths_ring.dart';
@@ -1118,6 +1119,7 @@ class _ChordMenu extends StatelessWidget {
         ? (voicing: HarmonyVoicing.chord, quality: harmony.music.chord)
         : alone;
     final inProgression = harmony.music.voicing == HarmonyVoicing.progression;
+    final own = songs.ownPlaying(harmony.music);
     return Row(
       children: [
         // The songs set the key, the progression and the tempo: in sight
@@ -1140,16 +1142,12 @@ class _ChordMenu extends StatelessWidget {
                     label: l10n.progressionLabel,
                     // The switch above already names it.
                     showLabel: false,
-                    // A name shrinks rather than being cut. A song of the
-                    // player's own by its title; numerals of no song end in
-                    // "…", they are in the bars.
-                    value: switch (harmony.music.progression) {
-                      final p? => progressionName(l10n, p),
-                      null =>
-                        songs.ownPlaying(harmony.music)?.title ??
-                            giroName(l10n, harmony.music.giro),
-                    },
-                    fitValue: harmony.music.progression != null,
+                    // A song of the player's own by its title, whatever its
+                    // chords. A progression's name shrinks rather than being
+                    // cut; numerals of no song end in "…", they are in the
+                    // bars.
+                    value: own?.title ?? giroName(l10n, harmony.music.giro),
+                    fitValue: own == null && harmony.music.progression != null,
                     onTap: () => _chooseProgression(field),
                   )
                 : LabeledField(
@@ -1223,7 +1221,12 @@ class _ChordMenu extends StatelessWidget {
           Choice(
             value: own.giro,
             title: own.title,
-            subtitle: giroName(l10n, own.giro),
+            subtitle: songSummary(
+              l10n,
+              own,
+              AudioScope.of(field).settings
+                  .noteNames(Localizations.localeOf(field)),
+            ),
             section: l10n.songOpen,
           ),
       ],

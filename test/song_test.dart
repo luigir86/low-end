@@ -222,6 +222,21 @@ void main() {
       expect(long.split('\n').length, 7, reason: '12 bars on three lines');
     });
 
+    test('is summed up in a line, never with all its chords', () {
+      String line(Song song) =>
+          songSummary(AppLocalizationsEn(), song, NoteNames.letters);
+      expect(line(_ballad), '4 bars · G major');
+      expect(line(_longest), startsWith('12 bars · '));
+      final blues = Song(
+        title: 'Mine',
+        pitchClass: 6,
+        flat: true,
+        giro: Progression.blues.giro,
+        bpm: 90,
+      );
+      expect(line(blues), 'Blues · G♭ major');
+    });
+
     test('has a link that no chat cuts', () {
       final link = songLink(_longest);
       expect(link, matches(RegExp(r'^https://[\w./#=&%-]+\w$')));

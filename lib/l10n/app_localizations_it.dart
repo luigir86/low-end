@@ -842,6 +842,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get songBars => 'Battute';
 
   @override
+  String songBarsCount(String count) {
+    return '$count battute';
+  }
+
+  @override
   String get songMeter => 'Misura';
 
   @override
