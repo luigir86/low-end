@@ -416,27 +416,29 @@ class _SongEditorPageState extends State<SongEditorPage> {
         ),
       ),
     );
-    final song = [
+    final name = [
       _nameField(context),
       if (_draft.moved.isNotEmpty) _movedLine(context),
       const SizedBox(height: 16),
-      SongBars(draft: _draft, bar: bar, half: _half, onChosen: _choose),
-      const SizedBox(height: 8),
+    ];
+    final chords = [
       _lengthRow(context),
+      const SizedBox(height: 8),
+      SongBars(draft: _draft, bar: bar, half: _half, onChosen: _choose),
     ];
     final played = [_howItIsPlayed(context)];
-    // A phone on its side: the song on the left, on the right how it is
-    // played or the chords.
+    // A phone on its side: the bars on the right, and beside them what the
+    // song is, or the chords to choose from.
     if (sideways) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: page(_songScroll, song)),
           Expanded(
             child: panel == null
-                ? page(_playedScroll, played)
+                ? page(_playedScroll, [...name, ...played])
                 : Align(alignment: Alignment.bottomCenter, child: panel),
           ),
+          Expanded(child: page(_songScroll, chords)),
         ],
       );
     }
@@ -444,9 +446,10 @@ class _SongEditorPageState extends State<SongEditorPage> {
       children: [
         Expanded(
           child: page(_songScroll, [
-            ...song,
-            const SizedBox(height: 16),
+            ...name,
             ...played,
+            const SizedBox(height: 16),
+            ...chords,
           ]),
         ),
         if (panel != null)

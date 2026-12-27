@@ -329,6 +329,45 @@ void main() {
     expect(find.byKey(const Key('notice')), findsNothing);
   });
 
+  testWidgets('the style is beside the tempo, the pencil at the end of the '
+      'last row, in both modes', (tester) async {
+    final scope = await _open(tester);
+    Offset at(Key key) => tester.getCenter(find.byKey(key));
+    final style = at(const Key('styleButton'));
+    expect(style.dy, at(const Key('harmonyTempo')).dy);
+    expect(style.dx, greaterThan(at(const Key('harmonyTempo')).dx));
+    expect(at(_edit).dy, at(const Key('progressionMenu')).dy);
+    expect(at(_edit).dx, style.dx);
+    scope.harmony.setVoicing(HarmonyVoicing.root);
+    await tester.pumpAndSettle();
+    expect(at(const Key('styleButton')), style);
+    expect(find.byKey(_edit), findsNothing);
+  });
+
+  testWidgets('the page says what the song is before its bars, upright and '
+      'sideways', (tester) async {
+    await _open(tester, songs: [_ballad], playing: _ballad);
+    await _tapKey(tester, _edit);
+    Offset at(Key key) => tester.getCenter(find.byKey(key));
+    const order = [Key('songName'), Key('songKey'), Key('songStyle')];
+    var above = 0.0;
+    for (final key in [...order, SongBars.chordKey(0)]) {
+      expect(at(key).dy, greaterThan(above));
+      above = at(key).dy;
+    }
+    tester.view.physicalSize = const Size(800, 360);
+    await tester.pumpAndSettle();
+    for (final key in order) {
+      expect(at(key).dx, lessThan(400));
+    }
+    expect(at(SongBars.chordKey(0)).dx, greaterThan(400));
+    // The chords take the place of what the song is: the bars stay still.
+    final bar = at(SongBars.chordKey(0));
+    await _tapKey(tester, SongBars.chordKey(0));
+    expect(at(SongBars.chordKey(0)), bar);
+    expect(at(TwelveKeys.at(0)).dx, lessThan(400));
+  });
+
   testWidgets('a long title is cut, and leaves the chord its size', (
     tester,
   ) async {

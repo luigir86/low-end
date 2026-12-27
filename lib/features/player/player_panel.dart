@@ -390,7 +390,10 @@ class LoopOffIcon extends StatelessWidget {
     return SizedBox.square(
       dimension: size,
       child: CustomPaint(
-        foregroundPainter: _Strike(color ?? const Color(0x00000000)),
+        foregroundPainter: _Strike(
+          color ?? const Color(0x00000000),
+          Theme.of(context).colorScheme.surface,
+        ),
         child: const Icon(Icons.repeat, size: size),
       ),
     );
@@ -398,26 +401,42 @@ class LoopOffIcon extends StatelessWidget {
 }
 
 /// A line from the top left to the bottom right, as on the system's "off"
-/// icons.
+/// icons: a band in the colour behind the button first cuts the arrows, so
+/// the line stands out from them (Luigi, 27 December 2026: a thin line on
+/// the arrows was not seen).
 class _Strike extends CustomPainter {
-  _Strike(this.color);
+  _Strike(this.color, this.ground);
 
   final Color color;
+  final Color ground;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawLine(
-      Offset(size.width * 0.15, size.height * 0.12),
-      Offset(size.width * 0.85, size.height * 0.88),
-      Paint()
-        ..color = color
-        ..strokeWidth = 2
-        ..strokeCap = StrokeCap.round,
-    );
+    final from = Offset(size.width * 0.1, size.height * 0.1);
+    final to = Offset(size.width * 0.9, size.height * 0.9);
+    // The cut, a little below the line, as Material draws it.
+    final cut = Offset(-size.width * 0.06, size.height * 0.06);
+    canvas
+      ..drawLine(
+        from + cut,
+        to + cut,
+        Paint()
+          ..color = ground
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round,
+      )
+      ..drawLine(
+        from,
+        to,
+        Paint()
+          ..color = color
+          ..strokeWidth = 2.5
+          ..strokeCap = StrokeCap.round,
+      );
   }
 
   @override
-  bool shouldRepaint(_Strike old) => old.color != color;
+  bool shouldRepaint(_Strike old) => old.color != color || old.ground != ground;
 }
 
 /// A circle with its [letter] in the colour behind the button it sits in, so
