@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/notice.dart';
+import '../../app/theme.dart';
 import '../../audio/audio_scope.dart';
 import '../../audio/recorded_track.dart';
 import '../../audio/track_output.dart';
@@ -323,13 +324,8 @@ class _ControlRow extends StatelessWidget {
               children: [
                 if (capturing)
                   LetterBadge(pending ? 'B' : 'A')
-                else if (active)
-                  const Icon(Icons.repeat, size: 24)
                 else
-                  // Off, with A and B kept: the loop sign struck through,
-                  // as a muted microphone is, so that it does not read as a
-                  // loop that plays (Luigi, 27 December 2026).
-                  const LoopOffIcon(),
+                  const Icon(Icons.repeat, size: 24),
                 const SizedBox(width: 8),
                 // Already the button's name (its tooltip): not said twice.
                 Flexible(
@@ -356,7 +352,13 @@ class _ControlRow extends StatelessWidget {
         RowButton(
           key: PlayerPanel.newPassageKey,
           tooltip: l10n.playerNewPassage,
-          label: const Icon(Icons.restart_alt, size: 24),
+          // The loop sign struck through: this button throws the loop away
+          // (Luigi, 27 December 2026: the circling arrow did not say so).
+          // The cut takes the colour of the button it sits on: filled while
+          // there is a loop to clear, seen through when there is none.
+          label: LoopOffIcon(
+            ground: marked ? LowEndColors.of(context).pressFill : null,
+          ),
           onPressed: marked ? player.clearPassage : null,
         ),
         const SizedBox(width: rowGap),
@@ -378,9 +380,13 @@ class _ControlRow extends StatelessWidget {
   }
 }
 
-/// The loop sign struck through: a passage is kept and does not repeat.
+/// The loop sign struck through, on the button that throws the passage away.
 class LoopOffIcon extends StatelessWidget {
-  const LoopOffIcon({super.key});
+  const LoopOffIcon({super.key, this.ground});
+
+  /// The colour behind the icon, which cuts the arrows under the line; the
+  /// screen's when null.
+  final Color? ground;
 
   static const size = 24.0;
 
@@ -392,7 +398,7 @@ class LoopOffIcon extends StatelessWidget {
       child: CustomPaint(
         foregroundPainter: _Strike(
           color ?? const Color(0x00000000),
-          Theme.of(context).colorScheme.surface,
+          ground ?? Theme.of(context).colorScheme.surface,
         ),
         child: const Icon(Icons.repeat, size: size),
       ),
