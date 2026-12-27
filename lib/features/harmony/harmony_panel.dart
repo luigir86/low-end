@@ -78,14 +78,15 @@ class HarmonyPanel extends StatelessWidget {
             (context) => Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Two halves like the metronome's first row: what plays,
-                // and the tempo it plays at, the metronome's, so that it
-                // can be changed without leaving Harmony.
+                // Like the metronome's first row: what plays, and the tempo it
+                // plays at, the metronome's, so that it can be changed without
+                // leaving Harmony; after them how it is played.
                 Row(
                   children: [
-                    Expanded(child: _VoicingSwitch(harmony: harmony)),
+                    Expanded(flex: 4, child: _VoicingSwitch(harmony: harmony)),
                     const SizedBox(width: rowGap),
-                    const Expanded(child: _TempoField()),
+                    const Expanded(flex: 3, child: _TempoField()),
+                    _StyleButton(harmony: harmony),
                   ],
                 ),
                 if (harmony.audioFailed)
@@ -994,8 +995,8 @@ class _ChordSign extends StatelessWidget {
   }
 }
 
-/// Chord (the note alone being one of them) or Progression, full width, as
-/// tall as the other sections' first row.
+/// Chord (the note alone being one of them) or Progression, as tall as the
+/// other sections' first row.
 class _VoicingSwitch extends StatelessWidget {
   const _VoicingSwitch({required this.harmony});
 
@@ -1011,6 +1012,7 @@ class _VoicingSwitch extends StatelessWidget {
         key: const Key('voicingMenu'),
         label: l10n.voicingLabel,
         value: progression ? l10n.progressionLabel : l10n.chordLabel,
+        fitValue: true,
         onTap: () async {
           final p = await showChoiceMenu<bool>(
             anchor: field,
@@ -1063,10 +1065,10 @@ class _TempoField extends StatelessWidget {
         display: Text(
           '${metronome.signature.beatUnit.symbol} = ${metronome.bpm}',
           maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: style,
           strutStyle: StrutStyle.fromTextStyle(style!, forceStrutHeight: true),
         ),
+        fitValue: true,
         onTap: () => showTempoDialog(context, metronome),
       ),
     );
@@ -1076,9 +1078,8 @@ class _TempoField extends StatelessWidget {
 /// What the chord menu offers: the note alone, or a chord built on it.
 typedef _ChordChoice = ({HarmonyVoicing voicing, ChordQuality? quality});
 
-/// Which chord (the note alone first) or which progression; the button for
-/// the sound options beside it; a progression has the songs before it, and
-/// after it the pencil that writes one.
+/// Which chord (the note alone first) or which progression; a progression has
+/// the songs before it, and after it the pencil that writes one.
 class _ChordMenu extends StatelessWidget {
   const _ChordMenu({required this.harmony, required this.songs});
 
@@ -1115,11 +1116,10 @@ class _ChordMenu extends StatelessWidget {
                     label: l10n.progressionLabel,
                     // The switch above already names it.
                     showLabel: false,
-                    // Four blocks in the row leave it little room: a name
-                    // is short and shrinks rather than being cut; numerals
-                    // the player wrote end in "…", they are in the bars.
+                    // A name shrinks rather than being cut; numerals the
+                    // player wrote end in "…", they are in the bars.
                     value: switch (harmony.music.progression) {
-                      final p? => progressionShort(l10n, p),
+                      final p? => progressionName(l10n, p),
                       null => giroName(l10n, harmony.music.giro),
                     },
                     fitValue: harmony.music.progression != null,
@@ -1171,7 +1171,6 @@ class _ChordMenu extends StatelessWidget {
                 : l10n.songEdit,
             onPressed: () => openSongEditor(Navigator.of(context)),
           ),
-        _StyleButton(harmony: harmony),
       ],
     );
   }
@@ -1251,7 +1250,7 @@ String _styleName(AppLocalizations l10n, _StyleLine line) => switch (line) {
   _StyleLine.legend => l10n.legendButton,
 };
 
-/// The button at the end of the chord row: the picture of the style
+/// The button beside the tempo, in both modes: the picture of the style
 /// playing, so that it is in sight, and under it the menu of the styles.
 /// The screen reader hears its name ("Style: Walking bass").
 class _StyleButton extends StatelessWidget {
