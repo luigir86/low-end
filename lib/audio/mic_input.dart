@@ -94,6 +94,10 @@ class RecordMicInput implements MicInput {
         encoder: AudioEncoder.pcm16bits,
         sampleRate: sampleRate,
         numChannels: 1,
+        // Pieces of 50 ms on Android (bytes: two a sample) and as short in a
+        // browser: with longer ones the tuner gave eleven readings a second
+        // instead of twenty.
+        streamBufferSize: kIsWeb ? 1024 : 1600,
         // Phone voice processing would flatten and filter the low notes.
         autoGain: false,
         echoCancel: false,

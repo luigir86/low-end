@@ -224,7 +224,8 @@ class AppActions {
     const AppAction(
       name: 'tuner_tone_stop',
       description:
-          "Stops the tuner's tuning fork. The microphone stays off until "
+          "Stops the tuner's tuning fork. If the tuner was listening when it "
+          'started, it listens again; otherwise the microphone stays off until '
           'tuner_start or a touch on the middle of the dial.',
     ),
     const AppAction(

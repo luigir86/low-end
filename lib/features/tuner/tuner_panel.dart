@@ -20,6 +20,7 @@ import '../../widgets/dial.dart';
 import '../../widgets/reference_pitch_row.dart';
 import '../../widgets/row_controls.dart';
 import '../../widgets/scale_look.dart';
+import 'calm_reading.dart';
 import 'reference_tone.dart';
 import 'tuner_controller.dart';
 import 'tuner_reading.dart';
@@ -41,10 +42,30 @@ class TunerPanel extends StatefulWidget {
 }
 
 class _TunerPanelState extends State<TunerPanel> {
-  late TunerController _tuner;
+  TunerController? _followed;
+  TunerController get _tuner => _followed!;
+  late AppSettings _settings;
   late ReferenceTone _tone;
   late AppNavigation _navigation;
   late final AppLifecycleListener _lifecycle;
+
+  /// The words and colours of the dial (see [CalmReading]).
+  final _calm = CalmReading();
+
+  /// The latest reading, as fast as the microphone gives them.
+  TunerReading? get _reading {
+    final hz = _tuner.frequency;
+    return hz == null
+        ? null
+        : TunerReading.of(
+            hz,
+            a4: _settings.a4,
+            tolerance: _settings.inTuneCents,
+            tuning: _settings.tuning,
+          );
+  }
+
+  void _follow() => _calm.add(_reading);
 
   @override
   void initState() {
@@ -69,7 +90,11 @@ class _TunerPanelState extends State<TunerPanel> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final scope = AudioScope.of(context);
-    _tuner = scope.tuner;
+    if (_followed != scope.tuner) {
+      _followed?.removeListener(_follow);
+      _followed = scope.tuner..addListener(_follow);
+      _settings = scope.settings..addListener(_follow);
+    }
     _tone = scope.referenceTone;
     _navigation = scope.navigation;
   }
@@ -77,6 +102,9 @@ class _TunerPanelState extends State<TunerPanel> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _tuner.removeListener(_follow);
+    _settings.removeListener(_follow);
+    _calm.dispose();
     _tuner.stop();
     super.dispose();
   }
@@ -94,18 +122,6 @@ class _TunerPanelState extends State<TunerPanel> {
       listenable: settings,
       builder: (context, _) {
         final names = settings.noteNames(Localizations.localeOf(context));
-        TunerReading? readingNow() {
-          final hz = _tuner.frequency;
-          return hz == null
-              ? null
-              : TunerReading.of(
-                  hz,
-                  a4: settings.a4,
-                  tolerance: settings.inTuneCents,
-                  tuning: settings.tuning,
-                );
-        }
-
         // A transposing instrument reads its own notes; the strings of the
         // instruments in the menu sound as written.
         final transposition = settings.tuning.isChromatic
@@ -115,14 +131,15 @@ class _TunerPanelState extends State<TunerPanel> {
           dial: ListenableBuilder(
             listenable: Listenable.merge([
               _tuner,
+              _calm,
               scope.harmony,
               scope.metronome,
               scope.player,
             ]),
             builder: (context, _) => _StrobeDisc(
-              reading: readingNow(),
+              reading: _reading,
+              calm: _calm,
               held: _tuner.held,
-              tolerance: settings.inTuneCents,
               listening: _tuner.isListening,
               soundPlaying:
                   scope.harmony.isPlaying ||
@@ -143,7 +160,7 @@ class _TunerPanelState extends State<TunerPanel> {
           // under it are not painted again.
           header: RepaintBoundary(
             child: ListenableBuilder(
-              listenable: _tuner,
+              listenable: Listenable.merge([_tuner, _calm]),
               builder: (context, _) {
                 final message = _statusMessage(l10n);
                 if (message == null || _tuner.status == TunerStatus.idle) {
@@ -151,9 +168,9 @@ class _TunerPanelState extends State<TunerPanel> {
                     liveRegion: message != null,
                     label: message,
                     child: _CentsBar(
-                      reading: readingNow(),
+                      reading: _reading,
+                      calm: _calm,
                       held: _tuner.held,
-                      tolerance: settings.inTuneCents,
                       listening: _tuner.isListening,
                     ),
                   );
@@ -290,10 +307,12 @@ class _InstrumentField extends StatelessWidget {
 
 /// The shape that goes with the verdict's colour: a tick in tune, an arrow
 /// up or down when close, two arrows when far off (the same limits as
-/// [_centsColor]), so that close and far differ by more than their colour.
-IconData verdictIcon(double cents, double tolerance) {
+/// [_verdictColor]), so that close and far differ by more than their colour.
+///
+/// [inTune] is the verdict where it is already given (see [CalmReading]).
+IconData verdictIcon(num cents, double tolerance, {bool? inTune}) {
   final off = cents.abs();
-  if (off <= tolerance) return Icons.check_circle;
+  if (inTune ?? off <= tolerance) return Icons.check_circle;
   final far = off > math.max(15, tolerance);
   if (cents < 0) {
     return far ? Icons.keyboard_double_arrow_down : Icons.arrow_downward;
@@ -303,12 +322,13 @@ IconData verdictIcon(double cents, double tolerance) {
 
 /// Green when in tune, yellow when close, red when far off: the shades live
 /// in lib/app/theme.dart and keep at least 3:1 contrast (WCAG 1.4.3, 1.4.11).
-Color _centsColor(ThemeData theme, double cents, double tolerance) {
+Color _verdictColor(ThemeData theme, CalmReading calm) {
   final colors = theme.extension<LowEndColors>()!;
-  final off = cents.abs();
-  if (off <= tolerance) return colors.inTune;
-  if (off <= math.max(15, tolerance)) return colors.close;
-  return colors.off;
+  final r = calm.shown;
+  if (r == null || calm.inTune) return colors.inTune;
+  return r.wholeCents.abs() <= math.max(15, r.tolerance)
+      ? colors.close
+      : colors.off;
 }
 
 /// The round strobe, with the note and the verdict in its middle.
@@ -318,13 +338,13 @@ Color _centsColor(ThemeData theme, double cents, double tolerance) {
 /// when it is spot on. The inner ring turns twice as fast, so it shows even
 /// a cent or two. In tune, two sage rails light round the ring: the strobe
 /// has "caught" the note (they do not move, so they stay with animations
-/// off). With animations turned off in the phone settings, a still marker
-/// on the rim shows the cents instead.
+/// off). With animations turned off in the phone settings the rings stand
+/// still, and the cents scale under the dial says how far off the note is.
 class _StrobeDisc extends StatefulWidget {
   const _StrobeDisc({
     required this.reading,
+    required this.calm,
     required this.held,
-    required this.tolerance,
     required this.listening,
     required this.soundPlaying,
     required this.names,
@@ -333,13 +353,15 @@ class _StrobeDisc extends StatefulWidget {
     required this.onToggle,
   });
 
+  /// What turns the strobe: every reading.
   final TunerReading? reading;
+
+  /// What the words and the colours say.
+  final CalmReading calm;
 
   /// The note is only kept on screen while the string dies away.
   final bool held;
 
-  /// How many cents either side of a note count as in tune.
-  final double tolerance;
   final bool listening;
 
   /// The metronome or the harmony plays: listening will pause it.
@@ -426,7 +448,7 @@ class _StrobeDiscState extends State<_StrobeDisc>
     final colors = LowEndColors.of(context);
     final segments = idle
         ? colors.strobeIdle
-        : _centsColor(theme, r.cents, widget.tolerance);
+        : _verdictColor(theme, widget.calm);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -442,13 +464,7 @@ class _StrobeDiscState extends State<_StrobeDisc>
                 painter: _DiscPainter(
                   phase: _phase,
                   segments: color!,
-                  innerSegments: color,
-                  hub: theme.colorScheme.surface,
-                  // A still marker for players who turned animations off.
-                  stillCents: _animate ? null : r?.cents,
-                  locked: !idle && r.cents.abs() <= widget.tolerance
-                      ? colors.inTune
-                      : null,
+                  locked: !idle && widget.calm.inTune ? colors.inTune : null,
                   scale: theme.colorScheme.outline,
                   edge: theme.colorScheme.outline,
                 ),
@@ -462,7 +478,7 @@ class _StrobeDiscState extends State<_StrobeDisc>
           child: FractionallySizedBox(
             widthFactor: DialGeometry.hubFraction,
             heightFactor: DialGeometry.hubFraction,
-            child: _listenButton(context, r),
+            child: _listenButton(context),
           ),
         ),
       ],
@@ -471,7 +487,7 @@ class _StrobeDiscState extends State<_StrobeDisc>
 
   /// The hub: listening starts and stops here, and the note heard shows in
   /// its middle.
-  Widget _listenButton(BuildContext context, TunerReading? r) => Semantics(
+  Widget _listenButton(BuildContext context) => Semantics(
     container: true,
     button: true,
     label: widget.listening
@@ -496,9 +512,8 @@ class _StrobeDiscState extends State<_StrobeDisc>
                 // Changes at every reading: painted alone.
                 child: RepaintBoundary(
                   child: _NoteDisplay(
-                    reading: r,
+                    calm: widget.calm,
                     held: widget.held,
-                    tolerance: widget.tolerance,
                     listening: widget.listening,
                     soundPlaying: widget.soundPlaying,
                     names: widget.names,
@@ -526,6 +541,9 @@ class _Bands {
   final Path outer;
   final Path inner;
 
+  /// As wide as the gaps between them.
+  static const _blockShare = 0.5;
+
   static _Bands? _last;
 
   static int _builds = 0;
@@ -541,9 +559,9 @@ class _Bands {
       for (var i = 0; i < _DiscPainter._count; i++) {
         path.addPath(
           dial.roundedSegment(
-            i * step - math.pi / 2,
-            // As wide as the gaps between them.
-            step * 0.5,
+            // The first one centred under the triangle at the top.
+            (i - _blockShare / 2) * step - math.pi / 2,
+            step * _blockShare,
             inner,
             outer,
             // The softness of the Harmony circle, on a small block.
@@ -567,9 +585,6 @@ class _DiscPainter extends CustomPainter {
   _DiscPainter({
     required this.phase,
     required this.segments,
-    required this.innerSegments,
-    required this.hub,
-    required this.stillCents,
     required this.scale,
     required this.edge,
     this.locked,
@@ -580,11 +595,6 @@ class _DiscPainter extends CustomPainter {
 
   final ValueNotifier<double> phase;
   final Color segments;
-
-  /// The inner band, which turns twice as fast.
-  final Color innerSegments;
-  final Color hub;
-  final double? stillCents;
   final Color scale;
   final Color edge;
 
@@ -615,14 +625,14 @@ class _DiscPainter extends CustomPainter {
       ..strokeWidth = DialGeometry.edgeWidth
       ..strokeJoin = StrokeJoin.round;
     for (var band = 0; band < 2; band++) {
-      final turn = stillCents == null ? phase.value * (band + 1) * step : 0.0;
+      final turn = phase.value * (band + 1) * step;
       final path = band == 0 ? bands.outer : bands.inner;
       canvas
         ..save()
         ..translate(dial.center.dx, dial.center.dy)
         ..rotate(turn)
         ..translate(-dial.center.dx, -dial.center.dy)
-        ..drawPath(path, Paint()..color = band == 0 ? segments : innerSegments)
+        ..drawPath(path, Paint()..color = segments)
         ..drawPath(path, rim)
         ..restore();
     }
@@ -648,48 +658,11 @@ class _DiscPainter extends CustomPainter {
       ..lineTo(top + _pointerWidth / 2, tip - _pointerHeight)
       ..close();
     canvas.drawPath(pointer, Paint()..color = scale);
-
-    if (stillCents case final cents?) {
-      // Ticks every 10 cents over the top of the hub, the marker on them.
-      final center = dial.center;
-      double angle(double c) => -math.pi / 2 + c / 50 * (math.pi * 3 / 4);
-      final tick = Paint()
-        ..color = scale
-        ..strokeWidth = 2;
-      for (var c = -50; c <= 50; c += 10) {
-        final a = angle(c.toDouble());
-        final dir = Offset(math.cos(a), math.sin(a));
-        // The tick for "in tune" is longer and thicker: told by shape.
-        final zero = c == 0;
-        canvas.drawLine(
-          center + dir * (dial.hub * (zero ? 0.72 : 0.86)),
-          center + dir * (dial.hub * (zero ? 1.0 : 0.96)),
-          zero
-              ? (Paint()
-                  ..color = scale
-                  ..strokeWidth = 4)
-              : tick,
-        );
-      }
-      final a = angle(cents.clamp(-50, 50));
-      final dir = Offset(math.cos(a), math.sin(a));
-      canvas.drawLine(
-        center + dir * (dial.hub * 0.80),
-        center + dir * dial.hub,
-        Paint()
-          ..color = segments
-          ..strokeWidth = 6
-          ..strokeCap = StrokeCap.round,
-      );
-    }
   }
 
   @override
   bool shouldRepaint(_DiscPainter old) =>
       old.segments != segments ||
-      old.innerSegments != innerSegments ||
-      old.hub != hub ||
-      old.stillCents != stillCents ||
       old.scale != scale ||
       old.edge != edge ||
       old.locked != locked;
@@ -697,9 +670,8 @@ class _DiscPainter extends CustomPainter {
 
 class _NoteDisplay extends StatelessWidget {
   const _NoteDisplay({
-    required this.reading,
+    required this.calm,
     required this.held,
-    required this.tolerance,
     required this.listening,
     required this.soundPlaying,
     required this.names,
@@ -707,9 +679,8 @@ class _NoteDisplay extends StatelessWidget {
     required this.transposition,
   });
 
-  final TunerReading? reading;
+  final CalmReading calm;
   final bool held;
-  final double tolerance;
   final bool listening;
   final bool soundPlaying;
   final NoteNames names;
@@ -723,7 +694,7 @@ class _NoteDisplay extends StatelessWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final r = reading;
+    final r = calm.shown;
     // Fixed sizes, the same as on the other two dials; large text on the
     // phone shrinks the whole block to fit rather than overflow.
     Widget fit(List<Widget> children) => Center(
@@ -773,15 +744,15 @@ class _NoteDisplay extends StatelessWidget {
         Text(l10n.playAString, style: muted, textAlign: TextAlign.center),
       ]);
     }
-    final cents = r.cents.round();
-    final direction = r.inTune
+    final cents = r.wholeCents;
+    final direction = calm.inTune
         ? l10n.inTune
         : (cents < 0 ? l10n.flat : l10n.sharp);
     // A real minus sign: the hyphen is too short next to the plus.
     final centsText = l10n.centsValue(
       cents > 0 ? '+$cents' : (cents < 0 ? '−${-cents}' : '$cents'),
     );
-    final color = _centsColor(theme, r.cents, tolerance);
+    final color = _verdictColor(theme, calm);
     // The note as the player reads it: written, for a transposing
     // instrument.
     final target = transposition.written(r.target);
@@ -789,27 +760,37 @@ class _NoteDisplay extends StatelessWidget {
     final key = transposition == Transposition.c
         ? null
         : l10n.transpositionKey(Note(transposition.key, 4).name(names));
-    // Screen readers hear the note and whether it is flat, sharp or in tune,
-    // only when that changes: reading every cent aloud would never stop.
+    // Screen readers hear the note and whether it is flat, sharp or in tune
+    // and by how much, only now and then (see [CalmReading.spoken]): reading
+    // every cent aloud would never stop.
+    final told = calm.spoken ?? r;
+    final toldTarget = transposition.written(told.target);
+    final toldPlayed = transposition.written(told.played);
+    final toldOff = told.wholeCents;
     return Semantics(
       container: true,
       liveRegion: true,
-      label:
-          '${target.label(names, numbering: numbering)}'
-          '${key == null ? '' : ' $key'}, $direction'
-          '${r.onStrings && r.played != r.target ? ', ${l10n.tunerHeard(played.label(names, numbering: numbering))}' : ''}',
+      label: [
+        '${toldTarget.label(names, numbering: numbering)}'
+            '${key == null ? '' : ' $key'}',
+        if (calm.spokenInTune)
+          l10n.inTune
+        else ...[
+          toldOff < 0 ? l10n.flat : l10n.sharp,
+          l10n.centsValue('${toldOff.abs()}'),
+        ],
+        if (told.onStrings && told.played != told.target)
+          l10n.tunerHeard(toldPlayed.label(names, numbering: numbering)),
+      ].join(', '),
       child: ExcludeSemantics(
-        // A note that is only held fades: the string has stopped.
-        child: AnimatedOpacity(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : Durations.short4,
-          opacity: held ? 0.55 : 1,
-          // The note keeps its own size, whatever the words under it say
-          // ("In tune" or "Flat −9 cents"), so it does not jump while tuning.
-          child: Center(
-            child: _RowsToFit(
-              children: [
+        // The note keeps its own size, whatever the words under it say
+        // ("In tune" or "Flat −9 cents"), so it does not jump while tuning.
+        child: Center(
+          child: _RowsToFit(
+            children: [
+              // A note that is only held fades: the string has stopped. Not
+              // the line that says so, which must stay readable.
+              for (final row in [
                 // Note and verdict words remain readable; the symbol carries
                 // the palette-specific verdict colour.
                 _NoteName(
@@ -825,7 +806,7 @@ class _NoteDisplay extends StatelessWidget {
                     // A shape as well as a colour, for colour-blind players: a
                     // tick in tune, one arrow close, two arrows far off.
                     Icon(
-                      verdictIcon(r.cents, tolerance),
+                      verdictIcon(cents, r.tolerance, inTune: calm.inTune),
                       color: color,
                       shadows: [
                         Shadow(
@@ -833,11 +814,13 @@ class _NoteDisplay extends StatelessWidget {
                           blurRadius: 2,
                         ),
                       ],
-                      size: LowEndType.headline,
+                      // As tall as the words beside it, however large.
+                      size: MediaQuery.textScalerOf(context)
+                          .scale(LowEndType.headline),
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      r.inTune ? direction : '$direction $centsText',
+                      calm.inTune ? direction : '$direction $centsText',
                       style: theme.textTheme.headlineSmall?.copyWith(
                         color: theme.colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -867,15 +850,22 @@ class _NoteDisplay extends StatelessWidget {
                     key,
                     style: muted?.copyWith(fontWeight: FontWeight.w700),
                   ),
-                Text(
-                  // A held note says so in words, not only by fading.
-                  held
-                      ? l10n.tunerHeld
-                      : l10n.frequencyHz(decimalText(l10n, r.frequency)),
-                  style: muted,
+              ])
+                AnimatedOpacity(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : Durations.short4,
+                  opacity: held ? 0.55 : 1,
+                  child: row,
                 ),
-              ],
-            ),
+              Text(
+                // A held note says so in words, not only by fading.
+                held
+                    ? l10n.tunerHeld
+                    : l10n.frequencyHz(decimalText(l10n, r.frequency)),
+                style: muted,
+              ),
+            ],
           ),
         ),
       ),
@@ -930,14 +920,17 @@ class _NoteName extends StatelessWidget {
 class _CentsBar extends StatelessWidget {
   const _CentsBar({
     required this.reading,
+    required this.calm,
     required this.held,
-    required this.tolerance,
     required this.listening,
   });
 
+  /// Where the mark stands: every reading.
   final TunerReading? reading;
+
+  /// The mark's colour (see [CalmReading]).
+  final CalmReading calm;
   final bool held;
-  final double tolerance;
   final bool listening;
 
   @override
@@ -956,9 +949,7 @@ class _CentsBar extends StatelessWidget {
           cents: show ? r.cents : null,
           // The verdict's colour: green in tune, yellow close, red far off;
           // the colour of the borders while the note is only held.
-          needle: show && !held
-              ? _centsColor(theme, r.cents, tolerance)
-              : scheme.outline,
+          needle: show && !held ? _verdictColor(theme, calm) : scheme.outline,
           tick: scheme.onSurfaceVariant,
           minorTick: scheme.outline,
           axis: scheme.outlineVariant,
@@ -1108,7 +1099,8 @@ class _BalancedText extends StatelessWidget {
 /// The rows of a reading in a column, centred, shrunk to the room they get.
 /// When they are too tall together they all shrink alike, and that does not
 /// depend on how long the words are; a row still too wide then shrinks alone,
-/// in its own height. Each row is scaled once: a row first fitted to the
+/// in its own height, to the width of the round middle where it stands, so
+/// that large text stays off the ring. Each row is scaled once: a row first fitted to the
 /// width and then shrunk again with the block came out smaller the larger
 /// the phone's text was.
 class _RowsToFit extends MultiChildRenderObjectWidget {
@@ -1147,11 +1139,25 @@ class _RenderRowsToFit extends RenderBox
         ? constraints.maxHeight / height
         : 1.0;
     size = constraints.constrain(Size(width * all, height * all));
+    // The room is a circle: a row away from its middle has a shorter chord.
+    final radius = constraints.biggest.shortestSide / 2;
+    double chord(double from, double to) {
+      final away = math.max(from.abs(), to.abs());
+      return !radius.isFinite || away >= radius
+          ? size.width
+          : 2 * math.sqrt(radius * radius - away * away);
+    }
+
     var top = 0.0;
     for (var c = firstChild; c != null; c = childAfter(c)) {
-      final scale = c.size.width * all > size.width
-          ? size.width / c.size.width
-          : all;
+      final from = top - height * all / 2;
+      // Never less than half: the corners of the first and last lines are
+      // empty, and a word must stay readable.
+      final room = math.max(
+        size.width / 2,
+        math.min(size.width, chord(from, from + c.size.height * all)),
+      );
+      final scale = c.size.width * all > room ? room / c.size.width : all;
       final row = c.size.height * all;
       (c.parentData! as _RowParentData)
         ..scale = scale

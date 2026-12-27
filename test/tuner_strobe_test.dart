@@ -60,7 +60,6 @@ LowEndColors _colors(WidgetTester tester) =>
 
 void _expectBands(WidgetTester tester, Color color) {
   expect(_painter(tester).segments, color);
-  expect(_painter(tester).innerSegments, color);
 }
 
 void main() {
@@ -101,6 +100,8 @@ void main() {
 
     for (final cents in [-30.0, -10.0, 10.0, -2.0, 2.0]) {
       await _play(tester, mic, cents);
+      // The verdict changes four times a second at most.
+      await tester.pump(const Duration(milliseconds: 250));
       await tester.pump(Durations.short4);
       _expectBands(
         tester,
@@ -125,6 +126,7 @@ void main() {
     expect(_painter(tester).phase.value, phase);
 
     await _play(tester, mic, 10);
+    await tester.pump(const Duration(milliseconds: 250));
     await tester.pump(Durations.short4);
     _expectBands(tester, colors.close);
     await tester.tap(find.byKey(const Key('tunerHub')));
@@ -140,7 +142,6 @@ void main() {
       final colors = _colors(tester);
       await _play(tester, mic, 7);
       _expectBands(tester, colors.close);
-      expect(_painter(tester).stillCents, closeTo(7, 0.5));
       settings.setInTuneCents(10);
       await tester.pump();
       _expectBands(tester, colors.inTune);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // The tuner's tuning fork (RF-ACC-11): the reference A held for tuning by
 // ear, from the end of the tuner's reference A row.
 
@@ -133,12 +135,54 @@ void main() {
     expect(app.fork.frequencies, isEmpty);
     expect(app.tuner.isListening, isTrue);
 
-    // Touched again, it sounds; touched once more, it stops, and the
-    // microphone stays off until the middle is touched.
+    // Touched again, it sounds; touched once more, it stops, and the tuner,
+    // which was listening, listens again.
     await app.tapFork();
     await app.tapFork();
     expect(app.tone.isPlaying, isFalse);
+    expect(app.tuner.isListening, isTrue);
+  });
+
+  testWidgets('stopped, the tuner listens again if it was listening', (
+    tester,
+  ) async {
+    final app = await _open(tester);
+    expect(app.tuner.isListening, isTrue);
+    unawaited(app.tone.start());
+    await app.settle();
     expect(app.tuner.isListening, isFalse);
+    unawaited(app.tone.stop());
+    await tester.pump(const Duration(milliseconds: 100));
+    // The A dies away first.
+    expect(app.tuner.isListening, isFalse);
+    await app.settle();
+    expect(app.tuner.isListening, isTrue);
+
+    // Paused by the player, it stays so.
+    unawaited(app.tuner.pause());
+    await app.settle();
+    unawaited(app.tone.start());
+    await app.settle();
+    unawaited(app.tone.stop());
+    await app.settle();
+    expect(app.tuner.isListening, isFalse);
+
+    // Another sound stops the fork: the tuner stays still, and coming back
+    // with nothing playing it listens.
+    unawaited(app.tuner.start());
+    await app.settle();
+    unawaited(app.tone.start());
+    await app.settle();
+    unawaited(app.scope.metronome.start());
+    await app.settle();
+    expect(app.tone.isPlaying, isFalse);
+    expect(app.tuner.isListening, isFalse);
+    unawaited(app.scope.metronome.stop());
+    app.scope.navigation.open(AppSection.metronome);
+    await app.settle();
+    app.scope.navigation.open(AppSection.tuner);
+    await app.settle();
+    expect(app.tuner.isListening, isTrue);
   });
 
   testWidgets('it plays alone: it pauses Harmony, and Harmony stops it', (

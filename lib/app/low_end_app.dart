@@ -290,7 +290,10 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _recording.addListener(_keepScreenOn);
     // Coming to the tuner starts it only when nothing plays.
     _tuner.autoStartAllowed = () =>
-        !_harmony.isPlaying && !_metronome.isPlaying && !_player.isPlaying;
+        !_harmony.isPlaying &&
+        !_metronome.isPlaying &&
+        !_player.isPlaying &&
+        !_referenceTone.isPlaying;
     _tuner.addListener(_onTunerChanged);
     _referenceTone.addListener(_onReferenceToneChanged);
     _commands = _background.commands.listen(_notification.command);
@@ -421,7 +424,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     } else {
       _tuner.stop();
       // The tuning fork belongs to the tuner, and goes with it.
-      _referenceTone.stop();
+      _stopTone();
     }
     if (_navigation.section == AppSection.player) {
       _player.activate();
@@ -492,16 +495,17 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     final listening = _tuner.isListening;
     if (listening && !_tunerWasListening) {
       // Listening again: the tuning fork stops, or the tuner would hear it.
-      _referenceTone.stop();
+      _stopTone();
       _showPaused(_pauses.tunerChanged(listening: true));
     }
     _tunerWasListening = listening;
   }
 
   /// A sound started while the tuner listens: the tuner gives way, as the
-  /// Player does, and its dial says Listen again.
+  /// Player does, and its dial says Listen again. Not the player's own pause:
+  /// coming back to the tuner with nothing playing, it listens.
   void _pauseTunerFor() {
-    if (_tuner.isListening) _tuner.pause();
+    if (_tuner.isListening) _tuner.stop();
   }
 
   /// The tuning fork plays alone, as the Player does: starting it turns the
@@ -509,11 +513,35 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   /// plays, with no notice (the touch is the reason).
   var _toneWasPlaying = false;
 
+  /// The tuner listened when the tuning fork started: it listens again when
+  /// the fork is stopped, as one goes from the A to the string and back.
+  /// Forgotten when the fork stops for something else (see [_stopTone]).
+  var _listenAfterTone = false;
+  Timer? _listenAgain;
+
+  /// Long enough for the fork to be silent: the tuner would hear it end.
+  static const _toneDiesAway = Duration(milliseconds: 300);
+
+  /// Stops the tuning fork because of something else (another sound, the
+  /// tuner leaving, a call): the tuner does not listen again by itself.
+  void _stopTone() {
+    _listenAfterTone = false;
+    _listenAgain?.cancel();
+    _referenceTone.stop();
+  }
+
   void _onReferenceToneChanged() {
     final playing = _referenceTone.isPlaying;
     if (playing && !_toneWasPlaying) {
-      _tuner.pause();
+      _listenAgain?.cancel();
+      _listenAfterTone = _tuner.isListening;
+      _tuner.stop();
       _pauses.pauseFor(PauseReason.tuner);
+    } else if (!playing && _toneWasPlaying && _listenAfterTone) {
+      _listenAfterTone = false;
+      _listenAgain = Timer(_toneDiesAway, () {
+        if (_navigation.tunerVisible) _tuner.resume();
+      });
     }
     _toneWasPlaying = playing;
     _onPlayingChanged();
@@ -521,7 +549,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
 
   /// A call or the headphones pulled out stop the tuning fork too.
   void _pauseFor(PauseReason why) {
-    _referenceTone.stop();
+    _stopTone();
     _showPaused(_pauses.pauseFor(why));
   }
 
@@ -563,7 +591,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   void _onPlayerChanged() {
     final playing = _player.isPlaying;
     if (playing && !_playerWasPlaying) {
-      _referenceTone.stop();
+      _stopTone();
       _pauseTunerFor();
       _showPaused(_pauses.pauseFor(PauseReason.player));
     }
@@ -580,7 +608,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     final sound = _harmony.isPlaying || _metronome.isPlaying;
     if (sound && !_soundWasPlaying) {
       if (_player.isPlaying) _player.stop();
-      _referenceTone.stop();
+      _stopTone();
       _pauseTunerFor();
     }
     _soundWasPlaying = sound;
@@ -707,6 +735,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _navigation.sliding.removeListener(_preparePiano);
     _engineAhead?.cancel();
     _prepareAtLaunch?.cancel();
+    _listenAgain?.cancel();
     _harmony.removeListener(_onPlayingChanged);
     _harmony.removeListener(_rememberHarmony);
     _metronome.removeListener(_onPlayingChanged);

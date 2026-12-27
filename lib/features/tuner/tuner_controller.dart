@@ -194,7 +194,9 @@ class TunerController extends ChangeNotifier {
     }
     _sinceReading += samples.length;
     if (_filled < size || _sinceReading < _hop) return;
-    _sinceReading = 0;
+    // What is over counts for the next one, or the readings come later and
+    // later than every 50 ms.
+    _sinceReading %= _hop;
     _addReading(_detector.detect(_window, expected: _frequency));
   }
 
@@ -207,6 +209,9 @@ class TunerController extends ChangeNotifier {
         _frequency = null;
       }
     } else {
+      // After a silence the old note does not take part in the new one's
+      // median: it lit up again for a reading.
+      if (wasHeld) _recent.clear();
       _missed = 0;
       _recent.add(hz);
       if (_recent.length > 3) _recent.removeAt(0);
