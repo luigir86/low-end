@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/dial.dart';
 import '../../widgets/row_controls.dart';
+import '../../widgets/selected.dart';
 import '../../widgets/twelve_keys.dart';
 import '../harmony/chord_row.dart';
 import '../harmony/harmony.dart';
@@ -103,7 +104,13 @@ class _SongBarsState extends State<SongBars> {
             children: [
               for (var bar = from; bar < from + perLine; bar++) ...[
                 if (bar > from) const SizedBox(width: rowGap),
-                Expanded(child: _bar(context, bar, writer)),
+                Expanded(
+                  child: Selected(
+                    listenable: widget.draft,
+                    select: () => _sounding(bar),
+                    builder: (context) => _bar(context, bar, writer),
+                  ),
+                ),
               ],
             ],
           ),
@@ -112,16 +119,23 @@ class _SongBarsState extends State<SongBars> {
     );
   }
 
+  /// Which half of [bar] sounds now, or null when none does.
+  int? _sounding(int bar) {
+    final harmony = widget.draft.harmony;
+    return harmony.isPlaying &&
+            !harmony.showsWait &&
+            (harmony.leavingBar ?? harmony.step) == bar
+        ? harmony.heardHalf
+        : null;
+  }
+
   Widget _bar(BuildContext context, int bar, _Writer writer) {
     final scheme = Theme.of(context).colorScheme;
     final colors = LowEndColors.of(context);
-    final harmony = widget.draft.harmony;
+    final sounding = _sounding(bar);
+    final playing = sounding != null;
     final second = widget.draft.giro.secondHalf(bar);
     final chosen = widget.bar == bar;
-    final playing =
-        harmony.isPlaying &&
-        !harmony.showsWait &&
-        (harmony.leavingBar ?? harmony.step) == bar;
     final edge = chosen ? 2 * DialGeometry.edgeWidth : DialGeometry.edgeWidth;
     return SizedBox(
       key: chosen ? _chosen : null,
@@ -147,17 +161,11 @@ class _SongBarsState extends State<SongBars> {
               bar,
               0,
               writer,
-              lit: playing && (second == null || harmony.heardHalf == 0),
+              lit: playing && (second == null || sounding == 0),
             ),
             if (second != null) ...[
               VerticalDivider(width: 1, color: scheme.outline),
-              _chord(
-                context,
-                bar,
-                1,
-                writer,
-                lit: playing && harmony.heardHalf == 1,
-              ),
+              _chord(context, bar, 1, writer, lit: sounding == 1),
             ],
           ],
         ),

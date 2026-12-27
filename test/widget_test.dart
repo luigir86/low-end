@@ -276,6 +276,8 @@ void main() {
             px.bottom / k,
           );
           if (data.hasAction(SemanticsAction.tap) &&
+              // The second cards of C♯ and F♯ peek out of the circle.
+              !data.label.startsWith('Write as ') &&
               rect.left < dial.right &&
               rect.right > rail.right) {
             expect(
@@ -616,7 +618,8 @@ void main() {
       await tester.tap(find.text('Tap to start'));
       await tester.pump(const Duration(milliseconds: 100));
       expect(click.bar, isNotNull);
-      expect(find.text('Tap to start'), findsNothing);
+      // It keeps its line, so that the tempo does not move, but is not seen.
+      expect(find.text('Tap to start').hitTestable(), findsNothing);
 
       // The tempo maths of TAP are checked in metronome_controller_test.dart
       // (a widget test's fake clock does not move a real Stopwatch).

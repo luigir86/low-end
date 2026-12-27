@@ -78,6 +78,8 @@
       }
     }
   },
+  "progressionRhythmLike": "The A section of {song}, two chords a bar",
+  "@progressionRhythmLike": {"description": "The caption of Rhythm changes in the progression menu.", "placeholders": {"song": {"type": "String"}}},
   "progressionGiroLike": "The ’50s progression, like {song}",
   "@progressionGiroLike": {
     "description": "Under I–vi–IV–V in the progression menu: its common name (in Italian, the giro di Do) and a well-known song that uses it.",
@@ -495,6 +497,10 @@
   "degreeName6": "Submediant",
   "degreeName7": "Leading tone",
   "degreeName7Minor": "Subtonic",
+  "degreeRaised": "{degree}, raised a semitone",
+  "@degreeRaised": {"description": "A degree of the key a semitone up, as ♯iv: Subdominant, raised a semitone.", "placeholders": {"degree": {"type": "String"}}},
+  "degreeLowered": "{degree}, lowered a semitone",
+  "@degreeLowered": {"description": "A degree of the key a semitone down, as ♭VII in a major key: Leading tone, lowered a semitone.", "placeholders": {"degree": {"type": "String"}}},
   "tonic": "Tonic",
   "@tonic": {"description": "Said by screen readers on the key's tonic in the Harmony circle (marked by a small bronze dot)."},
   "legendTitle": "Legend",

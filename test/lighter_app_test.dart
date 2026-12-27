@@ -2,7 +2,6 @@
 // of what moves, settings written once the finger rests; and the lights that
 // keep to the sound when it moves to other headphones.
 
-import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -170,7 +169,7 @@ void main() {
     final scope = await _open(tester);
     await _show(tester, AppSection.harmony);
     final key = find.semantics.byLabel('Play D');
-    expect(key, containsSemantics(hasTapAction: true, isButton: true));
+    expect(key, isSemantics(hasTapAction: true, isButton: true));
     tester.semantics.tap(key);
     await tester.pump(const Duration(milliseconds: 500));
     expect(scope.harmony.rootPitchClass, 2);

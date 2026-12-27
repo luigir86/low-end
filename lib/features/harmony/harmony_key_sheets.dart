@@ -61,19 +61,26 @@ class _KeySheet extends StatelessWidget {
         ),
       ),
     );
-    Widget swatch(Color fill, String text, {Color? border}) => ListTile(
-      dense: true,
-      leading: Container(
-        width: 20,
-        height: 20,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: fill,
-          border: border == null ? null : Border.all(color: border, width: 1.2),
-        ),
-      ),
-      title: Text(text),
-    );
+    Widget swatch(Color fill, String text, {Color? border, Color? mark}) =>
+        ListTile(
+          dense: true,
+          leading: Container(
+            width: 20,
+            height: 20,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: fill,
+              border: border == null
+                  ? null
+                  : Border.all(color: border, width: 1.2),
+            ),
+            alignment: Alignment.center,
+            child: mark == null
+                ? null
+                : CircleAvatar(radius: 3.5, backgroundColor: mark),
+          ),
+          title: Text(text),
+        );
     Widget note(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Text(
@@ -103,9 +110,7 @@ class _KeySheet extends StatelessWidget {
                   ),
                 ),
               ),
-              title: Text(
-                degreeName(l10n, s.degree, minor: harmony.music.keyIsMinor),
-              ),
+              title: Text(stepName(l10n, s, minor: harmony.music.keyIsMinor)),
               // In the signs of the dial ("B−7"), read aloud in words.
               subtitle: Builder(
                 builder: (_) {
@@ -139,7 +144,13 @@ class _KeySheet extends StatelessWidget {
           border: colors.outline,
         ),
         swatch(RingShades.receded(colors, disc), l10n.legendOutOfKey),
-        note(l10n.legendTonic),
+        // The dot as the circle draws it, on a segment of the key.
+        swatch(
+          colors.outlineVariant,
+          l10n.legendTonic,
+          border: colors.outline,
+          mark: LowEndColors.of(context).pressFill,
+        ),
         note(l10n.legendIntervals),
         note(l10n.legendTab),
         note(l10n.legendBars),

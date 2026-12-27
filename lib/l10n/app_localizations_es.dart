@@ -154,6 +154,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String progressionRhythmLike(String song) {
+    return 'La sección A de $song, dos acordes por compás';
+  }
+
+  @override
   String progressionGiroLike(String song) {
     return 'La progresión de los años 50, como en $song';
   }
@@ -696,6 +701,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get degreeName7Minor => 'Subtónica';
+
+  @override
+  String degreeRaised(String degree) {
+    return '$degree elevada medio tono';
+  }
+
+  @override
+  String degreeLowered(String degree) {
+    return '$degree rebajada medio tono';
+  }
 
   @override
   String get tonic => 'Tónica';

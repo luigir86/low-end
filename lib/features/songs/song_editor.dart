@@ -14,6 +14,7 @@ import '../../audio/audio_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/row_controls.dart';
+import '../../widgets/selected.dart';
 import '../harmony/harmony_panel.dart';
 import '../harmony/harmony_setup.dart';
 import '../metronome/signature_sheet.dart';
@@ -312,11 +313,24 @@ class _SongEditorPageState extends State<SongEditorPage> {
         _close();
       }
     },
-    child: ListenableBuilder(
-      listenable: _draft,
-      builder: (context, _) => _page(context),
-    ),
+    // Not at every chord that sounds: the bars follow those by themselves.
+    child: Selected(listenable: _draft, select: _shown, builder: _page),
   );
+
+  /// What the page shows of the song and of its sound.
+  Object _shown() {
+    final harmony = _draft.harmony;
+    return (
+      _draft.song,
+      _draft.saved,
+      _draft.moved.map((field) => field.name).join(' '),
+      harmony.music,
+      harmony.isPlaying,
+      harmony.isStarting && harmony.showsWait,
+      harmony.startsSlowly,
+      harmony.audioFailed,
+    );
+  }
 
   Widget _page(BuildContext context) {
     final l10n = AppLocalizations.of(context);

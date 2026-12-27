@@ -361,6 +361,12 @@ abstract class AppLocalizations {
   /// **'Like {song}'**
   String progressionLike(String song);
 
+  /// The caption of Rhythm changes in the progression menu.
+  ///
+  /// In en, this message translates to:
+  /// **'The A section of {song}, two chords a bar'**
+  String progressionRhythmLike(String song);
+
   /// Under I–vi–IV–V in the progression menu: its common name (in Italian, the giro di Do) and a well-known song that uses it.
   ///
   /// In en, this message translates to:
@@ -1296,6 +1302,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subtonic'**
   String get degreeName7Minor;
+
+  /// A degree of the key a semitone up, as ♯iv: Subdominant, raised a semitone.
+  ///
+  /// In en, this message translates to:
+  /// **'{degree}, raised a semitone'**
+  String degreeRaised(String degree);
+
+  /// A degree of the key a semitone down, as ♭VII in a major key: Leading tone, lowered a semitone.
+  ///
+  /// In en, this message translates to:
+  /// **'{degree}, lowered a semitone'**
+  String degreeLowered(String degree);
 
   /// Said by screen readers on the key's tonic in the Harmony circle (marked by a small bronze dot).
   ///

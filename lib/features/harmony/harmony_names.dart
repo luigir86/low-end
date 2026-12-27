@@ -167,6 +167,7 @@ String progressionNote(AppLocalizations l10n, Progression p) => switch (p) {
   Progression.oneSixFourFive => l10n.progressionGiroLike(progressionSong(p)),
   Progression.andalusian => l10n.progressionAndalusianLike(progressionSong(p)),
   Progression.oneSixTwoFive => l10n.progressionAnatoleLike(progressionSong(p)),
+  Progression.rhythmChanges => l10n.progressionRhythmLike(progressionSong(p)),
   _ => l10n.progressionLike(progressionSong(p)),
 };
 
@@ -213,6 +214,18 @@ String degreeName(AppLocalizations l10n, int degree, {bool minor = false}) =>
       5 => l10n.degreeName6,
       _ => minor ? l10n.degreeName7Minor : l10n.degreeName7,
     };
+
+/// The name of the degree [chord] stands on, as its numeral writes it: the
+/// ♯iv is not the subdominant but the one raised a semitone. In a minor key
+/// ♭III, ♭VI and ♭VII are the degrees of the key.
+String stepName(AppLocalizations l10n, GiroChord chord, {required bool minor}) {
+  final name = degreeName(l10n, chord.degree, minor: minor);
+  if (chord.numeral.startsWith('♯')) return l10n.degreeRaised(name);
+  if (chord.numeral.startsWith('♭') && (!minor || chord.degree == 1)) {
+    return l10n.degreeLowered(name);
+  }
+  return name;
+}
 
 /// The key in as few letters as it can be: "Sol", "Mi minore".
 String shortKeyName(HarmonyController harmony, NoteNames names) =>

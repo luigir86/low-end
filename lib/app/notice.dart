@@ -147,14 +147,13 @@ class _NoticeCard extends StatelessWidget {
                 )
               : 600,
         ),
-        // The margin outside what a swipe or a touch catches: the settings
-        // button stays reachable beside it.
+        // The margin outside what a swipe or a touch catches, and clear of
+        // the settings button in the corner: half covered, it looked broken.
         child: Padding(
-          // Sideways, clear of the settings button in the corner.
-          padding: EdgeInsetsDirectional.fromSTEB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             16,
             8,
-            sideways ? 16 + _cornerButton : 16,
+            8 + _cornerButton,
             0,
           ),
           child: Dismissible(
