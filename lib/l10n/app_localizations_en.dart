@@ -697,11 +697,147 @@ class AppLocalizationsEn extends AppLocalizations {
       'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the ivory one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has an ivory outline. The middle of the circle starts and stops it; the arrows show the other bars.';
 
   @override
-  String get songsTitle => 'Example songs';
+  String get songsTitle => 'Songs';
 
   @override
   String get songsSubtitle =>
       'Sets the key, the progression, the tempo and the style in one tap';
+
+  @override
+  String get songsExamples => 'Examples';
+
+  @override
+  String get songsMine => 'My songs';
+
+  @override
+  String get songsMineEmpty =>
+      'The songs you save are here.\n\nTo start from an example, choose it and tap the pencil: the original stays as it is.';
+
+  @override
+  String get songNew => 'New song';
+
+  @override
+  String get songPaste => 'Paste';
+
+  @override
+  String get songPasteNothing =>
+      'No song to paste. Copy the message with the song’s link first.';
+
+  @override
+  String get songUnreadable =>
+      'This song cannot be read. It may need a newer version of Low End.';
+
+  @override
+  String songAlreadyMine(String title) {
+    return '“$title” is already among your songs';
+  }
+
+  @override
+  String get songCloseFirst =>
+      'Save or close the song you are editing, then open the new one';
+
+  @override
+  String get songEdit => 'Edit song';
+
+  @override
+  String get songReceived => 'Song received';
+
+  @override
+  String get songName => 'Name';
+
+  @override
+  String songNumbered(String number) {
+    return 'Song $number';
+  }
+
+  @override
+  String songCopyOf(String title) {
+    return 'Copy of $title: the original stays as it is';
+  }
+
+  @override
+  String get songBars => 'Bars';
+
+  @override
+  String get songKey => 'Key';
+
+  @override
+  String get songKeyQuestion => 'What key is it in?';
+
+  @override
+  String get songKeyMajor => 'Major';
+
+  @override
+  String get songKeyMinor => 'Minor';
+
+  @override
+  String songBar(String bar) {
+    return 'Bar $bar';
+  }
+
+  @override
+  String songBarFirst(String bar) {
+    return 'Bar $bar, first chord';
+  }
+
+  @override
+  String songBarSecond(String bar) {
+    return 'Bar $bar, second chord';
+  }
+
+  @override
+  String get songBarDone => 'Done';
+
+  @override
+  String get songChordType => 'Type';
+
+  @override
+  String get songTwoChords => 'Two chords';
+
+  @override
+  String get songStyle => 'Style';
+
+  @override
+  String get songStop => 'Stop';
+
+  @override
+  String get songMore => 'More';
+
+  @override
+  String get songDuplicate => 'Duplicate';
+
+  @override
+  String songDeleteQuestion(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get songLeaveQuestion => 'Leave without saving?';
+
+  @override
+  String get songLeave => 'Leave';
+
+  @override
+  String get songKeepEditing => 'Keep editing';
+
+  @override
+  String songSavedAs(String values) {
+    return 'In the saved song: $values';
+  }
+
+  @override
+  String get songPutBack => 'Put back';
+
+  @override
+  String get songOpen => 'The open song';
+
+  @override
+  String songShareOne(String title) {
+    return 'Share $title';
+  }
+
+  @override
+  String get songCopied => 'Song copied: paste it in a message';
 
   @override
   String get tunerHeld => 'Holding the last note';

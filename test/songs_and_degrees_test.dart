@@ -684,12 +684,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     // The songs have their own button, before the progression menu.
-    expect(find.tooltip('Example songs'), findsNothing, reason: 'chord');
+    expect(find.tooltip('Songs'), findsNothing, reason: 'chord');
     await tester.tap(find.byKey(const Key('voicingMenu')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Progression').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.tooltip('Example songs'));
+    await tester.tap(find.tooltip('Songs'));
     await tester.pumpAndSettle();
     // In the sections of the progression menu.
     for (final heading in ['Pop and rock', 'Blues', 'Jazz']) {

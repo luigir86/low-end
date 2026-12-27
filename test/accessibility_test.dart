@@ -3,14 +3,21 @@ import 'dart:typed_data';
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:low_end/app/home_shell.dart';
 import 'package:low_end/app/install_app.dart';
 import 'package:low_end/app/low_end_app.dart';
 import 'package:low_end/app/settings.dart';
+import 'package:low_end/audio/audio_scope.dart';
 import 'package:low_end/audio/mic_input.dart';
+import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/audio/track_files.dart';
 import 'package:low_end/audio/track_output.dart';
+import 'package:low_end/features/harmony/giro_text.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/harmony/harmony_panel.dart';
+import 'package:low_end/features/songs/song.dart';
+import 'package:low_end/features/songs/song_bars.dart';
 import 'package:low_end/widgets/dial.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -124,7 +131,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Progression').last);
         await tester.pumpAndSettle();
-        expect(find.tooltip('Example songs'), findsOneWidget);
+        expect(find.tooltip('Songs'), findsOneWidget);
         await expectAccessible(tester);
 
         await tester.tap(_metronomeTab);
@@ -222,6 +229,77 @@ void main() {
       tester.getSemantics(find.bySemanticsLabel('G2, In tune')),
       matchesSemantics(label: 'G2, In tune', isLiveRegion: true),
     );
+    handle.dispose();
+  });
+
+  testWidgets('the songs and the page where one is written meet the '
+      'guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({
+      'seen_guide': true,
+      'seen_swipe_hint': true,
+      'section': 'harmony',
+      'note_names': 'letters',
+    });
+    final settings = await AppSettings.load();
+    settings.songs.save(
+      Song(
+        title: 'Ballad',
+        pitchClass: 7,
+        giro: giroFromText('I | vi | IV V | I'),
+        bpm: 72,
+        style: HarmonyStyle.arpeggio,
+      ),
+    );
+    await tester.pumpWidget(
+      LowEndApp(
+        toneOutput: SilentToneOutput(),
+        pianoOutput: SilentPianoOutput(),
+        micInput: FakeMicInput(),
+        settings: settings,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
+    await scope.actions.call('harmony_set', {
+      'voicing': 'progression',
+      'song': 'Ballad',
+    });
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+
+    // The two pages of the list.
+    await tester.tap(find.tooltip('Songs'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('newSong')), findsOneWidget);
+    await expectAccessible(tester);
+    await tester.tap(find.text('Examples'));
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+    Navigator.of(tester.element(find.text('Examples'))).pop();
+    await tester.pumpAndSettle();
+
+    // The page, its chords, the key, and the bar that plays.
+    await tester.tap(find.byKey(const Key('editSongButton')));
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+    await tester.tap(find.byKey(SongBars.chordKey(2, 1)));
+    await tester.pumpAndSettle();
+    expect(find.byType(SongChordPanel), findsOneWidget);
+    await expectAccessible(tester);
+    await tester.tap(find.byKey(const Key('songListen')));
+    await tester.pump(const Duration(seconds: 1));
+    await expectAccessible(tester);
+    await tester.tap(find.byKey(const Key('songListen')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('songBarDone')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('songKey')));
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
     handle.dispose();
   });
 

@@ -10,6 +10,7 @@ import '../features/metronome/metronome_controller.dart';
 import '../features/metronome/subdivision.dart';
 import '../features/metronome/time_signature.dart';
 import '../features/player/player_setup.dart';
+import '../features/songs/song_book.dart';
 import '../features/tuner/tuner_tuning.dart';
 import 'app_navigation.dart';
 
@@ -24,10 +25,11 @@ enum CircleLayout { fifths, chromatic }
 /// The player's preferences, kept on the phone between launches.
 class AppSettings extends ChangeNotifier {
   /// Settings that are not saved anywhere; used in tests.
-  AppSettings() : _prefs = null;
+  AppSettings() : _prefs = null, songs = SongBook();
 
-  AppSettings._(this._prefs) {
-    final prefs = _prefs!;
+  AppSettings._(SharedPreferences prefs)
+    : _prefs = prefs,
+      songs = SongBook(prefs) {
     // Each value is checked for its type as well: one saved by another
     // build or edited by hand must fall back to the default, not stop the
     // app from opening.
@@ -143,6 +145,9 @@ class AppSettings extends ChangeNotifier {
   static const _playerKey = 'player';
 
   final SharedPreferences? _prefs;
+
+  /// The player's own songs, kept in the same store.
+  final SongBook songs;
   String? _languageCode;
   NoteNaming _naming = NoteNaming.auto;
   double _a4 = 440;
@@ -454,6 +459,12 @@ class AppSettings extends ChangeNotifier {
           ? _prefs?.remove(_playerKey)
           : _prefs?.setString(_playerKey, json),
     );
+  }
+
+  @override
+  void dispose() {
+    songs.dispose();
+    super.dispose();
   }
 
   static const _takesKey = 'takes_today';

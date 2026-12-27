@@ -90,6 +90,37 @@ String progressionName(AppLocalizations l10n, Progression p) => switch (p) {
   Progression.andalusian => 'i–♭VII–♭VI–V',
 };
 
+/// The name of any giro: that of the menu's progression with its chords, or
+/// for one the player wrote its numerals ("I–vi–ii–V"), a bar with two
+/// chords as "IV V".
+String giroName(AppLocalizations l10n, Giro giro) =>
+    switch (Progression.of(giro)) {
+      final p? => progressionName(l10n, p),
+      null => [
+        for (final (i, c) in giro.bars.indexed)
+          [c, ?giro.secondHalf(i)].map((c) => c.numeral).join(' '),
+      ].join('–'),
+    };
+
+/// The chords of [music]'s giro written out in its key, as on a lead sheet:
+/// "Sol | Mi− | Do Re | Sol". [chord] writes each of them, by default in its
+/// signs.
+String giroChords(
+  HarmonyMusic music,
+  NoteNames names, {
+  String Function(HarmonyChord chord, String root) chord = chordSign,
+}) => [
+  for (var bar = 0; bar < music.giro.length; bar++)
+    [
+      chord(
+        music.barChord(bar),
+        spell(music.barChord(bar).root, music.barLetter(bar), names),
+      ),
+      if (music.secondHalfChord(bar) case final second?)
+        chord(second, spell(second.root, music.secondHalfLetter(bar), names)),
+    ].join(' '),
+].join(' | ');
+
 /// The well-known song a progression is named after in the menu.
 String progressionSong(Progression p) => switch (p) {
   Progression.twoFiveOne => 'Tune Up',
@@ -155,15 +186,22 @@ String progressionShort(AppLocalizations l10n, Progression p) => switch (p) {
   _ => progressionName(l10n, p),
 };
 
-/// "ii–V–I in La maggiore": what is being practised, and in which key.
+/// "ii–V–I in La maggiore": what is being practised, and in which key. With
+/// the title of the [song] it is, that over its key; a giro the player wrote,
+/// whose numerals are in the bars under the circle, by its key alone.
 String keyLine(
   AppLocalizations l10n,
   HarmonyController harmony,
-  NoteNames names,
-) => l10n.keyLine(
-  progressionShort(l10n, harmony.music.progression),
-  keyName(harmony, names),
-);
+  NoteNames names, {
+  String? song,
+}) {
+  final key = keyName(harmony, names);
+  if (song != null) return '$song\n$key';
+  return switch (harmony.music.progression) {
+    final p? => l10n.keyLine(progressionShort(l10n, p), key),
+    null => key,
+  };
+}
 
 /// The name of a degree of the scale, [degree] 0 for the tonic.
 String degreeName(AppLocalizations l10n, int degree, {bool minor = false}) =>
@@ -181,20 +219,25 @@ String degreeName(AppLocalizations l10n, int degree, {bool minor = false}) =>
 /// progression with a name says it with its key, a major one by its tonic
 /// alone to keep the line short ("Blues in Fa", "Blues in Do minore"); one
 /// named by its numerals says only the key ("Do minore"), because the
-/// numerals are written bar by bar just below it.
+/// numerals are written bar by bar just below it. With the title of the
+/// [song] it is, that and the key: "Ballata · Sol".
 String hubKeyLine(
   AppLocalizations l10n,
   HarmonyController harmony,
-  NoteNames names,
-) => switch (harmony.music.progression) {
-  Progression.blues ||
-  Progression.minorBlues ||
-  Progression.rhythmChanges ||
-  Progression.circleOfFifths => l10n.keyLine(
-    progressionShort(l10n, harmony.music.progression),
-    harmony.music.keyIsMinor
-        ? keyName(harmony, names)
-        : spell(harmony.music.note.pitchClass, harmony.music.keyLetter, names),
-  ),
-  _ => keyName(harmony, names),
-};
+  NoteNames names, {
+  String? song,
+}) {
+  final key = harmony.music.keyIsMinor
+      ? keyName(harmony, names)
+      : spell(harmony.music.note.pitchClass, harmony.music.keyLetter, names);
+  if (song != null) return '$song · $key';
+  return switch (harmony.music.progression) {
+    final p? &&
+        (Progression.blues ||
+            Progression.minorBlues ||
+            Progression.rhythmChanges ||
+            Progression.circleOfFifths) =>
+      l10n.keyLine(progressionShort(l10n, p), key),
+    _ => keyName(harmony, names),
+  };
+}

@@ -12,16 +12,17 @@ import '../app/theme.dart';
 ///
 /// [grouped], as Android's own settings do: the title in the accent, and each
 /// line on its own block of a raised surface, the blocks a hair apart and
-/// rounded at the two ends of the group.
+/// rounded at the two ends of the group. The title may be left out where the
+/// page already says it (the player's own songs).
 class SectionGroup extends StatelessWidget {
   const SectionGroup({
     super.key,
-    required this.title,
+    this.title,
     required this.children,
     this.grouped = false,
-  });
+  }) : assert(grouped || title != null);
 
-  final String title;
+  final String? title;
   final List<Widget> children;
   final bool grouped;
 
@@ -50,7 +51,7 @@ class SectionGroup extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(title, style: theme.textTheme.titleMedium),
+                Text(title!, style: theme.textTheme.titleMedium),
                 const SizedBox(height: 6),
                 DecoratedBox(
                   decoration: BoxDecoration(
@@ -77,19 +78,20 @@ class SectionGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Semantics(
-          header: true,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-            child: Text(
-              title,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: accent,
-                fontWeight: FontWeight.w700,
+        if (title case final title?)
+          Semantics(
+            header: true,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+              child: Text(
+                title,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: accent,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
-        ),
         for (final (i, child) in children.indexed)
           Padding(
             padding: EdgeInsets.fromLTRB(

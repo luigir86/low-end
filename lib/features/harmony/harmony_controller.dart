@@ -202,7 +202,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     voicing: _music.voicing,
     chordVoicing: _music.chordVoicing,
     chord: _music.chord,
-    progression: _music.progression,
+    giro: _music.giro,
     style: _style,
     continuous: continuous,
     flats: _music.flats,
@@ -219,7 +219,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
           ? HarmonyVoicing.chord
           : setup.chordVoicing,
       chord: setup.chord,
-      progression: setup.progression,
+      giro: setup.giro,
       flats: setup.flats,
     );
     _style = setup.style;
@@ -652,11 +652,15 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     );
   }
 
-  void setProgression(Progression progression) {
-    if (progression == _music.progression) return;
+  void setProgression(Progression progression) => setGiro(progression.giro);
+
+  /// Another giro, from its first bar: one of the menu's, or one the player
+  /// wrote.
+  void setGiro(Giro giro) {
+    if (giro == _music.giro) return;
     _update(
       () {
-        _music = _music.withProgression(progression);
+        _music = _music.withGiro(giro);
         _from = 0;
       },
       restart: true,
@@ -664,18 +668,19 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     );
   }
 
-  /// Plays [giro] in the place of the progression's own, from its first
-  /// bar: for tests of giri no menu entry has, such as bars of one and of
-  /// two chords mixed (the shape a personal giro of 1.9 can take).
-  @visibleForTesting
-  void debugPlayGiro(Giro giro) => _update(
-    () {
-      _music = _music.withGiro(giro);
-      _from = 0;
-    },
-    restart: true,
-    atBarLine: _music.showsKey,
-  );
+  /// The giro changed under the player's hands, a chord of it or how many
+  /// bars it has: while it plays it goes on, and the change comes in on the
+  /// next bar line, on the bar that follows, as a new style does.
+  void editGiro(Giro giro) {
+    if (giro == _music.giro) return;
+    _carryOn(() {
+      _music = _music.withGiro(
+        giro,
+        startBar: _music.startBar < giro.length ? _music.startBar : 0,
+      );
+      _from %= giro.length;
+    }, atBarLine: _music.showsKey);
+  }
 
   /// A new style. While a progression plays, it comes in on the next bar
   /// line, on the bar that follows: the progression goes on where it was
@@ -689,6 +694,13 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
       _notify();
       return;
     }
+    _carryOn(() => _style = style, atBarLine: true);
+  }
+
+  /// Makes [change] while the progression goes on: it comes in on the next
+  /// bar line, on the bar the old loop would be on then (see
+  /// [_From.barLine]); without a progression playing, from the top.
+  void _carryOn(VoidCallback change, {required bool atBarLine}) {
     final keep =
         _playing &&
         _music.showsKey &&
@@ -698,11 +710,9 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     final heard = _leavingNow();
     final toBar = goingToBar;
     _update(
-      () => _style = style,
+      change,
       restart: true,
-      atBarLine: true,
-      // The progression carries on, from the bar the new loop comes in
-      // on (see [_From.barLine]).
+      atBarLine: atBarLine,
       from: keep ? _From.barLine : _From.startBar,
     );
     if (keep && (_handingOver || _handOverWanted)) {

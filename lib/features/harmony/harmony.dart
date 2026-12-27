@@ -125,21 +125,22 @@ class GiroChord {
   final ChordQuality quality;
 
   /// Semitones of the major scale above the key, by [degree].
-  static const _major = [0, 2, 4, 5, 7, 9, 11];
+  static const majorScale = [0, 2, 4, 5, 7, 9, 11];
 
-  static const _numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+  /// The numerals in capitals, by [degree].
+  static const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
   /// The Roman numeral, as [ProgressionStep] explains: a ♭ or a ♯ for a root
   /// off the major scale of the key (♭VII, ♭VI, as the minor keys are
   /// written), small letters for a chord with a minor third.
   String get numeral {
-    final sign = switch ((offset - _major[degree] + 18) % 12 - 6) {
+    final sign = switch ((offset - majorScale[degree] + 18) % 12 - 6) {
       -1 => '♭',
       1 => '♯',
       _ => '',
     };
     final minorThird = quality.semitones.contains(3);
-    final roman = _numerals[degree];
+    final roman = numerals[degree];
     return '$sign${minorThird ? roman.toLowerCase() : roman}';
   }
 
@@ -159,8 +160,8 @@ class GiroChord {
 
 /// A progression as Harmony plays it, one chord a bar or two (see
 /// [secondHalves]), in a key not yet
-/// chosen: one of the [Progression]s ([Progression.giro]), or one day one
-/// the player writes. Everything Harmony shows and plays of a progression is
+/// chosen: one of the [Progression]s ([Progression.giro]), or one the player
+/// wrote (Song in lib/features/songs). Everything Harmony shows and plays of a progression is
 /// read from it, never from the menu's list.
 @immutable
 class Giro {
@@ -387,6 +388,12 @@ enum Progression {
 
   /// The progression as Harmony plays it (see [Giro]).
   Giro get giro => _giros[this]!;
+
+  /// The one whose chords are those of [giro], or null: a giro the player
+  /// wrote.
+  static Progression? of(Giro giro) => _byGiro[giro];
+
+  static final _byGiro = {for (final p in values) p.giro: p};
 
   static final _giros = {
     for (final p in values)

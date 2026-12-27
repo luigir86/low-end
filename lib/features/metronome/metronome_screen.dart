@@ -16,6 +16,7 @@ import '../../widgets/row_controls.dart';
 import '../../widgets/step_button.dart';
 import 'metronome_controller.dart';
 import 'note_icon.dart';
+import 'signature_sheet.dart';
 import 'subdivision.dart';
 import 'tempo_scale.dart';
 import 'time_signature.dart';
@@ -587,51 +588,25 @@ class _SignatureButton extends StatelessWidget {
 
   Future<void> _choose(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final picked = await showModalBottomSheet<TimeSignature>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Titled like the other sheets (the example songs).
-              Semantics(
-                header: true,
-                child: Text(
-                  l10n.timeSignature,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-              for (final s in TimeSignature.all)
-                ChoiceTile(
-                  title: Text(s.label),
-                  // How the bar is felt: 3/4 is "3", 6/8 is "3 + 3".
-                  subtitle: s.grouped ? Text(s.feel) : null,
-                  selected: s == metronome.signature,
-                  onTap: () => Navigator.of(context).pop(s),
-                ),
-              const Divider(),
-              // Kept whatever the bar, but heard, and so touchable, only in
-              // 2/4 and 4/4: elsewhere it is dimmed, as the subdivision field
-              // is in the bars counted in eighths.
-              ListenableBuilder(
-                listenable: metronome,
-                builder: (context, _) => SwitchListTile(
-                  key: const Key('backbeatSwitch'),
-                  value: metronome.backbeat,
-                  onChanged: metronome.backbeatApplies
-                      ? metronome.setBackbeat
-                      : null,
-                  title: Text(l10n.backbeatTitle),
-                  subtitle: Text(l10n.backbeatSubtitle),
-                ),
-              ),
-            ],
+    final picked = await askSignature(
+      context,
+      current: metronome.signature,
+      below: [
+        const Divider(),
+        // Kept whatever the bar, but heard, and so touchable, only in
+        // 2/4 and 4/4: elsewhere it is dimmed, as the subdivision field
+        // is in the bars counted in eighths.
+        ListenableBuilder(
+          listenable: metronome,
+          builder: (context, _) => SwitchListTile(
+            key: const Key('backbeatSwitch'),
+            value: metronome.backbeat,
+            onChanged: metronome.backbeatApplies ? metronome.setBackbeat : null,
+            title: Text(l10n.backbeatTitle),
+            subtitle: Text(l10n.backbeatSubtitle),
           ),
         ),
-      ),
+      ],
     );
     if (picked != null) metronome.setSignature(picked);
   }

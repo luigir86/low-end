@@ -8,6 +8,7 @@ import '../features/harmony/harmony_controller.dart';
 import '../features/metronome/metronome_controller.dart';
 import '../features/player/player_controller.dart';
 import '../features/player/recording_controller.dart';
+import '../features/songs/song_book.dart';
 import '../features/tuner/reference_tone.dart';
 import '../features/tuner/tuner_controller.dart';
 
@@ -44,6 +45,9 @@ class AudioScope extends InheritedWidget {
   final AppNavigation navigation;
   final AppActions actions;
   final AppSettings settings;
+
+  /// The player's own songs, and which song is on screen.
+  SongBook get songs => settings.songs;
 
   /// "Install the app", in a browser tab of the web app.
   final AppInstall install;

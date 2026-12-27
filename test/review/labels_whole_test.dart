@@ -28,6 +28,9 @@ import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/harmony/harmony_key_sheets.dart';
 import 'package:low_end/features/metronome/tempo_dialog.dart';
 import 'package:low_end/features/player/player_controller.dart';
+import 'package:low_end/features/songs/song_bars.dart';
+import 'package:low_end/features/songs/song_editor.dart';
+import 'package:low_end/features/songs/songs_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -149,6 +152,29 @@ void main() {
         await menu('styleButton', 'style menu');
         await open(() => showKeySheet(shell), 'key sheet');
         await open(() => showSongsSheet(shell), 'songs sheet');
+        // The page of a song: as it opens, with the chords of a bar, with
+        // two of them, its key and its style.
+        harmony.setProgression(Progression.blues);
+        final page = openSongEditor(Navigator.of(shell));
+        await settle();
+        scan('song page');
+        Future<void> touch(Key key) async {
+          await tester.ensureVisible(find.byKey(key));
+          await settle();
+          await tester.tap(find.byKey(key));
+          await settle();
+        }
+
+        await touch(SongBars.chordKey(0));
+        scan('song page, chords');
+        await touch(const Key('songTwoChords'));
+        scan('song page, two chords');
+        await touch(const Key('songBarDone'));
+        await menu('songKey', 'song key');
+        await menu('songStyle', 'song style');
+        Navigator.of(shell).pop();
+        await page;
+        await settle();
 
         // Tuner.
         scope.navigation.open(AppSection.tuner);

@@ -699,11 +699,147 @@ class AppLocalizationsIt extends AppLocalizations {
       'Sotto il cerchio, gli accordi della progressione a quattro battute per volta, come su uno spartito, ognuno con il suo numero romano: quello in avorio è la battuta che suona. Tocca una battuta per scegliere da dove parte la progressione (mentre suona, ci va alla stanghetta successiva): quella battuta ha il bordo avorio. Il centro del cerchio avvia e ferma; le frecce mostrano le altre battute.';
 
   @override
-  String get songsTitle => 'Brani d\'esempio';
+  String get songsTitle => 'Brani';
 
   @override
   String get songsSubtitle =>
       'Imposta tonalità, progressione, tempo e stile in un tocco';
+
+  @override
+  String get songsExamples => 'Esempi';
+
+  @override
+  String get songsMine => 'I miei';
+
+  @override
+  String get songsMineEmpty =>
+      'Qui trovi i brani che salvi.\n\nPer partire da un esempio, sceglilo e tocca la matita: l\'originale resta com\'è.';
+
+  @override
+  String get songNew => 'Nuovo brano';
+
+  @override
+  String get songPaste => 'Incolla';
+
+  @override
+  String get songPasteNothing =>
+      'Nessun brano da incollare. Copia prima il messaggio con il link del brano.';
+
+  @override
+  String get songUnreadable =>
+      'Questo brano non si può leggere. Forse serve una versione più recente di Low End.';
+
+  @override
+  String songAlreadyMine(String title) {
+    return '«$title» è già tra i tuoi brani';
+  }
+
+  @override
+  String get songCloseFirst =>
+      'Salva o chiudi il brano che stai modificando, poi apri quello nuovo';
+
+  @override
+  String get songEdit => 'Modifica brano';
+
+  @override
+  String get songReceived => 'Brano ricevuto';
+
+  @override
+  String get songName => 'Nome';
+
+  @override
+  String songNumbered(String number) {
+    return 'Brano $number';
+  }
+
+  @override
+  String songCopyOf(String title) {
+    return 'Copia di $title: l\'originale resta com\'è';
+  }
+
+  @override
+  String get songBars => 'Battute';
+
+  @override
+  String get songKey => 'Tonalità';
+
+  @override
+  String get songKeyQuestion => 'In che tonalità è?';
+
+  @override
+  String get songKeyMajor => 'Maggiore';
+
+  @override
+  String get songKeyMinor => 'Minore';
+
+  @override
+  String songBar(String bar) {
+    return 'Battuta $bar';
+  }
+
+  @override
+  String songBarFirst(String bar) {
+    return 'Battuta $bar, primo accordo';
+  }
+
+  @override
+  String songBarSecond(String bar) {
+    return 'Battuta $bar, secondo accordo';
+  }
+
+  @override
+  String get songBarDone => 'Fatto';
+
+  @override
+  String get songChordType => 'Tipo';
+
+  @override
+  String get songTwoChords => 'Due accordi';
+
+  @override
+  String get songStyle => 'Stile';
+
+  @override
+  String get songStop => 'Ferma';
+
+  @override
+  String get songMore => 'Altro';
+
+  @override
+  String get songDuplicate => 'Duplica';
+
+  @override
+  String songDeleteQuestion(String title) {
+    return 'Eliminare «$title»?';
+  }
+
+  @override
+  String get songLeaveQuestion => 'Uscire senza salvare?';
+
+  @override
+  String get songLeave => 'Esci';
+
+  @override
+  String get songKeepEditing => 'Continua a modificare';
+
+  @override
+  String songSavedAs(String values) {
+    return 'Nel brano salvato: $values';
+  }
+
+  @override
+  String get songPutBack => 'Rimetti';
+
+  @override
+  String get songOpen => 'Il brano aperto';
+
+  @override
+  String songShareOne(String title) {
+    return 'Condividi $title';
+  }
+
+  @override
+  String get songCopied => 'Brano copiato: incollalo in un messaggio';
 
   @override
   String get tunerHeld => 'Ultima nota';

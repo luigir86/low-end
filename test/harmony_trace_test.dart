@@ -133,7 +133,7 @@ String shown(HarmonyController d) =>
     'goingTo=${d.goingToBar} beats=${d.beatsLeft} wait=${d.showsWait} '
     'chord=${d.currentChord?.root}/${d.currentChord?.quality.name} '
     'heard=${d.heardRoot} cont=${d.continuous} start=${d.music.startBar} '
-    'style=${d.style.name} prog=${d.music.progression.name}';
+    'style=${d.style.name} prog=${d.music.progression?.name}';
 
 void scenario(String name, {required bool withPiano}) {
   log.writeln('=== $name');

@@ -75,7 +75,7 @@ void main() {
     clock = _Clock();
     harmony = HarmonyController(output, clock: clock)
       ..setVoicing(HarmonyVoicing.progression)
-      ..debugPlayGiro(_giro);
+      ..setGiro(_giro);
   });
 
   // testWidgets for its fake clock: the bar timers run without waiting.
@@ -166,7 +166,7 @@ void main() {
     final harmony = HarmonyController(output, clock: clock, piano: piano)
       ..setVoicing(HarmonyVoicing.progression)
       ..setPitchClass(0)
-      ..debugPlayGiro(_giro);
+      ..setGiro(_giro);
     await harmony.start();
     // The piano plays the second halves.
     expect(piano.secondHalves.nonNulls, hasLength(2));
@@ -197,7 +197,7 @@ void main() {
           )
           ..setVoicing(HarmonyVoicing.progression)
           ..setPitchClass(0)
-          ..debugPlayGiro(_giro);
+          ..setGiro(_giro);
     await harmony.start();
     await Future<void>.delayed(const Duration(milliseconds: 150));
     final plays = piano.plays;
@@ -238,7 +238,7 @@ void main() {
     final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
     final harmony = scope.harmony
       ..setVoicing(HarmonyVoicing.progression)
-      ..debugPlayGiro(_giro);
+      ..setGiro(_giro);
     await harmony.tapNote(0);
     await tester.pump(const Duration(milliseconds: 100));
     Finder inRow(String text) => find.descendant(

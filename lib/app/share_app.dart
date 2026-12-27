@@ -23,8 +23,14 @@ String shareAppText(AppLocalizations l10n) =>
 Future<bool> shareLowEnd(
   AppLocalizations l10n, {
   Future<bool> Function(String text) share = platform.shareText,
+}) => shareOrCopy(shareAppText(l10n), share: share);
+
+/// Opens the phone's share sheet with [text]; where there is none [text] is
+/// copied, and the answer is true.
+Future<bool> shareOrCopy(
+  String text, {
+  Future<bool> Function(String text) share = platform.shareText,
 }) async {
-  final text = shareAppText(l10n);
   if (await share(text)) return false;
   await Clipboard.setData(ClipboardData(text: text));
   return true;

@@ -492,8 +492,205 @@
   "legendTab": "Two notes can be written with a sharp or a flat: under them a second card peeks out of the circle. Touch it to bring it to the front and write the note the other way; it plays nothing.",
   "@legendTab": {"description": "In the Harmony legend: the second card that peeks out of the circle under C♯ and F♯ (or D♭ and G♭); touching it swaps how they are written."},
   "legendBars": "Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the ivory one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has an ivory outline. The middle of the circle starts and stops it; the arrows show the other bars.",
-  "songsTitle": "Example songs",
+  "songsTitle": "Songs",
   "songsSubtitle": "Sets the key, the progression, the tempo and the style in one tap",
+  "songsExamples": "Examples",
+  "@songsExamples": {
+    "description": "The page of the song list with the example songs."
+  },
+  "songsMine": "My songs",
+  "@songsMine": {
+    "description": "The page of the song list with the player's own songs."
+  },
+  "songsMineEmpty": "The songs you save are here.\n\nTo start from an example, choose it and tap the pencil: the original stays as it is.",
+  "@songsMineEmpty": {
+    "description": "The page of the player's own songs while there is none."
+  },
+  "songNew": "New song",
+  "@songNew": {
+    "description": "The button that starts a new song, and the title of its page."
+  },
+  "songPaste": "Paste",
+  "@songPaste": {
+    "description": "The button that takes a song from the message copied from a chat."
+  },
+  "songPasteNothing": "No song to paste. Copy the message with the song’s link first.",
+  "@songPasteNothing": {
+    "description": "Notice: the clipboard holds no song. It says what to copy."
+  },
+  "songUnreadable": "This song cannot be read. It may need a newer version of Low End.",
+  "@songUnreadable": {
+    "description": "Notice: the link of a song cannot be read."
+  },
+  "songAlreadyMine": "“{title}” is already among your songs",
+  "@songAlreadyMine": {
+    "description": "Notice: the song received is already one of the player's own.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "songCloseFirst": "Save or close the song you are editing, then open the new one",
+  "@songCloseFirst": {
+    "description": "Notice: a song came in while another is being edited."
+  },
+  "songEdit": "Edit song",
+  "@songEdit": {
+    "description": "The pencil in Harmony, and the title of the page it opens."
+  },
+  "songReceived": "Song received",
+  "@songReceived": {
+    "description": "The title of the page of a song someone sent."
+  },
+  "songName": "Name",
+  "@songName": {
+    "description": "The field with the title of a song."
+  },
+  "songNumbered": "Song {number}",
+  "@songNumbered": {
+    "description": "The name a new song starts with: Song 1.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "songCopyOf": "Copy of {title}: the original stays as it is",
+  "@songCopyOf": {
+    "description": "Under the name of a copy: the song it starts from is not changed.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "songBars": "Bars",
+  "@songBars": {
+    "description": "How many bars the song has: 4, 8 or 12."
+  },
+  "songKey": "Key",
+  "@songKey": {
+    "description": "The field and the sheet with the key of a song."
+  },
+  "songKeyQuestion": "What key is it in?",
+  "@songKeyQuestion": {
+    "description": "Over the keys, before a new song."
+  },
+  "songKeyMajor": "Major",
+  "@songKeyMajor": {
+    "description": "A major key, beside a minor one."
+  },
+  "songKeyMinor": "Minor",
+  "@songKeyMinor": {
+    "description": "A minor key, beside a major one."
+  },
+  "songBar": "Bar {bar}",
+  "@songBar": {
+    "description": "The bar whose chord is being chosen.",
+    "placeholders": {
+      "bar": {
+        "type": "String"
+      }
+    }
+  },
+  "songBarFirst": "Bar {bar}, first chord",
+  "@songBarFirst": {
+    "description": "The first of the two chords of a bar is being chosen.",
+    "placeholders": {
+      "bar": {
+        "type": "String"
+      }
+    }
+  },
+  "songBarSecond": "Bar {bar}, second chord",
+  "@songBarSecond": {
+    "description": "The second of the two chords of a bar is being chosen.",
+    "placeholders": {
+      "bar": {
+        "type": "String"
+      }
+    }
+  },
+  "songBarDone": "Done",
+  "@songBarDone": {
+    "description": "Closes the chords of a bar."
+  },
+  "songChordType": "Type",
+  "@songChordType": {
+    "description": "The field with the kind of a chord: major, minor, seventh."
+  },
+  "songTwoChords": "Two chords",
+  "@songTwoChords": {
+    "description": "The switch that puts two chords in a bar."
+  },
+  "songStyle": "Style",
+  "@songStyle": {
+    "description": "The field with the piano's style."
+  },
+  "songStop": "Stop",
+  "@songStop": {
+    "description": "The button that stops Harmony on the page of a song."
+  },
+  "songMore": "More",
+  "@songMore": {
+    "description": "The menu with Duplicate and Delete."
+  },
+  "songDuplicate": "Duplicate",
+  "@songDuplicate": {
+    "description": "Goes on with a copy of the song."
+  },
+  "songDeleteQuestion": "Delete “{title}”?",
+  "@songDeleteQuestion": {
+    "description": "Asked before a song is deleted.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "songLeaveQuestion": "Leave without saving?",
+  "@songLeaveQuestion": {
+    "description": "Asked when the page of a changed song is closed."
+  },
+  "songLeave": "Leave",
+  "@songLeave": {
+    "description": "Closes the page of a song without saving it."
+  },
+  "songKeepEditing": "Keep editing",
+  "@songKeepEditing": {
+    "description": "Goes back to the page of a changed song."
+  },
+  "songSavedAs": "In the saved song: {values}",
+  "@songSavedAs": {
+    "description": "What the saved song has where Harmony now has something else: In the saved song: ♩ = 72.",
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "songPutBack": "Put back",
+  "@songPutBack": {
+    "description": "Takes the values of the saved song again."
+  },
+  "songOpen": "The open song",
+  "@songOpen": {
+    "description": "The section of the progression menu with the chords of the song on screen."
+  },
+  "songShareOne": "Share {title}",
+  "@songShareOne": {
+    "description": "The share button beside a song, for screen readers.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "songCopied": "Song copied: paste it in a message",
+  "@songCopied": {
+    "description": "Notice: there is no share sheet here, so the message was copied."
+  },
   "tunerHeld": "Holding the last note",
   "aboutSoundsTitle": "Sounds",
   "aboutCodeTitle": "Code and licenses",

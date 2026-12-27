@@ -88,7 +88,7 @@ void main() {
       expect(
         m
             .copyWith(voicing: HarmonyVoicing.progression)
-            .withProgression(Progression.oneSixFourFive)
+            .withGiro(Progression.oneSixFourFive.giro)
             .chordAt(1),
         (root: 11, quality: ChordQuality.minor),
       );
@@ -202,7 +202,7 @@ void main() {
       expect(() => m.copyWith(startBar: 12), throwsRangeError);
       final other = m
           .copyWith(startBar: 6)
-          .withProgression(Progression.andalusian);
+          .withGiro(Progression.andalusian.giro);
       expect(other.startBar, 0);
       expect(other.giro, Progression.andalusian.giro);
       expect(other.pitchClass, 1);

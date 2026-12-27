@@ -21,12 +21,14 @@ import '../audio/track_output.dart';
 import '../audio/violin_tone_output.dart';
 import '../audio/web_audio_engine.dart';
 import '../features/harmony/harmony_controller.dart';
-import '../features/harmony/harmony_names.dart'
-    show chordSymbol, progressionName;
+import '../features/harmony/harmony_names.dart' show chordSymbol, giroName;
 import '../features/metronome/metronome_controller.dart';
 import '../features/player/player_controller.dart';
 import '../features/player/recording_controller.dart';
 import '../features/player/take_name.dart';
+import '../features/songs/share_song.dart';
+import '../features/songs/song.dart';
+import '../features/songs/song_link.dart';
 import '../features/tuner/reference_tone.dart';
 import '../features/tuner/tuner_controller.dart';
 import '../l10n/app_localizations.dart';
@@ -220,6 +222,11 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
       final l10n = _notificationTexts();
       if (await shareLowEnd(l10n)) _notices.currentState?.show(l10n.linkCopied);
     },
+    shareSong: (song) async {
+      if (_navigatorKey.currentContext case final context?) {
+        await shareSong(context, song);
+      }
+    },
     install: _install,
     showInstall: () async {
       final context = _navigatorKey.currentState?.overlay?.context;
@@ -322,9 +329,11 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     if (initial != '/') {
       final link = Uri.parse(initial);
       // An action the app is opened with (a launcher shortcut, an
-      // assistant) already says what the player came for, Harmony too: the
+      // assistant), or a song someone sent, already says what the player came for, Harmony too: the
       // first launch asks nothing over it (see HomeShell).
-      if (AppActions.parseLink(link) != null) _settings.markGuideSeen();
+      if (AppActions.parseLink(link) != null || isSongLink(link)) {
+        _settings.markGuideSeen();
+      }
       _runLink(link);
     }
   }
@@ -577,7 +586,8 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
       // the notification would otherwise change at every bar.
       final what = _harmony.music.voicing == HarmonyVoicing.progression
           ? l10n.progressionInKey(
-              progressionName(l10n, _harmony.music.progression),
+              _settings.songs.playing(_harmony.music)?.title ??
+                  giroName(l10n, _harmony.music.giro),
               spell(
                 _harmony.music.note.pitchClass,
                 _harmony.music.keyLetter,
@@ -618,6 +628,16 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
         replace: true,
       );
     }
+    try {
+      if (songFromUri(uri) case final song?) {
+        _openSong(song);
+        return true;
+      }
+    } on FormatException catch (error) {
+      debugPrint('Song link not read: $error');
+      _openSong(null);
+      return true;
+    }
     final link = AppActions.parseLink(uri);
     if (link == null) {
       // The app has a single page, so there is nothing else to open.
@@ -629,6 +649,23 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
       if (result['ok'] != true) debugPrint('Action link failed: $result');
     });
     return true;
+  }
+
+  /// Opens the page of a [song] someone sent (see [receiveSong]), as soon as
+  /// there is a screen to open it on; with null says that it cannot be read.
+  void _openSong(Song? song) {
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openSong(song);
+      });
+      return;
+    }
+    if (song == null) {
+      _notices.currentState?.show(_notificationTexts().songUnreadable);
+    } else {
+      receiveSong(navigator, song);
+    }
   }
 
   @override

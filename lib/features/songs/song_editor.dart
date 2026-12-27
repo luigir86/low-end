@@ -1,0 +1,598 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/style.dart';
+import '../../audio/audio_scope.dart';
+import '../../l10n/app_localizations.dart';
+import '../../widgets/choice_menu.dart';
+import '../../widgets/row_controls.dart';
+import '../harmony/harmony_panel.dart';
+import '../harmony/harmony_setup.dart';
+import '../metronome/signature_sheet.dart';
+import '../metronome/tempo_dialog.dart';
+import 'share_song.dart';
+import 'song.dart';
+import 'song_bars.dart';
+import 'song_book.dart';
+import 'song_draft.dart';
+import 'song_key_sheet.dart';
+
+/// Opens the page of a song over [navigator]: of the one on screen in Harmony
+/// (one of the player's own, to change it; an example, to make a copy of it;
+/// or, when it is no song, the progression as a new one); of a new song
+/// ([blank]), whose key it asks first; or of one [received] from someone.
+Future<void> openSongEditor(
+  NavigatorState navigator, {
+  bool blank = false,
+  Song? received,
+}) {
+  final scope = AudioScope.of(navigator.context);
+  final l10n = AppLocalizations.of(navigator.context);
+  final (:harmony, :metronome, :songs) = (
+    harmony: scope.harmony,
+    metronome: scope.metronome,
+    songs: scope.songs,
+  );
+  final onScreen = blank || received != null
+      ? null
+      : songs.playing(harmony.music);
+  final saved = songs.ownPlaying(harmony.music);
+  final title = received?.title ?? onScreen?.title;
+  // The draft plays at once, so it is made here and not as the page builds.
+  final draft = SongDraft(
+    harmony: harmony,
+    metronome: metronome,
+    songs: songs,
+    saved: onScreen == null ? null : saved,
+    song: blank
+        ? Song(
+            title: '',
+            pitchClass: harmony.music.pitchClass,
+            giro: SongDraft.blank(minor: false),
+            bpm: metronome.bpm,
+            signature: metronome.signature,
+            style: harmony.style,
+          )
+        : received,
+  );
+  return navigator.push(
+    MaterialPageRoute<void>(
+      builder: (_) => SongEditorPage(
+        draft: draft,
+        name: switch (title) {
+          null => _newTitle(l10n, songs),
+          final title when draft.saved != null || received != null => title,
+          final title => songs.freeTitle(title),
+        },
+        copyOf: draft.saved == null ? onScreen?.title : null,
+        received: received != null,
+        asksKey: blank,
+      ),
+    ),
+  );
+}
+
+/// "Song 1", or the first number still free.
+String _newTitle(AppLocalizations l10n, SongBook songs) {
+  for (var n = 1; ; n++) {
+    final title = l10n.songNumbered('$n');
+    if (songs.freeTitle(title) == title) return title;
+  }
+}
+
+/// The page where a song is written: its name, its bars, and how it is
+/// played. A bar touched opens the chords under it (SongChordPanel). See
+/// [openSongEditor].
+///
+/// Harmony plays the song as it is written ([SongDraft]); Save keeps it
+/// among the player's own, and closing without saving gives Harmony back as
+/// it was.
+class SongEditorPage extends StatefulWidget {
+  const SongEditorPage({
+    super.key,
+    required this.draft,
+    required this.name,
+    this.copyOf,
+    this.received = false,
+    this.asksKey = false,
+  });
+
+  /// The song being written; the page disposes of it.
+  final SongDraft draft;
+
+  /// The name proposed, or the saved song's.
+  final String name;
+
+  /// The title of the song this one is a copy of, or null.
+  final String? copyOf;
+
+  /// Whether someone sent it.
+  final bool received;
+
+  /// Whether it is a new song: the key is asked first, then the chords of
+  /// the first bar are open.
+  final bool asksKey;
+
+  @override
+  State<SongEditorPage> createState() => _SongEditorPageState();
+}
+
+class _SongEditorPageState extends State<SongEditorPage> {
+  SongDraft get _draft => widget.draft;
+
+  /// The name the page opened with, or that of the copy made here.
+  late var _named = widget.name;
+  late final _name = TextEditingController(text: widget.name);
+  final _nameFocus = FocusNode();
+
+  late var _copyOf = widget.copyOf;
+
+  /// The bar whose chord is being chosen, and which half of it.
+  int? _bar;
+  var _half = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // With the keyboard up there is no room for the chords too.
+    _nameFocus.addListener(() {
+      if (_nameFocus.hasFocus) setState(() => _bar = null);
+    });
+    if (widget.asksKey) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _askKeyFirst());
+    }
+  }
+
+  Future<void> _askKeyFirst() async {
+    final l10n = AppLocalizations.of(context);
+    await showSongKeySheet(context, _draft, title: l10n.songKeyQuestion);
+    if (mounted) setState(() => _bar = 0);
+  }
+
+  @override
+  void dispose() {
+    _draft.dispose();
+    _name.dispose();
+    _nameFocus.dispose();
+    super.dispose();
+  }
+
+  String get _title {
+    final typed = Song.tidyTitle(_name.text);
+    return typed.isEmpty ? _named : typed;
+  }
+
+  void _save() {
+    _draft.save(_title);
+    Navigator.of(context).pop();
+  }
+
+  /// Closes the page and gives Harmony back, asking first when something
+  /// would be lost.
+  Future<void> _close() async {
+    if (_draft.changed || _title != _named) {
+      final l10n = AppLocalizations.of(context);
+      final leave = await _ask(
+        title: l10n.songLeaveQuestion,
+        no: l10n.songKeepEditing,
+        yes: l10n.songLeave,
+      );
+      if (!leave || !mounted) return;
+    }
+    _draft.giveBack();
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
+    final title = _draft.saved!.title;
+    final sure = await _ask(
+      title: l10n.songDeleteQuestion(title),
+      no: MaterialLocalizations.of(context).cancelButtonLabel,
+      yes: l10n.takeDelete,
+      loses: true,
+    );
+    if (!sure || !mounted) return;
+    _draft.songs.delete(title);
+    Navigator.of(context).pop();
+  }
+
+  Future<bool> _ask({
+    required String title,
+    required String no,
+    required String yes,
+    bool loses = false,
+  }) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(title),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(no),
+            ),
+            TextButton(
+              key: const Key('songYes'),
+              // In the colour of errors, as every button that deletes.
+              style: loses
+                  ? TextButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                    )
+                  : null,
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(yes),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
+  /// The copy is a song of its own from here on.
+  void _duplicate() {
+    final title = _draft.saved!.title;
+    _draft.duplicate();
+    setState(() {
+      _copyOf = title;
+      _name.text = _named = _draft.songs.freeTitle(title);
+    });
+  }
+
+  void _choose(int bar, int half) {
+    _nameFocus.unfocus();
+    setState(() {
+      _bar = bar;
+      _half = half;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: false,
+    onPopInvokedWithResult: (popped, _) {
+      if (popped) return;
+      // Back closes the chords first, as it would a sheet.
+      if (_bar != null) {
+        setState(() => _bar = null);
+      } else {
+        _close();
+      }
+    },
+    child: ListenableBuilder(
+      listenable: _draft,
+      builder: (context, _) => _page(context),
+    ),
+  );
+
+  Widget _page(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final own = _draft.saved != null;
+    final harmony = _draft.harmony;
+    return Scaffold(
+      appBar: AppBar(
+        leading: CloseButton(onPressed: _close),
+        // Whole on narrow phones and with large text too.
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            own
+                ? l10n.songEdit
+                : widget.received && _copyOf == null
+                ? l10n.songReceived
+                : l10n.songNew,
+          ),
+        ),
+        actions: [
+          IconButton(
+            key: const Key('shareSong'),
+            tooltip: l10n.shareButton,
+            onPressed: () => shareSong(context, _draft.song.retitled(_title)),
+            icon: const Icon(Icons.share_outlined),
+          ),
+          if (own)
+            PopupMenuButton<VoidCallback>(
+              key: const Key('songMore'),
+              tooltip: l10n.songMore,
+              onSelected: (run) => run(),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: _duplicate,
+                  child: Text(l10n.songDuplicate),
+                ),
+                PopupMenuItem(value: _delete, child: Text(l10n.takeDelete)),
+              ],
+            ),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Row(
+            children: [
+              // The one sound started away from the centre of a dial: this
+              // page has no dial, and says what it does in a word.
+              Expanded(
+                child: OutlinedButton(
+                  key: const Key('songListen'),
+                  onPressed: harmony.toggle,
+                  child: Text(
+                    harmony.isPlaying ? l10n.songStop : l10n.startListening,
+                  ),
+                ),
+              ),
+              const SizedBox(width: rowGap),
+              Expanded(
+                child: FilledButton(
+                  key: const Key('songSave'),
+                  onPressed: _save,
+                  child: Text(l10n.takeSave),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      body: SafeArea(bottom: false, child: LayoutBuilder(builder: _body)),
+    );
+  }
+
+  Widget _body(BuildContext context, BoxConstraints room) {
+    final bar = _bar;
+    final panel = bar == null || bar >= _draft.giro.length
+        ? null
+        : SongChordPanel(
+            draft: _draft,
+            bar: bar,
+            half: _half,
+            onHalf: (half) => setState(() => _half = half),
+            onDone: () => setState(() => _bar = null),
+          );
+    Widget page(List<Widget> children) => SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+    final song = [
+      _nameField(context),
+      if (_draft.moved.isNotEmpty) _movedLine(context),
+      const SizedBox(height: 16),
+      SongBars(draft: _draft, bar: bar, half: _half, onChosen: _choose),
+      const SizedBox(height: 8),
+      _lengthRow(context),
+    ];
+    final played = [_howItIsPlayed(context)];
+    // A phone on its side: the song on the left, on the right how it is
+    // played or the chords.
+    if (room.maxWidth > math.max(560, room.maxHeight)) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: page(song)),
+          Expanded(
+            child: panel == null
+                ? page(played)
+                : Align(alignment: Alignment.bottomCenter, child: panel),
+          ),
+        ],
+      );
+    }
+    return Column(
+      children: [
+        Expanded(child: page([...song, const SizedBox(height: 16), ...played])),
+        if (panel != null)
+          // With very large text it scrolls, and the bars stay in sight.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: room.maxHeight * 0.66),
+            child: panel,
+          ),
+      ],
+    );
+  }
+
+  Widget _nameField(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return TextField(
+      key: const Key('songName'),
+      controller: _name,
+      focusNode: _nameFocus,
+      textCapitalization: TextCapitalization.sentences,
+      textInputAction: TextInputAction.done,
+      inputFormatters: [LengthLimitingTextInputFormatter(Song.titleLength)],
+      // A name proposed by the app is replaced by the first letter typed.
+      onTap: () {
+        if (_draft.saved == null && _name.text == _named) {
+          _name.selection = TextSelection(
+            baseOffset: 0,
+            extentOffset: _named.length,
+          );
+        }
+      },
+      decoration: InputDecoration(
+        labelText: l10n.songName,
+        helperText: _copyOf == null ? null : l10n.songCopyOf(_copyOf!),
+        helperMaxLines: 2,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        border: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(LowEndShape.fieldRadius),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// "In the saved song: ♩ = 72", for what had been changed in Harmony or on
+  /// the metronome, with a button to take it back.
+  Widget _movedLine(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final saved = _draft.saved!;
+    final values = [
+      for (final field in SongField.values)
+        if (_draft.moved.contains(field))
+          switch (field) {
+            SongField.key => songKeyName(
+              context,
+              saved.pitchClass,
+              minor: saved.giro.minor,
+            ),
+            SongField.signature => saved.signature.label,
+            SongField.bpm =>
+              '${saved.signature.beatUnit.symbol} = ${saved.bpm}',
+            SongField.style => styleNameOf(l10n, saved.style),
+          },
+    ].join(', ');
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 16, top: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.songSavedAs(values),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          TextButton(
+            key: const Key('songPutBack'),
+            onPressed: _draft.putBack,
+            child: Text(l10n.songPutBack),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _lengthRow(BuildContext context) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: 16,
+    children: [
+      Text(
+        AppLocalizations.of(context).songBars,
+        style: Theme.of(context).textTheme.bodyLarge,
+      ),
+      SegmentedButton<int>(
+        showSelectedIcon: false,
+        segments: [
+          for (final n in Song.lengths)
+            ButtonSegment(value: n, label: Text('$n')),
+        ],
+        selected: {_draft.giro.length},
+        onSelectionChanged: (s) {
+          _draft.setLength(s.single);
+          if ((_bar ?? 0) >= s.single) setState(() => _bar = null);
+        },
+      ),
+    ],
+  );
+
+  /// The key, the bar, the tempo and the style.
+  Widget _howItIsPlayed(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final song = _draft.song;
+    final metronome = _draft.metronome;
+    final style = Theme.of(context).textTheme.bodyLarge;
+    return Column(
+      children: [
+        // The label of a field is on its edge: room for it to grow.
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              flex: 7,
+              child: LabeledField(
+                key: const Key('songKey'),
+                label: l10n.songKey,
+                value: songKeyName(
+                  context,
+                  song.pitchClass,
+                  minor: song.giro.minor,
+                ),
+                fitValue: true,
+                onTap: () => showSongKeySheet(context, _draft),
+              ),
+            ),
+            const SizedBox(width: rowGap),
+            Expanded(
+              flex: 4,
+              child: LabeledField(
+                key: const Key('songSignature'),
+                label: l10n.timeSignature,
+                value: song.signature.label,
+                fitValue: true,
+                onTap: () async {
+                  final s = await askSignature(
+                    context,
+                    current: song.signature,
+                  );
+                  if (s != null && mounted) _draft.setSignature(s);
+                },
+              ),
+            ),
+            const SizedBox(width: rowGap),
+            Expanded(
+              flex: 5,
+              child: LabeledField(
+                key: const Key('songTempo'),
+                typed: true,
+                label: l10n.tempoLabel,
+                value: '${song.bpm}',
+                fitValue: true,
+                onTap: () async {
+                  final bpm = await askTempo(context, metronome);
+                  if (bpm != null && mounted) _draft.setBpm(bpm);
+                },
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Builder(
+          builder: (field) => LabeledField(
+            key: const Key('songStyle'),
+            label: l10n.songStyle,
+            value: styleNameOf(l10n, song.style),
+            display: Row(
+              children: [
+                styleIconOf(song.style),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    styleNameOf(l10n, song.style),
+                    style: style,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+            onTap: () async {
+              // The walking bass may be chosen: it is read meanwhile.
+              _draft.harmony.prepareBass();
+              final picked = await showChoiceMenu<HarmonyStyle>(
+                anchor: field,
+                selected: song.style,
+                choices: [
+                  for (final s in HarmonyStyle.values)
+                    Choice(
+                      value: s,
+                      title: styleNameOf(l10n, s),
+                      leading: styleIconOf(s),
+                    ),
+                ],
+              );
+              if (picked != null && mounted) _draft.setStyle(picked);
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}

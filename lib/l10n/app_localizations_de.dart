@@ -703,11 +703,147 @@ class AppLocalizationsDe extends AppLocalizations {
       'Unter dem Kreis stehen die Akkorde der Folge, vier Takte auf einmal wie auf einem Leadsheet, jeder mit seiner römischen Ziffer: Der elfenbeinfarbene ist der klingende Takt. Tippe auf einen Takt, um zu wählen, wo die Folge beginnt (während sie spielt, springt sie am nächsten Taktstrich dorthin); dieser Takt hat einen elfenbeinfarbenen Rand. Die Mitte des Kreises startet und stoppt sie; die Pfeile zeigen die anderen.';
 
   @override
-  String get songsTitle => 'Beispielstücke';
+  String get songsTitle => 'Songs';
 
   @override
   String get songsSubtitle =>
       'Stellt Tonart, Akkordfolge, Tempo und Stil mit einem Fingertipp ein';
+
+  @override
+  String get songsExamples => 'Beispiele';
+
+  @override
+  String get songsMine => 'Meine Songs';
+
+  @override
+  String get songsMineEmpty =>
+      'Hier stehen die Songs, die du speicherst.\n\nUm von einem Beispiel auszugehen, wähle es und tippe auf den Stift: Das Original bleibt, wie es ist.';
+
+  @override
+  String get songNew => 'Neuer Song';
+
+  @override
+  String get songPaste => 'Einfügen';
+
+  @override
+  String get songPasteNothing =>
+      'Kein Song zum Einfügen. Kopiere zuerst die Nachricht mit dem Link zum Song.';
+
+  @override
+  String get songUnreadable =>
+      'Dieser Song lässt sich nicht lesen. Vielleicht braucht er eine neuere Version von Low End.';
+
+  @override
+  String songAlreadyMine(String title) {
+    return '„$title“ ist schon bei deinen Songs';
+  }
+
+  @override
+  String get songCloseFirst =>
+      'Speichere oder schließe den Song, den du bearbeitest, dann öffne den neuen';
+
+  @override
+  String get songEdit => 'Song bearbeiten';
+
+  @override
+  String get songReceived => 'Song erhalten';
+
+  @override
+  String get songName => 'Name';
+
+  @override
+  String songNumbered(String number) {
+    return 'Song $number';
+  }
+
+  @override
+  String songCopyOf(String title) {
+    return 'Kopie von $title: Das Original bleibt, wie es ist';
+  }
+
+  @override
+  String get songBars => 'Takte';
+
+  @override
+  String get songKey => 'Tonart';
+
+  @override
+  String get songKeyQuestion => 'In welcher Tonart?';
+
+  @override
+  String get songKeyMajor => 'Dur';
+
+  @override
+  String get songKeyMinor => 'Moll';
+
+  @override
+  String songBar(String bar) {
+    return 'Takt $bar';
+  }
+
+  @override
+  String songBarFirst(String bar) {
+    return 'Takt $bar, erster Akkord';
+  }
+
+  @override
+  String songBarSecond(String bar) {
+    return 'Takt $bar, zweiter Akkord';
+  }
+
+  @override
+  String get songBarDone => 'Fertig';
+
+  @override
+  String get songChordType => 'Typ';
+
+  @override
+  String get songTwoChords => 'Zwei Akkorde';
+
+  @override
+  String get songStyle => 'Stil';
+
+  @override
+  String get songStop => 'Stopp';
+
+  @override
+  String get songMore => 'Mehr';
+
+  @override
+  String get songDuplicate => 'Duplizieren';
+
+  @override
+  String songDeleteQuestion(String title) {
+    return '„$title“ löschen?';
+  }
+
+  @override
+  String get songLeaveQuestion => 'Ohne Speichern verlassen?';
+
+  @override
+  String get songLeave => 'Verlassen';
+
+  @override
+  String get songKeepEditing => 'Weiter bearbeiten';
+
+  @override
+  String songSavedAs(String values) {
+    return 'Im gespeicherten Song: $values';
+  }
+
+  @override
+  String get songPutBack => 'Zurücksetzen';
+
+  @override
+  String get songOpen => 'Der offene Song';
+
+  @override
+  String songShareOne(String title) {
+    return '$title teilen';
+  }
+
+  @override
+  String get songCopied => 'Song kopiert: füge ihn in eine Nachricht ein';
 
   @override
   String get tunerHeld => 'Letzter Ton gehalten';

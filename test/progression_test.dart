@@ -151,7 +151,7 @@ void main() {
     expect(harmony.currentChord?.root, 9);
     harmony.setProgression(Progression.blues);
     expect(harmony.step, 0);
-    expect(harmony.music.progression.steps, hasLength(12));
+    expect(harmony.music.giro.bars, hasLength(12));
     await harmony.stop();
   });
 

@@ -64,12 +64,16 @@
                  what the on-screen buttons do (a start opens its own
                  section; tuner_start pauses the metronome and Harmony);
                  the names and arguments are in docs/llm-actions.json,
-                 generated from lib/actions/app_actions.dart. -->
+                 generated from lib/actions/app_actions.dart. And the link
+                 of a song someone sent, lowend://song?title=...
+                 (lib/features/songs/song_link.dart): it opens on its page,
+                 and is kept only if the player saves it. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="lowend" android:host="action"/>
+                <data android:scheme="lowend" android:host="song"/>
             </intent-filter>
             <!-- "Open with Low End": an audio file tapped or shared in
                  another app (WhatsApp, mail, Files) opens in the Player

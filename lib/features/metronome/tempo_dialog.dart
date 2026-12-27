@@ -14,17 +14,21 @@ Future<void> showTempoDialog(
   BuildContext context,
   MetronomeController metronome,
 ) async {
-  final l10n = AppLocalizations.of(context);
-  final bpm = await showNumberSheet(
-    context,
-    title: l10n.setTempo,
-    unit: 'BPM',
-    current: metronome.bpm,
-    min: MetronomeController.minBpm,
-    max: metronome.maxTempo,
-    shortcuts: [
-      for (final b in tempoPresets) Choice(value: b, title: '$b BPM'),
-    ],
-  );
+  final bpm = await askTempo(context, metronome);
   if (bpm != null) metronome.setBpm(bpm);
 }
+
+/// The tempo typed or picked, starting from [metronome]'s and in its range;
+/// null when the sheet is closed without one.
+Future<int?> askTempo(BuildContext context, MetronomeController metronome) =>
+    showNumberSheet(
+      context,
+      title: AppLocalizations.of(context).setTempo,
+      unit: 'BPM',
+      current: metronome.bpm,
+      min: MetronomeController.minBpm,
+      max: metronome.maxTempo,
+      shortcuts: [
+        for (final b in tempoPresets) Choice(value: b, title: '$b BPM'),
+      ],
+    );

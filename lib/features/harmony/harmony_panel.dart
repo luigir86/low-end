@@ -18,6 +18,9 @@ import '../../widgets/row_controls.dart';
 import '../../widgets/selected.dart';
 import '../../widgets/style_icons.dart';
 import '../metronome/tempo_dialog.dart';
+import '../songs/song_book.dart';
+import '../songs/song_editor.dart';
+import '../songs/songs_sheet.dart';
 import 'chord_row.dart';
 import 'fifths_ring.dart';
 import 'harmony.dart';
@@ -104,7 +107,14 @@ class HarmonyPanel extends StatelessWidget {
           header: RepaintBoundary(
             child: onHarmony(() => ChordRow(harmony: harmony, names: names)),
           ),
-          lower: _onChange(harmony, (context) => _ChordMenu(harmony: harmony)),
+          // The menu also offers the song on screen.
+          lower: ListenableBuilder(
+            listenable: scope.songs,
+            builder: (context, _) => _onChange(
+              harmony,
+              (context) => _ChordMenu(harmony: harmony, songs: scope.songs),
+            ),
+          ),
           dialOverlay: onHarmony(
             () => _RespellTabs(harmony: harmony, names: names, order: order),
           ),
@@ -213,6 +223,7 @@ class _FifthsDialState extends State<_FifthsDial>
   @override
   Widget build(BuildContext context) {
     final harmony = widget.harmony;
+    final songs = AudioScope.of(context).songs;
     final names = widget.names;
     final order = widget.order;
     final theme = Theme.of(context);
@@ -357,9 +368,13 @@ class _FifthsDialState extends State<_FifthsDial>
                             child: SizedBox(
                               width: dial.hub * math.sqrt2,
                               child: RepaintBoundary(
-                                child: _DialCenter(
-                                  harmony: harmony,
-                                  names: names,
+                                child: ListenableBuilder(
+                                  listenable: songs,
+                                  builder: (context, _) => _DialCenter(
+                                    harmony: harmony,
+                                    names: names,
+                                    song: songs.playing(harmony.music)?.title,
+                                  ),
                                 ),
                               ),
                             ),
@@ -533,10 +548,17 @@ class _NoteKey extends StatelessWidget {
 /// What the hub says: the hint, or what sounds, or, while the piano waits for
 /// the metronome's bar line, the seconds to go (as on the metronome).
 class _DialCenter extends StatefulWidget {
-  const _DialCenter({required this.harmony, required this.names});
+  const _DialCenter({
+    required this.harmony,
+    required this.names,
+    required this.song,
+  });
 
   final HarmonyController harmony;
   final NoteNames names;
+
+  /// The title of the song Harmony plays, or null (see SongBook.playing).
+  final String? song;
 
   @override
   State<_DialCenter> createState() => _DialCenterState();
@@ -578,9 +600,11 @@ class _DialCenterState extends State<_DialCenter> {
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    // In a progression, the key in words: "ii–V–I in La maggiore".
+    // In a progression, the key in words: "ii–V–I in La maggiore"; a song by
+    // its title, over its key.
+    final song = harmony.music.showsKey ? _shortTitle(widget.song) : null;
     final keyText = harmony.music.showsKey
-        ? keyLine(l10n, harmony, names)
+        ? keyLine(l10n, harmony, names, song: song)
         : null;
     // Spelled as in the key: D♯ in C♯ minor, G♭ in D♭.
     final rootName = spell(harmony.rootPitchClass, harmony.rootLetter, names);
@@ -763,7 +787,7 @@ class _DialCenterState extends State<_DialCenter> {
               // numerals shows only the key ("Do minore"): the numerals are
               // in the bars under the circle (see [ChordRow]).
               Text(
-                hubKeyLine(l10n, harmony, names),
+                hubKeyLine(l10n, harmony, names, song: song),
                 textAlign: TextAlign.center,
                 style: muted,
               ),
@@ -773,6 +797,15 @@ class _DialCenterState extends State<_DialCenter> {
       ),
     );
   }
+}
+
+/// [title] short enough for one line in the middle of the dial, which would
+/// otherwise shrink with all that is beside it.
+String? _shortTitle(String? title) {
+  const most = 22;
+  if (title == null || title.runes.length <= most) return title;
+  final cut = String.fromCharCodes(title.runes.take(most - 1)).trimRight();
+  return '$cut…';
 }
 
 /// The notes of a chord with their roles under them, in columns: Do Mi Sol
@@ -1002,11 +1035,13 @@ class _TempoField extends StatelessWidget {
 typedef _ChordChoice = ({HarmonyVoicing voicing, ChordQuality? quality});
 
 /// Which chord (the note alone first) or which progression; the button for
-/// the sound options beside it, and before a progression the example songs.
+/// the sound options beside it; a progression has the songs before it, and
+/// after it the pencil that writes one.
 class _ChordMenu extends StatelessWidget {
-  const _ChordMenu({required this.harmony});
+  const _ChordMenu({required this.harmony, required this.songs});
 
   final HarmonyController harmony;
+  final SongBook songs;
 
   @override
   Widget build(BuildContext context) {
@@ -1018,8 +1053,8 @@ class _ChordMenu extends StatelessWidget {
     final inProgression = harmony.music.voicing == HarmonyVoicing.progression;
     return Row(
       children: [
-        // The example songs set the key, the progression and the tempo:
-        // in sight beside the progressions, not inside the options.
+        // The songs set the key, the progression and the tempo: in sight
+        // beside the progressions, not inside the options.
         if (inProgression)
           RowIconButton(
             key: const Key('songsButton'),
@@ -1038,23 +1073,15 @@ class _ChordMenu extends StatelessWidget {
                     label: l10n.progressionLabel,
                     // The switch above already names it.
                     showLabel: false,
-                    value: progressionName(l10n, harmony.music.progression),
-                    onTap: () async {
-                      final p = await showChoiceMenu(
-                        anchor: field,
-                        selected: harmony.music.progression,
-                        choices: [
-                          for (final p in Progression.values)
-                            Choice(
-                              value: p,
-                              title: progressionName(l10n, p),
-                              subtitle: progressionNote(l10n, p),
-                              section: progressionSectionName(l10n, p.section),
-                            ),
-                        ],
-                      );
-                      if (p != null) harmony.setProgression(p);
+                    // Four blocks in the row leave it little room: a name
+                    // is short and shrinks rather than being cut; numerals
+                    // the player wrote end in "…", they are in the bars.
+                    value: switch (harmony.music.progression) {
+                      final p? => progressionShort(l10n, p),
+                      null => giroName(l10n, harmony.music.giro),
                     },
+                    fitValue: harmony.music.progression != null,
+                    onTap: () => _chooseProgression(field),
                   )
                 : LabeledField(
                     key: const Key('chordMenu'),
@@ -1092,9 +1119,47 @@ class _ChordMenu extends StatelessWidget {
                   ),
           ),
         ),
+        if (inProgression)
+          RowIconButton(
+            key: const Key('editSongButton'),
+            icon: Icons.edit_outlined,
+            tooltip: l10n.songEdit,
+            onPressed: () => openSongEditor(Navigator.of(context)),
+          ),
         _StyleButton(harmony: harmony),
       ],
     );
+  }
+
+  /// The menu of the progressions, and after them that of the player's song
+  /// on screen, when it is none of them: chosen another, it is one touch
+  /// away in the songs.
+  Future<void> _chooseProgression(BuildContext field) async {
+    final l10n = AppLocalizations.of(field);
+    final own = songs.ownPlaying(harmony.music);
+    final giro = await showChoiceMenu<Giro>(
+      anchor: field,
+      selected: harmony.music.giro,
+      choices: [
+        for (final p in Progression.values)
+          Choice(
+            value: p.giro,
+            title: progressionName(l10n, p),
+            subtitle: progressionNote(l10n, p),
+            section: progressionSectionName(l10n, p.section),
+          ),
+        if (own != null && Progression.of(own.giro) == null)
+          Choice(
+            value: own.giro,
+            title: giroName(l10n, own.giro),
+            subtitle: l10n.progressionLike(own.title),
+            section: l10n.songOpen,
+          ),
+      ],
+    );
+    if (giro == null || giro == harmony.music.giro) return;
+    songs.leave();
+    harmony.setGiro(giro);
   }
 }
 

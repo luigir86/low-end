@@ -28,8 +28,7 @@ class HarmonyMusic {
     Giro? giro,
     this.startBar = 0,
     Set<int> flats = const {},
-  }) : progression = progression ?? Progression.values.first,
-       giro = giro ?? (progression ?? Progression.values.first).giro,
+  }) : giro = giro ?? (progression ?? Progression.values.first).giro,
        flats = Set.unmodifiable(flats.where(respellable.contains)) {
     if (startBar < 0 || startBar >= this.giro.length) {
       throw RangeError.range(startBar, 0, this.giro.length - 1, 'startBar');
@@ -54,11 +53,13 @@ class HarmonyMusic {
   /// The chord built on the note, in Chord mode.
   final ChordQuality chord;
 
-  /// The progression chosen in the menu.
-  final Progression progression;
-
-  /// The giro played: [progression]'s.
+  /// The giro played: one of the menu's ([progression]) or one the player
+  /// wrote.
   final Giro giro;
+
+  /// Which of the menu's progressions [giro] is, or null for one the player
+  /// wrote.
+  late final Progression? progression = Progression.of(giro);
 
   /// The bar of [giro] a progression starts from, 0 for the first
   /// (RF-ARM-20).
@@ -95,31 +96,19 @@ class HarmonyMusic {
     voicing: voicing ?? this.voicing,
     chordVoicing: chordVoicing ?? this.chordVoicing,
     chord: chord ?? this.chord,
-    progression: progression,
     giro: giro,
     startBar: startBar ?? this.startBar,
     flats: flats ?? this.flats,
   );
 
-  /// Another progression, from its first bar.
-  HarmonyMusic withProgression(Progression progression) => HarmonyMusic(
+  /// Another giro, from [startBar] (its first, unless given).
+  HarmonyMusic withGiro(Giro giro, {int startBar = 0}) => HarmonyMusic(
     pitchClass: pitchClass,
     voicing: voicing,
     chordVoicing: chordVoicing,
     chord: chord,
-    progression: progression,
-    flats: flats,
-  );
-
-  /// [giro] played in the place of the progression's own, from its first
-  /// bar.
-  HarmonyMusic withGiro(Giro giro) => HarmonyMusic(
-    pitchClass: pitchClass,
-    voicing: voicing,
-    chordVoicing: chordVoicing,
-    chord: chord,
-    progression: progression,
     giro: giro,
+    startBar: startBar,
     flats: flats,
   );
 
@@ -319,7 +308,6 @@ class HarmonyMusic {
       other.voicing == voicing &&
       other.chordVoicing == chordVoicing &&
       other.chord == chord &&
-      other.progression == progression &&
       other.giro == giro &&
       other.startBar == startBar &&
       setEquals(other.flats, flats);
@@ -330,7 +318,6 @@ class HarmonyMusic {
     voicing,
     chordVoicing,
     chord,
-    progression,
     giro,
     startBar,
     Object.hashAllUnordered(flats),

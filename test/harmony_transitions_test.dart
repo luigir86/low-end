@@ -156,7 +156,7 @@ void main() {
       final tone = SilentToneOutput();
       final harmony = HarmonyController(tone, piano: piano, clock: _Clock())
         ..setVoicing(HarmonyVoicing.progression)
-        ..debugPlayGiro(_twoChordGiro)
+        ..setGiro(_twoChordGiro)
         ..setStartBar(1);
       harmony.start();
       async.flushMicrotasks();
@@ -195,6 +195,43 @@ void main() {
       piano.gate!.complete();
       piano.gate = null;
       async.flushMicrotasks();
+      harmony.dispose();
+    });
+  });
+
+  test('a chord changed while the progression plays comes in on the next bar '
+      'line, on the bar that follows; so do fewer bars', () {
+    fakeAsync((async) {
+      final piano = _Piano()..handOverWait = const Duration(milliseconds: 300);
+      final harmony =
+          HarmonyController(SilentToneOutput(), piano: piano, clock: _Clock())
+            ..setGiro(Progression.blues.giro)
+            ..setVoicing(HarmonyVoicing.progression)
+            ..setStartBar(3);
+      harmony.start();
+      async.flushMicrotasks();
+      // 100 ms into the second bar played, the fifth of the blues.
+      async.elapse(const Duration(milliseconds: 500));
+      expect(harmony.step, 4);
+      const six = GiroChord(5, 9, ChordQuality.minor);
+      final blues = Progression.blues.giro;
+      harmony.editGiro(Giro([...blues.bars]..[5] = six));
+      async.flushMicrotasks();
+      expect(piano.handOvers, 1);
+      expect(harmony.leavingBar, 4, reason: 'the bar still heard');
+      async.elapse(const Duration(milliseconds: 350));
+      expect(harmony.leavingBar, isNull);
+      expect(harmony.step, 5);
+      expect(harmony.currentChord?.quality, ChordQuality.minor);
+      expect(harmony.music.startBar, 3, reason: 'the bar chosen stays');
+      // 350 ms into the sixth bar: of four bars, the next is the third.
+      async.elapse(const Duration(milliseconds: 50));
+      harmony.editGiro(Giro(blues.bars.sublist(0, 4)));
+      async
+        ..flushMicrotasks()
+        ..elapse(const Duration(milliseconds: 350));
+      expect(harmony.step, 2);
+      expect(harmony.isPlaying, isTrue);
       harmony.dispose();
     });
   });

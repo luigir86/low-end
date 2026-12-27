@@ -20,12 +20,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'material_ui_finders.dart';
 
-const HarmonySetup _blues = (
+final HarmonySetup _blues = (
   pitchClass: 6,
   voicing: HarmonyVoicing.progression,
   chordVoicing: HarmonyVoicing.root,
   chord: ChordQuality.minor,
-  progression: Progression.blues,
+  giro: Progression.blues.giro,
   style: HarmonyStyle.walking,
   continuous: false,
   flats: {6},
@@ -37,7 +37,7 @@ List<Object> _plain(HarmonySetup? setup) => [
   setup.voicing,
   setup.chordVoicing,
   setup.chord,
-  setup.progression,
+  setup.giro,
   setup.style,
   setup.continuous,
   ...setup.flats.toList()..sort(),
@@ -102,7 +102,7 @@ void main() {
       final harmony = settings.harmony!;
       expect(harmony.pitchClass, 2);
       expect(harmony.style, HarmonyStyle.beat);
-      expect(harmony.progression, Progression.values.first);
+      expect(harmony.giro, Progression.values.first.giro);
       expect(harmony.flats, {1});
       expect(settings.section, AppSection.harmony);
     });
@@ -114,7 +114,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final json = jsonDecode(prefs.getString('harmony')!) as Map;
       expect(json['key'], _blues.pitchClass);
-      expect(json['progression'], _blues.progression.name);
+      expect(json['progression'], Progression.blues.name);
       expect(json['style'], _blues.style.name);
       expect(prefs.getKeys().where((k) => k.startsWith('harmony_')), isEmpty);
     });
@@ -175,7 +175,7 @@ void main() {
         voicing: _blues.voicing,
         chordVoicing: _blues.chordVoicing,
         chord: _blues.chord,
-        progression: _blues.progression,
+        giro: _blues.giro,
         style: HarmonyStyle.beat,
         continuous: _blues.continuous,
         flats: _blues.flats,

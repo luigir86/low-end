@@ -1,4 +1,5 @@
 import '../../audio/piano_sound.dart';
+import 'giro_text.dart';
 import 'harmony.dart';
 import 'harmony_music.dart';
 
@@ -27,20 +28,26 @@ typedef HarmonySetup = ({
   HarmonyVoicing voicing,
   HarmonyVoicing chordVoicing,
   ChordQuality chord,
-  Progression progression,
+  Giro giro,
   HarmonyStyle style,
   bool continuous,
   Set<int> flats,
 });
 
 /// [setup] as JSON, in the songs' words ([ExampleSong.toJson]): the key as
-/// a pitch class, the progression and the style by name.
+/// a pitch class, the progression and the style by name; a giro the player
+/// wrote, which has no name, by its chords.
 Map<String, Object> harmonySetupToJson(HarmonySetup setup) => {
   'key': setup.pitchClass,
   'voicing': setup.voicing.name,
   'chordVoicing': setup.chordVoicing.name,
   'chord': setup.chord.name,
-  'progression': setup.progression.name,
+  if (Progression.of(setup.giro) case final p?)
+    'progression': p.name
+  else ...{
+    'chords': giroToText(setup.giro),
+    'minor': setup.giro.minor,
+  },
   'style': setup.style.name,
   'continuous': setup.continuous,
   'flats': [...setup.flats]..sort(),
@@ -67,11 +74,9 @@ HarmonySetup? harmonySetupFromJson(Object? json) {
       HarmonyVoicing.chord,
     ),
     chord: pick(ChordQuality.values, 'chord', ChordQuality.major),
-    progression: pick(
-      Progression.values,
-      'progression',
-      Progression.values.first,
-    ),
+    giro:
+        _writtenGiro(json) ??
+        pick(Progression.values, 'progression', Progression.values.first).giro,
     style: pick(HarmonyStyle.values, 'style', HarmonyStyle.beat),
     continuous: json['continuous'] == true,
     flats: {
@@ -80,4 +85,16 @@ HarmonySetup? harmonySetupFromJson(Object? json) {
           if (f is int && f >= 0 && f < 12) f,
     },
   );
+}
+
+/// The giro kept by its chords, or null without them, or when they cannot
+/// be read.
+Giro? _writtenGiro(Map<Object?, Object?> json) {
+  final chords = json['chords'];
+  if (chords is! String) return null;
+  try {
+    return giroFromText(chords, minor: json['minor'] == true);
+  } on FormatException {
+    return null;
+  }
 }

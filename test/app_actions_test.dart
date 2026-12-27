@@ -242,7 +242,7 @@ void main() {
     // One chord in the bar: no half to tell.
     expect(harmony['progression_half'], isNull);
     // A bar of two chords (RF-ARM-21) tells which one plays.
-    actions.harmony.debugPlayGiro(
+    actions.harmony.setGiro(
       Giro(
         const [GiroChord(0, 0, ChordQuality.major)],
         secondHalves: const [GiroChord(4, 7, ChordQuality.dominant)],
@@ -397,13 +397,14 @@ void main() {
     );
   });
 
-  test('the song list of the actions is the list on screen', () {
+  test('the actions name every example song, in the order on screen', () {
     final action = AppActions.catalog.firstWhere(
       (a) => a.name == 'harmony_set',
     );
-    expect((action.parameters['song']! as Map)['enum'], [
-      for (final s in exampleSongs) s.title,
-    ]);
+    final text = (action.parameters['song']! as Map)['description'] as String;
+    final places = [for (final s in exampleSongs) text.indexOf(s.title)];
+    expect(places, everyElement(isNonNegative));
+    expect(places, [...places]..sort());
   });
 
   test('starting the tuner shows it, leaving it turns the mic off', () async {

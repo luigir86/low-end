@@ -1318,7 +1318,7 @@ abstract class AppLocalizations {
   /// No description provided for @songsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Example songs'**
+  /// **'Songs'**
   String get songsTitle;
 
   /// No description provided for @songsSubtitle.
@@ -1326,6 +1326,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sets the key, the progression, the tempo and the style in one tap'**
   String get songsSubtitle;
+
+  /// The page of the song list with the example songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Examples'**
+  String get songsExamples;
+
+  /// The page of the song list with the player's own songs.
+  ///
+  /// In en, this message translates to:
+  /// **'My songs'**
+  String get songsMine;
+
+  /// The page of the player's own songs while there is none.
+  ///
+  /// In en, this message translates to:
+  /// **'The songs you save are here.\n\nTo start from an example, choose it and tap the pencil: the original stays as it is.'**
+  String get songsMineEmpty;
+
+  /// The button that starts a new song, and the title of its page.
+  ///
+  /// In en, this message translates to:
+  /// **'New song'**
+  String get songNew;
+
+  /// The button that takes a song from the message copied from a chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get songPaste;
+
+  /// Notice: the clipboard holds no song. It says what to copy.
+  ///
+  /// In en, this message translates to:
+  /// **'No song to paste. Copy the message with the song’s link first.'**
+  String get songPasteNothing;
+
+  /// Notice: the link of a song cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'This song cannot be read. It may need a newer version of Low End.'**
+  String get songUnreadable;
+
+  /// Notice: the song received is already one of the player's own.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” is already among your songs'**
+  String songAlreadyMine(String title);
+
+  /// Notice: a song came in while another is being edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Save or close the song you are editing, then open the new one'**
+  String get songCloseFirst;
+
+  /// The pencil in Harmony, and the title of the page it opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit song'**
+  String get songEdit;
+
+  /// The title of the page of a song someone sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Song received'**
+  String get songReceived;
+
+  /// The field with the title of a song.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get songName;
+
+  /// The name a new song starts with: Song 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Song {number}'**
+  String songNumbered(String number);
+
+  /// Under the name of a copy: the song it starts from is not changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy of {title}: the original stays as it is'**
+  String songCopyOf(String title);
+
+  /// How many bars the song has: 4, 8 or 12.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars'**
+  String get songBars;
+
+  /// The field and the sheet with the key of a song.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get songKey;
+
+  /// Over the keys, before a new song.
+  ///
+  /// In en, this message translates to:
+  /// **'What key is it in?'**
+  String get songKeyQuestion;
+
+  /// A major key, beside a minor one.
+  ///
+  /// In en, this message translates to:
+  /// **'Major'**
+  String get songKeyMajor;
+
+  /// A minor key, beside a major one.
+  ///
+  /// In en, this message translates to:
+  /// **'Minor'**
+  String get songKeyMinor;
+
+  /// The bar whose chord is being chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar {bar}'**
+  String songBar(String bar);
+
+  /// The first of the two chords of a bar is being chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar {bar}, first chord'**
+  String songBarFirst(String bar);
+
+  /// The second of the two chords of a bar is being chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar {bar}, second chord'**
+  String songBarSecond(String bar);
+
+  /// Closes the chords of a bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get songBarDone;
+
+  /// The field with the kind of a chord: major, minor, seventh.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get songChordType;
+
+  /// The switch that puts two chords in a bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Two chords'**
+  String get songTwoChords;
+
+  /// The field with the piano's style.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get songStyle;
+
+  /// The button that stops Harmony on the page of a song.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get songStop;
+
+  /// The menu with Duplicate and Delete.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get songMore;
+
+  /// Goes on with a copy of the song.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get songDuplicate;
+
+  /// Asked before a song is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{title}”?'**
+  String songDeleteQuestion(String title);
+
+  /// Asked when the page of a changed song is closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get songLeaveQuestion;
+
+  /// Closes the page of a song without saving it.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get songLeave;
+
+  /// Goes back to the page of a changed song.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get songKeepEditing;
+
+  /// What the saved song has where Harmony now has something else: In the saved song: ♩ = 72.
+  ///
+  /// In en, this message translates to:
+  /// **'In the saved song: {values}'**
+  String songSavedAs(String values);
+
+  /// Takes the values of the saved song again.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back'**
+  String get songPutBack;
+
+  /// The section of the progression menu with the chords of the song on screen.
+  ///
+  /// In en, this message translates to:
+  /// **'The open song'**
+  String get songOpen;
+
+  /// The share button beside a song, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Share {title}'**
+  String songShareOne(String title);
+
+  /// Notice: there is no share sheet here, so the message was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Song copied: paste it in a message'**
+  String get songCopied;
 
   /// No description provided for @tunerHeld.
   ///
