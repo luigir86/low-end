@@ -17,8 +17,15 @@ import 'song.dart';
 const songPageUrl = '${webAppUrl}song.html';
 
 /// The link that carries [song].
-String songLink(Song song) =>
-    '$songPageUrl#${[for (final MapEntry(:key, :value) in song.toFields(forLink: true).entries) '$key=${_escaped('$value')}'].join('&')}';
+String songLink(Song song) => '$songPageUrl#${_query(song)}';
+
+/// The page of [song] in the web app, as its address has it after the "#".
+Uri songRoute(Song song) => Uri.parse('/song?${_query(song)}');
+
+String _query(Song song) => [
+  for (final MapEntry(:key, :value) in song.toFields(forLink: true).entries)
+    '$key=${_escaped('$value')}',
+].join('&');
 
 /// [text] with every sign escaped at which a chat may end a link: also the
 /// few that a web address allows ("Don't stop (live)!"), but not "/", which

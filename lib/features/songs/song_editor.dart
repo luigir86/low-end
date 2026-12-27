@@ -1,10 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/style.dart';
+import '../../app/system_io.dart'
+    if (dart.library.js_interop) '../../app/system_web.dart'
+    as system;
 import '../../audio/audio_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/choice_menu.dart';
@@ -19,6 +23,7 @@ import 'song_bars.dart';
 import 'song_book.dart';
 import 'song_draft.dart';
 import 'song_key_sheet.dart';
+import 'song_link.dart';
 
 /// Opens the page of a song over [navigator]: of the one on screen in Harmony
 /// (one of the player's own, to change it; an example, to make a copy of it;
@@ -58,7 +63,7 @@ Future<void> openSongEditor(
           )
         : received,
   );
-  return navigator.push(
+  final closed = navigator.push(
     MaterialPageRoute<void>(
       builder: (_) => SongEditorPage(
         draft: draft,
@@ -73,6 +78,29 @@ Future<void> openSongEditor(
       ),
     ),
   );
+  if (kIsWeb) _keepOverReload(draft, received, closed);
+  return closed;
+}
+
+/// A browser may open the app's page again while a song is on its own: on a
+/// first visit the app itself does, to get its steady sound
+/// (web/flutter_bootstrap.js), and a phone does with a tab it had closed. A
+/// [received] song stays in the address until its page is [closed], so it
+/// comes back; one that is being written makes the first visit's reload wait.
+void _keepOverReload(SongDraft draft, Song? received, Future<void> closed) {
+  void address(Uri uri) =>
+      SystemNavigator.routeInformationUpdated(uri: uri, replace: true);
+  void hold() {
+    if (received == null || draft.changed) system.holdPageReload(true);
+  }
+
+  if (received != null) address(songRoute(received));
+  hold();
+  draft.addListener(hold);
+  closed.whenComplete(() {
+    address(Uri(path: '/'));
+    system.holdPageReload(false);
+  });
 }
 
 /// "Song 1", or the first number still free.
@@ -561,7 +589,10 @@ class _SongEditorPageState extends State<SongEditorPage> {
             value: styleNameOf(l10n, song.style),
             display: Row(
               children: [
-                styleIconOf(song.style),
+                IconTheme.merge(
+                  data: IconThemeData(color: style?.color),
+                  child: styleIconOf(song.style),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

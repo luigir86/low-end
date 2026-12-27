@@ -329,8 +329,9 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     if (initial != '/') {
       final link = Uri.parse(initial);
       // An action the app is opened with (a launcher shortcut, an
-      // assistant), or a song someone sent, already says what the player came for, Harmony too: the
-      // first launch asks nothing over it (see HomeShell).
+      // assistant), or a song someone sent, already says what the player
+      // came for, Harmony too: the first launch asks nothing over it (see
+      // HomeShell).
       if (AppActions.parseLink(link) != null || isSongLink(link)) {
         _settings.markGuideSeen();
       }
@@ -620,7 +621,8 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   /// `lowend://action/harmony_play?note=A`, sent by an assistant, a shortcut or
   /// an automation app. In the web app the link is the page's address, such
   /// as `…/low-end/#/action/harmony_play?note=A`; it is then put back to the
-  /// plain address, so that reloading the page does not run it again.
+  /// plain address, so that reloading the page does not run it again (a
+  /// song's page puts its own there while it is open, see openSongEditor).
   bool _runLink(Uri uri) {
     if (kIsWeb && uri.path != '/') {
       SystemNavigator.routeInformationUpdated(

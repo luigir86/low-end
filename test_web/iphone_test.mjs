@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  browser, find, goTo, iphone, openApp, probe, sessionIs, setSite, sleep, soundAfter, tap, waitFor,
+  appOnScreen, browser, find, goTo, iphone, openApp, probe, sessionIs, setSite, sleep, soundAfter, tap, waitFor,
 } from './app.mjs';
 
 test('opens without errors, its sound set as music', async () => {
@@ -107,6 +107,25 @@ test('the first opening sounds at once, and is not reloaded under the sound', as
   await waitFor('the worker in', () => browser.run(() => !!navigator.serviceWorker.controller), 60000);
   await sleep(3000);
   assert.equal(await browser.run(() => window.__iphoneSamePage === true), true, 'the page reloaded while it played');
+  assert.deepEqual((await probe()).errors, []);
+});
+
+test('a song sent opens on its page, also after the first reload, and stays if saved', async () => {
+  const browser = await openApp({ link: 'song.html#title=Ballad&key=G&chords=I-vi-IV.V-I&bpm=72&time_signature=4/4&style=arpeggio' });
+  assert.equal(await browser.run(() => document.getElementById('title').textContent), 'Ballad');
+  await browser.run(() => document.getElementById('play').click());
+  // The first opening reloads itself once its service worker is in: the page
+  // of the song must come back.
+  await waitFor('the page of the song under the worker', async () =>
+    (await browser.run(() => window.crossOriginIsolated && !!navigator.serviceWorker.controller)) && find(/^Save$/), 90000);
+  await sleep(1000);
+  assert.ok(await find(/G major/), 'the key of the song');
+  await soundAfter(() => tap(/^Listen$/));
+  await tap(/^Save$/);
+  await appOnScreen();
+  assert.equal(await browser.run(() => location.hash.replace('#/', '')), '', 'the song has left the address');
+  await tap(/^Songs$/);
+  await waitFor('the song in the list', () => find(/^Ballad/), 10000);
   assert.deepEqual((await probe()).errors, []);
 });
 
