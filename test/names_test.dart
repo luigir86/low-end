@@ -40,6 +40,12 @@ Future<void> _open(
   await tester.pumpAndSettle();
 }
 
+/// [name] written in the progression field.
+Finder _field(String name) => find.descendant(
+  of: find.byKey(const Key('progressionMenu')),
+  matching: find.text(name),
+);
+
 void main() {
   testWidgets('the progression field says the song, the menu says more', (
     tester,
@@ -82,7 +88,8 @@ void main() {
     expect(find.text('12-bar blues'), findsOneWidget);
     await tester.tap(find.text('12-bar blues'));
     await tester.pumpAndSettle();
-    expect(find.text('12-bar blues'), findsOneWidget);
+    // In the field, beside the pencil, its short name.
+    expect(_field('Blues'), findsOneWidget);
     expect(find.textContaining('Sweet Home Chicago'), findsNothing);
   });
 
@@ -102,7 +109,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('ii–V–i minore'));
     await tester.pumpAndSettle();
-    expect(find.text('ii–V–i minore'), findsOneWidget);
+    expect(_field('ii–V–i'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
