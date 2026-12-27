@@ -72,7 +72,7 @@ test('the tuning fork sounds the violin\'s A after a touch', async () => {
   const silent = (await probe()).sound;
   await sleep(1000);
   assert.equal((await probe()).sound, silent, 'a sound before the fork');
-  await soundAfter(() => tap(/^Tuning fork, /, { role: 'switch' }));
+  await soundAfter(() => tap(/^Play the A, /, { role: 'switch' }));
   await sleep(2000);
   const sounding = (await probe()).sound;
   await sleep(1000);
