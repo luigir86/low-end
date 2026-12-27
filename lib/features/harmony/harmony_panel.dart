@@ -17,6 +17,7 @@ import '../../widgets/dial.dart';
 import '../../widgets/row_controls.dart';
 import '../../widgets/selected.dart';
 import '../../widgets/style_icons.dart';
+import '../../widgets/touch_gate.dart';
 import '../metronome/tempo_dialog.dart';
 import '../songs/song_book.dart';
 import '../songs/song_editor.dart';
@@ -279,7 +280,7 @@ class _FifthsDialState extends State<_FifthsDial>
         // the app rebuilds after a language change): draw nothing then.
         if (size.shortestSide < 120) return const SizedBox.shrink();
         final dial = DialGeometry(size);
-        // A touch area per note, as wide as the ring is thick.
+        // A touch area per note, as wide as the ring is thick (see TouchGate).
         final key = math.max(48.0, dial.ringWidth);
         return Stack(
           children: [
@@ -312,25 +313,37 @@ class _FifthsDialState extends State<_FifthsDial>
                   width: key,
                   height: key,
                 ),
-                child: RepaintBoundary(
-                  child: _NoteKey(
-                    name: nameOf(order[i]),
-                    playing: playing == order[i],
-                    chosen: selected == order[i],
-                    tonic: tonic == order[i],
-                    hidden: swapping == order[i],
-                    // A light fill: it takes dark ink.
-                    inChord: chord.contains(order[i]),
-                    onTap: () {
-                      HapticFeedback.lightImpact();
-                      harmony.tapNote(order[i]);
-                    },
-                    // C♯ or D♭, F♯ or G♭: holding the key switches to the
-                    // other name, as its tab does (_RespellTabs).
-                    respelling: tabs.contains(order[i])
-                        ? respellingOf(harmony, names, order[i])
-                        : null,
-                    onLongPress: () => harmony.toggleSpelling(order[i]),
+                // The squares of two neighbours overlap at their corners: a
+                // touch there is for the note it falls on.
+                child: TouchGate(
+                  takes: (at) =>
+                      dial.segmentAt(
+                        at +
+                            dial.ringPoint(i * math.pi / 6) -
+                            Offset(key / 2, key / 2),
+                        12,
+                      ) ==
+                      i,
+                  child: RepaintBoundary(
+                    child: _NoteKey(
+                      name: nameOf(order[i]),
+                      playing: playing == order[i],
+                      chosen: selected == order[i],
+                      tonic: tonic == order[i],
+                      hidden: swapping == order[i],
+                      // A light fill: it takes dark ink.
+                      inChord: chord.contains(order[i]),
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        harmony.tapNote(order[i]);
+                      },
+                      // C♯ or D♭, F♯ or G♭: holding the key switches to the
+                      // other name, as its tab does (_RespellTabs).
+                      respelling: tabs.contains(order[i])
+                          ? respellingOf(harmony, names, order[i])
+                          : null,
+                      onLongPress: () => harmony.toggleSpelling(order[i]),
+                    ),
                   ),
                 ),
               ),

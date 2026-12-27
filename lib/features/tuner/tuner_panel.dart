@@ -732,30 +732,6 @@ class _NoteDisplay extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: children),
       ),
     );
-    // The reading: the note keeps its own size, whatever the words under it
-    // say ("In tune" or "Flat −9 cents"), so it does not jump while tuning.
-    // Each row shrinks alone to the width of the dial; the block as a whole
-    // shrinks only when it is too tall, and that does not depend on the
-    // verdict's words.
-    Widget fitRows(List<Widget> children) => Center(
-      child: LayoutBuilder(
-        builder: (context, box) {
-          if (!box.maxWidth.isFinite) return fit(children);
-          return FittedBox(
-            fit: BoxFit.scaleDown,
-            child: SizedBox(
-              width: box.maxWidth,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final child in children) _NarrowToFit(child: child),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
     if (!listening) {
       // Paused: what touching the middle does, in the words and sizes of the
       // metronome's "Allegro" and "Tap to start".
@@ -829,64 +805,78 @@ class _NoteDisplay extends StatelessWidget {
               ? Duration.zero
               : Durations.short4,
           opacity: held ? 0.55 : 1,
-          child: fitRows([
-            // Note and verdict words remain readable; the symbol carries
-            // the palette-specific verdict colour.
-            _NoteName(
-              note: target,
-              names: names,
-              numbering: numbering,
-              color: theme.colorScheme.onSurface,
-            ),
-            // The verdict, large enough to read from the music stand.
-            Row(
-              mainAxisSize: MainAxisSize.min,
+          // The note keeps its own size, whatever the words under it say
+          // ("In tune" or "Flat −9 cents"), so it does not jump while tuning.
+          child: Center(
+            child: _RowsToFit(
               children: [
-                // A shape as well as a colour, for colour-blind players: a
-                // tick in tune, one arrow close, two arrows far off.
-                Icon(
-                  verdictIcon(r.cents, tolerance),
-                  color: color,
-                  shadows: [
-                    Shadow(color: theme.colorScheme.onSurface, blurRadius: 2),
-                  ],
-                  size: LowEndType.headline,
+                // Note and verdict words remain readable; the symbol carries
+                // the palette-specific verdict colour.
+                _NoteName(
+                  note: target,
+                  names: names,
+                  numbering: numbering,
+                  color: theme.colorScheme.onSurface,
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  r.inTune ? direction : '$direction $centsText',
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: theme.colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
+                // The verdict, large enough to read from the music stand.
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // A shape as well as a colour, for colour-blind players: a
+                    // tick in tune, one arrow close, two arrows far off.
+                    Icon(
+                      verdictIcon(r.cents, tolerance),
+                      color: color,
+                      shadows: [
+                        Shadow(
+                          color: theme.colorScheme.onSurface,
+                          blurRadius: 2,
+                        ),
+                      ],
+                      size: LowEndType.headline,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      r.inTune ? direction : '$direction $centsText',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: theme.colorScheme.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+                // With strings: the string being tuned, and what was heard when
+                // it is not that one.
+                if (r.onStrings) ...[
+                  if (r.stringNumber case final n?)
+                    Text(
+                      l10n.tunerString(romanNumeral(n)),
+                      style: muted?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  if (r.played != r.target)
+                    Text(
+                      l10n.tunerHeard(
+                        played.label(names, numbering: numbering),
+                      ),
+                      style: muted,
+                    ),
+                ],
+                // Written notes say for which key.
+                if (key != null)
+                  Text(
+                    key,
+                    style: muted?.copyWith(fontWeight: FontWeight.w700),
                   ),
+                Text(
+                  // A held note says so in words, not only by fading.
+                  held
+                      ? l10n.tunerHeld
+                      : l10n.frequencyHz(decimalText(l10n, r.frequency)),
+                  style: muted,
                 ),
               ],
             ),
-            // With strings: the string being tuned, and what was heard when
-            // it is not that one.
-            if (r.onStrings) ...[
-              if (r.stringNumber case final n?)
-                Text(
-                  l10n.tunerString(romanNumeral(n)),
-                  style: muted?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              if (r.played != r.target)
-                Text(
-                  l10n.tunerHeard(played.label(names, numbering: numbering)),
-                  style: muted,
-                ),
-            ],
-            // Written notes say for which key.
-            if (key != null)
-              Text(key, style: muted?.copyWith(fontWeight: FontWeight.w700)),
-            Text(
-              // A held note says so in words, not only by fading.
-              held
-                  ? l10n.tunerHeld
-                  : l10n.frequencyHz(decimalText(l10n, r.frequency)),
-              style: muted,
-            ),
-          ]),
+          ),
         ),
       ),
     );
@@ -1115,70 +1105,80 @@ class _BalancedText extends StatelessWidget {
   }
 }
 
-/// Shrinks its child to the width it is given, as a [FittedBox] does, but
-/// keeps the child's own height: a long line of words grows no shorter, so
-/// the block it stands in scales the same whatever the words say.
-class _NarrowToFit extends SingleChildRenderObjectWidget {
-  const _NarrowToFit({required super.child});
+/// The rows of a reading in a column, centred, shrunk to the room they get.
+/// When they are too tall together they all shrink alike, and that does not
+/// depend on how long the words are; a row still too wide then shrinks alone,
+/// in its own height. Each row is scaled once: a row first fitted to the
+/// width and then shrunk again with the block came out smaller the larger
+/// the phone's text was.
+class _RowsToFit extends MultiChildRenderObjectWidget {
+  const _RowsToFit({required super.children});
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderNarrowToFit();
+  RenderObject createRenderObject(BuildContext context) => _RenderRowsToFit();
 }
 
-class _RenderNarrowToFit extends RenderProxyBox {
-  double _scale = 1;
+class _RowParentData extends ContainerBoxParentData<RenderBox> {
+  double scale = 1;
+
+  Matrix4 get transform =>
+      Matrix4.translationValues(offset.dx, offset.dy, 0)
+        ..scaleByDouble(scale, scale, 1, 1);
+}
+
+class _RenderRowsToFit extends RenderBox
+    with ContainerRenderObjectMixin<RenderBox, _RowParentData> {
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _RowParentData) {
+      child.parentData = _RowParentData();
+    }
+  }
 
   @override
   void performLayout() {
-    final child = this.child;
-    if (child == null) {
-      size = constraints.smallest;
-      return;
+    var width = 0.0, height = 0.0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      c.layout(const BoxConstraints(), parentUsesSize: true);
+      width = math.max(width, c.size.width);
+      height += c.size.height;
     }
-    child.layout(const BoxConstraints(), parentUsesSize: true);
-    final natural = child.size;
-    final width = constraints.maxWidth;
-    _scale = natural.width > width && natural.width > 0
-        ? width / natural.width
-        : 1;
-    size = constraints.constrain(Size(natural.width * _scale, natural.height));
-  }
-
-  Matrix4 get _transform {
-    final child = this.child!;
-    final dx = (size.width - child.size.width * _scale) / 2;
-    final dy = (size.height - child.size.height * _scale) / 2;
-    return Matrix4.translationValues(dx, dy, 0)
-      ..scaleByDouble(_scale, _scale, 1, 1);
+    final all = height > constraints.maxHeight
+        ? constraints.maxHeight / height
+        : 1.0;
+    size = constraints.constrain(Size(width * all, height * all));
+    var top = 0.0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      final scale = c.size.width * all > size.width
+          ? size.width / c.size.width
+          : all;
+      final row = c.size.height * all;
+      (c.parentData! as _RowParentData)
+        ..scale = scale
+        ..offset = Offset(
+          (size.width - c.size.width * scale) / 2,
+          top + (row - c.size.height * scale) / 2,
+        );
+      top += row;
+    }
   }
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    final child = this.child;
-    if (child == null) return;
-    layer = context.pushTransform(
-      needsCompositing,
-      offset,
-      _transform,
-      (context, offset) => context.paintChild(child, offset),
-      oldLayer: layer is TransformLayer ? layer as TransformLayer : null,
-    );
-  }
-
-  @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
-    final child = this.child;
-    if (child == null) return false;
-    return result.addWithPaintTransform(
-      transform: _transform,
-      position: position,
-      hitTest: (result, position) => child.hitTest(result, position: position),
-    );
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      final child = c;
+      context.pushTransform(
+        needsCompositing,
+        offset,
+        (child.parentData! as _RowParentData).transform,
+        (context, offset) => context.paintChild(child, offset),
+      );
+    }
   }
 
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) {
-    transform.multiply(_transform);
+    transform.multiply((child.parentData! as _RowParentData).transform);
   }
 }
 

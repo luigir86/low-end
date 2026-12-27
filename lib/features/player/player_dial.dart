@@ -12,6 +12,7 @@ import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/dial.dart';
 import '../../widgets/selected.dart';
+import '../../widgets/touch_gate.dart';
 import 'clock_text.dart';
 import 'flag_drag.dart';
 import 'flag_painter.dart';
@@ -451,17 +452,29 @@ class _PlayerDialState extends State<PlayerDial>
                 widthFactor: hubFraction,
                 heightFactor: hubFraction,
                 // Keep the corners of the hub square available for seeking.
-                child: ClipOval(
-                  child: recording
-                      ? _RecordingHub(
-                          time: widget.recordingTime!,
-                          decimal: decimal,
-                        )
-                      : _Hub(
-                          player: widget.player,
-                          seconds: _seconds,
-                          decimal: decimal,
-                        ),
+                // On a small dial the middle reaches the grips of A and B: a
+                // touch on a grip is for the grip.
+                child: TouchGate(
+                  takes: (at) =>
+                      _gripAt(
+                        at +
+                            _size.center(Offset.zero) -
+                            Offset(_size.width, _size.height) *
+                                (hubFraction / 2),
+                      ) ==
+                      null,
+                  child: ClipOval(
+                    child: recording
+                        ? _RecordingHub(
+                            time: widget.recordingTime!,
+                            decimal: decimal,
+                          )
+                        : _Hub(
+                            player: widget.player,
+                            seconds: _seconds,
+                            decimal: decimal,
+                          ),
+                  ),
                 ),
               ),
             ),

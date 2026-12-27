@@ -169,6 +169,14 @@ class DialGeometry {
     return center + Offset(math.sin(angle), -math.cos(angle)) * r;
   }
 
+  /// Which of [count] equal segments, the first one centred at the top, the
+  /// point [at] falls in, by its angle alone.
+  int segmentAt(Offset at, int count) {
+    final d = at - center;
+    final turn = math.atan2(d.dx, -d.dy) / (2 * math.pi);
+    return (turn * count).round() % count;
+  }
+
   /// Thickness of the ring.
   double get ringWidth => ringOuter - ringInner;
 }
