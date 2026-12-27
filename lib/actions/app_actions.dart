@@ -376,7 +376,8 @@ class AppActions {
       description:
           "Opens the Player and the phone's file chooser, where the person "
           'picks an audio file (MP3, M4A, WAV, FLAC). Only the person can '
-          'choose; the answer comes when the chooser closes. In the web app '
+          'choose; the answer comes when the chooser closes. Over a take not '
+          'saved the app asks before deleting it. In the web app '
           'the chooser needs a touch on the page, so this action fails '
           'there.',
     ),
@@ -503,7 +504,8 @@ class AppActions {
       name: 'player_record',
       description:
           'Opens the Player and records a take from the microphone, like '
-          'REC; the track open pauses. Android asks for the microphone the '
+          'REC; the track open pauses. Fails while a take that is not saved '
+          'is open: close it first, if the person agrees to lose it. Android asks for the microphone the '
           'first time. Recording stops when the Player leaves the screen or '
           'the app goes to the background, and the take is kept.',
     ),
@@ -1067,6 +1069,12 @@ class AppActions {
       case 'player_record':
         final rec = _requireRecording();
         if (rec.active) throw ActionError('A take is already recording.');
+        if (player.hasUnsavedTake) {
+          throw ActionError(
+            'A take that is not saved is open, and a new one would delete it: '
+            'ask the person, then close it with player_close.',
+          );
+        }
         navigation.open(AppSection.player);
         await rec.start();
         if (!rec.active) {

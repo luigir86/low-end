@@ -9,6 +9,8 @@
   "takeDeleteQuestion": "Aufnahme löschen?",
   "takeDelete": "Löschen",
   "takeError": "Audiovorgang fehlgeschlagen. Bitte erneut versuchen.",
+  "takeMicDenied": "REC braucht das Mikrofon. Erlaube es in den Einstellungen des Telefons unter Apps › Low End › Berechtigungen und tippe dann erneut auf REC.",
+  "takeMicDeniedWeb": "REC braucht das Mikrofon. Erlaube es dieser Seite in den Browsereinstellungen und tippe dann erneut auf REC.",
   "takeShareUnavailable": "Dieser Browser kann keine Audiodateien teilen. Speichere die Datei und hänge sie in WhatsApp an.",
   "takeSaved": "Gespeichert",
   "takeStarting": "Mikrofon wird gestartet…",

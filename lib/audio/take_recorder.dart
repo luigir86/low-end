@@ -101,6 +101,9 @@ class RecordTakeRecorder implements TakeRecorder {
     encoder: kIsWeb ? AudioEncoder.wav : AudioEncoder.aacLc,
     sampleRate: kIsWeb ? 24000 : 44100,
     numChannels: 1,
+    // A headset unplugged while recording: the take goes on with the
+    // phone's microphone, instead of silently stopping there.
+    audioRouteChange: AudioRouteChangeMode.follow,
     androidConfig: AndroidRecordConfig(
       audioSource: AndroidAudioSource.mic,
       manageBluetooth: false,

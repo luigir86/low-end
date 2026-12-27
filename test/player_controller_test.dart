@@ -244,6 +244,91 @@ void main() {
     });
   });
 
+  group('a file that does not open, or breaks (RF-PLY-07)', () {
+    setUp(() async {
+      await player.pick();
+      player.setSpeed(70);
+      await player.setLoop(
+        const Duration(seconds: 10),
+        const Duration(seconds: 20),
+      );
+      await player.seek(const Duration(seconds: 12));
+    });
+
+    test('leaves the track being studied, with its passage', () async {
+      final told = <TrackProblem>[];
+      player.troubles.listen(told.add);
+      output.failWith = TrackOpenException(TrackProblem.unreadable);
+      files.next = _other;
+      await player.pick();
+      await Future<void>.delayed(Duration.zero);
+      expect(told, [TrackProblem.unreadable]);
+      expect(player.problem, isNull);
+      expect(player.status, PlayerStatus.ready);
+      expect(player.track, _song);
+      expect(player.speed, 70);
+      expect(player.loopStart, const Duration(seconds: 10));
+      expect(player.looping, isTrue);
+      expect(files.released, [_other]);
+      // And it plays again, from the file.
+      await player.start();
+      expect(output.opened, _song);
+      expect(output.loop, isNotNull);
+      expect(output.speed, 0.7);
+    });
+
+    test('a file gone is told as gone, whatever the player says', () async {
+      final told = <TrackProblem>[];
+      player.troubles.listen(told.add);
+      output.failWith = TrackOpenException(TrackProblem.unreadable);
+      files
+        ..next = _other
+        ..readable = false;
+      await player.open(_other);
+      await Future<void>.delayed(Duration.zero);
+      expect(told, contains(TrackProblem.missing));
+    });
+
+    test('a sound that breaks while playing stops the Player', () async {
+      final told = <TrackProblem>[];
+      player.troubles.listen(told.add);
+      await player.start();
+      output.fail();
+      await Future<void>.delayed(Duration.zero);
+      expect(player.isPlaying, isFalse);
+      expect(told, [TrackProblem.unreadable]);
+      expect(player.track, _song);
+      final opens = output.openCount;
+      await player.start();
+      expect(output.openCount, opens + 1);
+      expect(player.isPlaying, isTrue);
+    });
+
+    test('a file gone while playing leaves the Player, and says it', () async {
+      await player.start();
+      files.readable = false;
+      output.fail();
+      await Future<void>.delayed(Duration.zero);
+      expect(player.status, PlayerStatus.empty);
+      expect(player.problem, TrackProblem.missing);
+    });
+  });
+
+  test('Mark end just after the track has ended is its end', () async {
+    await player.pick();
+    await player.seek(const Duration(seconds: 100));
+    await player.captureOrToggle();
+    await player.start();
+    output.advance(output.length);
+    await Future<void>.delayed(Duration.zero);
+    expect(player.isPlaying, isFalse);
+    expect(player.position, Duration.zero);
+    await player.captureOrToggle();
+    expect(player.loopStart, const Duration(seconds: 100));
+    expect(player.loopEnd, output.length);
+    expect(player.looping, isTrue);
+  });
+
   test(
     'closing lets go of the output, and keeps the right to the file',
     () async {
@@ -538,13 +623,23 @@ void main() {
         output.failWith = TrackOpenException(TrackProblem.unreadable);
         files.next = _other;
         await player.pick();
-        expect(player.peaks, isNull);
+        await Future<void>.delayed(Duration.zero);
+        // The track before it is back, its wave read again.
+        expect(player.track, _song);
+        expect(player.peaks, isNotNull);
         expect(files.peaksCancelled, 1);
+        expect(files.peaksAsked, [_song, _song]);
+        await player.close();
+        expect(player.peaks, isNull);
+        expect(files.peaksCancelled, 2);
+        output.failWith = TrackOpenException(TrackProblem.unreadable);
+        await player.pick();
+        expect(player.peaks, isNull);
+        expect(files.peaksAsked, [_song, _song]);
         files.next = _song;
         await player.pick();
-        expect(player.peaks, isNotNull);
         player.dispose();
-        expect(files.peaksCancelled, 2);
+        expect(files.peaksCancelled, 3);
         // The tearDown disposes again: make a fresh one for it.
         player = PlayerController(output, files);
       },

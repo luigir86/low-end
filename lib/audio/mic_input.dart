@@ -104,6 +104,10 @@ class RecordMicInput implements MicInput {
         // Another app's music keeps playing; our own sound pauses only when
         // the tuner's dial is touched.
         audioInterruption: AudioInterruptionMode.none,
+        // A headset unplugged while listening: go on with the phone's
+        // microphone. Left alone, the capture would pause without a word,
+        // with the last note still lit.
+        audioRouteChange: AudioRouteChangeMode.follow,
         androidConfig: AndroidRecordConfig(
           audioSource: source,
           manageBluetooth: false,

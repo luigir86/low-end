@@ -305,7 +305,11 @@ void main() {
       addTearDown(output.close);
       Future<void> loopFor(int seconds) async {
         await output.open(track(seconds));
-        await output.setLoop(Duration.zero, const Duration(milliseconds: 200));
+        await output.setLoop(
+          Duration.zero,
+          const Duration(milliseconds: 200),
+          at: Duration.zero,
+        );
         await output.play();
         await Future<void>.delayed(const Duration(milliseconds: 400));
       }

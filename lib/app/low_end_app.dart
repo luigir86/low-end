@@ -25,6 +25,7 @@ import '../features/harmony/harmony_names.dart' show chordSymbol, giroName;
 import '../features/metronome/metronome_controller.dart';
 import '../features/player/player_controller.dart';
 import '../features/player/recording_controller.dart';
+import '../features/player/recording_controls.dart';
 import '../features/player/take_name.dart';
 import '../features/songs/share_song.dart';
 import '../features/songs/song.dart';
@@ -152,6 +153,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   StreamSubscription<void>? _interrupted;
   StreamSubscription<void>? _playerInterrupted;
   StreamSubscription<TrackRef>? _received;
+  StreamSubscription<TrackProblem>? _troubles;
   late final _tuner = TunerController(widget.micInput ?? RecordMicInput());
   // The tuning fork plays a violin's open A through an output of its own,
   // so Harmony's note and chord stay as they are.
@@ -279,6 +281,13 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _harmony.addListener(_onPlayingChanged);
     _metronome.addListener(_onPlayingChanged);
     _player.addListener(_onPlayerChanged);
+    // A file chosen, or come from another app, over a take not saved.
+    _player.askTakeLoss = () async {
+      final context = _navigatorKey.currentContext;
+      return context != null && await askDelete(context);
+    };
+    _troubles = _player.troubles.listen(_onTrackTrouble);
+    _recording.addListener(_keepScreenOn);
     // Coming to the tuner starts it only when nothing plays.
     _tuner.autoStartAllowed = () =>
         !_harmony.isPlaying && !_metronome.isPlaying && !_player.isPlaying;
@@ -349,7 +358,18 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     if (_settings.songs.editing) {
       _notices.currentState?.show(_notificationTexts().songTrackWaits);
     }
-    await _player.open(track);
+    // Over a take not saved, only after a yes.
+    await _player.openChosen(track);
+  }
+
+  /// A file that did not open, or broke while it played, with a track still
+  /// there: its rows keep their place, so the problem is said at the top.
+  void _onTrackTrouble(TrackProblem problem) {
+    final l10n = _notificationTexts();
+    _notices.currentState?.show(switch (problem) {
+      TrackProblem.unreadable => l10n.playerUnreadable,
+      TrackProblem.missing => l10n.playerMissing,
+    });
   }
 
   /// A file from another app that could not be taken: the Player, where
@@ -521,14 +541,17 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     );
   }
 
-  /// The screen stays on while anything plays or the tuner listens.
+  /// The screen stays on while anything plays or the tuner listens. While a
+  /// take records it does whatever the settings say: with the screen off the
+  /// recording would stop.
   void _keepScreenOn() => _screenAwake.keepOn(
-    _settings.keepScreenOn &&
-        (_harmony.isPlaying ||
-            _metronome.isPlaying ||
-            _player.isPlaying ||
-            _referenceTone.isPlaying ||
-            _tuner.isListening),
+    _recording.active ||
+        _settings.keepScreenOn &&
+            (_harmony.isPlaying ||
+                _metronome.isPlaying ||
+                _player.isPlaying ||
+                _referenceTone.isPlaying ||
+                _tuner.isListening),
   );
 
   StreamSubscription<MediaCommand>? _commands;
@@ -690,10 +713,12 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _metronome.removeListener(_rememberMetronome);
     _player.removeListener(_onPlayerChanged);
     _player.removeListener(_rememberPlayer);
+    _recording.removeListener(_keepScreenOn);
     _tuner.removeListener(_onTunerChanged);
     _referenceTone.removeListener(_onReferenceToneChanged);
     _commands?.cancel();
     _received?.cancel();
+    _troubles?.cancel();
     _unplugged?.cancel();
     _interrupted?.cancel();
     _playerInterrupted?.cancel();

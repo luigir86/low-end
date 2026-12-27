@@ -72,6 +72,10 @@ enum TrackEvent {
 
   /// A call, or another player, took the sound away.
   interrupted,
+
+  /// The system could not go on playing it: the file is gone, or broken from
+  /// here on.
+  failed,
 }
 
 /// Plays one track at a time, read piece by piece by the system's own
@@ -93,9 +97,9 @@ abstract interface class TrackOutput {
   Future<void> seek(Duration position);
 
   /// Repeats the stretch from [start] to [end] (both in the whole track)
-  /// until told otherwise; both null takes the loop away. The position is
-  /// kept when it is inside the stretch, else the track goes to [start].
-  Future<void> setLoop(Duration? start, Duration? end);
+  /// until told otherwise; both null takes the loop away. The track is then
+  /// at [at], with nothing else heard in between.
+  Future<void> setLoop(Duration? start, Duration? end, {required Duration at});
 
   /// The sound, speed: 0.5 to 1.25, the pitch unchanged.
   Future<void> setSpeed(double speed);
@@ -165,13 +169,13 @@ class SilentTrackOutput implements TrackOutput {
   }
 
   @override
-  Future<void> setLoop(Duration? start, Duration? end) async {
+  Future<void> setLoop(
+    Duration? start,
+    Duration? end, {
+    required Duration at,
+  }) async {
     loop = start != null && end != null ? (start, end) : null;
-    final stretch = loop;
-    if (stretch != null &&
-        (_position < stretch.$1 || _position >= stretch.$2)) {
-      _position = stretch.$1;
-    }
+    if (at != _position) await seek(at);
   }
 
   @override
@@ -200,6 +204,12 @@ class SilentTrackOutput implements TrackOutput {
       _position = Duration.zero;
       _events.add(TrackEvent.ended);
     }
+  }
+
+  /// The file breaks, or goes, while it plays.
+  void fail() {
+    playing = false;
+    _events.add(TrackEvent.failed);
   }
 
   /// A call, or another player, takes the sound.

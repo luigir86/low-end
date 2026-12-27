@@ -9,6 +9,8 @@
   "takeDeleteQuestion": "¿Eliminar la grabación?",
   "takeDelete": "Eliminar",
   "takeError": "La operación de audio ha fallado. Inténtalo de nuevo.",
+  "takeMicDenied": "REC necesita el micrófono. Permítelo en los ajustes del teléfono, en Aplicaciones › Low End › Permisos, y toca REC de nuevo.",
+  "takeMicDeniedWeb": "REC necesita el micrófono. Permítelo para esta página en los ajustes del navegador y toca REC de nuevo.",
   "takeShareUnavailable": "Este navegador no puede compartir archivos de audio. Guarda el archivo y adjúntalo en WhatsApp.",
   "takeSaved": "Guardada",
   "takeStarting": "Activando el micrófono…",

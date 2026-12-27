@@ -40,6 +40,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get takeError => 'A operação de áudio falhou. Tente de novo.';
 
   @override
+  String get takeMicDenied =>
+      'O REC precisa do microfone. Permita nas configurações do celular, em Apps › Low End › Permissões, e toque em REC de novo.';
+
+  @override
+  String get takeMicDeniedWeb =>
+      'O REC precisa do microfone. Permita para esta página nas configurações do navegador e toque em REC de novo.';
+
+  @override
   String get takeShareUnavailable =>
       'Este navegador não consegue compartilhar arquivos de áudio. Salve o arquivo e anexe-o no WhatsApp.';
 

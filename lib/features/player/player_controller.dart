@@ -42,6 +42,14 @@ class PlayerController extends ChangeNotifier implements SoundSection {
   late final StreamSubscription<TrackEvent> _events;
   final _interruptions = StreamController<void>.broadcast();
 
+  final _troubles = StreamController<TrackProblem>.broadcast();
+
+  /// Asks the person whether a take that is not saved may go (the app's
+  /// dialog); answers true for yes. Set by the app: every way of opening
+  /// another track over a take passes by it ([openChosen]).
+  Future<bool> Function()? askTakeLoss;
+  Future<bool>? _asking;
+
   TrackRef? _track;
   Duration _duration = Duration.zero;
   var _status = PlayerStatus.empty;
@@ -106,6 +114,15 @@ class PlayerController extends ChangeNotifier implements SoundSection {
   /// and passage: kept (and remembered for the next launch) while the take
   /// is open, and back when the take is removed (RF-PLY-20).
   PlayerSetup? _beforeTake;
+
+  /// What was open before the track being opened, back if that one cannot
+  /// be: a file that does not open must not cost the one being studied
+  /// (RF-PLY-07).
+  _Kept? _fallback;
+
+  /// The track has played to its end and rests at its start: a B marked now
+  /// is the end of the track.
+  var _atEnd = false;
 
   /// The title and the artist in the tags of the file (RF-PLY-14).
   String? _title;
@@ -185,21 +202,59 @@ class PlayerController extends ChangeNotifier implements SoundSection {
   /// like the other sections (see PauseReason.interrupted).
   Stream<void> get interruptions => _interruptions.stream;
 
+  /// A problem that leaves a track open, for the screen to say: another
+  /// file could not be opened, or the sound broke while it played.
+  Stream<TrackProblem> get troubles => _troubles.stream;
+
+  /// True with a take open that was not saved.
+  bool get hasUnsavedTake => switch (_track) {
+    final RecordedTrack take => !take.saved,
+    _ => false,
+  };
+
   /// The system's file chooser, then the track chosen opens. The chooser is
   /// the first thing asked: in a web page it works only inside the touch.
   Future<void> pick() async {
     final picked = await _files.pick();
     if (picked == null || _disposed) return;
-    await open(picked);
+    await openChosen(picked);
+  }
+
+  /// Opens a [track] the person chose, in the file chooser or from another
+  /// app. A take that is not saved goes only after a yes (RF-PLY-21); with
+  /// a no it stays, and [track] is let go.
+  Future<void> openChosen(TrackRef track) async {
+    final ask = askTakeLoss;
+    if (hasUnsavedTake && ask != null) {
+      // One question at a time: two files in a row share the answer.
+      final yes = await (_asking ??= ask().whenComplete(() => _asking = null));
+      if (_disposed) return;
+      if (!yes) {
+        // The file under the take, chosen again, is still wanted.
+        if (track.uri != _track?.uri && track.uri != _beforeTake?.track.uri) {
+          unawaited(_files.release(track));
+        }
+        return;
+      }
+    }
+    await open(track);
   }
 
   /// Opens [track], ready to play from its start; the one before is let go.
   /// A take ([RecordedTrack]) is opened over the track being studied, which
   /// is kept with its speed and passage and comes back when the take is
-  /// removed. A problem leaves the Player empty and says why in [problem].
+  /// removed. If it cannot be opened, what was open comes back and
+  /// [troubles] says why; with nothing before it the Player stays empty and
+  /// [problem] says it.
   Future<void> open(TrackRef track) async {
     final generation = ++_generation;
     final old = _track;
+    if (track is! RecordedTrack) {
+      // Opened while another was still opening: what comes back is still
+      // the one before both.
+      _fallback ??= _keep();
+    }
+    final kept = _fallback;
     // The reading of the last track stops before the system is asked for
     // another: a cancel arriving after would close the new one.
     _stopReadingPeaks();
@@ -221,8 +276,12 @@ class PlayerController extends ChangeNotifier implements SoundSection {
         unawaited(_files.release(old));
       }
     } else {
-      _dropBeforeTake(except: track);
-      if (old != null && old.uri != track.uri) unawaited(_files.release(old));
+      _beforeTake = null;
+      if (old != null &&
+          old.uri != track.uri &&
+          !identical(old, kept?.track.track)) {
+        unawaited(_files.release(old));
+      }
     }
     _track = track;
     _duration = Duration.zero;
@@ -233,6 +292,7 @@ class PlayerController extends ChangeNotifier implements SoundSection {
     _active = LoopEdge.start;
     _looping = false;
     _loaded = false;
+    _atEnd = false;
     _title = _artist = null;
     _activated = true;
     if (_speed != 100) {
@@ -246,19 +306,85 @@ class PlayerController extends ChangeNotifier implements SoundSection {
       _duration = duration;
       _status = PlayerStatus.ready;
       _loaded = true;
+      _letGoOfKept(except: track);
       _readPeaks(track, duration);
       unawaited(_readTags(track, generation));
       // A start asked while the track opened plays as soon as it is ready.
       if (_playing) await _output.play();
     } on TrackOpenException catch (error) {
-      if (generation != _generation || _disposed) return;
-      _fail(error.problem);
+      await _failOpening(track, error.problem, generation);
     } on Object catch (error) {
       debugPrint('The track could not be opened: $error');
-      if (generation != _generation || _disposed) return;
-      _fail(TrackProblem.unreadable);
+      await _failOpening(track, TrackProblem.unreadable, generation);
     }
-    if (!_disposed) notifyListeners();
+    if (generation == _generation && !_disposed) notifyListeners();
+  }
+
+  /// What is open now, to have it back if the next track does not open.
+  _Kept? _keep() {
+    final track = _track;
+    if (track == null || _status != PlayerStatus.ready) return null;
+    return _Kept(
+      PlayerSetup(
+        track: track,
+        duration: _duration,
+        speed: _speed,
+        loopStart: _loopStart,
+        loopEnd: _loopEnd,
+        looping: _looping && hasLoop,
+        title: _title,
+        artist: _artist,
+      ),
+      _beforeTake,
+    );
+  }
+
+  /// The new track is open: what was kept in case it did not is let go.
+  void _letGoOfKept({TrackRef? except}) {
+    final kept = _fallback;
+    _fallback = null;
+    if (kept == null) return;
+    for (final track in {kept.track.track, ?kept.underTake?.track}) {
+      if (track.uri != except?.uri) unawaited(_files.release(track));
+    }
+  }
+
+  /// [track] did not open: what was there before comes back, with its speed
+  /// and passage, or the Player is empty and says why.
+  Future<void> _failOpening(
+    TrackRef track,
+    TrackProblem told,
+    int generation,
+  ) async {
+    if (generation != _generation || _disposed) return;
+    final problem = await _whyNot(track, told);
+    if (generation != _generation || _disposed) return;
+    final kept = _fallback;
+    _fallback = null;
+    if (kept == null) {
+      _fail(problem);
+      return;
+    }
+    _clearTrack(null, release: track.uri != kept.track.track.uri);
+    _beforeTake = kept.underTake;
+    restore(kept.track);
+    _troubles.add(problem);
+    unawaited(activate());
+  }
+
+  /// Android's player says only that the source failed, not that the file is
+  /// gone (just_audio sends the kind of the error, not its code): the file
+  /// is looked at.
+  Future<TrackProblem> _whyNot(TrackRef track, TrackProblem told) async {
+    // A take, and a page's file, cannot be looked at this way.
+    if (told == TrackProblem.missing || kIsWeb || track is RecordedTrack) {
+      return told;
+    }
+    try {
+      return await _files.canRead(track) ? told : TrackProblem.missing;
+    } on Object {
+      return told;
+    }
   }
 
   /// Starts reading the peaks of [track]. A track with no wave (too long for
@@ -296,7 +422,12 @@ class PlayerController extends ChangeNotifier implements SoundSection {
     _duration = setup.duration;
     _status = PlayerStatus.ready;
     _loaded = false;
-    _activated = false;
+    _atEnd = false;
+    _problem = null;
+    // A take lies in the app's own cache and has no tags: only its wave is
+    // read again.
+    _activated = setup.track is RecordedTrack;
+    if (_activated) _readPeaks(setup.track, setup.duration);
     _speed = setup.speed;
     _loopStart = setup.loopStart;
     _loopEnd = setup.loopEnd;
@@ -369,11 +500,12 @@ class PlayerController extends ChangeNotifier implements SoundSection {
       _duration = duration;
       _loaded = true;
       if (_speed != 100) await _output.setSpeed(_speed / 100);
-      if (looping) await _output.setLoop(_loopStart, _loopEnd);
+      if (looping) await _output.setLoop(_loopStart, _loopEnd, at: at);
       return true;
     } on TrackOpenException catch (error) {
+      final problem = await _whyNot(track, error.problem);
       if (generation != _generation || _disposed) return false;
-      _fail(error.problem);
+      _fail(problem);
     } on Object catch (error) {
       debugPrint('The remembered track could not be opened: $error');
       if (generation != _generation || _disposed) return false;
@@ -397,6 +529,7 @@ class PlayerController extends ChangeNotifier implements SoundSection {
     await stop();
     if (_disposed || !identical(_track, track)) return;
     ++_generation;
+    _letGoOfKept(except: track);
     _settle?.cancel();
     _clearTrack(null);
     notifyListeners();
@@ -443,21 +576,12 @@ class PlayerController extends ChangeNotifier implements SoundSection {
     unawaited(activate());
   }
 
-  /// Another track chosen while a take is open: the track under the take
-  /// is let go, unless it is the one chosen again.
-  void _dropBeforeTake({required TrackRef except}) {
-    final before = _beforeTake;
-    _beforeTake = null;
-    if (before != null && before.track.uri != except.uri) {
-      unawaited(_files.release(before.track));
-    }
-  }
-
-  void _clearTrack(TrackProblem? problem) {
+  void _clearTrack(TrackProblem? problem, {bool release = true}) {
     final failed = _track;
-    if (failed != null) unawaited(_files.release(failed));
+    if (failed != null && release) unawaited(_files.release(failed));
     _stopReadingPeaks();
     _loaded = false;
+    _atEnd = false;
     _title = _artist = null;
     _track = null;
     _duration = Duration.zero;
@@ -475,6 +599,7 @@ class PlayerController extends ChangeNotifier implements SoundSection {
   Future<void> start() async {
     if (_track == null || _playing) return;
     _playing = true;
+    _atEnd = false;
     notifyListeners();
     if (_status != PlayerStatus.ready) return;
     if (!_loaded) {
@@ -501,13 +626,22 @@ class PlayerController extends ChangeNotifier implements SoundSection {
   Future<void> seek(Duration to) async {
     if (_status != PlayerStatus.ready) return;
     final clamped = _within(to);
+    _atEnd = false;
     if (!_loaded && !await _load(clamped)) return;
     if (looping && (clamped < _loopStart! || clamped >= _loopEnd!)) {
       _looping = false;
       _settle?.cancel();
-      await _queue(() => _output.setLoop(null, null));
+      // The whole track again, already at the new point.
+      await _queue(() => _output.setLoop(null, null, at: clamped));
+      if (!_disposed) notifyListeners();
+      return;
     }
-    await _output.seek(clamped);
+    try {
+      await _output.seek(clamped);
+    } on Object catch (error) {
+      // The system's player could not move: the point stays where it is.
+      debugPrint('The track could not be moved: $error');
+    }
     if (!_disposed) notifyListeners();
   }
 
@@ -530,6 +664,7 @@ class PlayerController extends ChangeNotifier implements SoundSection {
   }
 
   Duration get _heardPosition {
+    if (_atEnd) return _duration;
     final lag = Duration(
       microseconds: (reaction.inMicroseconds * _speed / 100).round(),
     );
@@ -540,11 +675,17 @@ class PlayerController extends ChangeNotifier implements SoundSection {
   /// both marks use the same reaction compensation as the ring's actions.
   Future<void> captureOrToggle() async {
     if (hasLoop) return setLooping(!looping);
-    final at = _playing ? _heardPosition : position;
     final a = _loopStart;
-    if (a == null) return place(LoopEdge.start, at);
-    // Preserve A on a quick double tap and enforce the minimum duration.
-    final b = position >= duration ? duration : at;
+    if (a == null) {
+      return place(LoopEdge.start, _playing ? _heardPosition : position);
+    }
+    // Preserve A on a quick double tap and enforce the minimum duration. A
+    // track heard to its end is back at its start: B is its end.
+    final b = _atEnd || position >= duration
+        ? duration
+        : _playing
+        ? _heardPosition
+        : position;
     await place(LoopEdge.end, b < a + minLoop ? a + minLoop : b);
   }
 
@@ -700,8 +841,7 @@ class PlayerController extends ChangeNotifier implements SoundSection {
     final a = _loopStart, b = _loopEnd;
     var to = jumpTo ?? _output.position;
     if (on && (to < a! || to >= b!)) to = a;
-    await _output.setLoop(on ? a : null, on ? b : null);
-    await _output.seek(to);
+    await _output.setLoop(on ? a : null, on ? b : null, at: to);
     if (!_disposed) notifyListeners();
   }
 
@@ -710,9 +850,33 @@ class PlayerController extends ChangeNotifier implements SoundSection {
       case TrackEvent.ended:
         // The output stopped by itself and went back to the start.
         _playing = false;
+        _atEnd = true;
         notifyListeners();
+      case TrackEvent.failed:
+        unawaited(_broke());
       case TrackEvent.interrupted:
         _interruptions.add(null);
+    }
+  }
+
+  /// The sound broke while the track played (its file is gone, the card
+  /// pulled out): the Player stops, and says so. A file that can still be
+  /// read stays open, to be tried again.
+  Future<void> _broke() async {
+    final track = _track;
+    if (track == null || _status != PlayerStatus.ready) return;
+    final generation = _generation;
+    _playing = false;
+    // The next play opens it afresh.
+    _loaded = false;
+    notifyListeners();
+    final problem = await _whyNot(track, TrackProblem.unreadable);
+    if (generation != _generation || _disposed) return;
+    if (problem == TrackProblem.missing) {
+      _fail(problem);
+      notifyListeners();
+    } else {
+      _troubles.add(problem);
     }
   }
 
@@ -723,10 +887,23 @@ class PlayerController extends ChangeNotifier implements SoundSection {
     _stopReadingPeaks();
     _events.cancel();
     _interruptions.close();
+    _troubles.close();
     // The right to read the file is kept: the track is remembered.
     final track = _track;
     if (track is RecordedTrack) unawaited(_files.release(track));
     unawaited(_output.close());
     super.dispose();
   }
+}
+
+/// What was open before another track was asked for: see
+/// [PlayerController.open].
+class _Kept {
+  const _Kept(this.track, this.underTake);
+
+  /// The track, or the take, with its speed and passage.
+  final PlayerSetup track;
+
+  /// The track under it, if it is a take.
+  final PlayerSetup? underTake;
 }

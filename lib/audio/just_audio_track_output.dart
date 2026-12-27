@@ -56,6 +56,7 @@ class JustAudioTrackOutput implements TrackOutput {
 
   AudioPlayer? _player;
   StreamSubscription<PlayerState>? _state;
+  StreamSubscription<PlayerException>? _errors;
   StreamSubscription<AudioInterruptionEvent>? _interruptions;
   final _events = StreamController<TrackEvent>.broadcast();
 
@@ -63,6 +64,10 @@ class JustAudioTrackOutput implements TrackOutput {
   /// closed is ignored.
   var _generation = 0;
   var _speed = 1.0;
+
+  /// How the track open was read (see [_lengthOf]): its clips must be read
+  /// the same way, or the same point is somewhere else in the file.
+  var _indexSeeking = true;
 
   /// The stretch that repeats, in the whole track.
   (Duration, Duration)? _loop;
@@ -113,6 +118,15 @@ class JustAudioTrackOutput implements TrackOutput {
       } else {
         ended = false;
       }
+    });
+    // While a track opens, [open] itself says what went wrong.
+    _errors = player.errorStream.listen((error) {
+      if (generation != _generation || !_playing) return;
+      debugPrint('The track broke while it played: $error');
+      _playing = false;
+      _watchLoop();
+      unawaited(player.pause());
+      _events.add(TrackEvent.failed);
     });
     if (!kIsWeb) _listenForInterruptions(generation);
     return player;
@@ -202,17 +216,21 @@ class JustAudioTrackOutput implements TrackOutput {
   }
 
   /// The length of [track] once [player] has it, or null if not known.
-  static Future<Duration?> _lengthOf(
+  Future<Duration?> _lengthOf(
     AudioPlayer player,
     TrackRef track,
     Duration at,
-  ) async =>
-      await _load(player, track, at, indexSeeking: true) ??
-      // An MP3 with no Xing or VBRI frame and no length in its ID3 tag
-      // (often one of constant bitrate): the index learns its length
-      // only at the end of the file. Without the index, ExoPlayer
-      // reckons it from the bitrate, exact for a constant one.
-      await _load(player, track, at, indexSeeking: false);
+  ) async {
+    _indexSeeking = true;
+    final length = await _load(player, track, at, indexSeeking: true);
+    if (length != null) return length;
+    // An MP3 with no Xing or VBRI frame and no length in its ID3 tag
+    // (often one of constant bitrate): the index learns its length
+    // only at the end of the file. Without the index, ExoPlayer
+    // reckons it from the bitrate, exact for a constant one.
+    _indexSeeking = false;
+    return _load(player, track, at, indexSeeking: false);
+  }
 
   /// Gives [track] to [player]; its length, or null if the player does not
   /// know it. With [indexSeeking] an MP3 of variable bitrate seeks to the
@@ -223,8 +241,9 @@ class JustAudioTrackOutput implements TrackOutput {
     TrackRef track,
     Duration at, {
     required bool indexSeeking,
-  }) => player.setAudioSource(
-    ProgressiveAudioSource(
+    (Duration, Duration)? clip,
+  }) {
+    final whole = ProgressiveAudioSource(
       Uri.parse(track.uri),
       options: ProgressiveAudioSourceOptions(
         androidExtractorOptions: AndroidExtractorOptions(
@@ -233,9 +252,14 @@ class JustAudioTrackOutput implements TrackOutput {
               : 0,
         ),
       ),
-    ),
-    initialPosition: at,
-  );
+    );
+    return player.setAudioSource(
+      clip == null
+          ? whole
+          : ClippingAudioSource(child: whole, start: clip.$1, end: clip.$2),
+      initialPosition: at,
+    );
+  }
 
   /// 2005 and 2006 are Android's file not found and no permission, 2 the
   /// browser's network error for a blob that is gone: the file is missing.
@@ -275,20 +299,36 @@ class JustAudioTrackOutput implements TrackOutput {
   }
 
   @override
-  Future<void> setLoop(Duration? start, Duration? end) async {
+  Future<void> setLoop(
+    Duration? start,
+    Duration? end, {
+    required Duration at,
+  }) async {
     final loop = start != null && end != null ? (start, end) : null;
     _loop = loop;
     final player = _player;
     if (player == null) return;
-    if (useClipLoop) {
-      // The clip reloads the source and the player counts from its start:
-      // the controller always seeks to where it wants to be afterwards.
-      await player.setClip(start: loop?.$1, end: loop?.$2);
-      _clipStart = loop?.$1 ?? Duration.zero;
-      _clipLooping = loop != null;
+    final track = _track;
+    if (useClipLoop && track != null) {
+      // The clip is a source of its own, and the player counts from its
+      // start. It is given at the point to play from: given at its start and
+      // moved afterwards, while it plays, a moment of the start was heard.
+      final from = loop?.$1 ?? Duration.zero;
+      final inside = at - from;
       await player.setLoopMode(loop == null ? LoopMode.off : LoopMode.one);
+      _clipStart = from;
+      _clipLooping = loop != null;
+      await _load(
+        player,
+        track,
+        inside.isNegative ? Duration.zero : inside,
+        indexSeeking: _indexSeeking,
+        clip: loop,
+      );
     } else {
       _watchLoop();
+      // Already there (a track just opened at its passage): nothing to move.
+      if ((position - at).abs() > _loopLead) await seek(at);
     }
   }
 
@@ -348,6 +388,7 @@ class JustAudioTrackOutput implements TrackOutput {
     _loopWatch?.cancel();
     _loopWatch = null;
     await _state?.cancel();
+    await _errors?.cancel();
     await _interruptions?.cancel();
     final player = _player;
     _player = null;

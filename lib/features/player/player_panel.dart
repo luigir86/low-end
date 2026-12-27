@@ -76,7 +76,7 @@ class _PlayerPanelState extends State<PlayerPanel>
     final strings = AppLocalizations.of(context);
     NoticeHost.of(context).show(switch (problem) {
       RecordingProblem.permissionDenied =>
-        kIsWeb ? strings.micPermissionDeniedWeb : strings.micPermissionDenied,
+        kIsWeb ? strings.takeMicDeniedWeb : strings.takeMicDenied,
       RecordingProblem.failed => strings.takeError,
     });
   }
@@ -104,10 +104,9 @@ class _PlayerPanelState extends State<PlayerPanel>
           value: value ?? player.title ?? strings.playerChoose,
           // The words of the app shrink to fit; a long title is cut.
           fitValue: value != null || player.title == null,
-          onTap: () async {
-            if (!await confirmDelete(context, player.track)) return;
-            await player.pick();
-          },
+          // Over a take not saved it asks once another file is chosen, not
+          // before: closing the chooser loses nothing.
+          onTap: player.pick,
           // Scarta: empties the Player, a take as well as a file; a take not
           // saved only after a yes.
           onClear: player.track == null
@@ -144,6 +143,9 @@ class _PlayerPanelState extends State<PlayerPanel>
             player: player,
             recordingTime: recording ? recorder.elapsed : null,
             takeLevels: recorder.levels,
+            onStopRecording: recorder.status == RecordingStatus.recording
+                ? recorder.finish
+                : null,
           ),
           // While recording, the ring shows the take: the rows under it are
           // off and empty, as with no track, and not still those of the

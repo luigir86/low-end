@@ -41,6 +41,13 @@ object TrackPeaks {
         }, "track-peaks")
     })
 
+    // How many samples (per channel) the 10 ms number [frame] holds. At rates
+    // that 100 does not divide (22050, 11025 Hz) it changes from one to the
+    // next, so that the wave does not drift from the sound: 1.4 s after ten
+    // minutes, when every frame had the same.
+    internal fun samplesIn(frame: Long, sampleRate: Int): Int =
+        max(1, ((frame + 1) * sampleRate / 100 - frame * sampleRate / 100).toInt())
+
     // Set when the reading in progress must stop.
     private var stopCurrent: AtomicBoolean? = null
 
@@ -127,11 +134,13 @@ object TrackPeaks {
             var inFrame = 0         // samples (per channel) already in it
             var framePeak = 0       // its strongest sample so far
             var channel = 0         // which channel the next sample is of
+            var perFrame = samplesIn(0, sampleRate)
 
             fun emit(peak: Int) {
                 out.write(peak and 0xFF)
                 out.write((peak shr 8) and 0xFF)
                 nextFrame++
+                perFrame = samplesIn(nextFrame, sampleRate)
             }
 
             val info = MediaCodec.BufferInfo()
@@ -163,6 +172,7 @@ object TrackPeaks {
                 if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                     val f = decoder.outputFormat
                     sampleRate = f.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                    perFrame = samplesIn(nextFrame, sampleRate)
                     channels = max(1, f.getInteger(MediaFormat.KEY_CHANNEL_COUNT))
                     encoding = if (f.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
                         f.getInteger(MediaFormat.KEY_PCM_ENCODING)
@@ -174,7 +184,6 @@ object TrackPeaks {
                         return
                     }
                 } else if (index >= 0) {
-                    val perFrame = max(1, sampleRate / 100)
                     if (info.size > 0) {
                         // Follow the file's own clock: a buffer that starts
                         // later than the count says (the decoder skipped a
@@ -199,7 +208,7 @@ object TrackPeaks {
                                 if (v > framePeak) framePeak = v
                                 if (++channel == channels) {
                                     channel = 0
-                                    if (++inFrame == perFrame) {
+                                    if (++inFrame >= perFrame) {
                                         emit(framePeak)
                                         inFrame = 0
                                         framePeak = 0
@@ -213,7 +222,7 @@ object TrackPeaks {
                                 if (v > framePeak) framePeak = v
                                 if (++channel == channels) {
                                     channel = 0
-                                    if (++inFrame == perFrame) {
+                                    if (++inFrame >= perFrame) {
                                         emit(framePeak)
                                         inFrame = 0
                                         framePeak = 0

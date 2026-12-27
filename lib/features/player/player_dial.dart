@@ -37,6 +37,7 @@ class PlayerDial extends StatefulWidget {
     required this.player,
     this.recordingTime,
     this.takeLevels,
+    this.onStopRecording,
   });
 
   final PlayerController player;
@@ -48,6 +49,10 @@ class PlayerDial extends StatefulWidget {
   /// The loudness of the take so far, drawn as a wave that grows round the
   /// ring while recording (RF-PLY-20).
   final TrackPeaks? takeLevels;
+
+  /// A touch in the middle while recording: stops, as Stop does. Null while
+  /// the microphone opens and while the take is being kept.
+  final VoidCallback? onStopRecording;
 
   /// Marks the middle of the dial, for tests.
   static const hubKey = Key('playerHub');
@@ -468,6 +473,7 @@ class _PlayerDialState extends State<PlayerDial>
                         ? _RecordingHub(
                             time: widget.recordingTime!,
                             decimal: decimal,
+                            onStop: widget.onStopRecording,
                           )
                         : _Hub(
                             player: widget.player,
@@ -572,30 +578,34 @@ class _Hub extends StatelessWidget {
         ],
       ),
     };
+    // Tapping before the track is ready is ignored: the chooser is for an
+    // empty Player only.
+    final onTap = status == PlayerStatus.opening
+        ? null
+        : () {
+            HapticFeedback.lightImpact();
+            if (status == PlayerStatus.empty) {
+              // First thing asked: a web page opens its chooser only
+              // inside the touch.
+              player.pick();
+            } else {
+              player.toggle();
+            }
+          };
     return Semantics(
       container: true,
       button: true,
+      enabled: onTap != null,
       label: label,
+      // The ink's own is left out with the rest of the middle.
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           key: PlayerDial.hubKey,
           customBorder: const CircleBorder(),
-          // Tapping before the track is ready is ignored: the chooser is
-          // for an empty Player only.
-          onTap: status == PlayerStatus.opening
-              ? null
-              : () {
-                  HapticFeedback.lightImpact();
-                  if (status == PlayerStatus.empty) {
-                    // First thing asked: a web page opens its chooser only
-                    // inside the touch.
-                    player.pick();
-                  } else {
-                    player.toggle();
-                  }
-                },
+          onTap: onTap,
           child: _HubBox(child: content),
         ),
       ),
@@ -653,22 +663,52 @@ class _ClockLines extends StatelessWidget {
 /// The middle while recording: the take's clock where the Player's stands,
 /// over the longest take, so that it does not jump when the take is done.
 class _RecordingHub extends StatelessWidget {
-  const _RecordingHub({required this.time, required this.decimal});
+  const _RecordingHub({
+    required this.time,
+    required this.decimal,
+    required this.onStop,
+  });
 
   final ValueListenable<Duration> time;
   final String decimal;
 
+  /// The middle starts and stops the sound on every dial: here it stops the
+  /// recording, and the take is kept.
+  final VoidCallback? onStop;
+
   @override
-  Widget build(BuildContext context) => _HubBox(
-    // Changes every second: painted alone, not the dial round it.
-    child: (_) => RepaintBoundary(
-      child: ValueListenableBuilder<Duration>(
-        valueListenable: time,
-        builder: (context, time, _) => _ClockLines(
-          clock: clockText(time, decimalSeparator: decimal),
-          total:
-              '/ ${clockText(RecordingController.longest, decimalSeparator: decimal)}',
-          hint: false,
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    enabled: onStop != null,
+    label: AppLocalizations.of(context).takeStop,
+    onTap: onStop,
+    excludeSemantics: true,
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        key: PlayerDial.hubKey,
+        customBorder: const CircleBorder(),
+        onTap: switch (onStop) {
+          null => null,
+          final stop => () {
+            HapticFeedback.lightImpact();
+            stop();
+          },
+        },
+        child: _HubBox(
+          // Changes every second: painted alone, not the dial round it.
+          child: (_) => RepaintBoundary(
+            child: ValueListenableBuilder<Duration>(
+              valueListenable: time,
+              builder: (context, time, _) => _ClockLines(
+                clock: clockText(time, decimalSeparator: decimal),
+                total:
+                    '/ ${clockText(RecordingController.longest, decimalSeparator: decimal)}',
+                hint: false,
+              ),
+            ),
+          ),
         ),
       ),
     ),

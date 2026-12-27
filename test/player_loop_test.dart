@@ -16,9 +16,9 @@ class _Output extends SilentTrackOutput {
   final loops = <(Duration, Duration)?>[];
 
   @override
-  Future<void> setLoop(Duration? start, Duration? end) {
+  Future<void> setLoop(Duration? start, Duration? end, {required Duration at}) {
     loops.add(start != null && end != null ? (start, end) : null);
-    return super.setLoop(start, end);
+    return super.setLoop(start, end, at: at);
   }
 }
 

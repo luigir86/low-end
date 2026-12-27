@@ -163,6 +163,18 @@ abstract class AppLocalizations {
   /// **'Audio operation failed. Try again.'**
   String get takeError;
 
+  /// No description provided for @takeMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'REC needs the microphone. Allow it in the phone settings under Apps › Low End › Permissions, then tap REC again.'**
+  String get takeMicDenied;
+
+  /// No description provided for @takeMicDeniedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'REC needs the microphone. Allow it for this page in the browser settings, then tap REC again.'**
+  String get takeMicDeniedWeb;
+
   /// No description provided for @takeShareUnavailable.
   ///
   /// In en, this message translates to:

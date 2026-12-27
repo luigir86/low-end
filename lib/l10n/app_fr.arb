@@ -9,6 +9,8 @@
   "takeDeleteQuestion": "Supprimer l'enregistrement ?",
   "takeDelete": "Supprimer",
   "takeError": "L’opération audio a échoué. Réessayez.",
+  "takeMicDenied": "REC a besoin du micro. Autorisez-le dans les paramètres du téléphone, sous Applications › Low End › Autorisations, puis touchez à nouveau REC.",
+  "takeMicDeniedWeb": "REC a besoin du micro. Autorisez-le pour cette page dans les paramètres du navigateur, puis touchez à nouveau REC.",
   "takeShareUnavailable": "Ce navigateur ne peut pas partager de fichiers audio. Sauvegardez le fichier puis joignez-le dans WhatsApp.",
   "takeSaved": "Sauvegardé",
   "takeStarting": "Activation du micro…",
