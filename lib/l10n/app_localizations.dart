@@ -1321,11 +1321,11 @@ abstract class AppLocalizations {
   /// **'Songs'**
   String get songsTitle;
 
-  /// No description provided for @songsSubtitle.
+  /// No description provided for @songsHint.
   ///
   /// In en, this message translates to:
-  /// **'Sets the key, the progression, the tempo and the style in one tap'**
-  String get songsSubtitle;
+  /// **'Choose a song. To change it, tap the pencil beside the progression.'**
+  String get songsHint;
 
   /// The page of the song list with the example songs.
   ///
@@ -1387,11 +1387,23 @@ abstract class AppLocalizations {
   /// **'Edit song'**
   String get songEdit;
 
+  /// The pencil in Harmony, when what is on screen is not a song of the player's own: a new song starts from it.
+  ///
+  /// In en, this message translates to:
+  /// **'New song from this one'**
+  String get songFromThis;
+
   /// The title of the page of a song someone sent.
   ///
   /// In en, this message translates to:
   /// **'Song received'**
   String get songReceived;
+
+  /// Under the name of a song someone sent.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays among your songs only if you save it'**
+  String get songReceivedHint;
 
   /// The field with the title of a song.
   ///
@@ -1417,6 +1429,12 @@ abstract class AppLocalizations {
   /// **'Bars'**
   String get songBars;
 
+  /// The time signature of a song, in a narrow field: as short as can be.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter'**
+  String get songMeter;
+
   /// The field and the sheet with the key of a song.
   ///
   /// In en, this message translates to:
@@ -1440,6 +1458,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Minor'**
   String get songKeyMinor;
+
+  /// After changing between major and minor a song whose chords are written.
+  ///
+  /// In en, this message translates to:
+  /// **'The chords you chose stay the same'**
+  String get songChordsStay;
 
   /// The bar whose chord is being chosen.
   ///
@@ -1534,7 +1558,7 @@ abstract class AppLocalizations {
   /// Takes the values of the saved song again.
   ///
   /// In en, this message translates to:
-  /// **'Put back'**
+  /// **'Restore'**
   String get songPutBack;
 
   /// The section of the progression menu with the chords of the song on screen.
@@ -1554,6 +1578,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Song copied: paste it in a message'**
   String get songCopied;
+
+  /// A notice: the song has just been saved, under this title.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” saved to your songs'**
+  String songSaved(String title);
+
+  /// A notice.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” deleted'**
+  String songDeleted(String title);
+
+  /// A notice: a track opened from another app is in the Player, under the page of a song.
+  ///
+  /// In en, this message translates to:
+  /// **'The track is open: save or close the song to hear it'**
+  String get songTrackWaits;
 
   /// No description provided for @tunerHeld.
   ///

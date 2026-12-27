@@ -702,8 +702,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get songsTitle => 'Brani';
 
   @override
-  String get songsSubtitle =>
-      'Imposta tonalità, progressione, tempo e stile in un tocco';
+  String get songsHint =>
+      'Scegli un brano. Per cambiarlo, tocca la matita accanto alla progressione.';
 
   @override
   String get songsExamples => 'Esempi';
@@ -742,7 +742,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get songEdit => 'Modifica brano';
 
   @override
+  String get songFromThis => 'Nuovo brano da questo';
+
+  @override
   String get songReceived => 'Brano ricevuto';
+
+  @override
+  String get songReceivedHint => 'Resta tra i tuoi brani solo se lo salvi';
 
   @override
   String get songName => 'Nome';
@@ -761,6 +767,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get songBars => 'Battute';
 
   @override
+  String get songMeter => 'Misura';
+
+  @override
   String get songKey => 'Tonalità';
 
   @override
@@ -771,6 +780,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get songKeyMinor => 'Minore';
+
+  @override
+  String get songChordsStay => 'Gli accordi già scelti restano quelli';
 
   @override
   String songBar(String bar) {
@@ -828,7 +840,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get songPutBack => 'Rimetti';
+  String get songPutBack => 'Ripristina';
 
   @override
   String get songOpen => 'Il brano aperto';
@@ -840,6 +852,20 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get songCopied => 'Brano copiato: incollalo in un messaggio';
+
+  @override
+  String songSaved(String title) {
+    return '«$title» salvato tra i tuoi brani';
+  }
+
+  @override
+  String songDeleted(String title) {
+    return '«$title» eliminato';
+  }
+
+  @override
+  String get songTrackWaits =>
+      'La traccia è aperta: salva o chiudi il brano per ascoltarla';
 
   @override
   String get tunerHeld => 'Ultima nota';

@@ -374,6 +374,7 @@ class _FifthsDialState extends State<_FifthsDial>
                                     harmony: harmony,
                                     names: names,
                                     song: songs.playing(harmony.music)?.title,
+                                    room: dial.hub * math.sqrt2,
                                   ),
                                 ),
                               ),
@@ -552,10 +553,14 @@ class _DialCenter extends StatefulWidget {
     required this.harmony,
     required this.names,
     required this.song,
+    required this.room,
   });
 
   final HarmonyController harmony;
   final NoteNames names;
+
+  /// How wide the middle is.
+  final double room;
 
   /// The title of the song Harmony plays, or null (see SongBook.playing).
   final String? song;
@@ -602,9 +607,11 @@ class _DialCenterState extends State<_DialCenter> {
     );
     // In a progression, the key in words: "ii–V–I in La maggiore"; a song by
     // its title, over its key.
-    final song = harmony.music.showsKey ? _shortTitle(widget.song) : null;
-    final keyText = harmony.music.showsKey
-        ? keyLine(l10n, harmony, names, song: song)
+    final song = harmony.music.showsKey ? widget.song : null;
+    final keyText = song != null
+        ? keyName(harmony, names)
+        : harmony.music.showsKey
+        ? keyLine(l10n, harmony, names)
         : null;
     // Spelled as in the key: D♯ in C♯ minor, G♭ in D♭.
     final rootName = spell(harmony.rootPitchClass, harmony.rootLetter, names);
@@ -620,6 +627,14 @@ class _DialCenterState extends State<_DialCenter> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (song != null)
+              _SongTitle(
+                song,
+                room: widget.room,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
             if (keyText != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
@@ -782,12 +797,20 @@ class _DialCenterState extends State<_DialCenter> {
                 ],
               ),
             ),
-            if (inProgression) ...[
+            if (song != null)
+              // The title alone, whole if it can be: the circle marks the key.
+              _SongTitle(
+                song,
+                spoken: '$song · ${keyName(harmony, names)}',
+                room: widget.room,
+                style: muted,
+              )
+            else if (inProgression) ...[
               // Which progression: "Blues in Fa". A progression named by its
               // numerals shows only the key ("Do minore"): the numerals are
               // in the bars under the circle (see [ChordRow]).
               Text(
-                hubKeyLine(l10n, harmony, names, song: song),
+                hubKeyLine(l10n, harmony, names),
                 textAlign: TextAlign.center,
                 style: muted,
               ),
@@ -799,13 +822,32 @@ class _DialCenterState extends State<_DialCenter> {
   }
 }
 
-/// [title] short enough for one line in the middle of the dial, which would
-/// otherwise shrink with all that is beside it.
-String? _shortTitle(String? title) {
-  const most = 22;
-  if (title == null || title.runes.length <= most) return title;
-  final cut = String.fromCharCodes(title.runes.take(most - 1)).trimRight();
-  return '$cut…';
+/// The title of a song on one line in the middle of the dial. As wide as the
+/// middle ([room]) and no more, a long one ending in "…": the player chose how
+/// long it is, and it must not shrink the chord over it.
+class _SongTitle extends StatelessWidget {
+  const _SongTitle(this.title, {this.spoken, required this.room, this.style});
+
+  final String title;
+
+  /// What a screen reader says, if more than the title.
+  final String? spoken;
+  final double room;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(
+      maxWidth: MediaQuery.textScalerOf(context).scale(room),
+    ),
+    child: Text(
+      title,
+      semanticsLabel: spoken,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    ),
+  );
 }
 
 /// The notes of a chord with their roles under them, in columns: Do Mi Sol
@@ -1123,7 +1165,10 @@ class _ChordMenu extends StatelessWidget {
           RowIconButton(
             key: const Key('editSongButton'),
             icon: Icons.edit_outlined,
-            tooltip: l10n.songEdit,
+            // From anything but a song of the player's own a new one starts.
+            tooltip: songs.ownPlaying(harmony.music) == null
+                ? l10n.songFromThis
+                : l10n.songEdit,
             onPressed: () => openSongEditor(Navigator.of(context)),
           ),
         _StyleButton(harmony: harmony),
@@ -1151,8 +1196,8 @@ class _ChordMenu extends StatelessWidget {
         if (own != null && Progression.of(own.giro) == null)
           Choice(
             value: own.giro,
-            title: giroName(l10n, own.giro),
-            subtitle: l10n.progressionLike(own.title),
+            title: own.title,
+            subtitle: giroName(l10n, own.giro),
             section: l10n.songOpen,
           ),
       ],

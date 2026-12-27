@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../harmony/harmony.dart';
@@ -12,8 +13,9 @@ import 'song.dart';
 typedef LoadedSong = ({String title, bool own});
 
 /// The songs the player wrote, kept on the phone, and which song Harmony was
-/// set by last, an example or one of them. The titles are all different,
-/// those of the examples included: a title is enough to say which song.
+/// set by last, an example or one of them. The titles are all different, those
+/// of the examples included and capitals aside: a title is enough to say
+/// which song.
 class SongBook extends ChangeNotifier {
   /// Reads the songs kept on the phone; without a store nothing is kept
   /// (tests).
@@ -52,9 +54,12 @@ class SongBook extends ChangeNotifier {
   /// The player's own songs, the newest first.
   List<Song> get songs => List.unmodifiable(_songs);
 
-  /// The player's own song called [title], or null.
+  static bool _same(String title, String other) =>
+      title.toLowerCase() == other.toLowerCase();
+
+  /// The player's own song called [title], capitals aside, or null.
   Song? named(String title) =>
-      _songs.where((s) => s.title == title).firstOrNull;
+      _songs.where((s) => _same(s.title, title)).firstOrNull;
 
   /// Whether the page of a song is open: what it writes is not yet saved, and
   /// a song coming from outside must not take its place.
@@ -133,15 +138,17 @@ class SongBook extends ChangeNotifier {
   /// [title], or "[title] 2", 3… when a song other than [but] has it.
   String freeTitle(String title, {String? but}) {
     bool taken(String t) =>
-        t != but && (named(t) != null || exampleSongs.any((s) => s.title == t));
+        !(but != null && _same(t, but)) &&
+        (named(t) != null || exampleSongs.any((s) => _same(s.title, t)));
     if (!taken(title)) return title;
-    // "Stand by Me 2" goes on to 3, not to "Stand by Me 2 2".
-    final base = title.replaceFirst(RegExp(r' \d+$'), '');
+    // "Stand by Me 2" goes on to 3, not to "Stand by Me 2 2"; "Route 66",
+    // whose number is its own, to "Route 66 2".
+    final unnumbered = title.replaceFirst(RegExp(r' \d+$'), '');
+    final base = taken(unnumbered) ? unnumbered : title;
     for (var n = 2; ; n++) {
       final number = ' $n';
       final room = Song.titleLength - number.length;
-      final numbered =
-          '${String.fromCharCodes(base.runes.take(room)).trim()}$number';
+      final numbered = '${base.characters.take(room).toString().trim()}$number';
       if (!taken(numbered)) return numbered;
     }
   }

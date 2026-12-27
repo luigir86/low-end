@@ -702,8 +702,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get songsTitle => 'Temas';
 
   @override
-  String get songsSubtitle =>
-      'Fija la tonalidad, la progresión, el tempo y el estilo con un toque';
+  String get songsHint =>
+      'Elige un tema. Para cambiarlo, toca el lápiz junto a la progresión.';
 
   @override
   String get songsExamples => 'Ejemplos';
@@ -742,7 +742,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get songEdit => 'Editar tema';
 
   @override
+  String get songFromThis => 'Nuevo tema a partir de este';
+
+  @override
   String get songReceived => 'Tema recibido';
+
+  @override
+  String get songReceivedHint => 'Se queda entre tus temas solo si lo guardas';
 
   @override
   String get songName => 'Nombre';
@@ -758,7 +764,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get songBars => 'Compases';
+  String get songBars => 'N.º de compases';
+
+  @override
+  String get songMeter => 'Compás';
 
   @override
   String get songKey => 'Tonalidad';
@@ -771,6 +780,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get songKeyMinor => 'Menor';
+
+  @override
+  String get songChordsStay => 'Los acordes ya elegidos no cambian';
 
   @override
   String songBar(String bar) {
@@ -828,7 +840,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get songPutBack => 'Volver a poner';
+  String get songPutBack => 'Restaurar';
 
   @override
   String get songOpen => 'El tema abierto';
@@ -840,6 +852,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get songCopied => 'Tema copiado: pégalo en un mensaje';
+
+  @override
+  String songSaved(String title) {
+    return '«$title» guardado entre tus temas';
+  }
+
+  @override
+  String songDeleted(String title) {
+    return '«$title» eliminado';
+  }
+
+  @override
+  String get songTrackWaits =>
+      'La pista está abierta: guarda o cierra el tema para escucharla';
 
   @override
   String get tunerHeld => 'Manteniendo la última nota';

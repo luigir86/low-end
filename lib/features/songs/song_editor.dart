@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/notice.dart';
 import '../../app/style.dart';
 import '../../app/system_io.dart'
     if (dart.library.js_interop) '../../app/system_web.dart'
@@ -41,6 +42,8 @@ Future<void> openSongEditor(
     metronome: scope.metronome,
     songs: scope.songs,
   );
+  // What was said on the way here ("saved") would cover the page's own bar.
+  NoticeHost.of(navigator.context).hide();
   final onScreen = blank || received != null
       ? null
       : songs.playing(harmony.music);
@@ -155,6 +158,8 @@ class _SongEditorPageState extends State<SongEditorPage> {
   late var _named = widget.name;
   late final _name = TextEditingController(text: widget.name);
   final _nameFocus = FocusNode();
+  final _songScroll = ScrollController();
+  final _playedScroll = ScrollController();
 
   late var _copyOf = widget.copyOf;
 
@@ -169,6 +174,12 @@ class _SongEditorPageState extends State<SongEditorPage> {
     _nameFocus.addListener(() {
       if (_nameFocus.hasFocus) setState(() => _bar = null);
     });
+    if (kIsWeb) {
+      _name.addListener(() {
+        // See _keepOverReload.
+        if (_title != _named) system.holdPageReload(true);
+      });
+    }
     if (widget.asksKey) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _askKeyFirst());
     }
@@ -185,6 +196,8 @@ class _SongEditorPageState extends State<SongEditorPage> {
     _draft.dispose();
     _name.dispose();
     _nameFocus.dispose();
+    _songScroll.dispose();
+    _playedScroll.dispose();
     super.dispose();
   }
 
@@ -194,8 +207,17 @@ class _SongEditorPageState extends State<SongEditorPage> {
   }
 
   void _save() {
-    _draft.save(_title);
+    // The name may have got a number, where another song had it.
+    final kept = _draft.save(_title);
+    _leave(AppLocalizations.of(context).songSaved(kept.title));
+  }
+
+  /// Closes the page, and says on the screen under it what became of the
+  /// song.
+  void _leave(String notice) {
+    final notices = NoticeHost.of(context);
     Navigator.of(context).pop();
+    notices.show(notice);
   }
 
   /// Closes the page and gives Harmony back, asking first when something
@@ -224,8 +246,8 @@ class _SongEditorPageState extends State<SongEditorPage> {
       loses: true,
     );
     if (!sure || !mounted) return;
-    _draft.songs.delete(title);
-    Navigator.of(context).pop();
+    _draft.delete();
+    _leave(l10n.songDeleted(title));
   }
 
   Future<bool> _ask({
@@ -259,13 +281,13 @@ class _SongEditorPageState extends State<SongEditorPage> {
       ) ??
       false;
 
-  /// The copy is a song of its own from here on.
+  /// The copy is among the songs at once, and the page goes on with it.
   void _duplicate() {
     final title = _draft.saved!.title;
-    _draft.duplicate();
+    final copy = _draft.duplicate();
     setState(() {
       _copyOf = title;
-      _name.text = _named = _draft.songs.freeTitle(title);
+      _name.text = _named = copy.title;
     });
   }
 
@@ -368,6 +390,7 @@ class _SongEditorPageState extends State<SongEditorPage> {
   }
 
   Widget _body(BuildContext context, BoxConstraints room) {
+    final sideways = room.maxWidth > math.max(560, room.maxHeight);
     final bar = _bar;
     final panel = bar == null || bar >= _draft.giro.length
         ? null
@@ -375,14 +398,22 @@ class _SongEditorPageState extends State<SongEditorPage> {
             draft: _draft,
             bar: bar,
             half: _half,
+            low: sideways,
             onHalf: (half) => setState(() => _half = half),
             onDone: () => setState(() => _bar = null),
           );
-    Widget page(List<Widget> children) => SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
+    // The bar at the side says that there is more under the edge: with
+    // twelve bars on a small phone nothing else would.
+    Widget page(ScrollController scroll, List<Widget> children) => Scrollbar(
+      controller: scroll,
+      thumbVisibility: true,
+      child: SingleChildScrollView(
+        controller: scroll,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
       ),
     );
     final song = [
@@ -396,14 +427,14 @@ class _SongEditorPageState extends State<SongEditorPage> {
     final played = [_howItIsPlayed(context)];
     // A phone on its side: the song on the left, on the right how it is
     // played or the chords.
-    if (room.maxWidth > math.max(560, room.maxHeight)) {
+    if (sideways) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: page(song)),
+          Expanded(child: page(_songScroll, song)),
           Expanded(
             child: panel == null
-                ? page(played)
+                ? page(_playedScroll, played)
                 : Align(alignment: Alignment.bottomCenter, child: panel),
           ),
         ],
@@ -411,7 +442,13 @@ class _SongEditorPageState extends State<SongEditorPage> {
     }
     return Column(
       children: [
-        Expanded(child: page([...song, const SizedBox(height: 16), ...played])),
+        Expanded(
+          child: page(_songScroll, [
+            ...song,
+            const SizedBox(height: 16),
+            ...played,
+          ]),
+        ),
         if (panel != null)
           // With very large text it scrolls, and the bars stay in sight.
           ConstrainedBox(
@@ -442,7 +479,10 @@ class _SongEditorPageState extends State<SongEditorPage> {
       },
       decoration: InputDecoration(
         labelText: l10n.songName,
-        helperText: _copyOf == null ? null : l10n.songCopyOf(_copyOf!),
+        helperText: switch (_copyOf) {
+          final title? => l10n.songCopyOf(title),
+          null => widget.received ? l10n.songReceivedHint : null,
+        },
         helperMaxLines: 2,
         floatingLabelBehavior: FloatingLabelBehavior.always,
         border: const OutlineInputBorder(
@@ -552,7 +592,7 @@ class _SongEditorPageState extends State<SongEditorPage> {
               flex: 4,
               child: LabeledField(
                 key: const Key('songSignature'),
-                label: l10n.timeSignature,
+                label: l10n.songMeter,
                 value: song.signature.label,
                 fitValue: true,
                 onTap: () async {
@@ -572,6 +612,7 @@ class _SongEditorPageState extends State<SongEditorPage> {
                 typed: true,
                 label: l10n.tempoLabel,
                 value: '${song.bpm}',
+                spoken: l10n.bpmValue('${song.bpm}'),
                 fitValue: true,
                 onTap: () async {
                   final bpm = await askTempo(context, metronome);

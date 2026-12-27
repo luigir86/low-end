@@ -20,6 +20,7 @@ class LabeledField extends StatelessWidget {
     required this.value,
     required this.onTap,
     this.showLabel = true,
+    this.spoken,
     this.display,
     this.accent = false,
     this.fitValue = false,
@@ -31,6 +32,9 @@ class LabeledField extends StatelessWidget {
   final String label;
   final bool showLabel;
   final String value;
+
+  /// What a screen reader says in place of [value]: "72 BPM" for "72".
+  final String? spoken;
 
   /// Shown in place of [value] (the notes of a subdivision); [value] is
   /// still what a screen reader says.
@@ -85,7 +89,7 @@ class LabeledField extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
-      value: value,
+      value: spoken ?? value,
       excludeSemantics: true,
       enabled: onTap != null,
       onTap: onTap,

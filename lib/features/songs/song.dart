@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show StringCharacters;
 
 import '../harmony/giro_text.dart';
 import '../harmony/harmony.dart';
@@ -66,7 +67,7 @@ class Song {
       TimeSignature.fourFour,
     );
     final bpm = switch (fields['bpm']) {
-      final num n when n == n.roundToDouble() => n.toInt(),
+      final num n when n.isFinite && n == n.roundToDouble() => n.toInt(),
       final String text => int.tryParse(text),
       _ => null,
     };
@@ -101,10 +102,7 @@ class Song {
   /// [title] on one line, without spaces at its ends, cut at [titleLength].
   static String tidyTitle(String title) {
     final line = title.replaceAll(RegExp(r'[\s\x00-\x1F\x7F]+'), ' ').trim();
-    final letters = line.runes;
-    return letters.length <= titleLength
-        ? line
-        : String.fromCharCodes(letters.take(titleLength)).trim();
+    return line.characters.take(titleLength).toString().trim();
   }
 
   final String title;

@@ -14,12 +14,29 @@ Future<void> showSongKeySheet(
   BuildContext context,
   SongDraft draft, {
   String? title,
-}) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
-  builder: (context) {
+}) {
+  final wasMinor = draft.giro.minor;
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (context) => _KeySheet(draft, title: title, wasMinor: wasMinor),
+  );
+}
+
+class _KeySheet extends StatelessWidget {
+  const _KeySheet(this.draft, {required this.title, required this.wasMinor});
+
+  final SongDraft draft;
+  final String? title;
+
+  /// Whether the key was minor when the sheet opened.
+  final bool wasMinor;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -34,7 +51,7 @@ Future<void> showSongKeySheet(
                 child: Text(
                   title ?? l10n.songKey,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge,
+                  style: theme.textTheme.titleLarge,
                 ),
               ),
               const SizedBox(height: 16),
@@ -47,6 +64,19 @@ Future<void> showSongKeySheet(
                 selected: {draft.giro.minor},
                 onSelectionChanged: (s) => draft.setMinor(s.single),
               ),
+              // Else it would look as if nothing had happened.
+              if (draft.giro.minor != wasMinor &&
+                  draft.giro != SongDraft.blank(minor: draft.giro.minor))
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    l10n.songChordsStay,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
               const SizedBox(height: 16),
               TwelveKeys([
                 for (var note = 0; note < 12; note++)
@@ -66,8 +96,8 @@ Future<void> showSongKeySheet(
         ),
       ),
     );
-  },
-);
+  }
+}
 
 /// The key on [pitchClass] written out as Harmony spells it: "Sol maggiore",
 /// "Re♭ maggiore", "Do♯ minore".

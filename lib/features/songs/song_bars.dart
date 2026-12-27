@@ -17,7 +17,6 @@ import '../harmony/harmony_music.dart';
 import '../harmony/harmony_names.dart';
 import 'song_chords.dart';
 import 'song_draft.dart';
-import 'song_key_sheet.dart';
 
 /// How the chords of a song are written: in its key, in the player's names.
 class _Writer {
@@ -245,6 +244,7 @@ class SongChordPanel extends StatelessWidget {
     required this.draft,
     required this.bar,
     required this.half,
+    this.low = false,
     required this.onHalf,
     required this.onDone,
   });
@@ -252,6 +252,10 @@ class SongChordPanel extends StatelessWidget {
   final SongDraft draft;
   final int bar;
   final int half;
+
+  /// On a phone on its side, where there is no height for a line that says
+  /// which bar this is: the bar itself, beside the panel, has the ring.
+  final bool low;
 
   /// The other half of the bar is chosen, as two chords come or go.
   final ValueChanged<int> onHalf;
@@ -268,6 +272,13 @@ class SongChordPanel extends StatelessWidget {
     final writer = _Writer(context, draft.harmony.music);
     final chords = songChords(minor: giro.minor, family: ChordFamily.of(giro));
     void put(GiroChord chord) => draft.setChord(bar, half, chord);
+    final name = _barName(l10n, bar, split ? half : null);
+    final done = IconButton(
+      key: const Key('songBarDone'),
+      tooltip: l10n.songBarDone,
+      onPressed: onDone,
+      icon: const Icon(Icons.check),
+    );
     return Material(
       color: theme.colorScheme.surfaceContainerLow,
       clipBehavior: Clip.antiAlias,
@@ -279,26 +290,28 @@ class SongChordPanel extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    split
-                        ? _barName(l10n, bar, half)
-                        : '${_barName(l10n, bar, null)} · '
-                              '${songKeyName(context, draft.song.pitchClass, minor: giro.minor)}',
-                    style: theme.textTheme.titleMedium,
+            // Which bar is said as the panel opens, and as another is touched.
+            if (low)
+              Semantics(
+                container: true,
+                liveRegion: true,
+                label: name,
+                child: const SizedBox(width: double.infinity, height: 4),
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      liveRegion: true,
+                      child: Text(name, style: theme.textTheme.titleMedium),
+                    ),
                   ),
-                ),
-                IconButton(
-                  key: const Key('songBarDone'),
-                  tooltip: l10n.songBarDone,
-                  onPressed: onDone,
-                  icon: const Icon(Icons.check),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
+                  done,
+                ],
+              ),
+            if (!low) const SizedBox(height: 4),
             TwelveKeys([
               for (final (i, chord) in chords.indexed)
                 // The one on the note of the chord in the bar is that chord,
@@ -308,7 +321,7 @@ class SongChordPanel extends StatelessWidget {
                 else
                   _key(chord, writer, strong: i < 6, put: put),
             ]),
-            const SizedBox(height: 16),
+            SizedBox(height: low ? rowGap : 16),
             LayoutBuilder(
               builder: (context, room) {
                 final kind = Builder(
@@ -341,16 +354,26 @@ class SongChordPanel extends StatelessWidget {
                   },
                 );
                 // Side by side; one over the other where the kind of chord
-                // would be too small to read (half a phone on its side, or
-                // large text).
-                return room.maxWidth <
-                        MediaQuery.textScalerOf(context).scale(320)
+                // would be too small to read (half a small phone on its side,
+                // or large text).
+                final width = low
+                    ? room.maxWidth - kMinInteractiveDimension
+                    : room.maxWidth;
+                return width < MediaQuery.textScalerOf(context).scale(280)
                     ? Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           kind,
                           const SizedBox(height: rowGap),
-                          two,
+                          if (low)
+                            Row(
+                              children: [
+                                Expanded(child: two),
+                                done,
+                              ],
+                            )
+                          else
+                            two,
                         ],
                       )
                     : Row(
@@ -358,6 +381,7 @@ class SongChordPanel extends StatelessWidget {
                           Expanded(child: kind),
                           const SizedBox(width: rowGap),
                           two,
+                          if (low) done,
                         ],
                       );
               },

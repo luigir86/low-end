@@ -24,8 +24,9 @@ Future<void> shareSong(BuildContext context, Song song) async {
 
 /// Opens a [song] someone sent, by its link or pasted: on its page, ready to
 /// be played and saved, but kept only if the player saves it. One the player
-/// already has, under whatever title, is just played again; one that comes
-/// in while another is being written waits, so as not to lose it.
+/// already has, under whatever title, is just played again. While another is
+/// being written a notice says to close that first, and the link is to be
+/// opened again.
 void receiveSong(NavigatorState navigator, Song song) {
   final context = navigator.context;
   final l10n = AppLocalizations.of(context);

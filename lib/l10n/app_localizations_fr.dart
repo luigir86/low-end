@@ -703,8 +703,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get songsTitle => 'Morceaux';
 
   @override
-  String get songsSubtitle =>
-      'Règle la tonalité, la progression, le tempo et le style d’un seul geste';
+  String get songsHint =>
+      'Choisissez un morceau. Pour le modifier, touchez le crayon à côté de la progression.';
 
   @override
   String get songsExamples => 'Exemples';
@@ -743,7 +743,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get songEdit => 'Modifier le morceau';
 
   @override
+  String get songFromThis => 'Nouveau morceau à partir de celui-ci';
+
+  @override
   String get songReceived => 'Morceau reçu';
+
+  @override
+  String get songReceivedHint =>
+      'Il ne reste dans vos morceaux que si vous le sauvegardez';
 
   @override
   String get songName => 'Nom';
@@ -759,7 +766,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get songBars => 'Mesures';
+  String get songBars => 'Nombre de mesures';
+
+  @override
+  String get songMeter => 'Mesure';
 
   @override
   String get songKey => 'Tonalité';
@@ -772,6 +782,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get songKeyMinor => 'Mineur';
+
+  @override
+  String get songChordsStay => 'Les accords déjà choisis ne changent pas';
 
   @override
   String songBar(String bar) {
@@ -821,7 +834,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get songLeave => 'Quitter';
 
   @override
-  String get songKeepEditing => 'Continuer';
+  String get songKeepEditing => 'Continuer à modifier';
 
   @override
   String songSavedAs(String values) {
@@ -829,7 +842,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get songPutBack => 'Remettre';
+  String get songPutBack => 'Rétablir';
 
   @override
   String get songOpen => 'Le morceau ouvert';
@@ -841,6 +854,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get songCopied => 'Morceau copié : collez-le dans un message';
+
+  @override
+  String songSaved(String title) {
+    return '« $title » sauvegardé dans vos morceaux';
+  }
+
+  @override
+  String songDeleted(String title) {
+    return '« $title » supprimé';
+  }
+
+  @override
+  String get songTrackWaits =>
+      'La piste est ouverte : sauvegardez ou fermez le morceau pour l’écouter';
 
   @override
   String get tunerHeld => 'Dernière note gardée';

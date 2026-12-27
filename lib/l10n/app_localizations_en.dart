@@ -700,8 +700,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get songsTitle => 'Songs';
 
   @override
-  String get songsSubtitle =>
-      'Sets the key, the progression, the tempo and the style in one tap';
+  String get songsHint =>
+      'Choose a song. To change it, tap the pencil beside the progression.';
 
   @override
   String get songsExamples => 'Examples';
@@ -740,7 +740,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get songEdit => 'Edit song';
 
   @override
+  String get songFromThis => 'New song from this one';
+
+  @override
   String get songReceived => 'Song received';
+
+  @override
+  String get songReceivedHint =>
+      'It stays among your songs only if you save it';
 
   @override
   String get songName => 'Name';
@@ -759,6 +766,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get songBars => 'Bars';
 
   @override
+  String get songMeter => 'Meter';
+
+  @override
   String get songKey => 'Key';
 
   @override
@@ -769,6 +779,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get songKeyMinor => 'Minor';
+
+  @override
+  String get songChordsStay => 'The chords you chose stay the same';
 
   @override
   String songBar(String bar) {
@@ -826,7 +839,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get songPutBack => 'Put back';
+  String get songPutBack => 'Restore';
 
   @override
   String get songOpen => 'The open song';
@@ -838,6 +851,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get songCopied => 'Song copied: paste it in a message';
+
+  @override
+  String songSaved(String title) {
+    return '“$title” saved to your songs';
+  }
+
+  @override
+  String songDeleted(String title) {
+    return '“$title” deleted';
+  }
+
+  @override
+  String get songTrackWaits =>
+      'The track is open: save or close the song to hear it';
 
   @override
   String get tunerHeld => 'Holding the last note';

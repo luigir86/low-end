@@ -1,6 +1,8 @@
 // The songs on screen: the list in two pages, the page where one is written,
 // a song that arrives, and what Harmony and the actions make of them.
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/app/app_navigation.dart';
@@ -19,9 +21,12 @@ import 'package:low_end/features/songs/song.dart';
 import 'package:low_end/features/songs/song_bars.dart';
 import 'package:low_end/features/songs/song_editor.dart';
 import 'package:low_end/features/songs/song_link.dart';
+import 'package:low_end/widgets/dial.dart';
 import 'package:low_end/widgets/twelve_keys.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'material_ui_finders.dart';
 
 final _ballad = Song(
   title: 'Ballad',
@@ -92,13 +97,19 @@ Future<void> _choose(WidgetTester tester, int index) =>
 
 /// Nothing here waits for the sound: a fixed time instead of settling.
 Future<void> _stop(WidgetTester tester, AudioScope scope) async {
-  await scope.harmony.stop();
-  await scope.metronome.stop();
+  unawaited(scope.harmony.stop());
+  unawaited(scope.metronome.stop());
   await tester.pump(const Duration(seconds: 3));
 }
 
 String _name(WidgetTester tester) =>
     tester.widget<TextField>(find.byType(TextField)).controller!.text;
+
+/// The [title] of a song in the middle of the dial.
+Finder _inDial(String title) => find.descendant(
+  of: find.byKey(DialLayout.dialKey),
+  matching: find.text(title),
+);
 
 /// What the phone's clipboard holds.
 void _copy(WidgetTester tester, String? text) {
@@ -124,16 +135,20 @@ void main() {
     await _tapKey(tester, _songs);
     await _tapKey(tester, const ValueKey('song-Stand by Me'));
     // The middle of the dial says the song and its key.
-    expect(find.text('Stand by Me\nA\u00A0major'), findsOneWidget);
+    expect(_inDial('Stand by Me'), findsOneWidget);
+    expect(_inDial('A\u00A0major'), findsOneWidget);
+    expect(find.tooltip('New song from this one'), findsOneWidget);
     await _tapKey(tester, _edit);
     expect(_name(tester), 'Stand by Me 2');
     expect(find.textContaining('Copy of Stand by Me'), findsOneWidget);
     await _tapKey(tester, SongBars.chordKey(1));
-    expect(find.text('Bar 2 · A major'), findsOneWidget);
+    expect(find.text('Bar 2'), findsOneWidget);
     await _choose(tester, 2); // iii, C♯ minor
     await _tapKey(tester, _save);
     expect(find.byType(SongEditorPage), findsNothing);
-    expect(find.text('Stand by Me 2\nA\u00A0major'), findsOneWidget);
+    expect(_inDial('Stand by Me 2'), findsOneWidget);
+    expect(find.text('“Stand by Me 2” saved to your songs'), findsOneWidget);
+    expect(find.tooltip('Edit song'), findsOneWidget);
     final saved = scope.songs.songs.single;
     expect(saved.title, 'Stand by Me 2');
     expect(giroToText(saved.giro), 'I | iii | IV | V7');
@@ -153,14 +168,14 @@ void main() {
     expect(find.text('What key is it in?'), findsOneWidget);
     await _tap(tester, find.text('Minor'));
     await _choose(tester, 0); // C
-    expect(find.text('Bar 1 · C minor'), findsOneWidget);
+    expect(find.text('Bar 1'), findsOneWidget);
     expect(scope.harmony.music.giro.toString(), 'i–i–i–i (minor)');
     expect(scope.harmony.music.pitchClass, 0);
     // Nothing written yet, nothing to lose: it closes without a question,
     // the chords first, and Harmony is as it was.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Bar 1 · C minor'), findsNothing);
+    expect(find.text('Bar 1'), findsNothing);
     await _tap(tester, find.byType(CloseButton));
     expect(find.byType(SongEditorPage), findsNothing);
     expect(scope.harmony.setup.giro, before.giro);
@@ -186,7 +201,7 @@ void main() {
     await _tapKey(tester, _yes);
     expect(scope.harmony.music.giro, _ballad.giro);
     expect(scope.songs.songs, [_ballad]);
-    expect(find.text('Ballad\nG\u00A0major'), findsOneWidget);
+    expect(_inDial('Ballad'), findsOneWidget);
     // The name alone is worth the question too.
     await _tapKey(tester, _edit);
     await tester.enterText(find.byType(TextField), 'Lullaby');
@@ -194,7 +209,7 @@ void main() {
     await _tap(tester, find.text('Keep editing'));
     await _tapKey(tester, _save);
     expect(scope.songs.songs, [_ballad.retitled('Lullaby')]);
-    expect(find.text('Lullaby\nG\u00A0major'), findsOneWidget);
+    expect(_inDial('Lullaby'), findsOneWidget);
   });
 
   testWidgets('closing gives back a chord held by the tone, and stops what '
@@ -232,6 +247,127 @@ void main() {
     expect(scope.metronome.bpm, isNot(72));
     expect(scope.songs.songs, isEmpty);
     await _stop(tester, scope);
+  });
+
+  for (final metronome in [false, true]) {
+    testWidgets('closing while it plays goes back to what played before'
+        '${metronome ? ', the metronome too' : ''}', (tester) async {
+      final scope = await _open(tester);
+      scope.harmony
+        ..setProgression(Progression.blues)
+        ..setPitchClass(2);
+      if (metronome) unawaited(scope.metronome.start());
+      unawaited(scope.harmony.start());
+      await tester.pump(const Duration(seconds: 5));
+      final bpm = scope.metronome.bpm;
+      await tester.binding.handlePushRoute(
+        '/song?${songLink(_ballad).split('#').last}',
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(seconds: 1));
+      expect(scope.harmony.music.giro, _ballad.giro);
+      await tester.tap(find.byType(CloseButton));
+      // The page leaves while the loop it goes back to gets ready.
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.byType(SongEditorPage), findsNothing);
+      expect(scope.harmony.isPlaying, isTrue);
+      expect(scope.harmony.music.giro, Progression.blues.giro);
+      expect(scope.harmony.music.pitchClass, 2);
+      expect(scope.metronome.bpm, bpm);
+      await _stop(tester, scope);
+    });
+  }
+
+  testWidgets('a tempo too fast for the bar put back slows down with it', (
+    tester,
+  ) async {
+    final scope = await _open(tester, songs: [_ballad], playing: _ballad);
+    scope.metronome.setSignature(TimeSignature.sevenEight);
+    await tester.pumpAndSettle();
+    await _tapKey(tester, _edit);
+    scope.metronome.setBpm(390);
+    await tester.pumpAndSettle();
+    await _tapKey(tester, const Key('songTempo'));
+    await tester.enterText(find.byType(TextField).last, '390');
+    await _tap(tester, find.text('OK'));
+    expect(scope.metronome.bpm, 390);
+    await _tapKey(tester, const Key('songPutBack'));
+    await _tapKey(tester, _save);
+    final saved = scope.songs.songs.single;
+    expect(saved.signature, TimeSignature.fourFour);
+    expect(saved.bpm, scope.metronome.bpm);
+    expect(Song.fromFields(saved.toFields()), saved);
+  });
+
+  testWidgets('a song whose link opened the app is on its page', (
+    tester,
+  ) async {
+    // As MainActivity passes it: the link whole (OpenLinks.ownLink).
+    tester.platformDispatcher.defaultRouteNameTestValue = 'lowend://song?title=Rock%20%26%20Roll&key=F%23m&chords=i-bVI-iv-V7&bpm=90';
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+    SharedPreferences.setMockInitialValues({'note_names': 'letters'});
+    await tester.pumpWidget(
+      LowEndApp(
+        toneOutput: SilentToneOutput(),
+        pianoOutput: SilentPianoOutput(),
+        micInput: FakeMicInput(),
+        settings: await AppSettings.load(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('What would you like to do?'), findsNothing);
+    expect(find.text('Song received'), findsOneWidget);
+    expect(
+      find.text('It stays among your songs only if you save it'),
+      findsOneWidget,
+    );
+    expect(_name(tester), 'Rock & Roll');
+    expect(find.text('F♯ minor'), findsOneWidget);
+    // The hint about the swipe, sideways, waits: the page covers the dial.
+    expect(find.byKey(const Key('notice')), findsNothing);
+  });
+
+  testWidgets('a long title is cut, and leaves the chord its size', (
+    tester,
+  ) async {
+    Future<double> chordSize(String title) async {
+      final song = _ballad.retitled(title);
+      final scope = await _open(
+        tester,
+        songs: [song],
+        playing: song,
+        size: const Size(360, 640),
+      );
+      unawaited(scope.harmony.start());
+      await tester.pump(const Duration(seconds: 2));
+      final size = tester.getSize(_inDial('G').first);
+      final box = tester.renderObject<RenderBox>(_inDial('G').first);
+      final scale =
+          box.localToGlobal(Offset(size.width, 0)).dx -
+          box.localToGlobal(Offset.zero).dx;
+      await _stop(tester, scope);
+      await tester.pumpWidget(const SizedBox());
+      return scale / size.width;
+    }
+
+    final short = await chordSize('Ballad');
+    final long = await chordSize('A very long title that never seems to end');
+    expect(long, closeTo(short, 0.01));
+  });
+
+  testWidgets('from major to minor the chords written stay, and it is said', (
+    tester,
+  ) async {
+    final scope = await _open(tester, songs: [_ballad], playing: _ballad);
+    await _tapKey(tester, _edit);
+    await _tapKey(tester, const Key('songKey'));
+    const said = 'The chords you chose stay the same';
+    expect(find.text(said), findsNothing);
+    await _tap(tester, find.text('Minor'));
+    expect(find.text(said), findsOneWidget);
+    expect(scope.harmony.music.giro.bars, _ballad.giro.bars);
   });
 
   testWidgets('the tempo changed for something else is told, and put back', (
@@ -313,7 +449,16 @@ void main() {
     await _tapKey(tester, const Key('songMore'));
     await _tap(tester, find.text('Duplicate'));
     expect(_name(tester), 'Ballad 2');
-    expect(find.text('New song'), findsOneWidget);
+    expect(find.textContaining('Copy of Ballad'), findsOneWidget);
+    // It is there already, whatever happens next: closing asks nothing.
+    expect(scope.songs.songs.map((s) => s.title), ['Ballad 2', 'Ballad']);
+    await _tap(tester, find.byType(CloseButton));
+    expect(find.byType(SongEditorPage), findsNothing);
+    expect(scope.songs.songs, hasLength(2));
+    expect(_inDial('Ballad'), findsOneWidget);
+    await _tapKey(tester, _songs);
+    await _tapKey(tester, const ValueKey('own-Ballad 2'));
+    await _tapKey(tester, _edit);
     await _tapKey(tester, SongBars.chordKey(0));
     await _choose(tester, 1);
     await _tapKey(tester, _save);
@@ -326,8 +471,10 @@ void main() {
     await _tapKey(tester, _yes);
     expect(find.byType(SongEditorPage), findsNothing);
     expect(scope.songs.songs, [_ballad]);
+    expect(find.text('“Ballad 2” deleted'), findsOneWidget);
     // Its chords stay, without a name.
-    expect(find.text('G\u00A0major'), findsOneWidget);
+    expect(_inDial('G\u00A0major'), findsOneWidget);
+    expect(_inDial('Ballad 2'), findsNothing);
   });
 
   testWidgets('a chord changed while it plays comes in on the next bar line, '
@@ -456,7 +603,8 @@ void main() {
     expect(find.text('I–vi–IV V–I'), findsOneWidget);
     await _tapKey(tester, const Key('progressionMenu'));
     expect(find.text('The open song'), findsOneWidget);
-    expect(find.text('Like Split'), findsOneWidget);
+    // Beside the one in the middle of the dial, under the menu.
+    expect(find.text('Split'), findsNWidgets(2));
     await _tap(tester, find.text('I–V–vi–IV'));
     // The chords of "Own", but it is not the song that was chosen.
     expect(scope.songs.playing(scope.harmony.music), isNull);

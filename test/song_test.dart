@@ -12,6 +12,7 @@ import 'package:low_end/features/harmony/harmony.dart';
 import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 import 'package:low_end/features/songs/song.dart';
+import 'package:low_end/features/songs/song_book.dart';
 import 'package:low_end/features/songs/song_chords.dart';
 import 'package:low_end/features/songs/song_link.dart';
 import 'package:low_end/l10n/app_localizations_en.dart';
@@ -271,6 +272,27 @@ void main() {
       final long = 'x' * Song.titleLength;
       songs.save(_ballad.retitled(long));
       expect(songs.freeTitle(long), '${'x' * (Song.titleLength - 2)} 2');
+    });
+
+    test('are told apart by their letters, not by their capitals', () async {
+      final book = SongBook();
+      book.save(_ballad.retitled('Ballad'));
+      expect(book.save(_ballad.retitled('ballad')).title, 'ballad 2');
+      expect(book.save(_ballad.retitled('stand by me')).title, 'stand by me 2');
+      expect(book.named('BALLAD')?.title, 'Ballad');
+      // The song itself may change its capitals.
+      expect(
+        book.save(_ballad.retitled('BALLAD'), replacing: 'Ballad').title,
+        'BALLAD',
+      );
+      expect(book.songs, hasLength(3));
+    });
+
+    test('a number of the title itself is no copy', () {
+      final book = SongBook()..save(_ballad.retitled('Route 66'));
+      expect(book.freeTitle('Route 66'), 'Route 66 2');
+      book.save(_ballad.retitled('Route 66'));
+      expect(book.freeTitle('Route 66 2'), 'Route 66 3');
     });
 
     test('one saved again stays in its place', () async {

@@ -75,21 +75,14 @@ class _ExampleSongs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final scope = AudioScope.of(context);
     final names = scope.settings.noteNames(Localizations.localeOf(context));
     return SingleChildScrollView(
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: Text(
-              l10n.songsSubtitle,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: _Hint(),
           ),
           // The sections of the progression menu, in the same order.
           for (final section in _songSections())
@@ -168,7 +161,7 @@ class _OwnSongs extends StatelessWidget {
                           openSongEditor(navigator, blank: true);
                         },
                         icon: const Icon(Icons.add),
-                        label: Text(l10n.songNew),
+                        label: _whole(l10n.songNew),
                       ),
                     ),
                     const SizedBox(width: rowGap),
@@ -177,7 +170,7 @@ class _OwnSongs extends StatelessWidget {
                         key: const Key('pasteSong'),
                         onPressed: () => _paste(context),
                         icon: const Icon(Icons.content_paste),
-                        label: Text(l10n.songPaste),
+                        label: _whole(l10n.songPaste),
                       ),
                     ),
                   ],
@@ -194,7 +187,11 @@ class _OwnSongs extends StatelessWidget {
                     ),
                   ),
                 )
-              else
+              else ...[
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: _Hint(),
+                ),
                 SectionGroup(
                   grouped: true,
                   children: [
@@ -202,6 +199,7 @@ class _OwnSongs extends StatelessWidget {
                       _OwnSongTile(song: song, names: names),
                   ],
                 ),
+              ],
               const SizedBox(height: 8),
             ],
           ),
@@ -231,6 +229,28 @@ class _OwnSongs extends StatelessWidget {
     }
   }
 }
+
+/// What the list is for, over the songs of both pages.
+class _Hint extends StatelessWidget {
+  const _Hint();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      AppLocalizations.of(context).songsHint,
+      textAlign: TextAlign.center,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+/// The [words] of a button on one line, smaller where they do not fit: the
+/// two buttons stay as high as each other.
+Widget _whole(String words) =>
+    FittedBox(fit: BoxFit.scaleDown, child: Text(words, softWrap: false));
 
 /// The text copied, or null: nothing copied, a picture, or a browser that
 /// does not let the page read it.

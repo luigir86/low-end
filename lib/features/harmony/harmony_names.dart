@@ -186,17 +186,15 @@ String progressionShort(AppLocalizations l10n, Progression p) => switch (p) {
   _ => progressionName(l10n, p),
 };
 
-/// "ii–V–I in La maggiore": what is being practised, and in which key. With
-/// the title of the [song] it is, that over its key; a giro the player wrote,
-/// whose numerals are in the bars under the circle, by its key alone.
+/// "ii–V–I in La maggiore": what is being practised, and in which key; a giro
+/// the player wrote, whose numerals are in the bars under the circle, by its
+/// key alone.
 String keyLine(
   AppLocalizations l10n,
   HarmonyController harmony,
-  NoteNames names, {
-  String? song,
-}) {
+  NoteNames names,
+) {
   final key = keyName(harmony, names);
-  if (song != null) return '$song\n$key';
   return switch (harmony.music.progression) {
     final p? => l10n.keyLine(progressionShort(l10n, p), key),
     null => key,
@@ -215,22 +213,23 @@ String degreeName(AppLocalizations l10n, int degree, {bool minor = false}) =>
       _ => minor ? l10n.degreeName7Minor : l10n.degreeName7,
     };
 
+/// The key in as few letters as it can be: "Sol", "Mi minore".
+String shortKeyName(HarmonyController harmony, NoteNames names) =>
+    harmony.music.keyIsMinor
+    ? keyName(harmony, names)
+    : spell(harmony.music.note.pitchClass, harmony.music.keyLetter, names);
+
 /// The progression's line in the middle of the dial while it plays: a
 /// progression with a name says it with its key, a major one by its tonic
 /// alone to keep the line short ("Blues in Fa", "Blues in Do minore"); one
 /// named by its numerals says only the key ("Do minore"), because the
-/// numerals are written bar by bar just below it. With the title of the
-/// [song] it is, that and the key: "Ballata · Sol".
+/// numerals are written bar by bar just below it.
 String hubKeyLine(
   AppLocalizations l10n,
   HarmonyController harmony,
-  NoteNames names, {
-  String? song,
-}) {
-  final key = harmony.music.keyIsMinor
-      ? keyName(harmony, names)
-      : spell(harmony.music.note.pitchClass, harmony.music.keyLetter, names);
-  if (song != null) return '$song · $key';
+  NoteNames names,
+) {
+  final key = shortKeyName(harmony, names);
   return switch (harmony.music.progression) {
     final p? &&
         (Progression.blues ||

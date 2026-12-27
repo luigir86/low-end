@@ -25,6 +25,7 @@
     img { width: 144px; height: 144px; object-fit: contain; }
     h1 { margin: 8px 0 0; font-size: 24px; line-height: 1.25; overflow-wrap: anywhere; }
     p { margin: 8px 0 0; color: #C9BDAC; }
+    #hint { margin-top: 16px; overflow-wrap: anywhere; }
     .buttons { margin-top: 24px; width: 100%; display: grid; gap: 12px; }
     a, button {
       box-sizing: border-box; min-height: 48px; padding: 12px 24px; border-radius: 24px;
@@ -58,6 +59,7 @@
     "play": "Play in the browser",
     "copy": "Copy the song",
     "copied": "Copied",
+    "store": "No Low End yet? Get it from Google Play, then come back here and tap Open again.",
     "hint": "Is Low End on your Home Screen? Copy the song, then in Harmony choose Songs, My songs, Paste."
   },
   "it": {
@@ -67,6 +69,7 @@
     "play": "Suona nel browser",
     "copy": "Copia il brano",
     "copied": "Copiato",
+    "store": "Non hai ancora Low End? Installala da Google Play, poi torna qui e tocca di nuovo Apri.",
     "hint": "Hai Low End nella schermata Home? Copia il brano, poi in Armonia scegli Brani, I miei, Incolla."
   },
   "es": {
@@ -76,6 +79,7 @@
     "play": "Tocar en el navegador",
     "copy": "Copiar el tema",
     "copied": "Copiado",
+    "store": "¿Aún no tienes Low End? Instálala desde Google Play y luego vuelve aquí y toca Abrir otra vez.",
     "hint": "¿Tienes Low End en la pantalla de inicio? Copia el tema y luego, en Armonía, elige Temas, Mis temas, Pegar."
   },
   "fr": {
@@ -85,6 +89,7 @@
     "play": "Jouer dans le navigateur",
     "copy": "Copier le morceau",
     "copied": "Copié",
+    "store": "Pas encore Low End ? Installez-la depuis Google Play, puis revenez ici et touchez de nouveau Ouvrir.",
     "hint": "Low End est sur votre écran d’accueil ? Copiez le morceau, puis dans Harmonie choisissez Morceaux, Mes morceaux, Coller."
   },
   "de": {
@@ -94,6 +99,7 @@
     "play": "Im Browser spielen",
     "copy": "Song kopieren",
     "copied": "Kopiert",
+    "store": "Noch kein Low End? Installiere es bei Google Play, komm dann hierher zurück und tippe noch einmal auf Öffnen.",
     "hint": "Hast du Low End auf dem Home-Bildschirm? Kopiere den Song und wähle dann in Harmonie Songs, Meine Songs, Einfügen."
   },
   "pt": {
@@ -103,6 +109,7 @@
     "play": "Tocar no navegador",
     "copy": "Copiar a música",
     "copied": "Copiado",
+    "store": "Ainda não tem o Low End? Instale pelo Google Play, depois volte aqui e toque em Abrir de novo.",
     "hint": "Tem o Low End na tela de início? Copie a música e depois, em Harmonia, escolha Músicas, Minhas músicas, Colar."
   }
 }
@@ -150,6 +157,7 @@
           encodeURIComponent('https://play.google.com/store/apps/details?id=com.luigir86.low_end') +
           ';end';
         show('open', text.open);
+        show('hint', text.store);
       }
       at('play').href = './#/song?' + song;
       show('play', text.play);
@@ -160,8 +168,16 @@
         show('copy', text.copy);
         show('hint', text.hint);
         at('copy').onclick = function () {
-          navigator.clipboard.writeText(location.href).then(function () {
+          var link = location.href;
+          Promise.resolve().then(function () {
+            return navigator.clipboard.writeText(link);
+          }).then(function () {
             at('copy').textContent = text.copied;
+          }, function () {
+            // Refused (the browser inside a chat may): the link itself, to
+            // be held and copied by hand.
+            show('hint', link);
+            getSelection().selectAllChildren(at('hint'));
           });
         };
       }

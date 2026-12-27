@@ -344,6 +344,11 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   Future<void> _openReceived(TrackRef track) async {
     if (_recording.active) await _recording.finish();
     _navigation.open(AppSection.player);
+    // The page of a song covers the Player, and is not closed for it: what
+    // is written there would be lost.
+    if (_settings.songs.editing) {
+      _notices.currentState?.show(_notificationTexts().songTrackWaits);
+    }
     await _player.open(track);
   }
 

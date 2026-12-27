@@ -493,7 +493,7 @@
   "@legendTab": {"description": "In the Harmony legend: the second card that peeks out of the circle under C♯ and F♯ (or D♭ and G♭); touching it swaps how they are written."},
   "legendBars": "Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the ivory one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has an ivory outline. The middle of the circle starts and stops it; the arrows show the other bars.",
   "songsTitle": "Songs",
-  "songsSubtitle": "Sets the key, the progression, the tempo and the style in one tap",
+  "songsHint": "Choose a song. To change it, tap the pencil beside the progression.",
   "songsExamples": "Examples",
   "@songsExamples": {
     "description": "The page of the song list with the example songs."
@@ -539,9 +539,17 @@
   "@songEdit": {
     "description": "The pencil in Harmony, and the title of the page it opens."
   },
+  "songFromThis": "New song from this one",
+  "@songFromThis": {
+    "description": "The pencil in Harmony, when what is on screen is not a song of the player's own: a new song starts from it."
+  },
   "songReceived": "Song received",
   "@songReceived": {
     "description": "The title of the page of a song someone sent."
+  },
+  "songReceivedHint": "It stays among your songs only if you save it",
+  "@songReceivedHint": {
+    "description": "Under the name of a song someone sent."
   },
   "songName": "Name",
   "@songName": {
@@ -569,6 +577,10 @@
   "@songBars": {
     "description": "How many bars the song has: 4, 8 or 12."
   },
+  "songMeter": "Meter",
+  "@songMeter": {
+    "description": "The time signature of a song, in a narrow field: as short as can be."
+  },
   "songKey": "Key",
   "@songKey": {
     "description": "The field and the sheet with the key of a song."
@@ -584,6 +596,10 @@
   "songKeyMinor": "Minor",
   "@songKeyMinor": {
     "description": "A minor key, beside a major one."
+  },
+  "songChordsStay": "The chords you chose stay the same",
+  "@songChordsStay": {
+    "description": "After changing between major and minor a song whose chords are written."
   },
   "songBar": "Bar {bar}",
   "@songBar": {
@@ -670,7 +686,7 @@
       }
     }
   },
-  "songPutBack": "Put back",
+  "songPutBack": "Restore",
   "@songPutBack": {
     "description": "Takes the values of the saved song again."
   },
@@ -690,6 +706,28 @@
   "songCopied": "Song copied: paste it in a message",
   "@songCopied": {
     "description": "Notice: there is no share sheet here, so the message was copied."
+  },
+  "songSaved": "“{title}” saved to your songs",
+  "@songSaved": {
+    "description": "A notice: the song has just been saved, under this title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "songDeleted": "“{title}” deleted",
+  "@songDeleted": {
+    "description": "A notice.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "songTrackWaits": "The track is open: save or close the song to hear it",
+  "@songTrackWaits": {
+    "description": "A notice: a track opened from another app is in the Player, under the page of a song."
   },
   "tunerHeld": "Holding the last note",
   "aboutSoundsTitle": "Sounds",

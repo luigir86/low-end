@@ -706,8 +706,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songsTitle => 'Songs';
 
   @override
-  String get songsSubtitle =>
-      'Stellt Tonart, Akkordfolge, Tempo und Stil mit einem Fingertipp ein';
+  String get songsHint =>
+      'Wähle einen Song. Zum Ändern tippe auf den Stift neben der Akkordfolge.';
 
   @override
   String get songsExamples => 'Beispiele';
@@ -746,7 +746,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songEdit => 'Song bearbeiten';
 
   @override
+  String get songFromThis => 'Neuer Song aus diesem';
+
+  @override
   String get songReceived => 'Song erhalten';
+
+  @override
+  String get songReceivedHint =>
+      'Er bleibt nur bei deinen Songs, wenn du ihn speicherst';
 
   @override
   String get songName => 'Name';
@@ -765,6 +772,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songBars => 'Takte';
 
   @override
+  String get songMeter => 'Taktart';
+
+  @override
   String get songKey => 'Tonart';
 
   @override
@@ -775,6 +785,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get songKeyMinor => 'Moll';
+
+  @override
+  String get songChordsStay => 'Die gewählten Akkorde bleiben, wie sie sind';
 
   @override
   String songBar(String bar) {
@@ -844,6 +857,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get songCopied => 'Song kopiert: füge ihn in eine Nachricht ein';
+
+  @override
+  String songSaved(String title) {
+    return '„$title“ bei deinen Songs gespeichert';
+  }
+
+  @override
+  String songDeleted(String title) {
+    return '„$title“ gelöscht';
+  }
+
+  @override
+  String get songTrackWaits =>
+      'Der Titel ist geöffnet: Speichere oder schließe den Song, um ihn zu hören';
 
   @override
   String get tunerHeld => 'Letzter Ton gehalten';

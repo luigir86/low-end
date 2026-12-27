@@ -268,25 +268,52 @@ class SongDraft extends ChangeNotifier {
     );
     _moved = {};
     _play();
+    // A tempo of 7/8 may be too fast for the bar of the saved song.
+    _write(bpm: metronome.bpm);
     notifyListeners();
   }
 
-  /// Goes on as a new song; the [saved] one stays as it is.
-  void duplicate() {
-    _saved = null;
+  /// Keeps the song as it is now as a new one, and goes on with that; the
+  /// one that was open stays as it was saved. Returns the new one.
+  Song duplicate() {
+    final copy = songs.save(_song.retitled(_saved!.title));
+    _saved = copy;
+    _opened = _song;
     _moved = {};
     notifyListeners();
+    return copy;
   }
 
   /// Keeps the song under [title], in the place of the [saved] one if there
-  /// is one: it is now the song Harmony plays.
-  void save(String title) {
+  /// is one: it is now the song Harmony plays. Returns it as kept. The page
+  /// closes next.
+  Song save(String title) {
+    _letGo();
     final kept = songs.save(_song.retitled(title), replacing: _saved?.title);
     songs.load(kept.title, own: true);
+    return kept;
+  }
+
+  /// Deletes the [saved] song; Harmony keeps what is on screen. The page
+  /// closes next.
+  void delete() {
+    _letGo();
+    songs.delete(_saved!.title);
+  }
+
+  /// The draft leads no more: the page takes a moment to leave the screen,
+  /// and what Harmony does meanwhile (the loop it goes back to is ready) is
+  /// not to be put back.
+  void _letGo() {
+    harmony.removeListener(_follow);
+    metronome.removeListener(_follow);
+    songs.editing = false;
   }
 
   /// Gives Harmony and the metronome back as they were when the page opened.
-  void giveBack() => _lead(() {
+  /// The page closes next.
+  void giveBack() {
+    _letGo();
     final was = _before.harmony;
     if (harmony.isPlaying && !_before.playing) unawaited(harmony.stop());
     playSong(
@@ -306,13 +333,11 @@ class SongDraft extends ChangeNotifier {
     if (harmony.music.startBar != _before.startBar) {
       harmony.goToBar(_before.startBar);
     }
-  });
+  }
 
   @override
   void dispose() {
-    harmony.removeListener(_follow);
-    metronome.removeListener(_follow);
-    songs.editing = false;
+    _letGo();
     super.dispose();
   }
 }

@@ -185,23 +185,28 @@ class _HomeShellState extends State<HomeShell> {
   /// turns, when the settings change (gestures unlocked) and when the guide
   /// closes.
   void _hintSwipe() {
-    final settings = _settings;
-    // Not at the very first launch: the guide opens then.
-    if (!mounted ||
-        settings == null ||
-        !DialLayout.isLandscape(context) ||
-        settings.gesturesLocked ||
-        _guideOpen ||
-        _pageGoing ||
-        settings.seenSwipeHint ||
-        !settings.seenGuide) {
-      return;
-    }
-    settings.markSwipeHintSeen();
+    if (!_mayHintSwipe) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      // Asked again: a song whose link opened the app has its page by now.
+      if (!_mayHintSwipe) return;
+      _settings!.markSwipeHintSeen();
       NoticeHost.of(context).show(AppLocalizations.of(context).swipeHint);
     });
+  }
+
+  bool get _mayHintSwipe {
+    final settings = _settings;
+    return mounted &&
+        settings != null &&
+        DialLayout.isLandscape(context) &&
+        !settings.gesturesLocked &&
+        !_guideOpen &&
+        !_pageGoing &&
+        // The page of a song is over the sections: the next time, then.
+        !AudioScope.of(context).songs.editing &&
+        !settings.seenSwipeHint &&
+        // Not at the very first launch: the guide opens then.
+        settings.seenGuide;
   }
 
   /// A tap on a tab goes to its section; what plays is started and stopped

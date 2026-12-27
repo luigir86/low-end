@@ -10,7 +10,9 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import com.ryanheise.audioservice.AudioServiceActivity
+import com.ryanheise.audioservice.AudioServicePlugin
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.plugin.common.MethodChannel
 
 // AudioServiceActivity shares the Flutter engine with the media notification,
@@ -19,15 +21,26 @@ class MainActivity : AudioServiceActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // An audio file opened or shared from another app ("Open with Low
         // End") goes to the Player; Flutter must not take it for a link.
-        if (savedInstanceState == null && ReceivedTracks.take(this, intent)) {
+        // Nor may a link run again when the phone only brings the app back.
+        if (savedInstanceState == null && ReceivedTracks.take(this, intent) ||
+            OpenLinks.ownLink(intent) != null && OpenLinks.seenBefore(intent, savedInstanceState != null)
+        ) {
             intent = Intent(Intent.ACTION_MAIN)
         }
+        val link = OpenLinks.ownLink(intent)
+        // The engine lives on while a sound plays with the screen gone (Back,
+        // up to Android 11): it takes no first route then, the link is sent.
+        val running = FlutterEngineCache.getInstance().contains(AudioServicePlugin.getFlutterEngineId())
         super.onCreate(savedInstanceState)
+        if (running && link != null) flutterEngine?.navigationChannel?.pushRouteInformation(link)
         if (savedInstanceState == null) FestiveSplash.apply(this)
         // The volume buttons set the app's loudness (media volume), even
         // before it starts, rather than the ringer.
         volumeControlStream = AudioManager.STREAM_MUSIC
     }
+
+    // The link the app is opened with (see OpenLinks.ownLink).
+    override fun getInitialRoute(): String? = OpenLinks.ownLink(intent) ?: super.getInitialRoute()
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(if (ReceivedTracks.take(this, intent)) Intent(Intent.ACTION_MAIN) else intent)

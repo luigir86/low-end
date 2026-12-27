@@ -53,6 +53,26 @@ class ScreenOnAndLinksTest {
     }
 
     @Test
+    fun theLinkThatOpensTheAppIsPassedOnWhole() {
+        // A song in F sharp minor, with an "&" in its title: nothing of it is
+        // decoded on the way (lib/features/songs/song_link.dart reads it).
+        val song = "lowend://song?title=Rock%20%26%20Roll&key=F%23m&chords=i-bVI-iv-V7&bpm=90"
+        assertEquals(song, OpenLinks.ownLink(Intent(Intent.ACTION_VIEW, Uri.parse(song))))
+        assertNull(OpenLinks.ownLink(Intent(Intent.ACTION_VIEW, Uri.parse("content://a/b.mp3"))))
+        assertNull(OpenLinks.ownLink(Intent(Intent.ACTION_MAIN)))
+        assertNull(OpenLinks.ownLink(null))
+    }
+
+    @Test
+    fun aLinkIsNotOpenedAgainWithTheApp() {
+        val link = Intent(Intent.ACTION_VIEW, Uri.parse("lowend://song?title=X"))
+        assertEquals(false, OpenLinks.seenBefore(link, restored = false))
+        assertEquals(true, OpenLinks.seenBefore(link, restored = true))
+        link.addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+        assertEquals(true, OpenLinks.seenBefore(link, restored = false))
+    }
+
+    @Test
     fun otherCallsAreNotImplemented() {
         val host = Robolectric.buildActivity(Activity::class.java).setup().get()
         val dart = FakeMessenger()

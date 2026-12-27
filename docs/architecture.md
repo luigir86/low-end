@@ -70,7 +70,7 @@ A `Song` holds a `Giro` like the menu's progressions do, so Harmony plays it wit
 
 While its page is open the song being written is a `SongDraft`, and it leads: it applies every change to the controllers, so what is seen and heard is the real Harmony, and puts back what anyone else changes meanwhile (`SongBook.editing` also makes the actions and the links refuse). `HarmonyController.editGiro` changes the chords under a progression that plays: like a change of style it comes in on the next bar line and goes on from the bar it had reached.
 
-A shared song is a message with a link; the song is in the link, after the `#`, which a browser does not send. `web/song.html` is a small static page beside the web app that passes it on: `intent://song?...` to the Android app (`lowend://song` in the manifest; Google Play if it is missing), `#/song?...` to the web app. `LowEndApp` hands both to `receiveSong`, which opens the page of the song: a link never saves anything.
+A shared song is a message with a link; the song is in the link, after the `#`, which a browser does not send. `web/song.html` is a small static page beside the web app that passes it on: `intent://song?...` to the Android app (`lowend://song` in the manifest; Google Play if it is missing), `#/song?...` to the web app. `LowEndApp` hands both to `receiveSong`, which opens the page of the song: a link never saves anything. When a link opens the app from closed, `MainActivity.getInitialRoute` gives it whole (Flutter would drop the `lowend://song` part), and `OpenLinks.seenBefore` keeps the same link from opening its page again when Android brings the app back.
 
 ## Tuner
 

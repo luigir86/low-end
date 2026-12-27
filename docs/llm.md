@@ -52,7 +52,7 @@ Four sections: **Metronome**, **Harmony** (Armonia), **Player** and **Tuner**. H
 | `harmony_play` | all optional: `song`, `note`, `voicing`, `chord`, `progression`, `start_bar`, `style`, `held_tone`, `flat` | Opens Harmony, applies the arguments and plays the piano if it was not playing (if it was, only the arguments change). See below for the values |
 | `harmony_stop` | none | Stops Harmony, also during the countdown |
 | `harmony_set` | same as `harmony_play` | Changes Harmony without starting, stopping or changing section |
-| `song_save` | `title`, `key`, `chords`, `bpm` (required), `time_signature`, `style` | Keeps a song among the player's own, in the place of the one with the same title if there is one; the title of an example gets a number after it. Plays nothing. Not allowed from links |
+| `song_save` | `title`, `key`, `chords`, `bpm` (required), `time_signature`, `style` | Keeps a song among the player's own, in the place of the one with the same title (capitals aside) if there is one; the title of an example gets a number after it. Plays nothing. Not allowed from links |
 | `song_delete` | `title` (required) | Deletes one of the player's own songs, with no way back: ask the person first. Not allowed from links |
 | `song_share` | `title` (required) | Opens the phone's share sheet with one of the player's own songs as a message: its chords, and a link that opens it in Low End. The person chooses whom to send it to. Where there is no share sheet the message is copied. Allowed from links |
 | `metronome_start` | all optional: `time_signature`, `bpm`, `subdivision`, `backbeat` | Opens the metronome, applies the arguments and starts it if it was not playing |
