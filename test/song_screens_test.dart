@@ -24,6 +24,9 @@ import 'package:low_end/features/songs/song_bars.dart';
 import 'package:low_end/features/songs/song_draft.dart';
 import 'package:low_end/features/songs/song_editor.dart';
 import 'package:low_end/features/songs/song_link.dart';
+import 'package:low_end/features/songs/song_pictures.dart';
+import 'package:low_end/features/songs/song_qr.dart';
+import 'package:low_end/features/songs/song_share_page.dart';
 import 'package:low_end/widgets/dial.dart';
 import 'package:low_end/widgets/twelve_keys.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,6 +75,7 @@ Future<AudioScope> _open(
   Song? playing,
   Size size = const Size(411, 914),
   SilentPianoOutput? piano,
+  SongPictures? pictures,
 }) async {
   SharedPreferences.setMockInitialValues({
     'seen_guide': true,
@@ -90,6 +94,7 @@ Future<AudioScope> _open(
       pianoOutput: piano ?? SilentPianoOutput(),
       micInput: FakeMicInput(),
       settings: settings,
+      songPictures: pictures,
     ),
   );
   await tester.pumpAndSettle();
@@ -126,8 +131,10 @@ Future<void> _stop(WidgetTester tester, AudioScope scope) async {
   await tester.pump(const Duration(seconds: 3));
 }
 
-String _name(WidgetTester tester) =>
-    tester.widget<TextField>(find.byType(TextField)).controller!.text;
+String _name(WidgetTester tester) => tester
+    .widget<TextField>(find.byKey(const Key('songName')))
+    .controller!
+    .text;
 
 /// The [title] of a song in the middle of the dial.
 Finder _inDial(String title) => find.descendant(
@@ -228,7 +235,7 @@ void main() {
     expect(_inDial('Ballad'), findsOneWidget);
     // The name alone is worth the question too.
     await _tapKey(tester, _edit);
-    await tester.enterText(find.byType(TextField), 'Lullaby');
+    await tester.enterText(find.byKey(const Key('songName')), 'Lullaby');
     await _tap(tester, find.byType(CloseButton));
     await _tap(tester, find.text('Keep editing'));
     await _tapKey(tester, _save);
@@ -760,16 +767,213 @@ void main() {
       ('lowend://song?title=X', 'This song cannot be read'),
     ]) {
       _copy(tester, text);
-      await tester.tap(find.byKey(const Key('pasteSong')));
+      await _tapKey(tester, const Key('importSong'));
+      await tester.tap(find.text('From the copied link'));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.textContaining(notice), findsOneWidget, reason: '$text');
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
     }
     _copy(tester, 'Ballad\nG | D\n\n${songLink(_ballad)}\nciao');
-    await _tapKey(tester, const Key('pasteSong'));
+    await _tapKey(tester, const Key('importSong'));
+    await _tap(tester, find.text('From the copied link'));
     expect(find.text('Song received'), findsOneWidget);
     expect(_name(tester), 'Ballad');
+  });
+
+  /// The picture of [song] as it is sent; the drawing is real work, outside
+  /// the test's clock.
+  Future<Uint8List> pictureOf(WidgetTester tester, Song song) async =>
+      (await tester.runAsync(
+        () async => songPicture(song, await loadSongQrMark()),
+      ))!;
+
+  /// Lets a picture be drawn or read, then shows what came of it.
+  Future<void> work(WidgetTester tester, bool Function() done) async {
+    for (var i = 0; i < 200 && !done(); i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  testWidgets('a song is imported from a picture with its QR code', (
+    tester,
+  ) async {
+    final pictures = FakeSongPictures();
+    final scope = await _open(tester, pictures: pictures);
+    await _tapKey(tester, _songs);
+    await _tap(tester, find.text('My songs'));
+    Future<void> import(Uint8List? picture, Finder expected) async {
+      pictures.next = picture;
+      await _tapKey(tester, const Key('importSong'));
+      await tester.tap(find.text('From a picture with a QR code'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await work(tester, () => expected.evaluate().isNotEmpty);
+      expect(expected, findsOneWidget);
+    }
+
+    // Closed without a choice, nothing is said.
+    await import(null, find.text('Import'));
+    await import(
+      Uint8List.fromList([1, 2, 3]),
+      find.textContaining('No song found in this picture'),
+    );
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await import(await pictureOf(tester, _ballad), find.text('Song received'));
+    await tester.pumpAndSettle();
+    expect(_name(tester), 'Ballad');
+    expect(scope.songs.songs, isEmpty);
+  });
+
+  testWidgets('a picture shared from a chat opens its song', (tester) async {
+    final pictures = FakeSongPictures();
+    final scope = await _open(tester, pictures: pictures);
+    scope.navigation.open(AppSection.metronome);
+    await tester.pumpAndSettle();
+    pictures.incoming.add(null);
+    final nothing = find.textContaining('No song found in this picture');
+    await work(tester, () => nothing.evaluate().isNotEmpty);
+    expect(nothing, findsOneWidget);
+    pictures.incoming.add(await pictureOf(tester, _ballad));
+    final received = find.text('Song received');
+    await work(tester, () => received.evaluate().isNotEmpty);
+    expect(received, findsOneWidget);
+    expect(_name(tester), 'Ballad');
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('sharing shows the QR code, and sends it with the message', (
+    tester,
+  ) async {
+    final song = _ballad.retitled('Ballad', artist: 'Low End');
+    final pictures = FakeSongPictures();
+    await _open(tester, songs: [song], playing: song, pictures: pictures);
+    await _tapKey(tester, _songs);
+    expect(find.text('Low End'), findsOneWidget);
+    await _tap(tester, find.tooltip('Share Ballad'));
+    expect(find.byType(SongSharePage), findsOneWidget);
+    expect(find.bySemanticsLabel('QR code of Ballad'), findsOneWidget);
+    // Sent before the picture is ready, the message goes by itself; there is
+    // no share sheet here, so it is copied.
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    const share = MethodChannel('low_end/share');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      share,
+      (_) async => false,
+    );
+    addTearDown(() {
+      for (final channel in [SystemChannels.platform, share]) {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        );
+      }
+    });
+    pictures.shares = false;
+    await _tapKey(tester, const Key('songSend'));
+    expect(songFromMessage(copied!), song);
+    await tester.pump(const Duration(seconds: 5));
+    pictures.shares = true;
+    // Again until the picture is drawn.
+    for (var i = 0; i < 100 && pictures.shared.isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('songSend')));
+      await tester.pump();
+    }
+    final (:picture, :name, :text) = pictures.shared.first;
+    expect(name, 'Ballad');
+    expect(songFromMessage(text), song);
+    expect(await tester.runAsync(() => songFromPicture(picture)), song);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    // Back to the list it came from.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('importSong')), findsOneWidget);
+  });
+
+  testWidgets('the artist is written on the page, and comes from an example', (
+    tester,
+  ) async {
+    final scope = await _open(tester);
+    await scope.actions.call('harmony_set', {'song': 'Stand by Me'});
+    await tester.pumpAndSettle();
+    await _tapKey(tester, _edit);
+    const field = Key('songArtist');
+    String artist() =>
+        tester.widget<TextField>(find.byKey(field)).controller!.text;
+    expect(artist(), 'Ben E. King');
+    await tester.enterText(find.byKey(field), ' The  Band');
+    await tester.pumpAndSettle();
+    // Something to lose, also when it is all that changed.
+    await _tap(tester, find.byType(CloseButton));
+    await _tap(tester, find.text('Keep editing'));
+    await _tapKey(tester, _save);
+    expect(scope.songs.songs.single.artist, 'The Band');
+    expect(scope.songs.songs.single.title, 'Stand by Me 2');
+    await _tapKey(tester, _edit);
+    expect(artist(), 'The Band');
+  });
+
+  testWidgets('the chords can go back to those the page opened on', (
+    tester,
+  ) async {
+    final scope = await _open(tester, songs: [_ballad], playing: _ballad);
+    await _tapKey(tester, _edit);
+    const restore = Key('songRestore');
+    expect(find.byKey(restore), findsNothing);
+    await _tapKey(tester, SongBars.chordKey(1));
+    await _choose(tester, 2);
+    await _tap(tester, find.text('8'));
+    await _tapKey(tester, const Key('songBarDone'));
+    await _tapKey(tester, const Key('songStyle'));
+    await _tap(tester, find.text('Arpeggio').last);
+    await _tapKey(tester, restore);
+    await _tap(tester, find.text('Cancel'));
+    expect(scope.harmony.music.giro, isNot(_ballad.giro));
+    await _tapKey(tester, restore);
+    await _tapKey(tester, _yes);
+    expect(scope.harmony.music.giro, _ballad.giro);
+    expect(find.byKey(restore), findsNothing);
+    // Only the chords: the rest is as chosen.
+    expect(scope.harmony.style, HarmonyStyle.arpeggio);
+    // Longer again, the bars added are not those thrown away.
+    await _tap(tester, find.text('8'));
+    expect(scope.harmony.music.giro.bars, [
+      ..._ballad.giro.bars,
+      ..._ballad.giro.bars,
+    ]);
+    await _tapKey(tester, _save);
+    expect(scope.songs.songs.single.style, HarmonyStyle.arpeggio);
+  });
+
+  testWidgets('a song started from nothing has no chords to go back to', (
+    tester,
+  ) async {
+    await _open(tester);
+    await _tapKey(tester, _songs);
+    await _tap(tester, find.text('My songs'));
+    await _tapKey(tester, const Key('newSong'));
+    await _choose(tester, 0);
+    await _choose(tester, 3);
+    expect(find.byKey(const Key('songRestore')), findsNothing);
   });
 
   testWidgets('the menu has the progression of the song on screen, and '

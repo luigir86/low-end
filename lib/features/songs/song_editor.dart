@@ -15,17 +15,18 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/row_controls.dart';
 import '../../widgets/selected.dart';
+import '../harmony/harmony.dart';
 import '../harmony/harmony_setup.dart';
 import '../harmony/harmony_styles.dart';
 import '../metronome/signature_sheet.dart';
 import '../metronome/tempo_dialog.dart';
-import 'share_song.dart';
 import 'song.dart';
 import 'song_bars.dart';
 import 'song_book.dart';
 import 'song_draft.dart';
 import 'song_key_sheet.dart';
 import 'song_link.dart';
+import 'song_share_page.dart';
 
 /// Opens the page of a song over [navigator]: of the one on screen in Harmony
 /// (one of the player's own, to change it; an example, to make a copy of it;
@@ -56,6 +57,9 @@ Future<void> openSongEditor(
     metronome: metronome,
     songs: songs,
     saved: onScreen == null ? null : saved,
+    artist: onScreen == null || onScreen.own
+        ? ''
+        : exampleSongs.firstWhere((s) => s.title == onScreen.title).artist,
     song: blank
         ? Song(
             title: '',
@@ -160,6 +164,8 @@ class _SongEditorPageState extends State<SongEditorPage> {
   late var _named = widget.name;
   late final _name = TextEditingController(text: widget.name);
   final _nameFocus = FocusNode();
+  late final _artist = TextEditingController(text: _draft.song.artist);
+  final _artistFocus = FocusNode();
   final _songScroll = ScrollController();
   final _playedScroll = ScrollController();
 
@@ -173,9 +179,11 @@ class _SongEditorPageState extends State<SongEditorPage> {
   void initState() {
     super.initState();
     // With the keyboard up there is no room for the chords too.
-    _nameFocus.addListener(() {
-      if (_nameFocus.hasFocus) setState(() => _bar = null);
-    });
+    for (final focus in [_nameFocus, _artistFocus]) {
+      focus.addListener(() {
+        if (focus.hasFocus) setState(() => _bar = null);
+      });
+    }
     if (kIsWeb) {
       _name.addListener(() {
         // See _keepOverReload.
@@ -198,6 +206,8 @@ class _SongEditorPageState extends State<SongEditorPage> {
     _draft.dispose();
     _name.dispose();
     _nameFocus.dispose();
+    _artist.dispose();
+    _artistFocus.dispose();
     _songScroll.dispose();
     _playedScroll.dispose();
     super.dispose();
@@ -293,8 +303,21 @@ class _SongEditorPageState extends State<SongEditorPage> {
     });
   }
 
+  Future<void> _restoreChords() async {
+    final l10n = AppLocalizations.of(context);
+    final sure = await _ask(
+      title: l10n.songRestoreQuestion,
+      no: MaterialLocalizations.of(context).cancelButtonLabel,
+      yes: l10n.songRestore,
+    );
+    if (!sure || !mounted) return;
+    setState(() => _bar = null);
+    _draft.restoreChords();
+  }
+
   void _choose(int bar, int half) {
     _nameFocus.unfocus();
+    _artistFocus.unfocus();
     setState(() {
       _bar = bar;
       _half = half;
@@ -472,6 +495,8 @@ class _SongEditorPageState extends State<SongEditorPage> {
     );
     final name = [
       _nameField(context),
+      const SizedBox(height: 16),
+      _artistField(context),
       if (_draft.moved.isNotEmpty) _movedLine(context),
       const SizedBox(height: 16),
     ];
@@ -479,6 +504,17 @@ class _SongEditorPageState extends State<SongEditorPage> {
       _lengthRow(context),
       const SizedBox(height: 8),
       SongBars(draft: _draft, bar: bar, half: _half, onChosen: _choose),
+      // Under the bars, which do not move when it comes and goes.
+      if (_draft.chordsChanged)
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            key: const Key('songRestore'),
+            onPressed: _restoreChords,
+            icon: const Icon(Icons.undo),
+            label: Text(AppLocalizations.of(context).songRestoreChords),
+          ),
+        ),
     ];
     final played = [_howItIsPlayed(context)];
     // A phone on its side: the bars on the right, and beside them what the
@@ -550,6 +586,25 @@ class _SongEditorPageState extends State<SongEditorPage> {
       ),
     );
   }
+
+  Widget _artistField(BuildContext context) => TextField(
+    key: const Key('songArtist'),
+    controller: _artist,
+    focusNode: _artistFocus,
+    textCapitalization: TextCapitalization.words,
+    textInputAction: TextInputAction.done,
+    inputFormatters: [LengthLimitingTextInputFormatter(Song.titleLength)],
+    onChanged: _draft.setArtist,
+    decoration: InputDecoration(
+      labelText: AppLocalizations.of(context).songArtist,
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+      border: const OutlineInputBorder(
+        borderRadius: BorderRadius.all(
+          Radius.circular(LowEndShape.fieldRadius),
+        ),
+      ),
+    ),
+  );
 
   /// "In the saved song: ♩ = 72", for what had been changed in Harmony or on
   /// the metronome, with a button to take it back.

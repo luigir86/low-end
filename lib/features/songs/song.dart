@@ -18,6 +18,7 @@ import '../metronome/time_signature.dart';
 class Song {
   const Song({
     required this.title,
+    this.artist = '',
     required this.pitchClass,
     bool flat = false,
     required this.giro,
@@ -81,6 +82,7 @@ class Song {
     }
     return Song(
       title: title,
+      artist: tidyTitle('${fields['artist'] ?? ''}'),
       pitchClass: (_keys.indexOf(key[1]!) + sign) % 12,
       flat: sign < 0,
       giro: giro,
@@ -98,7 +100,8 @@ class Song {
   /// How many bars a song may have.
   static const lengths = [4, 8, 12];
 
-  /// The longest title: it must read in the middle of the dial.
+  /// The longest title, and artist: a title must read in the middle of the
+  /// dial.
   static const titleLength = 40;
 
   /// [title] on one line, without spaces at its ends, cut at [titleLength].
@@ -108,6 +111,12 @@ class Song {
   }
 
   final String title;
+
+  /// Who made it known, as in the examples; empty when the player wrote none.
+  final String artist;
+
+  /// The title and, when there is one, the artist: "Ballad – Low End".
+  String get signedTitle => artist.isEmpty ? title : '$title – $artist';
 
   /// The key, in semitones above C; minor when [giro] is.
   final int pitchClass;
@@ -131,10 +140,11 @@ class Song {
 
   /// The song in named fields: {title: Ballad, key: G, chords: "I | vi | IV
   /// V | I", bpm: 72, time_signature: 4/4, style: arpeggio}; the key of a
-  /// minor one as "Gm". [forLink]: the chords with no sign a link would have
+  /// minor one as "Gm"; the artist only when there is one. [forLink]: the chords with no sign a link would have
   /// to escape ("I-vi-IV.V-I").
   Map<String, Object> toFields({bool forLink = false}) => {
     'title': title,
+    if (artist.isNotEmpty) 'artist': artist,
     'key': '${_keyName()}${giro.minor ? 'm' : ''}',
     'chords': forLink
         ? giroToText(giro, bar: '-', half: '.')
@@ -150,8 +160,9 @@ class Song {
     _ => _keys[pitchClass],
   };
 
-  Song retitled(String title) => Song(
+  Song retitled(String title, {String? artist}) => Song(
     title: title,
+    artist: artist ?? this.artist,
     pitchClass: pitchClass,
     flat: flat,
     giro: giro,
@@ -164,6 +175,7 @@ class Song {
   bool operator ==(Object other) =>
       other is Song &&
       other.title == title &&
+      other.artist == artist &&
       other.pitchClass == pitchClass &&
       other.flat == flat &&
       other.giro == giro &&
@@ -173,7 +185,7 @@ class Song {
 
   @override
   int get hashCode =>
-      Object.hash(title, pitchClass, flat, giro, bpm, signature, style);
+      Object.hash(title, artist, pitchClass, flat, giro, bpm, signature, style);
 
   @override
   String toString() => '${toFields()}';

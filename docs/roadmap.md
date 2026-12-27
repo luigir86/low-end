@@ -19,7 +19,7 @@ Fuori dal limite dei due lavori, perché non sono codice: la **Fondazione Fossan
 
 ## Prossimi, in ordine
 
-1. **I brani propri** (RF-ARM-22, 23 e 24; deciso da Luigi il 26/12, al posto di "Personalizzazione temporanea delle progressioni" e di "Salvare i brani dell'utente", rimandata il 7/12): scrivere un brano da zero o da un esempio, salvarlo, condividerlo con un link. **Costruito sul ramo parallelo** (thread "Creare e modificare brani custom"), da provare sul telefono. Il 27/12 otto revisioni hanno guardato le quattro schede del ramo, e le loro correzioni ci sono tutte, con quelle pensate per la versione dopo (thread "Ordinare i risultati delle otto revisioni"): riprese mai perse, giro e luce a tempo, accordatore che si legge, centro dell'Armonia a grandezza piena, tonalità con il bemolle nei brani, disegno più leggero, lettore di schermo sulle quattro schede, microfono nella web app. **Si provano insieme, con un solo APK**. Dopo l'unione su `main`: provare dal vero il link con l'app dallo Store, dal browser e dall'iPhone, e una prova con un musicista che non conosce l'app.
+1. **I brani propri** (RF-ARM-22, 23 e 24; deciso da Luigi il 26/12, al posto di "Personalizzazione temporanea delle progressioni" e di "Salvare i brani dell'utente", rimandata il 7/12): scrivere un brano da zero o da un esempio, salvarlo, condividerlo con un link. **Costruito sul ramo parallelo** (thread "Creare e modificare brani custom"), da provare sul telefono. Il 27/12 otto revisioni hanno guardato le quattro schede del ramo, e le loro correzioni ci sono tutte, con quelle pensate per la versione dopo (thread "Ordinare i risultati delle otto revisioni"): riprese mai perse, giro e luce a tempo, accordatore che si legge, centro dell'Armonia a grandezza piena, tonalità con il bemolle nei brani, disegno più leggero, lettore di schermo sulle quattro schede, microfono nella web app. Il 27/12 si sono aggiunti, chiesti da Luigi: l'artista, *Ripristina gli accordi*, la condivisione con un QR e *Importa* da un'immagine. **Si provano insieme, con un solo APK**. Dopo l'unione su `main`: provare dal vero il link con l'app dallo Store, dal browser e dall'iPhone, e una prova con un musicista che non conosce l'app.
 
 ## Idee, non ora
 
@@ -38,6 +38,7 @@ Fuori dal limite dei due lavori, perché non sono codice: la **Fondazione Fossan
 
 ## No, deciso di non fare
 
+- Un lettore di QR con la fotocamera dentro l'app: la fotocamera del telefono lo fa già, e Low End chiederebbe un permesso in più (27 dicembre 2026).
 - Partiture PDF, MusicXML, MIDI.
 - Account, cloud, server, tracciamento.
 - Donazioni.

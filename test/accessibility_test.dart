@@ -18,7 +18,9 @@ import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/harmony/harmony_panel.dart';
 import 'package:low_end/features/songs/song.dart';
 import 'package:low_end/features/songs/song_bars.dart';
+import 'package:low_end/features/songs/song_share_page.dart';
 import 'package:low_end/widgets/dial.dart';
+import 'package:low_end/widgets/twelve_keys.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -299,6 +301,19 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('songKey')));
     await tester.pumpAndSettle();
+    await expectAccessible(tester);
+    Navigator.of(tester.element(find.byType(TwelveKeys))).pop();
+    await tester.pumpAndSettle();
+    // Chords changed, there is a button to go back; then the page that shares.
+    await tester.ensureVisible(find.text('8'));
+    await tester.tap(find.text('8'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('songRestore')));
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+    await tester.tap(find.byKey(const Key('shareSong')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SongSharePage), findsOneWidget);
     await expectAccessible(tester);
     handle.dispose();
   });

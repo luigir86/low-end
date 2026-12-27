@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../audio/audio_scope.dart';
 import '../../audio/pitch.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/choice_menu.dart';
 import '../../widgets/row_controls.dart';
 import '../../widgets/section_group.dart';
 import '../../widgets/section_icons.dart';
@@ -15,10 +16,11 @@ import '../harmony/harmony_setup.dart';
 import '../harmony/harmony_styles.dart';
 import '../metronome/time_signature.dart';
 import 'example_song.dart';
-import 'share_song.dart';
+import 'receive_song.dart';
 import 'song.dart';
 import 'song_editor.dart';
 import 'song_link.dart';
+import 'song_share_page.dart';
 
 /// The songs, in two pages: the examples and the player's own, which opens
 /// first when one of them is on screen. Choosing a song applies it and
@@ -140,7 +142,7 @@ class _ExampleSongs extends StatelessWidget {
 }
 
 /// The player's own songs, the newest first, under the two ways to get one:
-/// writing it, or taking it from a message.
+/// writing it, or taking one that someone sent.
 class _OwnSongs extends StatelessWidget {
   const _OwnSongs();
 
@@ -177,11 +179,13 @@ class _OwnSongs extends StatelessWidget {
                     ),
                     const SizedBox(width: rowGap),
                     Expanded(
-                      child: OutlinedButton.icon(
-                        key: const Key('pasteSong'),
-                        onPressed: () => _paste(context),
-                        icon: const Icon(Icons.content_paste),
-                        label: _whole(l10n.songPaste),
+                      child: Builder(
+                        builder: (button) => OutlinedButton.icon(
+                          key: const Key('importSong'),
+                          onPressed: () => _import(button),
+                          icon: const Icon(Icons.file_download_outlined),
+                          label: _whole(l10n.songImport),
+                        ),
                       ),
                     ),
                   ],
@@ -224,6 +228,37 @@ class _OwnSongs extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// Asks where the song is: in a picture with its QR code, or in a message
+  /// copied from a chat.
+  Future<void> _import(BuildContext button) async {
+    final l10n = AppLocalizations.of(button);
+    final pictures = AudioScope.of(button).songPictures;
+    final navigator = Navigator.of(button);
+    final fromPicture = await showChoiceMenu<bool>(
+      anchor: button,
+      selected: null,
+      choices: [
+        Choice(
+          value: true,
+          title: l10n.songImportPicture,
+          leading: const Icon(Icons.qr_code_2),
+        ),
+        Choice(
+          value: false,
+          title: l10n.songImportLink,
+          leading: const Icon(Icons.content_paste),
+        ),
+      ],
+    );
+    if (fromPicture == null || !button.mounted) return;
+    if (!fromPicture) return _paste(button);
+    // Nothing awaited between the touch and the chooser: see pick.
+    final picture = await pictures.pick();
+    if (picture != null && navigator.mounted) {
+      await receiveSongPicture(navigator, picture);
+    }
   }
 
   /// Opens the song of the message copied from a chat; nothing is kept until
@@ -317,6 +352,8 @@ class _OwnSongTile extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (song.artist.isNotEmpty)
+            Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis),
           Text(
             giroChords(music, names),
             semanticsLabel: giroChords(

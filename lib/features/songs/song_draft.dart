@@ -22,13 +22,15 @@ enum SongField { key, signature, bpm, style }
 /// page without saving gives Harmony back as it was ([giveBack]).
 class SongDraft extends ChangeNotifier {
   /// Starts from what Harmony has now, or from [song]; [saved] is the song
-  /// of the player's this one will replace.
+  /// of the player's this one will replace. [artist] is that of the example
+  /// a new one starts from.
   SongDraft({
     required this.harmony,
     required this.metronome,
     required this.songs,
     Song? song,
     this._saved,
+    String artist = '',
   }) : _before = (
          harmony: harmony.setup,
          startBar: harmony.music.startBar,
@@ -36,7 +38,7 @@ class SongDraft extends ChangeNotifier {
          bpm: metronome.bpm,
          playing: harmony.isPlaying,
        ) {
-    _song = song ?? _heard;
+    _song = song ?? _heard.retitled('', artist: _saved?.artist ?? artist);
     _opened = _song;
     if (_saved case final saved?) {
       _moved = {
@@ -93,7 +95,31 @@ class SongDraft extends ChangeNotifier {
 
   /// Whether there is something to lose. A new song whose chords were never
   /// touched has nothing.
-  bool get changed => _song != _opened && !(_saved == null && isBlank);
+  bool get changed =>
+      _song != _opened &&
+      !(_saved == null && isBlank && _song.artist == _opened.artist);
+
+  /// Whether the chords are no longer those the page opened on, so that
+  /// [restoreChords] has something to do. A song started from nothing has none
+  /// to go back to.
+  bool get chordsChanged {
+    final was = _opened.giro;
+    return giro != was && was != blank(minor: was.minor, length: was.length);
+  }
+
+  /// Takes back the chords, the bars and the mode the page opened on. The
+  /// key, the tempo and the rest stay as they are now.
+  void restoreChords() {
+    _bars.clear();
+    _halves.clear();
+    _setGiro(_opened.giro);
+  }
+
+  /// Writes who made the song known; nothing of it is heard.
+  void setArtist(String artist) {
+    _song = _song.retitled(_song.title, artist: Song.tidyTitle(artist));
+    notifyListeners();
+  }
 
   /// The giro of a new song: [length] bars of its first chord.
   static Giro blank({required bool minor, int length = 4}) => Giro(
@@ -132,7 +158,7 @@ class SongDraft extends ChangeNotifier {
   /// Harmony or the metronome changed: from a new bar, or from outside.
   void _follow() {
     if (_leading) return;
-    final heard = _heard.retitled(_song.title);
+    final heard = _heard.retitled(_song.title, artist: _song.artist);
     if (heard != _song || !harmony.music.showsKey || harmony.continuous) {
       _play();
     }
@@ -148,6 +174,7 @@ class SongDraft extends ChangeNotifier {
     HarmonyStyle? style,
   }) => _song = Song(
     title: _song.title,
+    artist: _song.artist,
     pitchClass: pitchClass ?? _song.pitchClass,
     flat: flat ?? _song.flat,
     giro: giro ?? _song.giro,

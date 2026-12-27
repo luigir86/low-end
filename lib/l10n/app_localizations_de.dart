@@ -785,11 +785,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songNew => 'Neuer Song';
 
   @override
-  String get songPaste => 'Einfügen';
+  String get songImport => 'Importieren';
+
+  @override
+  String get songImportPicture => 'Aus einem Bild mit QR-Code';
+
+  @override
+  String get songImportLink => 'Aus dem kopierten Link';
 
   @override
   String get songPasteNothing =>
       'Kein Song zum Einfügen. Kopiere zuerst die Nachricht mit dem Link zum Song.';
+
+  @override
+  String get songPictureNothing =>
+      'Kein Song in diesem Bild. Prüfe, ob der QR-Code ganz zu sehen ist.';
 
   @override
   String get songUnreadable =>
@@ -819,6 +829,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get songName => 'Name';
+
+  @override
+  String get songArtist => 'Interpret (optional)';
 
   @override
   String songNumbered(String number) {
@@ -910,12 +923,36 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songPutBack => 'Zurücksetzen';
 
   @override
+  String get songRestoreChords => 'Akkorde zurücksetzen';
+
+  @override
+  String get songRestoreQuestion => 'Zurück zu den Akkorden vom Anfang?';
+
+  @override
+  String get songRestore => 'Zurücksetzen';
+
+  @override
   String get songOpen => 'Der offene Song';
 
   @override
   String songShareOne(String title) {
     return '$title teilen';
   }
+
+  @override
+  String get songShareTitle => 'Song teilen';
+
+  @override
+  String get songQrHint =>
+      'Richte die Kamera eines anderen Handys darauf, um den Song zu öffnen';
+
+  @override
+  String songQrOf(String title) {
+    return 'QR-Code von $title';
+  }
+
+  @override
+  String get songSend => 'Senden';
 
   @override
   String get songCopied => 'Song kopiert: füge ihn in eine Nachricht ein';

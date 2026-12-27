@@ -66,12 +66,12 @@ Song _read(String query) {
   }
 }
 
-/// What the player sends: the title, the chords in the sender's own note
+/// What the player sends: the title and the artist, the chords in the sender's own note
 /// names (four bars to a line), how it is played, and the link.
 String songMessage(Song song, AppLocalizations l10n, NoteNames names) {
   final bars = giroChords(songMusic(song), names).split(' | ');
   return [
-    song.title,
+    song.signedTitle,
     for (var i = 0; i < bars.length; i += 4) bars.sublist(i, i + 4).join(' | '),
     '${song.signature.label} · ${l10n.bpmValue('${song.bpm}')} · '
         '${styleNameOf(l10n, song.style)}',

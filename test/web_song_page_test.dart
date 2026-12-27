@@ -38,7 +38,8 @@ void main() {
             l10n.harmonyTab,
             l10n.songsTitle,
             l10n.songsMine,
-            l10n.songPaste,
+            l10n.songImport,
+            l10n.songImportLink,
           ]),
           reason: language,
         );
@@ -49,6 +50,7 @@ void main() {
   test('it passes on every field of a song, and nothing else', () {
     final song = Song(
       title: 'x',
+      artist: 'y',
       pitchClass: 0,
       giro: Progression.blues.giro,
       bpm: 100,

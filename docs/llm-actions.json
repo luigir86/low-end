@@ -354,6 +354,10 @@
           "type": "string",
           "description": "Its name, at most 40 characters."
         },
+        "artist": {
+          "type": "string",
+          "description": "Who made it known, at most 40 characters; left out, it has none."
+        },
         "key": {
           "type": "string",
           "description": "The key: a letter with b or # if needed, and m for a minor one: G, Bb, F#m."
@@ -422,7 +426,7 @@
   },
   {
     "name": "song_share",
-    "description": "Opens the phone's share sheet with one of the player's own songs as a message: its chords, and a link that opens it in Low End. The person chooses whom to send it to. Where there is no share sheet the message is copied.",
+    "description": "Opens the page that shares one of the player's own songs: its QR code, which another phone's camera opens in Low End, and a button with which the person sends it through the phone's share sheet, as a picture with its chords and a link.",
     "input_schema": {
       "type": "object",
       "properties": {

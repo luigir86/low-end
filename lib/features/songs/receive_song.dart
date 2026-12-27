@@ -1,30 +1,19 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_navigation.dart';
 import '../../app/notice.dart';
-import '../../app/share_app.dart';
 import '../../audio/audio_scope.dart';
 import '../../l10n/app_localizations.dart';
 import 'example_song.dart';
 import 'song.dart';
 import 'song_editor.dart';
-import 'song_link.dart';
-
-/// Opens the phone's share sheet with [song] as a message ([songMessage]);
-/// where there is none the message is copied, and a notice says so.
-Future<void> shareSong(BuildContext context, Song song) async {
-  final l10n = AppLocalizations.of(context);
-  final notices = NoticeHost.of(context);
-  final names = AudioScope.of(context).settings
-      .noteNames(Localizations.localeOf(context));
-  if (await shareOrCopy(songMessage(song, l10n, names))) {
-    notices.show(l10n.songCopied);
-  }
-}
+import 'song_qr.dart';
 
 /// Opens a [song] someone sent, by its link or pasted: on its page, ready to
 /// be played and saved, but kept only if the player saves it. One the player
-/// already has, under whatever title, is just played again. While another is
+/// already has, under whatever title or
+/// artist, is just played again. While another is
 /// being written a notice says to close that first, and the link is to be
 /// opened again.
 void receiveSong(NavigatorState navigator, Song song) {
@@ -40,7 +29,7 @@ void receiveSong(NavigatorState navigator, Song song) {
   navigator.popUntil((route) => route.isFirst);
   scope.navigation.open(AppSection.harmony);
   final mine = scope.songs.songs
-      .where((s) => s.retitled(song.title) == song)
+      .where((s) => s.retitled(song.title, artist: song.artist) == song)
       .firstOrNull;
   if (mine == null) {
     openSongEditor(navigator, received: song);
@@ -53,4 +42,28 @@ void receiveSong(NavigatorState navigator, Song song) {
     songs: scope.songs,
   );
   notices.show(l10n.songAlreadyMine(mine.title));
+}
+
+/// Opens the song in the QR code of [picture], chosen in the app or shared to
+/// it, as [receiveSong] does; a notice says when there is none, also for the
+/// null of a picture that could not be opened.
+Future<void> receiveSongPicture(
+  NavigatorState navigator,
+  Uint8List? picture,
+) async {
+  final l10n = AppLocalizations.of(navigator.context);
+  final notices = NoticeHost.of(navigator.context);
+  final Song? song;
+  try {
+    song = picture == null ? null : await songFromPicture(picture);
+  } on FormatException {
+    notices.show(l10n.songUnreadable);
+    return;
+  }
+  if (!navigator.mounted) return;
+  if (song == null) {
+    notices.show(l10n.songPictureNothing);
+  } else {
+    receiveSong(navigator, song);
+  }
 }

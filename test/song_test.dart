@@ -142,6 +142,25 @@ void main() {
       }
     });
 
+    test('has an artist, if the player wrote one, wherever it goes', () {
+      final signed = Song.fromFields({
+        ..._ballad.toFields(),
+        'artist': ' Ben  E. King ',
+      });
+      expect(signed.artist, 'Ben E. King');
+      expect(signed, isNot(_ballad));
+      expect(Song.fromFields(signed.toFields()), signed);
+      expect(songFromMessage(songLink(signed)), signed);
+      expect(signed.retitled('Other').artist, 'Ben E. King');
+      expect(
+        songMessage(signed, AppLocalizationsEn(), NoteNames.letters),
+        startsWith('Ballad – Ben E. King\n'),
+      );
+      // The songs of before have none, and are written as they were.
+      expect(_ballad.artist, '');
+      expect(_ballad.toFields().keys, isNot(contains('artist')));
+    });
+
     test('keeps a key written with a flat, C♯ and F♯ only', () {
       for (final (key, note, flat) in [
         ('Db', 1, true),

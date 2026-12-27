@@ -538,14 +538,20 @@
   "@songNew": {
     "description": "The button that starts a new song, and the title of its page."
   },
-  "songPaste": "Paste",
-  "@songPaste": {
+  "songImport": "Import",
+  "@songImport": {
     "description": "The button that takes a song from the message copied from a chat."
   },
+  "songImportPicture": "From a picture with a QR code",
+  "@songImportPicture": {"description": "Menu of the Import button, in the songs: choose a picture that has the QR code of a song."},
+  "songImportLink": "From the copied link",
+  "@songImportLink": {"description": "Menu of the Import button, in the songs: the message or the link copied from a chat."},
   "songPasteNothing": "No song to paste. Copy the message with the song’s link first.",
   "@songPasteNothing": {
     "description": "Notice: the clipboard holds no song. It says what to copy."
   },
+  "songPictureNothing": "No song found in this picture. Check that the whole QR code is in it.",
+  "@songPictureNothing": {"description": "Notice: the picture chosen has no QR code of a song that can be read."},
   "songUnreadable": "This song cannot be read. It may need a newer version of Low End.",
   "@songUnreadable": {
     "description": "Notice: the link of a song cannot be read."
@@ -583,6 +589,8 @@
   "@songName": {
     "description": "The field with the title of a song."
   },
+  "songArtist": "Artist (optional)",
+  "@songArtist": {"description": "Label of the field, on a song's page, for who made the song known."},
   "songNumbered": "Song {number}",
   "@songNumbered": {
     "description": "The name a new song starts with: Song 1.",
@@ -718,6 +726,12 @@
   "@songPutBack": {
     "description": "Takes the values of the saved song again."
   },
+  "songRestoreChords": "Restore the chords",
+  "@songRestoreChords": {"description": "Button under the bars of a song: its chords go back to how they were when the page was opened."},
+  "songRestoreQuestion": "Go back to the chords you started from?",
+  "@songRestoreQuestion": {"description": "Asked before the chords changed on this page are lost."},
+  "songRestore": "Restore",
+  "@songRestore": {"description": "Button that confirms it."},
   "songOpen": "The open song",
   "@songOpen": {
     "description": "The section of the progression menu with the chords of the song on screen."
@@ -731,6 +745,14 @@
       }
     }
   },
+  "songShareTitle": "Share the song",
+  "@songShareTitle": {"description": "Title of the page with a song's QR code."},
+  "songQrHint": "Point another phone’s camera at it to open the song",
+  "@songQrHint": {"description": "Under the QR code of a song."},
+  "songQrOf": "QR code of {title}",
+  "@songQrOf": {"description": "What a screen reader says of the QR code.", "placeholders": {"title": {"type": "String"}}},
+  "songSend": "Send",
+  "@songSend": {"description": "Button that opens the share sheet with the QR code as a picture, the chords and the link."},
   "songCopied": "Song copied: paste it in a message",
   "@songCopied": {
     "description": "Notice: there is no share sheet here, so the message was copied."

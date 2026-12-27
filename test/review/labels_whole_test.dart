@@ -172,6 +172,7 @@ void main() {
         await touch(const Key('songBarDone'));
         await menu('songKey', 'song key');
         await menu('songStyle', 'song style');
+        await menu('shareSong', 'share a song');
         Navigator.of(shell).pop();
         await page;
         await settle();

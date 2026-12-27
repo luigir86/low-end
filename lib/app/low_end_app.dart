@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show SystemNavigator;
@@ -27,9 +28,11 @@ import '../features/player/player_controller.dart';
 import '../features/player/recording_controller.dart';
 import '../features/player/recording_controls.dart';
 import '../features/player/take_name.dart';
-import '../features/songs/share_song.dart';
+import '../features/songs/receive_song.dart';
 import '../features/songs/song.dart';
 import '../features/songs/song_link.dart';
+import '../features/songs/song_pictures.dart';
+import '../features/songs/song_share_page.dart';
 import '../features/tuner/reference_tone.dart';
 import '../features/tuner/tuner_controller.dart';
 import '../l10n/app_localizations.dart';
@@ -67,6 +70,7 @@ class LowEndApp extends StatefulWidget {
     this.receivedTracks,
     this.referenceToneOutput,
     this.install,
+    this.songPictures,
   });
 
   /// Audio output for the harmony; defaults to the device's speakers.
@@ -122,6 +126,10 @@ class LowEndApp extends StatefulWidget {
   /// default, nothing to install in the Android app and the tests.
   final AppInstall? install;
 
+  /// The songs' QR codes as pictures; the system's by default, and ones
+  /// without a phone when a test gives its own tone or click output.
+  final SongPictures? songPictures;
+
   @override
   State<LowEndApp> createState() => _LowEndAppState();
 }
@@ -155,6 +163,10 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
   StreamSubscription<void>? _playerInterrupted;
   StreamSubscription<TrackRef>? _received;
   StreamSubscription<TrackProblem>? _troubles;
+  StreamSubscription<Uint8List?>? _receivedPictures;
+  late final _songPictures =
+      widget.songPictures ??
+      (_testOutputs ? FakeSongPictures() : SongPictures.system());
   late final _tuner = TunerController(widget.micInput ?? RecordMicInput());
   // The tuning fork plays a violin's open A through an output of its own,
   // so Harmony's note and chord stay as they are.
@@ -227,7 +239,8 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     },
     shareSong: (song) async {
       if (_navigatorKey.currentContext case final context?) {
-        await shareSong(context, song);
+        // The answer does not wait for the page to close.
+        unawaited(shareSong(context, song));
       }
     },
     install: _install,
@@ -326,6 +339,8 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
                     ? const Stream<TrackRef>.empty()
                     : receivedTracks()))
             .listen(_openReceived, onError: _receiveFailed);
+    // The QR code of a song, shared from a chat.
+    _receivedPictures = _songPictures.received.listen(_openSongPicture);
     // If the app opens on the tuner (where it was left, or a link), start
     // listening once the first frame is up, so the microphone never delays
     // it. Opening on the harmony, its piano is got ready a moment later
@@ -370,6 +385,19 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     }
     // Over a take not saved, only after a yes.
     await _player.openChosen(track);
+  }
+
+  /// Opens the song in a picture shared from another app, as soon as there is
+  /// a screen to open it on.
+  void _openSongPicture(Uint8List? picture) {
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openSongPicture(picture);
+      });
+      return;
+    }
+    unawaited(receiveSongPicture(navigator, picture));
   }
 
   /// A file that did not open, or broke while it played, with a track still
@@ -778,6 +806,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     _referenceTone.removeListener(_onReferenceToneChanged);
     _commands?.cancel();
     _received?.cancel();
+    _receivedPictures?.cancel();
     _troubles?.cancel();
     _unplugged?.cancel();
     _moved?.cancel();
@@ -811,6 +840,7 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
       actions: _actions,
       settings: _settings,
       install: _install,
+      songPictures: _songPictures,
       child: ListenableBuilder(
         listenable: _settings,
         builder: (context, _) => _app(),

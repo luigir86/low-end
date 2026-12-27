@@ -58,7 +58,7 @@ class ReceivedTracksTest {
     }
 
     @Test
-    fun theManifestOffersLowEndForAudioOnly() {
+    fun theManifestOffersLowEndForAudioLinksAndSharedPictures() {
         val host = Robolectric.buildActivity(Activity::class.java).setup().get()
         val packages = host.packageManager
         fun opens(intent: Intent) = packages.queryIntentActivities(intent.setPackage(host.packageName), PackageManager.MATCH_DEFAULT_ONLY)
@@ -77,6 +77,8 @@ class ReceivedTracksTest {
         // And the link of a song someone sent (song_link.dart).
         assertTrue(opens(Intent(Intent.ACTION_VIEW, Uri.parse("lowend://song?title=Ballad&key=G"))))
         assertTrue(!opens(Intent(Intent.ACTION_VIEW).setDataAndType(content, "image/jpeg")))
+        // A picture only when shared: it may have the QR code of a song.
+        assertTrue(opens(Intent(Intent.ACTION_SEND).setType("image/jpeg")))
         assertTrue(!opens(Intent(Intent.ACTION_SEND).setType("text/plain")))
     }
 

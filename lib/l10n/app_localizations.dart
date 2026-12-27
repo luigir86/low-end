@@ -1438,14 +1438,32 @@ abstract class AppLocalizations {
   /// The button that takes a song from the message copied from a chat.
   ///
   /// In en, this message translates to:
-  /// **'Paste'**
-  String get songPaste;
+  /// **'Import'**
+  String get songImport;
+
+  /// Menu of the Import button, in the songs: choose a picture that has the QR code of a song.
+  ///
+  /// In en, this message translates to:
+  /// **'From a picture with a QR code'**
+  String get songImportPicture;
+
+  /// Menu of the Import button, in the songs: the message or the link copied from a chat.
+  ///
+  /// In en, this message translates to:
+  /// **'From the copied link'**
+  String get songImportLink;
 
   /// Notice: the clipboard holds no song. It says what to copy.
   ///
   /// In en, this message translates to:
   /// **'No song to paste. Copy the message with the song’s link first.'**
   String get songPasteNothing;
+
+  /// Notice: the picture chosen has no QR code of a song that can be read.
+  ///
+  /// In en, this message translates to:
+  /// **'No song found in this picture. Check that the whole QR code is in it.'**
+  String get songPictureNothing;
 
   /// Notice: the link of a song cannot be read.
   ///
@@ -1494,6 +1512,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Name'**
   String get songName;
+
+  /// Label of the field, on a song's page, for who made the song known.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist (optional)'**
+  String get songArtist;
 
   /// The name a new song starts with: Song 1.
   ///
@@ -1645,6 +1669,24 @@ abstract class AppLocalizations {
   /// **'Restore'**
   String get songPutBack;
 
+  /// Button under the bars of a song: its chords go back to how they were when the page was opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the chords'**
+  String get songRestoreChords;
+
+  /// Asked before the chords changed on this page are lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to the chords you started from?'**
+  String get songRestoreQuestion;
+
+  /// Button that confirms it.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get songRestore;
+
   /// The section of the progression menu with the chords of the song on screen.
   ///
   /// In en, this message translates to:
@@ -1656,6 +1698,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share {title}'**
   String songShareOne(String title);
+
+  /// Title of the page with a song's QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the song'**
+  String get songShareTitle;
+
+  /// Under the QR code of a song.
+  ///
+  /// In en, this message translates to:
+  /// **'Point another phone’s camera at it to open the song'**
+  String get songQrHint;
+
+  /// What a screen reader says of the QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code of {title}'**
+  String songQrOf(String title);
+
+  /// Button that opens the share sheet with the QR code as a picture, the chords and the link.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get songSend;
 
   /// Notice: there is no share sheet here, so the message was copied.
   ///

@@ -9,6 +9,7 @@ import '../features/metronome/metronome_controller.dart';
 import '../features/player/player_controller.dart';
 import '../features/player/recording_controller.dart';
 import '../features/songs/song_book.dart';
+import '../features/songs/song_pictures.dart';
 import '../features/tuner/reference_tone.dart';
 import '../features/tuner/tuner_controller.dart';
 
@@ -29,6 +30,7 @@ class AudioScope extends InheritedWidget {
     required this.actions,
     required this.settings,
     required this.install,
+    required this.songPictures,
     required super.child,
   });
 
@@ -52,6 +54,9 @@ class AudioScope extends InheritedWidget {
   /// "Install the app", in a browser tab of the web app.
   final AppInstall install;
 
+  /// The songs' QR codes as pictures: sent, chosen, shared to the app.
+  final SongPictures songPictures;
+
   static AudioScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AudioScope>();
     assert(scope != null, 'No AudioScope above this widget');
@@ -69,5 +74,6 @@ class AudioScope extends InheritedWidget {
       navigation != oldWidget.navigation ||
       actions != oldWidget.actions ||
       settings != oldWidget.settings ||
-      install != oldWidget.install;
+      install != oldWidget.install ||
+      songPictures != oldWidget.songPictures;
 }

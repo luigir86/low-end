@@ -121,7 +121,7 @@ class AppActions {
   /// is none (some tests).
   final Future<void> Function()? shareApp;
 
-  /// Opens the share sheet with a song of the player's own; null where there
+  /// Opens the page that shares a song of the player's own; null where there
   /// is none (some tests).
   final Future<void> Function(Song song)? shareSong;
 
@@ -295,6 +295,12 @@ class AppActions {
           'type': 'string',
           'description': 'Its name, at most 40 characters.',
         },
+        'artist': {
+          'type': 'string',
+          'description':
+              'Who made it known, at most 40 characters; left out, it has '
+              'none.',
+        },
         'key': {
           'type': 'string',
           'description':
@@ -360,10 +366,10 @@ class AppActions {
     const AppAction(
       name: 'song_share',
       description:
-          "Opens the phone's share sheet with one of the player's own songs "
-          'as a message: its chords, and a link that opens it in Low End. The '
-          'person chooses whom to send it to. Where there is no share sheet '
-          'the message is copied.',
+          "Opens the page that shares one of the player's own songs: its QR "
+          "code, which another phone's camera opens in Low End, and a button "
+          "with which the person sends it through the phone's share sheet, as "
+          'a picture with its chords and a link.',
       parameters: {
         'title': {
           'type': 'string',
