@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/notice.dart';
+import '../../app/theme.dart';
 import '../../audio/audio_scope.dart';
 import '../../audio/pitch.dart';
 import '../../l10n/app_localizations.dart';
@@ -77,6 +78,10 @@ class _ExampleSongs extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scope = AudioScope.of(context);
     final names = scope.settings.noteNames(Localizations.localeOf(context));
+    final open = switch (scope.songs.playing(scope.harmony.music)) {
+      (:final title, own: false) => title,
+      _ => null,
+    };
     return SingleChildScrollView(
       child: Column(
         children: [
@@ -94,6 +99,9 @@ class _ExampleSongs extends StatelessWidget {
                   if (song.progression.section == section)
                     ListTile(
                       key: ValueKey('song-${song.title}'),
+                      selected: song.title == open,
+                      selectedColor: Theme.of(context).colorScheme.onSurface,
+                      trailing: song.title == open ? const _OpenMark() : null,
                       title: Text(song.title),
                       isThreeLine: true,
                       // Who made it known, the harmony, then the preset.
@@ -146,10 +154,13 @@ class _OwnSongs extends StatelessWidget {
       listenable: scope.songs,
       builder: (context, _) {
         final songs = scope.songs.songs;
-        return SingleChildScrollView(
-          child: Column(
-            children: [
-              Padding(
+        final open = scope.songs.ownPlaying(scope.harmony.music);
+        // Only the songs in sight are built: writing out the chords of a
+        // hundred of them would be felt.
+        return CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
@@ -176,8 +187,10 @@ class _OwnSongs extends StatelessWidget {
                   ],
                 ),
               ),
-              if (songs.isEmpty)
-                Padding(
+            ),
+            if (songs.isEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
                   padding: const EdgeInsets.fromLTRB(32, 16, 32, 32),
                   child: Text(
                     l10n.songsMineEmpty,
@@ -186,23 +199,28 @@ class _OwnSongs extends StatelessWidget {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                )
-              else ...[
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  child: _Hint(),
                 ),
-                SectionGroup(
-                  grouped: true,
-                  children: [
-                    for (final song in songs)
-                      _OwnSongTile(song: song, names: names),
-                  ],
+              )
+            else ...[
+              const SliverPadding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                sliver: SliverToBoxAdapter(child: _Hint()),
+              ),
+              SliverList.builder(
+                itemCount: songs.length,
+                itemBuilder: (context, i) => GroupBlock(
+                  first: i == 0,
+                  last: i == songs.length - 1,
+                  child: _OwnSongTile(
+                    song: songs[i],
+                    names: names,
+                    open: songs[i] == open,
+                  ),
                 ),
-              ],
-              const SizedBox(height: 8),
+              ),
             ],
-          ),
+            const SliverToBoxAdapter(child: SizedBox(height: 8)),
+          ],
         );
       },
     );
@@ -262,19 +280,38 @@ Future<String?> _clipboardText() async {
   }
 }
 
+/// The tick of the song on screen, as in the menus; the line says by itself
+/// to a screen reader that it is the one chosen.
+class _OpenMark extends StatelessWidget {
+  const _OpenMark();
+
+  @override
+  Widget build(BuildContext context) =>
+      Icon(Icons.check, color: LowEndColors.of(context).activeFill);
+}
+
 class _OwnSongTile extends StatelessWidget {
-  const _OwnSongTile({required this.song, required this.names});
+  const _OwnSongTile({
+    required this.song,
+    required this.names,
+    required this.open,
+  });
 
   final Song song;
   final NoteNames names;
+
+  /// Whether it is the one on screen.
+  final bool open;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scope = AudioScope.of(context);
-    final music = songMusic(song, flats: scope.harmony.music.flats);
+    final music = songMusic(song);
     return ListTile(
       key: ValueKey('own-${song.title}'),
+      selected: open,
+      selectedColor: Theme.of(context).colorScheme.onSurface,
       title: Text(song.title, maxLines: 2, overflow: TextOverflow.ellipsis),
       isThreeLine: true,
       subtitle: Column(
@@ -293,10 +330,16 @@ class _OwnSongTile extends StatelessWidget {
           _Preset(signature: song.signature, bpm: song.bpm, style: song.style),
         ],
       ),
-      trailing: IconButton(
-        tooltip: l10n.songShareOne(song.title),
-        onPressed: () => shareSong(context, song),
-        icon: const Icon(Icons.share_outlined),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (open) const _OpenMark(),
+          IconButton(
+            tooltip: l10n.songShareOne(song.title),
+            onPressed: () => shareSong(context, song),
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
       ),
       onTap: () {
         applyOwnSong(

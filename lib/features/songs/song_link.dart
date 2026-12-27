@@ -80,11 +80,10 @@ String songMessage(Song song, AppLocalizations l10n, NoteNames names) {
   ].join('\n');
 }
 
-/// The music of [song], to write its chords and key out; [flats] as in
-/// [HarmonyMusic.flats].
-HarmonyMusic songMusic(Song song, {Set<int> flats = const {}}) => HarmonyMusic(
+/// The music of [song], to write its chords and key out.
+HarmonyMusic songMusic(Song song) => HarmonyMusic(
   pitchClass: song.pitchClass,
   voicing: HarmonyVoicing.progression,
   giro: song.giro,
-  flats: flats,
+  flats: {if (song.flat) song.pitchClass},
 );

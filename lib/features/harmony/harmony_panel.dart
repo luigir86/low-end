@@ -619,14 +619,7 @@ class _DialCenterState extends State<_DialCenter> {
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    // In a progression, the key in words: "ii–V–I in La maggiore"; a song by
-    // its title, over its key.
     final song = harmony.music.showsKey ? widget.song : null;
-    final keyText = song != null
-        ? keyName(harmony, names)
-        : harmony.music.showsKey
-        ? keyLine(l10n, harmony, names)
-        : null;
     // Spelled as in the key: D♯ in C♯ minor, G♭ in D♭.
     final rootName = spell(harmony.rootPitchClass, harmony.rootLetter, names);
     final chord = harmony.currentChord;
@@ -635,29 +628,38 @@ class _DialCenterState extends State<_DialCenter> {
     final sign = chord != null ? chordSign(chord, rootName) : rootName;
     final spoken = chord != null ? chordSymbol(chord, rootName, names) : null;
     if (!harmony.isPlaying) {
-      // As while it plays: every line on one line, the whole shrunk to fit.
+      final line = theme.textTheme.titleMedium?.copyWith(
+        color: theme.colorScheme.onSurface,
+      );
+      // What will be practised over its key, each on a line of its own so
+      // that they keep their size: "ii–V–I", "La maggiore"; a song by its
+      // title; a giro the player wrote, whose chords are in the bars under
+      // the circle, by its key alone.
+      final giro = switch (harmony.music.progression) {
+        final p? when song == null => progressionShort(l10n, p),
+        _ => null,
+      };
+      final key = keyName(harmony, names);
+      // The whole shrinks to fit only with large text or a long name.
       return FittedBox(
         fit: BoxFit.scaleDown,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (song != null)
-              _SongTitle(
-                song,
-                room: widget.room,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-            if (keyText != null)
+              _SongTitle(song, room: widget.room, lines: 2, style: line),
+            if (harmony.music.showsKey)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  keyText,
-                  softWrap: false,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: theme.colorScheme.onSurface,
+                child: Semantics(
+                  label: giro == null ? key : l10n.keyLine(giro, key),
+                  excludeSemantics: true,
+                  child: Column(
+                    children: [
+                      if (giro != null)
+                        Text(giro, softWrap: false, style: line),
+                      Text(key, softWrap: false, style: line),
+                    ],
                   ),
                 ),
               )
@@ -836,17 +838,25 @@ class _DialCenterState extends State<_DialCenter> {
   }
 }
 
-/// The title of a song on one line in the middle of the dial. As wide as the
-/// middle ([room]) and no more, a long one ending in "…": the player chose how
-/// long it is, and it must not shrink the chord over it.
+/// The title of a song in the middle of the dial, on one line or, where there
+/// is room, two ([lines]). As wide as the middle ([room]) and no more, a long
+/// one ending in "…": the player chose how long it is, and it must not shrink
+/// what is beside it.
 class _SongTitle extends StatelessWidget {
-  const _SongTitle(this.title, {this.spoken, required this.room, this.style});
+  const _SongTitle(
+    this.title, {
+    this.spoken,
+    required this.room,
+    this.lines = 1,
+    this.style,
+  });
 
   final String title;
 
   /// What a screen reader says, if more than the title.
   final String? spoken;
   final double room;
+  final int lines;
   final TextStyle? style;
 
   @override
@@ -857,8 +867,9 @@ class _SongTitle extends StatelessWidget {
     child: Text(
       title,
       semanticsLabel: spoken,
-      maxLines: 1,
+      maxLines: lines,
       overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
       style: style,
     ),
   );
@@ -1129,11 +1140,14 @@ class _ChordMenu extends StatelessWidget {
                     label: l10n.progressionLabel,
                     // The switch above already names it.
                     showLabel: false,
-                    // A name shrinks rather than being cut; numerals the
-                    // player wrote end in "…", they are in the bars.
+                    // A name shrinks rather than being cut. A song of the
+                    // player's own by its title; numerals of no song end in
+                    // "…", they are in the bars.
                     value: switch (harmony.music.progression) {
                       final p? => progressionName(l10n, p),
-                      null => giroName(l10n, harmony.music.giro),
+                      null =>
+                        songs.ownPlaying(harmony.music)?.title ??
+                            giroName(l10n, harmony.music.giro),
                     },
                     fitValue: harmony.music.progression != null,
                     onTap: () => _chooseProgression(field),

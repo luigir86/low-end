@@ -1328,9 +1328,7 @@ class AppActions {
       if (style != null) harmony.setStyle(style);
       if (heldTone != null) harmony.setContinuous(heldTone);
       final key = harmony.music.note.pitchClass;
-      if (flat != null && flat != harmony.music.spelledFlat(key)) {
-        harmony.toggleSpelling(key);
-      }
+      if (flat != null) harmony.setSpelling(key, flat: flat);
     });
   }
 

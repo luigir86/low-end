@@ -27,7 +27,7 @@ String chordSymbol(HarmonyChord chord, String note, NoteNames names) =>
     _chordSymbol(chordWords(names), chord, note, names);
 
 /// What a lead sheet writes after the root, as iReal Pro does: "−7",
-/// "Δ7", "ø", "o", nothing for a major triad. Signs, not words, so the same
+/// "Δ7", "ø", "°", nothing for a major triad. Signs, not words, so the same
 /// in every language and beside any note names. The minor is the minus sign,
 /// not a hyphen: a hyphen is a speck at the size of the dial.
 String chordSuffix(ChordQuality chord) => switch (chord) {
@@ -38,7 +38,7 @@ String chordSuffix(ChordQuality chord) => switch (chord) {
   ChordQuality.major7 => 'Δ7',
   ChordQuality.minor7 => '−7',
   ChordQuality.halfDiminished => 'ø',
-  ChordQuality.diminished => 'o',
+  ChordQuality.diminished => '°',
   ChordQuality.sus4 => 'sus4',
 };
 
@@ -185,21 +185,6 @@ String progressionShort(AppLocalizations l10n, Progression p) => switch (p) {
   Progression.blues || Progression.minorBlues => l10n.progressionBluesShort,
   _ => progressionName(l10n, p),
 };
-
-/// "ii–V–I in La maggiore": what is being practised, and in which key; a giro
-/// the player wrote, whose numerals are in the bars under the circle, by its
-/// key alone.
-String keyLine(
-  AppLocalizations l10n,
-  HarmonyController harmony,
-  NoteNames names,
-) {
-  final key = keyName(harmony, names);
-  return switch (harmony.music.progression) {
-    final p? => l10n.keyLine(progressionShort(l10n, p), key),
-    null => key,
-  };
-}
 
 /// The name of a degree of the scale, [degree] 0 for the tonic.
 String degreeName(AppLocalizations l10n, int degree, {bool minor = false}) =>

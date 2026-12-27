@@ -550,7 +550,7 @@ abstract class AppLocalizations {
   /// No description provided for @chordDiminished.
   ///
   /// In en, this message translates to:
-  /// **'Diminished (o)'**
+  /// **'Diminished (°)'**
   String get chordDiminished;
 
   /// No description provided for @chordSus4.

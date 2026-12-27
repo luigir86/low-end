@@ -18,6 +18,8 @@ void applySong(
     Song(
       title: song.title,
       pitchClass: song.pitchClass,
+      // An example leaves the key written as the player writes it.
+      flat: harmony.music.spelledFlat(song.pitchClass),
       giro: song.progression.giro,
       bpm: song.bpm,
       signature: song.signature,
@@ -63,6 +65,7 @@ void playSong(
 }) {
   void chords() => harmony
     ..setPitchClass(song.pitchClass)
+    ..setSpelling(song.pitchClass, flat: song.flat)
     ..setGiro(song.giro)
     ..setVoicing(voicing)
     ..setContinuous(continuous)

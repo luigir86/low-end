@@ -74,7 +74,7 @@
   "chordMajor7": "Sétima maior (Δ7)",
   "chordMinor7": "Sétima menor (−7)",
   "chordHalfDiminished": "Meio-diminuto (ø)",
-  "chordDiminished": "Diminuto (o)",
+  "chordDiminished": "Diminuto (°)",
   "chordSus4": "Quarta suspensa (sus4)",
   "harmonyChordHalfDiminished": "{note} meio-diminuto",
   "progressionInKey": "{name} em {key}",

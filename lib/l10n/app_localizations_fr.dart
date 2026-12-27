@@ -259,7 +259,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chordHalfDiminished => 'Demi-diminué (ø)';
 
   @override
-  String get chordDiminished => 'Diminué (o)';
+  String get chordDiminished => 'Diminué (°)';
 
   @override
   String get chordSus4 => 'Quarte suspendue (sus4)';

@@ -158,7 +158,7 @@
   "chordMajor7": "Major 7th (Δ7)",
   "chordMinor7": "Minor 7th (−7)",
   "chordHalfDiminished": "Half-diminished (ø)",
-  "chordDiminished": "Diminished (o)",
+  "chordDiminished": "Diminished (°)",
   "chordSus4": "Suspended 4th (sus4)",
   "harmonyChordHalfDiminished": "{note} half-diminished",
   "@harmonyChordHalfDiminished": {

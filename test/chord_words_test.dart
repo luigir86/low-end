@@ -33,7 +33,7 @@ void main() {
     expect(chordSign(c(ChordQuality.dominantFlat9), 'A'), 'A7♭9');
     expect(chordSign(c(ChordQuality.major7), 'Mi♭'), 'Mi♭Δ7');
     expect(chordSign(c(ChordQuality.halfDiminished), 'Ré'), 'Réø');
-    expect(chordSign(c(ChordQuality.diminished), 'B'), 'Bo');
+    expect(chordSign(c(ChordQuality.diminished), 'B'), 'B°');
     expect(chordSign(c(ChordQuality.sus4), 'G'), 'Gsus4');
     // The minus sign, not a hyphen, which is a speck at the dial's size.
     expect(chordSuffix(ChordQuality.minor), isNot('-'));

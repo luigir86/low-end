@@ -259,7 +259,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chordHalfDiminished => 'Meio-diminuto (ø)';
 
   @override
-  String get chordDiminished => 'Diminuto (o)';
+  String get chordDiminished => 'Diminuto (°)';
 
   @override
   String get chordSus4 => 'Quarta suspensa (sus4)';

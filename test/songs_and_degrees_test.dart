@@ -420,7 +420,13 @@ void main() {
       ..setVoicing(HarmonyVoicing.progression);
     await tester.pumpAndSettle();
     // The key's words held together: a wrapped line keeps "A major" whole.
-    expect(find.text('ii–V–I in A\u00A0major'), findsOneWidget);
+    // On two lines, each whole; read aloud as one.
+    expect(find.text('ii–V–I'), findsAtLeast(1));
+    expect(find.text('A\u00A0major'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('ii–V–I in A\u00A0major')),
+      findsAtLeast(1),
+    );
 
     // No numerals on the circle: they are under it and in the sheet.
     expect(

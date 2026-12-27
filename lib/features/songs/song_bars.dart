@@ -315,11 +315,20 @@ class SongChordPanel extends StatelessWidget {
             TwelveKeys([
               for (final (i, chord) in chords.indexed)
                 // The one on the note of the chord in the bar is that chord,
-                // whatever its kind.
+                // whatever its kind; on a note the song already has a chord
+                // on, that one again.
                 if (chord.offset == current.offset)
                   _key(current, writer, selected: true, strong: i < 6, put: put)
                 else
-                  _key(chord, writer, strong: i < 6, put: put),
+                  _key(
+                    giro.chords
+                            .where((c) => c.offset == chord.offset)
+                            .firstOrNull ??
+                        chord,
+                    writer,
+                    strong: i < 6,
+                    put: put,
+                  ),
             ]),
             SizedBox(height: low ? rowGap : 16),
             LayoutBuilder(

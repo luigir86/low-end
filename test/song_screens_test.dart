@@ -10,8 +10,10 @@ import 'package:low_end/app/home_shell.dart';
 import 'package:low_end/app/low_end_app.dart';
 import 'package:low_end/app/settings.dart';
 import 'package:low_end/audio/audio_scope.dart';
+import 'package:low_end/audio/loop_transport.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/piano_output.dart';
+import 'package:low_end/audio/piano_sound.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/features/harmony/giro_text.dart';
 import 'package:low_end/features/harmony/harmony.dart';
@@ -19,6 +21,7 @@ import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 import 'package:low_end/features/songs/song.dart';
 import 'package:low_end/features/songs/song_bars.dart';
+import 'package:low_end/features/songs/song_draft.dart';
 import 'package:low_end/features/songs/song_editor.dart';
 import 'package:low_end/features/songs/song_link.dart';
 import 'package:low_end/widgets/dial.dart';
@@ -42,12 +45,33 @@ const _save = Key('songSave');
 const _listen = Key('songListen');
 const _yes = Key('songYes');
 
+/// A piano whose sounds cannot be read.
+class _BrokenPiano extends SilentPianoOutput {
+  @override
+  Future<LoopStart> play({
+    required List<PianoChord> chords,
+    required PianoStyle style,
+    required int bpm,
+    required TimeSignature signature,
+    required double a4,
+    required double volume,
+    int phase = 0,
+    List<PianoChord?> secondHalves = const [],
+    bool fromTheTop = false,
+    bool onTheBeat = false,
+    bool patient = false,
+    bool handOver = false,
+    int Function(int bars)? landsOn,
+  }) async => throw StateError('no sound');
+}
+
 /// The app open on Harmony, in a progression; the scope of its controllers.
 Future<AudioScope> _open(
   WidgetTester tester, {
   List<Song> songs = const [],
   Song? playing,
   Size size = const Size(411, 914),
+  SilentPianoOutput? piano,
 }) async {
   SharedPreferences.setMockInitialValues({
     'seen_guide': true,
@@ -63,7 +87,7 @@ Future<AudioScope> _open(
   await tester.pumpWidget(
     LowEndApp(
       toneOutput: SilentToneOutput(),
-      pianoOutput: SilentPianoOutput(),
+      pianoOutput: piano ?? SilentPianoOutput(),
       micInput: FakeMicInput(),
       settings: settings,
     ),
@@ -409,6 +433,129 @@ void main() {
     expect(scope.harmony.music.giro.bars, _ballad.giro.bars);
   });
 
+  testWidgets('a new song lengthened before any chord is chosen turns minor '
+      'whole', (tester) async {
+    final scope = await _open(tester);
+    await _tapKey(tester, _songs);
+    await _tap(tester, find.text('My songs'));
+    await _tapKey(tester, const Key('newSong'));
+    await _choose(tester, 0);
+    await _tap(tester, find.text('12'));
+    await _tapKey(tester, const Key('songKey'));
+    await _tap(tester, find.text('Minor'));
+    expect(find.text('The chords you chose stay the same'), findsNothing);
+    expect(scope.harmony.music.giro, SongDraft.blank(minor: true, length: 12));
+  });
+
+  testWidgets('the key is written with the sharp or the flat, as chosen', (
+    tester,
+  ) async {
+    final scope = await _open(tester, songs: [_ballad], playing: _ballad);
+    await _tapKey(tester, _edit);
+    await _tapKey(tester, const Key('songKey'));
+    expect(find.byKey(const Key('songKeyFlat-true')), findsNothing);
+    // F♯ has two ways: the sheet stays to ask which.
+    await _choose(tester, 6);
+    expect(find.text('F♯\u00A0major'.replaceAll('\u00A0', ' ')), findsWidgets);
+    await _tapKey(tester, const Key('songKeyFlat-true'));
+    expect(find.byKey(const Key('songKeyFlat-true')), findsNothing);
+    expect(find.text('G♭ major'), findsOneWidget);
+    expect(scope.harmony.music.spelledFlat(6), isTrue);
+    await _tapKey(tester, _save);
+    expect(scope.songs.named('Ballad')!.toFields()['key'], 'Gb');
+    // Written the other way for something else, the song brings its own.
+    scope.harmony.toggleSpelling(6);
+    await scope.actions.call('harmony_set', {'song': 'Ballad'});
+    expect(scope.harmony.music.spelledFlat(6), isTrue);
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('closing gives back how the notes were written', (tester) async {
+    final scope = await _open(tester, songs: [_ballad], playing: _ballad);
+    await _tapKey(tester, _edit);
+    await _tapKey(tester, const Key('songKey'));
+    await _choose(tester, 6);
+    await _tapKey(tester, const Key('songKeyFlat-true'));
+    await _tap(tester, find.byType(CloseButton));
+    await _tapKey(tester, _yes);
+    expect(scope.harmony.music.flats, isEmpty);
+    expect(scope.harmony.music.pitchClass, 7);
+  });
+
+  testWidgets('"Listen" starts from the bar being written, or from the top', (
+    tester,
+  ) async {
+    final scope = await _open(tester, songs: [_ballad], playing: _ballad);
+    await _tapKey(tester, _edit);
+    await _tapKey(tester, SongBars.chordKey(2));
+    await tester.tap(find.byKey(_listen));
+    await tester.pump();
+    expect(scope.harmony.isPlaying, isTrue);
+    expect(scope.harmony.step, 2);
+    await tester.tap(find.byKey(_listen));
+    await _stop(tester, scope);
+    await _tapKey(tester, const Key('songBarDone'));
+    await tester.tap(find.byKey(_listen));
+    await tester.pump();
+    expect(scope.harmony.step, 0);
+    await tester.tap(find.byKey(_listen));
+    await _stop(tester, scope);
+    // Saved with a bar still chosen, Harmony is back at the first.
+    await _tapKey(tester, SongBars.chordKey(3));
+    await tester.tap(find.byKey(_listen));
+    await _stop(tester, scope);
+    await _tapKey(tester, _save);
+    expect(scope.harmony.music.startBar, 0);
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('a chord the song already has comes back as it is there', (
+    tester,
+  ) async {
+    final scope = await _open(
+      tester,
+      songs: [_ballad.retitled('Sixth')],
+      playing: _ballad.retitled('Sixth'),
+    );
+    await _tapKey(tester, _edit);
+    // The fifth becomes a seventh, and is then proposed so in another bar.
+    await _tapKey(tester, SongBars.chordKey(1));
+    await _tapKey(tester, const Key('songChordType'));
+    await _tap(tester, find.text('Dominant 7th (7)').last);
+    await _tapKey(tester, SongBars.chordKey(3));
+    await _choose(tester, 4);
+    expect(scope.harmony.music.giro.bars[3].quality, ChordQuality.dominant);
+  });
+
+  testWidgets('the page says that the sound could not start', (tester) async {
+    final scope = await _open(
+      tester,
+      songs: [_ballad],
+      playing: _ballad,
+      piano: _BrokenPiano(),
+    );
+    await _tapKey(tester, _edit);
+    expect(find.byKey(const Key('songSound')), findsNothing);
+    await tester.tap(find.byKey(_listen));
+    await tester.pump(const Duration(seconds: 1));
+    expect(scope.harmony.audioFailed, isTrue);
+    expect(find.text('Sound could not start on this device.'), findsWidgets);
+    expect(find.byKey(const Key('songSound')), findsOneWidget);
+    await _stop(tester, scope);
+  });
+
+  testWidgets('the song on screen has a tick in its list', (tester) async {
+    final other = _ballad.retitled('Other');
+    await _open(tester, songs: [other, _ballad], playing: _ballad);
+    await _tapKey(tester, _songs);
+    Finder tick(String key) => find.descendant(
+      of: find.byKey(ValueKey(key)),
+      matching: find.byIcon(Icons.check),
+    );
+    expect(tick('own-Ballad'), findsOneWidget);
+    expect(tick('own-Other'), findsNothing);
+  });
+
   testWidgets('the tempo changed for something else is told, and put back', (
     tester,
   ) async {
@@ -639,15 +786,18 @@ void main() {
     );
     await scope.actions.call('harmony_set', {'song': 'Split'});
     await tester.pumpAndSettle();
-    expect(find.text('I–vi–IV V–I'), findsOneWidget);
+    // In the field its title, not the numerals that the bars already have.
+    expect(find.text('I–vi–IV V–I'), findsNothing);
+    expect(find.text('Split'), findsNWidgets(2));
     await _tapKey(tester, const Key('progressionMenu'));
     expect(find.text('The open song'), findsOneWidget);
-    // Beside the one in the middle of the dial, under the menu.
-    expect(find.text('Split'), findsNWidgets(2));
+    // Beside those in the middle of the dial and in the field.
+    expect(find.text('Split'), findsNWidgets(3));
     await _tap(tester, find.text('I–V–vi–IV'));
     // The chords of "Own", but it is not the song that was chosen.
     expect(scope.songs.playing(scope.harmony.music), isNull);
-    expect(find.text('I–V–vi–IV in G\u00A0major'), findsOneWidget);
+    expect(_inDial('I–V–vi–IV'), findsOneWidget);
+    expect(_inDial('G\u00A0major'), findsOneWidget);
     // And the pencil then starts a new song from them.
     await _tapKey(tester, _edit);
     expect(_name(tester), 'Song 1');

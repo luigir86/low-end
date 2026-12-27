@@ -71,8 +71,6 @@ class SectionGroup extends StatelessWidget {
   }
 
   Widget _grouped(ThemeData theme, Color accent) {
-    const outer = Radius.circular(LowEndShape.radius);
-    const inner = Radius.circular(innerRadius);
     final last = children.length - 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -93,31 +91,53 @@ class SectionGroup extends StatelessWidget {
             ),
           ),
         for (final (i, child) in children.indexed)
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              margin,
-              0,
-              margin,
-              i == last ? 0 : gap,
-            ),
-            child: Material(
-              color: theme.colorScheme.surfaceContainerHighest,
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(
-                  top: i == 0 ? outer : inner,
-                  bottom: i == last ? outer : inner,
-                ),
-              ),
-              // The lines keep their words clear of the rounded edge, but
-              // closer than on the bare ground: the block is already inset.
-              child: ListTileTheme.merge(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                child: child,
-              ),
-            ),
-          ),
+          GroupBlock(first: i == 0, last: i == last, child: child),
       ],
+    );
+  }
+}
+
+/// One line of a grouped [SectionGroup] on its block, for a list that builds
+/// only the lines in sight.
+class GroupBlock extends StatelessWidget {
+  const GroupBlock({
+    super.key,
+    required this.first,
+    required this.last,
+    required this.child,
+  });
+
+  final bool first;
+  final bool last;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    const outer = Radius.circular(LowEndShape.radius);
+    const inner = Radius.circular(SectionGroup.innerRadius);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        SectionGroup.margin,
+        0,
+        SectionGroup.margin,
+        last ? 0 : SectionGroup.gap,
+      ),
+      child: Material(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: first ? outer : inner,
+            bottom: last ? outer : inner,
+          ),
+        ),
+        // The lines keep their words clear of the rounded edge, but closer
+        // than on the bare ground: the block is already inset.
+        child: ListTileTheme.merge(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+          child: child,
+        ),
+      ),
     );
   }
 }

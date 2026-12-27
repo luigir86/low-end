@@ -19,11 +19,12 @@ class Song {
   const Song({
     required this.title,
     required this.pitchClass,
+    bool flat = false,
     required this.giro,
     required this.bpm,
     this.signature = TimeSignature.fourFour,
     this.style = HarmonyStyle.beat,
-  });
+  }) : flat = flat && (pitchClass == 1 || pitchClass == 6);
 
   /// Reads what [toFields] wrote; the numbers may come as text, as in a
   /// link. Without a time signature or a style, 4/4 struck on every beat.
@@ -81,6 +82,7 @@ class Song {
     return Song(
       title: title,
       pitchClass: (_keys.indexOf(key[1]!) + sign) % 12,
+      flat: sign < 0,
       giro: giro,
       bpm: bpm,
       signature: signature,
@@ -109,6 +111,11 @@ class Song {
 
   /// The key, in semitones above C; minor when [giro] is.
   final int pitchClass;
+
+  /// Whether a key on C♯/D♭ or F♯/G♭ is written with the flat, as the player
+  /// who wrote the song did (HarmonyMusic.respellable); false for the others,
+  /// which are written one way.
+  final bool flat;
   final Giro giro;
 
   /// The tempo, counted in the beats of [signature].
@@ -128,7 +135,7 @@ class Song {
   /// to escape ("I-vi-IV.V-I").
   Map<String, Object> toFields({bool forLink = false}) => {
     'title': title,
-    'key': '${_keys[pitchClass]}${giro.minor ? 'm' : ''}',
+    'key': '${_keyName()}${giro.minor ? 'm' : ''}',
     'chords': forLink
         ? giroToText(giro, bar: '-', half: '.')
         : giroToText(giro),
@@ -137,9 +144,16 @@ class Song {
     'style': style.name,
   };
 
+  String _keyName() => switch (pitchClass) {
+    1 when flat => 'Db',
+    6 when flat => 'Gb',
+    _ => _keys[pitchClass],
+  };
+
   Song retitled(String title) => Song(
     title: title,
     pitchClass: pitchClass,
+    flat: flat,
     giro: giro,
     bpm: bpm,
     signature: signature,
@@ -151,6 +165,7 @@ class Song {
       other is Song &&
       other.title == title &&
       other.pitchClass == pitchClass &&
+      other.flat == flat &&
       other.giro == giro &&
       other.bpm == bpm &&
       other.signature == signature &&
@@ -158,7 +173,7 @@ class Song {
 
   @override
   int get hashCode =>
-      Object.hash(title, pitchClass, giro, bpm, signature, style);
+      Object.hash(title, pitchClass, flat, giro, bpm, signature, style);
 
   @override
   String toString() => '${toFields()}';

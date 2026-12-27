@@ -40,7 +40,8 @@ class SongDraft extends ChangeNotifier {
     _opened = _song;
     if (_saved case final saved?) {
       _moved = {
-        if (saved.pitchClass != _song.pitchClass) SongField.key,
+        if (saved.pitchClass != _song.pitchClass || saved.flat != _song.flat)
+          SongField.key,
         if (saved.signature != _song.signature) SongField.signature,
         if (saved.bpm != _song.bpm) SongField.bpm,
         if (saved.style != _song.style) SongField.style,
@@ -86,15 +87,18 @@ class SongDraft extends ChangeNotifier {
 
   Giro get giro => _song.giro;
 
+  /// Whether no chord was chosen yet: every bar has the first chord of the
+  /// key, however many they are.
+  bool get isBlank => giro == blank(minor: giro.minor, length: giro.length);
+
   /// Whether there is something to lose. A new song whose chords were never
   /// touched has nothing.
-  bool get changed =>
-      _song != _opened && !(_saved == null && giro == blank(minor: giro.minor));
+  bool get changed => _song != _opened && !(_saved == null && isBlank);
 
-  /// The giro of a new song: four bars of its first chord.
-  static Giro blank({required bool minor}) => Giro(
+  /// The giro of a new song: [length] bars of its first chord.
+  static Giro blank({required bool minor, int length = 4}) => Giro(
     List.filled(
-      4,
+      length,
       GiroChord(0, 0, minor ? ChordQuality.minor : ChordQuality.major),
     ),
     minor: minor,
@@ -103,6 +107,7 @@ class SongDraft extends ChangeNotifier {
   Song get _heard => Song(
     title: '',
     pitchClass: harmony.music.pitchClass,
+    flat: harmony.music.spelledFlat(harmony.music.pitchClass),
     giro: harmony.music.giro,
     bpm: metronome.bpm,
     signature: metronome.signature,
@@ -136,6 +141,7 @@ class SongDraft extends ChangeNotifier {
 
   void _write({
     int? pitchClass,
+    bool? flat,
     Giro? giro,
     TimeSignature? signature,
     int? bpm,
@@ -143,24 +149,32 @@ class SongDraft extends ChangeNotifier {
   }) => _song = Song(
     title: _song.title,
     pitchClass: pitchClass ?? _song.pitchClass,
+    flat: flat ?? _song.flat,
     giro: giro ?? _song.giro,
     signature: signature ?? _song.signature,
     bpm: bpm ?? _song.bpm,
     style: style ?? _song.style,
   );
 
-  void setKey(int pitchClass) {
+  /// The key; [flat] writes C♯ as D♭ and F♯ as G♭, otherwise it is written
+  /// as Harmony writes it now.
+  void setKey(int pitchClass, {bool? flat}) {
     _moved.remove(SongField.key);
-    _write(pitchClass: pitchClass);
-    _lead(() => harmony.setPitchClass(pitchClass));
+    final written = flat ?? harmony.music.spelledFlat(pitchClass);
+    _write(pitchClass: pitchClass, flat: written);
+    _lead(
+      () => harmony
+        ..setPitchClass(pitchClass)
+        ..setSpelling(pitchClass, flat: written),
+    );
     notifyListeners();
   }
 
   /// Whether the key is minor. The chords stay the ones written; those of a
   /// new song, none chosen yet, become minor with it.
   void setMinor(bool minor) => _setGiro(
-    giro == blank(minor: giro.minor)
-        ? blank(minor: minor)
+    isBlank
+        ? blank(minor: minor, length: giro.length)
         : Giro(giro.bars, secondHalves: giro.secondHalves, minor: minor),
   );
 
@@ -184,6 +198,13 @@ class SongDraft extends ChangeNotifier {
     _write(style: style);
     _lead(() => harmony.setStyle(style));
     notifyListeners();
+  }
+
+  /// Plays the song from [bar], the one whose chord is being chosen, or from
+  /// the top; playing, stops it.
+  void listen({int? bar}) {
+    if (!harmony.isPlaying) _lead(() => harmony.setStartBar(bar ?? 0));
+    unawaited(harmony.toggle());
   }
 
   void _setGiro(Giro giro) {
@@ -262,6 +283,7 @@ class SongDraft extends ChangeNotifier {
         of(_moved.contains(field) ? saved : _song);
     _write(
       pitchClass: was(SongField.key, (s) => s.pitchClass),
+      flat: was(SongField.key, (s) => s.flat),
       signature: was(SongField.signature, (s) => s.signature),
       bpm: was(SongField.bpm, (s) => s.bpm),
       style: was(SongField.style, (s) => s.style),
@@ -289,6 +311,8 @@ class SongDraft extends ChangeNotifier {
   /// closes next.
   Song save(String title) {
     _letGo();
+    // "Listen" may have started from the bar being written.
+    if (!harmony.isPlaying) harmony.setStartBar(0);
     final kept = songs.save(_song.retitled(title), replacing: _saved?.title);
     songs.load(kept.title, own: true);
     return kept;
@@ -320,6 +344,7 @@ class SongDraft extends ChangeNotifier {
       Song(
         title: '',
         pitchClass: was.pitchClass,
+        flat: was.flats.contains(was.pitchClass),
         giro: was.giro,
         bpm: _before.bpm,
         signature: _before.signature,
@@ -330,6 +355,9 @@ class SongDraft extends ChangeNotifier {
       voicing: was.voicing,
       continuous: was.continuous,
     );
+    for (final note in HarmonyController.respellable) {
+      harmony.setSpelling(note, flat: was.flats.contains(note));
+    }
     if (harmony.music.startBar != _before.startBar) {
       harmony.goToBar(_before.startBar);
     }

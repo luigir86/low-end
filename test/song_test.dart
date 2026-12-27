@@ -142,6 +142,21 @@ void main() {
       }
     });
 
+    test('keeps a key written with a flat, C♯ and F♯ only', () {
+      for (final (key, note, flat) in [
+        ('Db', 1, true),
+        ('C#', 1, false),
+        ('Gbm', 6, true),
+        ('F#m', 6, false),
+        ('Bb', 10, false),
+      ]) {
+        final song = Song.fromFields({..._ballad.toFields(), 'key': key});
+        expect((song.pitchClass, song.flat), (note, flat), reason: key);
+        expect(song.toFields()['key'], key);
+        expect(songFromMessage(songLink(song)), song);
+      }
+    });
+
     test('says which field is missing or wrong', () {
       final good = _ballad.toFields();
       for (final (field, wrong) in [

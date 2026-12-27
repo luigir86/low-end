@@ -74,7 +74,7 @@
   "chordMajor7": "Großer Septakkord (Δ7)",
   "chordMinor7": "Moll-Septakkord (−7)",
   "chordHalfDiminished": "Halbvermindert (ø)",
-  "chordDiminished": "Vermindert (o)",
+  "chordDiminished": "Vermindert (°)",
   "chordSus4": "Quartvorhalt (sus4)",
   "harmonyChordHalfDiminished": "{note} halbvermindert",
   "progressionInKey": "{name} in {key}",

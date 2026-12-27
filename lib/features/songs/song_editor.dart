@@ -59,6 +59,7 @@ Future<void> openSongEditor(
         ? Song(
             title: '',
             pitchClass: harmony.music.pitchClass,
+            flat: harmony.music.spelledFlat(harmony.music.pitchClass),
             giro: SongDraft.blank(minor: false),
             bpm: metronome.bpm,
             signature: metronome.signature,
@@ -360,32 +361,71 @@ class _SongEditorPageState extends State<SongEditorPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              // The one sound started away from the centre of a dial: this
-              // page has no dial, and says what it does in a word.
-              Expanded(
-                child: OutlinedButton(
-                  key: const Key('songListen'),
-                  onPressed: harmony.toggle,
-                  child: Text(
-                    harmony.isPlaying ? l10n.songStop : l10n.startListening,
+              if (_soundLine(context) case final line?)
+                Padding(padding: const EdgeInsets.only(bottom: 8), child: line),
+              Row(
+                children: [
+                  // The one sound started away from the centre of a dial: this
+                  // page has no dial, and says what it does in a word.
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const Key('songListen'),
+                      // With a bar open, from there: what is being written.
+                      onPressed: () => _draft.listen(bar: _bar),
+                      child: Text(
+                        harmony.isPlaying ? l10n.songStop : l10n.startListening,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(width: rowGap),
-              Expanded(
-                child: FilledButton(
-                  key: const Key('songSave'),
-                  onPressed: _save,
-                  child: Text(l10n.takeSave),
-                ),
+                  const SizedBox(width: rowGap),
+                  Expanded(
+                    child: FilledButton(
+                      key: const Key('songSave'),
+                      onPressed: _save,
+                      child: Text(l10n.takeSave),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
       ),
       body: SafeArea(bottom: false, child: LayoutBuilder(builder: _body)),
+    );
+  }
+
+  /// Why nothing is heard, as the middle of Harmony's dial says it: the
+  /// sounds are still being read, or could not be (RF-ARM-13).
+  Widget? _soundLine(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final harmony = _draft.harmony;
+    final (text, color) = harmony.audioFailed
+        ? (
+            kIsWeb ? l10n.audioDownloadFailed : l10n.audioUnavailable,
+            theme.colorScheme.error,
+          )
+        : harmony.isStarting && harmony.showsWait
+        ? (
+            kIsWeb && harmony.startsSlowly
+                ? l10n.soundsDownloadingSlowly
+                : l10n.soundsPreparing,
+            theme.colorScheme.onSurfaceVariant,
+          )
+        : (null, null);
+    if (text == null) return null;
+    return Semantics(
+      liveRegion: true,
+      child: Text(
+        text,
+        key: const Key('songSound'),
+        textAlign: TextAlign.center,
+        style: theme.textTheme.bodyMedium?.copyWith(color: color),
+      ),
     );
   }
 
@@ -511,6 +551,7 @@ class _SongEditorPageState extends State<SongEditorPage> {
               context,
               saved.pitchClass,
               minor: saved.giro.minor,
+              flat: saved.flat,
             ),
             SongField.signature => saved.signature.label,
             SongField.bpm =>
@@ -585,6 +626,7 @@ class _SongEditorPageState extends State<SongEditorPage> {
                   context,
                   song.pitchClass,
                   minor: song.giro.minor,
+                  flat: song.flat,
                 ),
                 fitValue: true,
                 onTap: () => showSongKeySheet(context, _draft),

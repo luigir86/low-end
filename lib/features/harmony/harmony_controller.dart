@@ -467,6 +467,14 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     _notify();
   }
 
+  /// Writes [pitchClass] with a [flat] or with a sharp, if it can be either.
+  void setSpelling(int pitchClass, {required bool flat}) {
+    if (respellable.contains(pitchClass) &&
+        _music.spelledFlat(pitchClass) != flat) {
+      toggleSpelling(pitchClass);
+    }
+  }
+
   /// The letter [pitchClass] is written with on the circle now, by the key
   /// and the chord heard (see HarmonyMusic.circleLetter).
   int circleLetterOf(int pitchClass) => _music.circleLetter(
