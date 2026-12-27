@@ -56,7 +56,7 @@ class RecordTakeRecorder implements TakeRecorder {
 
   @override
   Future<bool> requestPermission() =>
-      askForMicrophone(_rec.hasPermission, session: _session);
+      askForMicrophone(() => microphoneAllowed(_rec), session: _session);
 
   @override
   Future<void> start(String name) async {

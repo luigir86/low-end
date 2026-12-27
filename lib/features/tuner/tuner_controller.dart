@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../audio/mic_input.dart';
+import '../../audio/mic_trouble.dart';
 import '../../audio/pitch_detector.dart';
 
 enum TunerStatus { idle, starting, listening, permissionDenied, failed }
@@ -50,6 +51,11 @@ class TunerController extends ChangeNotifier {
   double? _frequency;
 
   TunerStatus get status => _status;
+
+  /// Why the tuner [TunerStatus.failed], when the browser says it.
+  MicTrouble? get trouble => _trouble;
+  MicTrouble? _trouble;
+
   bool get isListening =>
       _status == TunerStatus.listening || _status == TunerStatus.starting;
 
@@ -93,6 +99,7 @@ class TunerController extends ChangeNotifier {
     // it must then leave the microphone and the status alone.
     bool stale() => _disposed || generation != _generation;
     _status = TunerStatus.starting;
+    _trouble = null;
     _notify();
     try {
       final allowed = await _mic.requestPermission();
@@ -123,7 +130,10 @@ class TunerController extends ChangeNotifier {
     } catch (error) {
       if (stale()) return;
       debugPrint('Tuner could not start: $error');
-      _status = TunerStatus.failed;
+      _trouble = MicTrouble.of(error);
+      _status = _trouble == MicTrouble.denied
+          ? TunerStatus.permissionDenied
+          : TunerStatus.failed;
       await _stopMic();
     }
     _notify();

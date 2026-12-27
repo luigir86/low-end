@@ -12,6 +12,7 @@ import '../../app/style.dart';
 import '../../app/theme.dart';
 import '../../audio/audio_scope.dart';
 import '../../audio/mic_input.dart';
+import '../../audio/mic_trouble.dart';
 import '../../audio/pitch.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/choice_menu.dart';
@@ -36,6 +37,7 @@ class TunerPanel extends StatefulWidget {
   /// The button beside the short line about the microphone: it opens the
   /// whole reason, and on Android the way to the app's settings.
   static const micWhyKey = Key('micWhy');
+  static const micRetryKey = Key('tunerMicRetry');
 
   @override
   State<TunerPanel> createState() => _TunerPanelState();
@@ -203,7 +205,12 @@ class _TunerPanelState extends State<TunerPanel> {
                         key: TunerPanel.micWhyKey,
                         tooltip: l10n.micWhy,
                         icon: const Icon(Icons.help_outline),
-                        onPressed: () => _explainMic(context, message, denied),
+                        onPressed: () => _explainMic(
+                          context,
+                          message,
+                          denied: denied,
+                          onRetry: _tuner.start,
+                        ),
                       ),
                     ],
                   ),
@@ -228,7 +235,11 @@ class _TunerPanelState extends State<TunerPanel> {
     TunerStatus.idle => l10n.tunerIdleHint,
     TunerStatus.permissionDenied =>
       kIsWeb ? l10n.micPermissionDeniedWeb : l10n.micPermissionDenied,
-    TunerStatus.failed => l10n.micUnavailable,
+    TunerStatus.failed => switch (_tuner.trouble) {
+      MicTrouble.missing => l10n.micMissing,
+      MicTrouble.busy => l10n.micBusy,
+      _ => l10n.micUnavailable,
+    },
     TunerStatus.starting || TunerStatus.listening => null,
   };
 }
@@ -1105,50 +1116,63 @@ class _BalancedText extends StatelessWidget {
 
 /// The whole reason the microphone does not listen, in a sheet as the other
 /// explanations of the app; after a no, on Android, the button that opens
-/// the app's settings (a web page cannot open them).
-Future<void> _explainMic(BuildContext context, String message, bool denied) =>
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) {
-        final l10n = AppLocalizations.of(context);
-        final theme = Theme.of(context);
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    denied ? l10n.micDeniedShort : l10n.micFailedShort,
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(message),
-                if (denied && !kIsWeb) ...[
-                  const SizedBox(height: 16),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: FilledButton.icon(
+/// the app's settings (a web page cannot open them), and otherwise the one
+/// that tries again.
+Future<void> _explainMic(
+  BuildContext context,
+  String message, {
+  required bool denied,
+  required VoidCallback onRetry,
+}) => showModalBottomSheet<void>(
+  context: context,
+  showDragHandle: true,
+  builder: (context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                denied ? l10n.micDeniedShort : l10n.micFailedShort,
+                style: theme.textTheme.titleLarge,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(message),
+            const SizedBox(height: 16),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: denied && !kIsWeb
+                  ? FilledButton.icon(
                       onPressed: () {
                         Navigator.of(context).pop();
                         openAppSettings();
                       },
                       icon: const Icon(Icons.settings_outlined),
                       label: Text(l10n.openSettings),
+                    )
+                  : FilledButton(
+                      key: TunerPanel.micRetryKey,
+                      // Asked inside the touch, as browsers want.
+                      onPressed: () {
+                        onRetry();
+                        Navigator.of(context).pop();
+                      },
+                      child: Text(l10n.micRetry),
                     ),
-                  ),
-                ],
-              ],
             ),
-          ),
-        );
-      },
+          ],
+        ),
+      ),
     );
+  },
+);
 
 /// How many times the strobe's outlines were built, for tests: once a size,
 /// never for a colour.

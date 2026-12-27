@@ -367,6 +367,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível iniciar o microfone neste aparelho.';
 
   @override
+  String get micMissing =>
+      'Nenhum microfone foi encontrado. Conecte um e tente de novo.';
+
+  @override
+  String get micBusy =>
+      'O microfone está sendo usado por outro app ou outra página. Feche e tente de novo.';
+
+  @override
+  String get micRetry => 'Tentar de novo';
+
+  @override
   String get micDeniedShort => 'Microfone não permitido';
 
   @override

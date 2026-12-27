@@ -703,6 +703,24 @@ abstract class AppLocalizations {
   /// **'The microphone could not start on this device.'**
   String get micUnavailable;
 
+  /// Why the tuner or REC cannot listen: the computer has no microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'No microphone was found. Connect one, then try again.'**
+  String get micMissing;
+
+  /// Why the tuner or REC cannot listen: another program holds the microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is held by another app or another page. Close it, then try again.'**
+  String get micBusy;
+
+  /// The button that starts the tuner’s microphone again, under the reason it did not listen.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get micRetry;
+
   /// One line in the tuner's first row when the microphone is denied; the whole reason opens with micWhy.
   ///
   /// In en, this message translates to:

@@ -23,6 +23,8 @@ typedef WebAudioSessionSetter = void Function({required bool listening});
 /// said "no microphone" on every iPhone where it had not been allowed yet.
 /// The session goes back to music when the answer is no; with a yes the
 /// listening that follows keeps it.
+///
+/// Fails when the browser says that the microphone is missing or taken.
 Future<bool> askForMicrophone(
   Future<bool> Function() ask, {
   WebAudioSessionSetter session = setWebAudioSession,

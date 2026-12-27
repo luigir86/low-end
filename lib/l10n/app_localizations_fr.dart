@@ -365,6 +365,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get micUnavailable => 'Le micro n’a pas pu démarrer sur cet appareil.';
 
   @override
+  String get micMissing =>
+      'Aucun micro n’a été trouvé. Branchez-en un, puis réessayez.';
+
+  @override
+  String get micBusy =>
+      'Le micro est utilisé par une autre application ou une autre page. Fermez-la, puis réessayez.';
+
+  @override
+  String get micRetry => 'Réessayer';
+
+  @override
   String get micDeniedShort => 'Micro non autorisé';
 
   @override

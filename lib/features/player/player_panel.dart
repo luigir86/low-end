@@ -78,6 +78,8 @@ class _PlayerPanelState extends State<PlayerPanel>
     NoticeHost.of(context).show(switch (problem) {
       RecordingProblem.permissionDenied =>
         kIsWeb ? strings.takeMicDeniedWeb : strings.takeMicDenied,
+      RecordingProblem.micMissing => strings.micMissing,
+      RecordingProblem.micBusy => strings.micBusy,
       RecordingProblem.failed => strings.takeError,
     });
   }

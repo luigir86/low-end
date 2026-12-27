@@ -9,7 +9,10 @@
 /// browser gives (names known once the microphone has been allowed).
 library;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:record/record.dart';
+
+import 'phone_mic_stub.dart' if (dart.library.js_interop) 'phone_mic_web.dart';
 
 export 'phone_mic_stub.dart' if (dart.library.js_interop) 'phone_mic_web.dart';
 
@@ -50,3 +53,11 @@ InputDevice? choosePhoneMic(List<InputDevice> inputs) {
   // Only one other microphone besides the headset: the phone's.
   return others.length == 1 ? others.single : null;
 }
+
+/// Whether [recorder] may use the microphone, asking for it if need be. In a
+/// browser not yet allowed, the app asks by itself, to know why when it is
+/// not a yes (see [askBrowserForMicrophone]).
+Future<bool> microphoneAllowed(AudioRecorder recorder) async => kIsWeb
+    ? await recorder.hasPermission(request: false) ||
+          await askBrowserForMicrophone()
+    : await recorder.hasPermission();
