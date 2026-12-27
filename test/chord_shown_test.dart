@@ -42,6 +42,7 @@ class _Piano extends SilentPianoOutput {
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
+    int Function(int bars)? landsOn,
   }) async {
     final started = await super.play(
       chords: chords,
@@ -56,6 +57,7 @@ class _Piano extends SilentPianoOutput {
       onTheBeat: onTheBeat,
       patient: patient,
       handOver: handOver,
+      landsOn: landsOn,
     );
     final at = carryOnPosition;
     if (!fromTheTop && at != null) {

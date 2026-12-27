@@ -266,7 +266,8 @@ extension _Playback on HarmonyController {
     // but holds until the piano comes in (mixed, and on its bar line).
     final tone = _toneSounding;
     _toneSounding = false;
-    final (:handOver, :fromTheTop, :onTheBeat, :patient, :again) = _next.take();
+    final (:handOver, :fromTheTop, :onTheBeat, :patient, :again, :fixedBar) =
+        _next.take();
     _lastBpm = _clock.soundingBpm;
     _lastSignature = _clock.signature;
     final loop = _pianoLoop();
@@ -302,6 +303,11 @@ extension _Playback on HarmonyController {
         onTheBeat: onTheBeat,
         patient: patient,
         handOver: handOver,
+        landsOn: fixedBar || !_music.showsKey
+            ? null
+            : (bars) =>
+                  ((_barAfter(bars) ?? loop.phase) - loop.phase) %
+                  loop.chords.length,
       );
     } on LoopNotWanted {
       // Stopped, or stopped and started again, while it was mixed: nothing
@@ -323,6 +329,7 @@ extension _Playback on HarmonyController {
       }
     }
     _sounding = wanted;
+    _given = (from: loop.phase, bars: loop.chords.length);
     // Scheduled: from now on the wait is the loop's own (see [waitLeft]).
     if (handOver) _handOverDue = null;
     if (!_playing || _disposed || generation != _generation) return;
@@ -331,10 +338,10 @@ extension _Playback on HarmonyController {
     _soundStarted = true;
     _slowTimer?.cancel();
     if (_music.showsKey) {
-      // Waiting for the metronome, the first chord is still to come.
+      // Waiting for a bar line, the first chord is still to come: the one
+      // it comes in on.
       if (started.delay > Duration.zero) {
-        _step = 0;
-        _half = 0;
+        _placeAt(started.position);
       } else {
         _placeAt(_loopClock.startedAt);
       }
@@ -349,6 +356,7 @@ extension _Playback on HarmonyController {
 
   Future<void> _silence() async {
     _sounding = null;
+    _given = null;
     try {
       _toneSounding = false;
       // The piano first, before anything is awaited: it lets go of what

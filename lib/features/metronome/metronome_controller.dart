@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
+import '../../audio/audio_format.dart';
 import '../../audio/click_output.dart';
 import '../../audio/click_sound.dart';
 import '../../audio/latest_request.dart';
@@ -132,10 +133,12 @@ class MetronomeController extends ChangeNotifier
   /// True when the last attempt to start sound failed on this device.
   bool get audioFailed => _audioFailed;
 
-  /// Time from one click to the next.
-  Duration get pulseLength => Duration(microseconds: 60000000 ~/ pulseBpm);
+  /// Time from one click to the next, as the engine plays them: whole
+  /// samples. Reckoned from the tempo alone, the light would drift from the
+  /// sound by up to a quarter of a second an hour.
+  Duration get pulseLength => barDuration(pulseBpm, 1);
   @override
-  Duration get barLength => pulseLength * beatsPerBar;
+  Duration get barLength => barDuration(pulseBpm, beatsPerBar);
 
   /// How far into the bar the metronome is, from 0 to just under 1, or null
   /// when stopped.
@@ -308,7 +311,12 @@ class MetronomeController extends ChangeNotifier
   /// the average of the latest intervals. The taps are beats of the tempo,
   /// as a player taps them: dotted quarters in 6/8, not eighths.
   void tap(Duration now) {
-    if (_taps.isNotEmpty && now - _taps.last > _tapTimeout) _taps.clear();
+    // An earlier time comes from another clock: the button was made again
+    // (the phone turned round).
+    if (_taps.isNotEmpty &&
+        (now - _taps.last > _tapTimeout || now < _taps.last)) {
+      _taps.clear();
+    }
     _taps.add(now);
     if (_taps.length > _tapsKept + 1) _taps.removeAt(0);
     if (_taps.length < 2) return;
@@ -367,6 +375,9 @@ class MetronomeController extends ChangeNotifier
       _changedWhileDeferring = true;
       return;
     }
+    // Still waiting for the piano's bar line: the changed click waits for
+    // it too, instead of carrying on from one never heard.
+    if (_clock.waitLeft != null) _fresh = true;
     _sync();
   }
 

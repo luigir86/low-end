@@ -567,6 +567,7 @@ class _GatedPiano extends SilentPianoOutput {
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
+    int Function(int bars)? landsOn,
   }) async {
     if (_gate case final gate?) await gate.future;
     if (failNext) {
@@ -586,6 +587,7 @@ class _GatedPiano extends SilentPianoOutput {
       onTheBeat: onTheBeat,
       patient: patient,
       handOver: handOver,
+      landsOn: landsOn,
     );
   }
 }

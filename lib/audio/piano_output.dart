@@ -42,6 +42,9 @@ abstract class PianoOutput {
   /// [patient]: the player is told to wait for this loop (a new song), so
   /// in a page it is mixed a slice at a time, the screen and the wait it
   /// shows moving in between, rather than as fast as it can.
+  ///
+  /// [landsOn] says on which bar of the loop a [handOver] comes in, once it
+  /// is known on which bar line (see BarLoopPlayer.play).
   Future<LoopStart> play({
     required List<PianoChord> chords,
     required PianoStyle style,
@@ -55,6 +58,7 @@ abstract class PianoOutput {
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
+    int Function(int bars)? landsOn,
   });
 
   /// Asked by [play] once its loop is mixed, just before it sounds: when it
@@ -389,6 +393,7 @@ class SoLoudPianoOutput implements PianoOutput {
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
+    int Function(int bars)? landsOn,
   }) async {
     _forget?.cancel();
     _plays++;
@@ -429,6 +434,7 @@ class SoLoudPianoOutput implements PianoOutput {
       onPulse: onTheBeat ? bar ~/ signature.beats : null,
       tailFor: was == null ? null : (position) => _tail(was, position),
       handOver: handOver,
+      landsOn: landsOn,
       wanted: stillWanted,
     );
     // Only now is it the player's loop: a stop while it was got ready lets
@@ -584,6 +590,7 @@ class SilentPianoOutput implements PianoOutput {
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
+    int Function(int bars)? landsOn,
   }) async {
     if (stillWanted?.call() == false) throw const LoopNotWanted();
     this.handOver = handOver;

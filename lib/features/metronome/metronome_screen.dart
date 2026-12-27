@@ -14,6 +14,7 @@ import '../../widgets/choice_menu.dart';
 import '../../widgets/dial.dart';
 import '../../widgets/row_controls.dart';
 import '../../widgets/step_button.dart';
+import '../../widgets/touch_gate.dart';
 import 'metronome_controller.dart';
 import 'note_icon.dart';
 import 'signature_sheet.dart';
@@ -215,7 +216,8 @@ class _BeatRingState extends State<_BeatRing>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final hub = DialGeometry(constraints.biggest).hub;
+        final dial = DialGeometry(constraints.biggest);
+        final hub = dial.hub;
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -224,17 +226,21 @@ class _BeatRingState extends State<_BeatRing>
             ExcludeSemantics(
               child: Material(
                 type: MaterialType.transparency,
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: toggle,
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      painter: _RingPainter(
-                        metronome: metronome,
-                        signature: metronome.signature,
-                        frame: _ringFrame,
-                        colors: theme.colorScheme,
-                        beats: LowEndColors.of(context),
+                // The disc only: the corners of its square are not the dial.
+                child: TouchGate(
+                  takes: (at) => (at - dial.center).distance <= dial.radius,
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: toggle,
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: _RingPainter(
+                          metronome: metronome,
+                          signature: metronome.signature,
+                          frame: _ringFrame,
+                          colors: theme.colorScheme,
+                          beats: LowEndColors.of(context),
+                        ),
                       ),
                     ),
                   ),

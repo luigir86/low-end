@@ -36,6 +36,7 @@ class _Piano extends SilentPianoOutput {
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
+    int Function(int bars)? landsOn,
   }) {
     starts.add((handOver: handOver, fromTheTop: fromTheTop));
     return super.play(
@@ -51,6 +52,7 @@ class _Piano extends SilentPianoOutput {
       onTheBeat: onTheBeat,
       patient: patient,
       handOver: handOver,
+      landsOn: landsOn,
     );
   }
 }

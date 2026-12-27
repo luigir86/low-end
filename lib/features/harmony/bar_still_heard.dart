@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 /// Where a progression was heard when a change began to wait for its bar
-/// line: the bar of the giro as written, how far into it, and the time
-/// since.
-typedef HeardPlace = ({int bar, Duration into, Stopwatch clock});
+/// line: the bar of the giro as written, how many it had then, how far into
+/// the bar, and the time since.
+typedef HeardPlace = ({int bar, int bars, Duration into, Stopwatch clock});
 
 /// The bar of the old loop still heard while a progression waits for its
 /// bar line, to go to another bar or to carry on in another style (see
@@ -55,7 +55,7 @@ class BarStillHeard {
     final crossed = bar <= 0
         ? 0
         : (place.into + place.clock.elapsed).inMicroseconds ~/ bar;
-    return (place.bar + crossed) % bars;
+    return (place.bar + crossed) % place.bars % bars;
   }
 
   /// How far into the bar heard now the old loop is; null with no wait.

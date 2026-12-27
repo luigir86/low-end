@@ -257,7 +257,7 @@
   t=26750 playing=true starting=false step=11 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=4/dominant heard=4 cont=false start=5 style=beat prog=blues
   t=26875 playing=true starting=false step=0 half=0 heardHalf=0 leaving=null goingTo=false beats=null wait=false chord=9/dominant heard=9 cont=false start=5 style=beat prog=blues
 > key D
-  piano.beginHandOver lead=0:00:00.454545 letDown=true -> 0:00:01.000000
+  piano.beginHandOver lead=0:00:00.454541 letDown=true -> 0:00:01.000000
   piano.play [[50, 60, 66, 69], [50, 60, 66, 69], [50, 60, 66, 69], [50, 60, 66, 69], [55, 62, 65, 71], [55, 62, 65, 71], [50, 60, 66, 69], [50, 60, 66, 69], [57, 61, 64, 67], [55, 62, 65, 71], [50, 60, 66, 69], [57, 61, 64, 67]] beat 132 4/4 440.0 0.8 ph=5 sh=[] top=true beat=false patient=true handOver=true
   playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=3 wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues notes=46
   t=27000 playing=true starting=false step=5 half=0 heardHalf=0 leaving=null goingTo=false beats=2 wait=false chord=7/dominant heard=7 cont=false start=5 style=beat prog=blues

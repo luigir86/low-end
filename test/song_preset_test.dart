@@ -257,6 +257,7 @@ class _LoggingPiano extends SilentPianoOutput {
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
+    int Function(int bars)? landsOn,
   }) async {
     log.add('play ${style.name} $bpm${patient ? ' patient' : ''}');
     await Future<void>.delayed(const Duration(milliseconds: 500));
@@ -273,6 +274,7 @@ class _LoggingPiano extends SilentPianoOutput {
       onTheBeat: onTheBeat,
       patient: patient,
       handOver: handOver,
+      landsOn: landsOn,
     );
   }
 

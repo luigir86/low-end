@@ -194,6 +194,7 @@ class _HeldPianoOutput extends SilentPianoOutput {
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
+    int Function(int bars)? landsOn,
   }) async {
     await _held.future;
     return super.play(
@@ -209,6 +210,7 @@ class _HeldPianoOutput extends SilentPianoOutput {
       onTheBeat: onTheBeat,
       patient: patient,
       handOver: handOver,
+      landsOn: landsOn,
     );
   }
 }

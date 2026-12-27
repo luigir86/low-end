@@ -1034,6 +1034,7 @@ class _SlowPianoOutput extends SilentPianoOutput {
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
+    int Function(int bars)? landsOn,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 20));
     return super.play(
@@ -1049,6 +1050,7 @@ class _SlowPianoOutput extends SilentPianoOutput {
       onTheBeat: onTheBeat,
       patient: patient,
       handOver: handOver,
+      landsOn: landsOn,
     );
   }
 }

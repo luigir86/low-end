@@ -399,6 +399,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     final at = usesPiano ? _loopClock.position : null;
     final bar = _clock.barLength.inMicroseconds;
     return (
+      bars: _music.bars,
       // Read from the loop as it is heard, as the bar timer does.
       bar: at == null || bar <= 0
           ? step
@@ -792,6 +793,7 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     _step = 0;
     _half = 0;
     _next.patient = true;
+    if (from != _From.barLine) _next.fixedBar = true;
     // The same progression carried on (a new style, another bar of it):
     // the old loop plays on at its level to the bar line, as a band
     // changes feel; a new tune (key, progression, song) lets it down.
@@ -803,15 +805,16 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     } else {
       final clock = _clock;
       final beat = clock.barLength ~/ clock.signature.beats;
-      final at = _loopClock.position;
+      final at = _loopPlace;
       final wait = _piano?.beginHandOver(lead: beat, letDown: letDown);
       if (wait != null && from == _From.barLine && at != null) {
         // The bar the old loop would be on when the new one comes in: the
-        // new loop starts from it.
+        // new loop is mixed from it. If it is ready too late for that bar
+        // line, it is moved on when it lands (see [_playPiano]).
         final bars =
             ((at + wait).inMicroseconds / clock.barLength.inMicroseconds)
                 .round();
-        _from = (bars + _from) % _music.bars;
+        _from = _barAfter(bars) ?? _from;
       }
       if (wait != null) {
         _handOverDue = (clock: wall.clock.stopwatch()..start(), wait: wait);
@@ -827,6 +830,29 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
       _syncSoon = false;
       if (_playing && !_disposed) _sync();
     });
+  }
+
+  /// The loop the piano was given last: the bar of the giro it was mixed
+  /// from, and how many the giro had. The bars of what carries on from it
+  /// are counted there, not in a giro changed since.
+  ({int from, int bars})? _given;
+
+  /// The bar of the giro as it is now, [bars] after the start of the loop
+  /// playing ([_given]); null when none plays.
+  int? _barAfter(int bars) {
+    final given = _given;
+    return given == null
+        ? null
+        : (given.from + bars) % given.bars % _music.bars;
+  }
+
+  /// How far into its loop the piano is, as heard; before its start while
+  /// it waits to come in; null when stopped.
+  Duration? get _loopPlace {
+    final at = _loopClock.position;
+    if (at != null) return at;
+    final left = _loopClock.waitLeft;
+    return left == null ? null : _loopClock.startedAt - left;
   }
 
   /// The beats (pulses of the bar) until a waiting sound comes in, for the
@@ -942,6 +968,11 @@ class _NextLoop {
   /// PianoOutput.beginHandOver).
   var handOver = false;
 
+  /// On the bar it was mixed from, whichever bar line it lands on (a new
+  /// tune, a bar the player chose), rather than on the bar that follows the
+  /// one heard then.
+  var fixedBar = false;
+
   /// Awaited by the player (a hand-over): in a page it is mixed a slice at
   /// a time.
   var patient = false;
@@ -954,11 +985,19 @@ class _NextLoop {
   void endHandOver() {
     handOver = false;
     patient = false;
+    fixedBar = false;
   }
 
   /// What the next loop wants, as a hand-over overrides it; then a fresh
   /// start for the one after.
-  ({bool handOver, bool fromTheTop, bool onTheBeat, bool patient, bool again})
+  ({
+    bool handOver,
+    bool fromTheTop,
+    bool onTheBeat,
+    bool patient,
+    bool again,
+    bool fixedBar,
+  })
   take() {
     final wanted = (
       handOver: handOver,
@@ -966,8 +1005,9 @@ class _NextLoop {
       onTheBeat: onTheBeat && !handOver,
       patient: patient,
       again: again,
+      fixedBar: fixedBar,
     );
-    fromTheTop = onTheBeat = handOver = patient = again = false;
+    fromTheTop = onTheBeat = handOver = patient = again = fixedBar = false;
     return wanted;
   }
 }

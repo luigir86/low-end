@@ -34,6 +34,7 @@ class _Piano extends SilentPianoOutput {
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
+    int Function(int bars)? landsOn,
   }) {
     log.writeln(
       '  piano.play $chords ${style.name} $bpm ${signature.label} $a4 '
@@ -53,6 +54,7 @@ class _Piano extends SilentPianoOutput {
       onTheBeat: onTheBeat,
       patient: patient,
       handOver: handOver,
+      landsOn: landsOn,
     );
   }
 
