@@ -477,6 +477,12 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get styleHeldShort => 'Ogni battuta';
+
+  @override
+  String get styleBeatShort => 'Ogni tempo';
+
+  @override
   String get styleHeld => 'Accordo a ogni battuta';
 
   @override

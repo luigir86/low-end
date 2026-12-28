@@ -477,6 +477,12 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get styleHeldShort => 'Cada compasso';
+
+  @override
+  String get styleBeatShort => 'Cada tempo';
+
+  @override
   String get styleHeld => 'Acorde a cada compasso';
 
   @override

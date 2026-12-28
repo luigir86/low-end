@@ -133,6 +133,8 @@
   "aboutBass": "Sons de contrabaixo: Meatbass, de Karoryfer Lecolds, tocado por Drogomir Smolken (CC0, domínio público).",
   "aboutViolin": "Som do violino (o Lá do afinador): Musical Instrument Samples, Electronic Music Studios da University of Iowa (uso livre, sem restrições).",
   "styleButton": "Estilo: {style}",
+  "styleHeldShort": "Cada compasso",
+  "styleBeatShort": "Cada tempo",
   "styleHeld": "Acorde a cada compasso",
   "styleBeat": "Acorde a cada tempo",
   "styleArpeggio": "Arpejo",

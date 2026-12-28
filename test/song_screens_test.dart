@@ -375,6 +375,54 @@ void main() {
     expect(find.byKey(_edit), findsNothing);
   });
 
+  testWidgets('key and meter, then tempo and style, are four equal fields', (
+    tester,
+  ) async {
+    await _open(tester, songs: [_ballad], playing: _ballad);
+    await _tapKey(tester, _edit);
+    for (final scale in [1.0, 1.5]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      Rect at(String key) => tester.getRect(find.byKey(Key(key)));
+      final key = at('songKey');
+      final meter = at('songSignature');
+      final tempo = at('songTempo');
+      final style = at('songStyle');
+      for (final field in [meter, tempo, style]) {
+        expect(field.size, key.size);
+      }
+      expect((meter.top, tempo.left), (key.top, key.left));
+      expect(style.topLeft, Offset(meter.left, tempo.top));
+      expect(tempo.top, greaterThan(key.bottom));
+    }
+  });
+
+  testWidgets('each line of bars has the number of its first one, unless '
+      'there is only one line', (tester) async {
+    await _open(tester, songs: [_ballad], playing: _ballad);
+    await _tapKey(tester, _edit);
+    List<int> numbers() => [
+      for (var bar = 0; bar < 12; bar++)
+        if (find.byKey(SongBars.numberKey(bar)).evaluate().isNotEmpty) bar + 1,
+    ];
+    final draft = tester.widget<SongBars>(find.byType(SongBars)).draft;
+    draft.setLength(4);
+    await tester.pumpAndSettle();
+    expect(numbers(), isEmpty);
+    draft.setLength(12);
+    await tester.pumpAndSettle();
+    expect(numbers(), [1, 5, 9]);
+    // Beside the bars, not over them.
+    expect(
+      tester.getRect(find.byKey(SongBars.numberKey(4))).right,
+      lessThanOrEqualTo(tester.getRect(find.byKey(SongBars.chordKey(4))).left),
+    );
+    await _tapKey(tester, SongBars.chordKey(0));
+    await _tapKey(tester, const Key('songTwoChords'));
+    expect(numbers(), [1, 3, 5, 7, 9, 11]);
+  });
+
   testWidgets('the page says what the song is before its bars, upright and '
       'sideways', (tester) async {
     await _open(tester, songs: [_ballad], playing: _ballad);

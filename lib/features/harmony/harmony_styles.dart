@@ -58,5 +58,14 @@ Widget styleIconOf(HarmonyStyle style) => styleLineIcon(_lineOf(style));
 String styleNameOf(AppLocalizations l10n, HarmonyStyle style) =>
     styleLineName(l10n, _lineOf(style));
 
+/// The name of [style] for a narrow field that shows its icon too: "Every
+/// bar" for "Chord every bar".
+String styleShortNameOf(AppLocalizations l10n, HarmonyStyle style) =>
+    switch (style) {
+      HarmonyStyle.held => l10n.styleHeldShort,
+      HarmonyStyle.beat => l10n.styleBeatShort,
+      _ => styleNameOf(l10n, style),
+    };
+
 StyleLine _lineOf(HarmonyStyle style) =>
     StyleLine.values.firstWhere((l) => l.piano == style);

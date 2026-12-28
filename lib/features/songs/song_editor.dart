@@ -486,7 +486,12 @@ class _SongEditorPageState extends State<SongEditorPage> {
       thumbVisibility: true,
       child: SingleChildScrollView(
         controller: scroll,
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        padding: const EdgeInsets.fromLTRB(
+          SongBars.margin,
+          8,
+          SongBars.margin,
+          16,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: children,
@@ -674,12 +679,12 @@ class _SongEditorPageState extends State<SongEditorPage> {
     ],
   );
 
-  /// The key, the bar, the tempo and the style.
+  /// The key and the bar, then the tempo and the style: four fields in two
+  /// lines, all as wide.
   Widget _howItIsPlayed(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final song = _draft.song;
     final metronome = _draft.metronome;
-    final style = Theme.of(context).textTheme.bodyLarge;
     return Column(
       children: [
         // The label of a field is on its edge: room for it to grow.
@@ -687,7 +692,6 @@ class _SongEditorPageState extends State<SongEditorPage> {
         Row(
           children: [
             Expanded(
-              flex: 7,
               child: LabeledField(
                 key: const Key('songKey'),
                 label: l10n.songKey,
@@ -703,7 +707,6 @@ class _SongEditorPageState extends State<SongEditorPage> {
             ),
             const SizedBox(width: rowGap),
             Expanded(
-              flex: 4,
               child: LabeledField(
                 key: const Key('songSignature'),
                 label: l10n.songMeter,
@@ -718,9 +721,12 @@ class _SongEditorPageState extends State<SongEditorPage> {
                 },
               ),
             ),
-            const SizedBox(width: rowGap),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
             Expanded(
-              flex: 5,
               child: LabeledField(
                 key: const Key('songTempo'),
                 typed: true,
@@ -734,49 +740,37 @@ class _SongEditorPageState extends State<SongEditorPage> {
                 },
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Builder(
-          builder: (field) => LabeledField(
-            key: const Key('songStyle'),
-            label: l10n.songStyle,
-            value: styleNameOf(l10n, song.style),
-            display: Row(
-              children: [
-                IconTheme.merge(
-                  data: IconThemeData(color: style?.color),
-                  child: styleIconOf(song.style),
+            const SizedBox(width: rowGap),
+            Expanded(
+              child: Builder(
+                builder: (field) => LabeledField(
+                  key: const Key('songStyle'),
+                  label: l10n.songStyle,
+                  value: styleShortNameOf(l10n, song.style),
+                  spoken: styleNameOf(l10n, song.style),
+                  leading: styleIconOf(song.style),
+                  fitValue: true,
+                  onTap: () async {
+                    // The walking bass may be chosen: it is read meanwhile.
+                    _draft.harmony.prepareBass();
+                    final picked = await showChoiceMenu<HarmonyStyle>(
+                      anchor: field,
+                      selected: song.style,
+                      choices: [
+                        for (final s in HarmonyStyle.values)
+                          Choice(
+                            value: s,
+                            title: styleNameOf(l10n, s),
+                            leading: styleIconOf(s),
+                          ),
+                      ],
+                    );
+                    if (picked != null && mounted) _draft.setStyle(picked);
+                  },
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    styleNameOf(l10n, song.style),
-                    style: style,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+              ),
             ),
-            onTap: () async {
-              // The walking bass may be chosen: it is read meanwhile.
-              _draft.harmony.prepareBass();
-              final picked = await showChoiceMenu<HarmonyStyle>(
-                anchor: field,
-                selected: song.style,
-                choices: [
-                  for (final s in HarmonyStyle.values)
-                    Choice(
-                      value: s,
-                      title: styleNameOf(l10n, s),
-                      leading: styleIconOf(s),
-                    ),
-                ],
-              );
-              if (picked != null && mounted) _draft.setStyle(picked);
-            },
-          ),
+          ],
         ),
       ],
     );

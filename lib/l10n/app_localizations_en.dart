@@ -475,6 +475,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get styleHeldShort => 'Every bar';
+
+  @override
+  String get styleBeatShort => 'Every beat';
+
+  @override
   String get styleHeld => 'Chord every bar';
 
   @override

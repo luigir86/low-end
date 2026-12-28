@@ -478,6 +478,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get styleHeldShort => 'Cada compás';
+
+  @override
+  String get styleBeatShort => 'Cada tiempo';
+
+  @override
   String get styleHeld => 'Acorde en cada compás';
 
   @override

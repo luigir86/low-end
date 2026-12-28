@@ -901,6 +901,18 @@ abstract class AppLocalizations {
   /// **'Style: {style}'**
   String styleButton(String style);
 
+  /// styleHeld in a narrow field labelled "Style", beside its icon: at most about 13 letters.
+  ///
+  /// In en, this message translates to:
+  /// **'Every bar'**
+  String get styleHeldShort;
+
+  /// styleBeat in a narrow field labelled "Style", beside its icon: at most about 13 letters.
+  ///
+  /// In en, this message translates to:
+  /// **'Every beat'**
+  String get styleBeatShort;
+
   /// No description provided for @styleHeld.
   ///
   /// In en, this message translates to:

@@ -133,6 +133,8 @@
   "aboutBass": "Kontrabassklänge: Meatbass von Karoryfer Lecolds, gespielt von Drogomir Smolken (CC0, gemeinfrei).",
   "aboutViolin": "Geigenklang (das A des Stimmgeräts): Musical Instrument Samples, Electronic Music Studios der University of Iowa (frei nutzbar, ohne Einschränkungen).",
   "styleButton": "Stil: {style}",
+  "styleHeldShort": "Pro Takt",
+  "styleBeatShort": "Pro Schlag",
   "styleHeld": "Akkord pro Takt",
   "styleBeat": "Akkord auf jedem Schlag",
   "styleArpeggio": "Arpeggio",

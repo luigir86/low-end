@@ -59,6 +59,12 @@ class SongBars extends StatefulWidget {
   /// The key of the chord of [bar], or of its second half, for tests.
   static Key chordKey(int bar, [int half = 0]) => Key('songBar$bar.$half');
 
+  /// The number written beside the line that starts with [bar], for tests.
+  static Key numberKey(int bar) => Key('songBarNumber$bar');
+
+  /// The room the page leaves beside the bars, where their numbers are.
+  static const margin = 16.0;
+
   @override
   State<SongBars> createState() => _SongBarsState();
 }
@@ -94,21 +100,61 @@ class _SongBarsState extends State<SongBars> {
       children: [
         for (var from = 0; from < giro.length; from += perLine) ...[
           if (from > 0) const SizedBox(height: rowGap),
-          Row(
-            children: [
-              for (var bar = from; bar < from + perLine; bar++) ...[
-                if (bar > from) const SizedBox(width: rowGap),
-                Expanded(
-                  child: Selected(
-                    listenable: widget.draft,
-                    select: () => _sounding(bar),
-                    builder: (context) => _bar(context, bar, writer),
+          _numbered(
+            context,
+            // One line needs no number.
+            giro.length > perLine ? from : null,
+            Row(
+              children: [
+                for (var bar = from; bar < from + perLine; bar++) ...[
+                  if (bar > from) const SizedBox(width: rowGap),
+                  Expanded(
+                    child: Selected(
+                      listenable: widget.draft,
+                      select: () => _sounding(bar),
+                      builder: (context) => _bar(context, bar, writer),
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ],
+      ],
+    );
+  }
+
+  /// The [line] of bars with the number of its first one beside it, as in a
+  /// score: in the page's margin, so that the bars stay in line with the
+  /// fields over them. Screen readers hear the number with each bar.
+  Widget _numbered(BuildContext context, int? bar, Widget line) {
+    if (bar == null) return line;
+    final theme = Theme.of(context);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        line,
+        PositionedDirectional(
+          start: -SongBars.margin,
+          top: 0,
+          bottom: 0,
+          width: SongBars.margin,
+          child: ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${bar + 1}',
+                  key: SongBars.numberKey(bar),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }

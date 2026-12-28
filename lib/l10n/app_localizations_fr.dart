@@ -475,6 +475,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get styleHeldShort => 'Chaque mesure';
+
+  @override
+  String get styleBeatShort => 'Chaque temps';
+
+  @override
   String get styleHeld => 'Accord à chaque mesure';
 
   @override

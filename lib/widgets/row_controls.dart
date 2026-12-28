@@ -22,6 +22,7 @@ class LabeledField extends StatelessWidget {
     this.showLabel = true,
     this.spoken,
     this.display,
+    this.leading,
     this.accent = false,
     this.fitValue = false,
     this.typed = false,
@@ -39,6 +40,9 @@ class LabeledField extends StatelessWidget {
   /// Shown in place of [value] (the notes of a subdivision); [value] is
   /// still what a screen reader says.
   final Widget? display;
+
+  /// An icon before the value, always at its full size.
+  final Widget? leading;
 
   /// The value and the border in the accent: a setting away from its usual
   /// value (the Player slowed down), to be noticed at a glance.
@@ -133,7 +137,21 @@ class LabeledField extends StatelessWidget {
                 minHeight: 24,
               ),
             ),
-            child: _value(context, theme),
+            child: switch (leading) {
+              null => _value(context, theme),
+              final icon => Row(
+                children: [
+                  IconTheme.merge(
+                    data: IconThemeData(
+                      color: theme.textTheme.bodyLarge?.color,
+                    ),
+                    child: icon,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: _value(context, theme)),
+                ],
+              ),
+            },
           ),
         ),
       ),

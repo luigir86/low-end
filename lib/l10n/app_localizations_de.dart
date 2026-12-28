@@ -478,6 +478,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get styleHeldShort => 'Pro Takt';
+
+  @override
+  String get styleBeatShort => 'Pro Schlag';
+
+  @override
   String get styleHeld => 'Akkord pro Takt';
 
   @override

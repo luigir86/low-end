@@ -326,6 +326,10 @@
       }
     }
   },
+  "styleHeldShort": "Every bar",
+  "@styleHeldShort": {"description": "styleHeld in a narrow field labelled \"Style\", beside its icon: at most about 13 letters."},
+  "styleBeatShort": "Every beat",
+  "@styleBeatShort": {"description": "styleBeat in a narrow field labelled \"Style\", beside its icon: at most about 13 letters."},
   "styleHeld": "Chord every bar",
   "styleBeat": "Chord on every beat",
   "styleArpeggio": "Arpeggio",
