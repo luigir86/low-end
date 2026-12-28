@@ -82,6 +82,7 @@ class _HarmonyPanelState extends State<HarmonyPanel> {
           builder: (context, _) => build(),
         );
         return DialLayout(
+          headerBleed: ChordRow.bleed,
           // It listens to Harmony itself.
           dial: _FifthsDial(harmony: harmony, names: names, order: order),
           upper: _onChange(

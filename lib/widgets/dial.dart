@@ -194,7 +194,16 @@ class DialLayout extends StatelessWidget {
     required this.lower,
     this.dialOverlay,
     this.headerSheet,
+    this.headerBleed = 0,
   });
+
+  /// How far [header] and [headerSheet] reach into the screen's side
+  /// margin, in portrait: Harmony's arrows ‹ › keep a full touch there and
+  /// leave the room to the bars.
+  final double headerBleed;
+
+  /// The side margin of the page.
+  static const _margin = 16.0;
 
   /// What may open upwards from the first row, over the bottom of the dial
   /// but never over its hub: Harmony's bars, all at once (RF-ARM-25).
@@ -255,7 +264,13 @@ class DialLayout extends StatelessWidget {
   static double _rowExtent(BuildContext context) =>
       math.max(rowHeight, MediaQuery.textScalerOf(context).scale(rowHeight));
 
-  Widget _row(BuildContext context, int index, Widget row, Axis axis) {
+  Widget _row(
+    BuildContext context,
+    int index,
+    Widget row,
+    Axis axis, {
+    double bleed = 0,
+  }) {
     final extent = _rowExtent(context);
     // Each row a layer of its own: a clock or a scale that changes in one
     // row does not paint the others again.
@@ -264,9 +279,9 @@ class DialLayout extends StatelessWidget {
     );
     return ConstrainedBox(
       key: rowKeys[index],
-      constraints: const BoxConstraints(
+      constraints: BoxConstraints(
         minHeight: rowHeight,
-        maxWidth: _maxSize,
+        maxWidth: _maxSize + 2 * bleed,
       ),
       child: extent > rowHeight
           ? ConstrainedBox(
@@ -338,11 +353,12 @@ class DialLayout extends StatelessWidget {
   }
 
   /// [child] with [sheet] over it from [top] to [bottom], across its whole
-  /// width, see [headerSheet].
+  /// width but [inset] on each side, see [headerSheet].
   static Widget _withSheet(
     Widget? sheet, {
     required double top,
     required double bottom,
+    required double inset,
     required Widget child,
   }) {
     if (sheet == null || bottom <= top) return child;
@@ -353,8 +369,8 @@ class DialLayout extends StatelessWidget {
         child,
         Positioned(
           top: top,
-          left: 0,
-          right: 0,
+          left: inset,
+          right: inset,
           height: bottom - top,
           child: sheet,
         ),
@@ -373,8 +389,8 @@ class DialLayout extends StatelessWidget {
         );
         final float = SectionFloat.of(context);
         final overlay = dialOverlay;
+        final bleed = math.min(headerBleed, _margin);
         Widget scroll = SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: ConstrainedBox(
             // The dial and the rows sit in the same place on every tab, and
             // the screen scrolls when they do not fit (very large text).
@@ -387,6 +403,7 @@ class DialLayout extends StatelessWidget {
                   m.size / 2 * (1 + DialGeometry.hubFraction) +
                   sheetHubGap,
               bottom: m.top + m.size + m.gap + _rowExtent(context),
+              inset: _margin - bleed,
               child: _withOverlay(
                 overlay,
                 top: m.top,
@@ -409,7 +426,18 @@ class DialLayout extends StatelessWidget {
                     SizedBox(height: m.gap),
                     for (final (i, row) in [header, upper, lower].indexed) ...[
                       if (i > 0) const SizedBox(height: _rowGap),
-                      _row(context, i, row, Axis.horizontal),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: _margin - (i == 0 ? bleed : 0),
+                        ),
+                        child: _row(
+                          context,
+                          i,
+                          row,
+                          Axis.horizontal,
+                          bleed: i == 0 ? bleed : 0,
+                        ),
+                      ),
                     ],
                     const SizedBox(height: _bottomGap),
                   ],

@@ -84,6 +84,10 @@ class ChordRow extends StatefulWidget {
   /// icon button.
   static const sideWidth = 48.0;
 
+  /// How far the row reaches into the screen's side margin: the arrows keep
+  /// a full touch, out by the edge, and the bars get the room (Luigi, 28/12).
+  static const bleed = 16.0;
+
   /// Marks the chord the next line starts with, for tests.
   static const nextKey = Key('chordRowNext');
 
