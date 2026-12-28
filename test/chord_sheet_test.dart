@@ -8,6 +8,7 @@ import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/features/harmony/chord_row.dart';
 import 'package:low_end/features/harmony/harmony.dart';
 import 'package:low_end/features/harmony/harmony_controller.dart';
+import 'package:low_end/features/songs/example_song.dart';
 import 'package:low_end/widgets/dial.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -333,6 +334,96 @@ void main() {
     await harmony.stop();
     await tester.pumpAndSettle();
   });
+
+  testWidgets('playing, the line after the one heard is always in sight, and '
+      'the lines move only when it would not be', (tester) async {
+    // A small phone (360 × 640 dp): fewer lines fit than Rhythm changes has.
+    final (scope, _) = await open(
+      tester,
+      size: const Size(945, 1680),
+      prefs: {'harmony_all_bars': true},
+    );
+    final harmony = scope.harmony
+      ..setVoicing(HarmonyVoicing.progression)
+      ..setGiro(Progression.rhythmChanges.giro);
+    await tester.pumpAndSettle();
+    final perLine = ChordRow.barsPerLine(harmony.music.giro);
+    final scroll = tester.state<ScrollableState>(
+      find.descendant(
+        of: find.byKey(ChordSheet.sheetKey),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    Future<double> playAt(int bar) async {
+      harmony.goToBar(bar);
+      if (!harmony.isPlaying) await harmony.tapNote(10);
+      for (var i = 0; i < 30 && harmony.step != bar; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      return scroll.position.pixels;
+    }
+
+    final first = await playAt(0);
+    // The first line and the next are in sight: nothing moved.
+    expect(first, 0);
+    expect(
+      inSheet(find.byKey(ChordRow.barKey(perLine))).hitTestable(),
+      findsOneWidget,
+    );
+    // Wherever it plays, the bar heard and the first bar of the next line
+    // can be seen.
+    for (final line in [1, 2, 3, 4]) {
+      final bar = line * perLine;
+      if (bar + perLine >= harmony.music.giro.length) break;
+      await playAt(bar);
+      expect(
+        inSheet(find.byKey(ChordRow.barKey(bar))).hitTestable(),
+        findsOneWidget,
+      );
+      expect(
+        inSheet(find.byKey(ChordRow.barKey(bar + perLine))).hitTestable(),
+        findsOneWidget,
+      );
+    }
+    await harmony.stop();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets(
+    'open, it stays open when the key or the style changes, and a song '
+    'chosen starts with it closed',
+    (tester) async {
+      final (scope, settings) = await open(
+        tester,
+        prefs: {'harmony_all_bars': true},
+      );
+      final harmony = scope.harmony
+        ..setVoicing(HarmonyVoicing.progression)
+        ..setGiro(Progression.blues.giro);
+      await tester.pumpAndSettle();
+      settings.setAllBars(true);
+      await tester.pumpAndSettle();
+      expect(settings.allBars, isTrue);
+      harmony
+        ..setPitchClass(7)
+        ..setStyle(HarmonyStyle.values.last);
+      await tester.pumpAndSettle();
+      expect(settings.allBars, isTrue);
+      applySong(
+        exampleSongs.firstWhere((s) => s.progression == Progression.jazzBlues),
+        harmony: harmony,
+        metronome: scope.metronome,
+        songs: scope.songs,
+        settings: settings,
+      );
+      await tester.pumpAndSettle();
+      expect(settings.allBars, isFalse);
+      expect(find.byKey(ChordSheet.sheetKey), findsNothing);
+    },
+  );
 
   testWidgets('in landscape the row keeps its arrows and nothing opens', (
     tester,

@@ -1339,16 +1339,24 @@ class AppActions {
           harmony: harmony,
           metronome: metronome,
           songs: songs,
+          settings: settings,
         );
       }
       if (own != null) {
-        applyOwnSong(own, harmony: harmony, metronome: metronome, songs: songs);
+        applyOwnSong(
+          own,
+          harmony: harmony,
+          metronome: metronome,
+          songs: songs,
+          settings: settings,
+        );
       }
       if (pitchClass != null) harmony.setPitchClass(pitchClass);
       if (voicing != null) harmony.setVoicing(voicing);
       if (chord != null) harmony.setChord(chord);
       if (progression != null) {
         songs.leave();
+        settings.setAllBars(false);
         harmony.setProgression(progression);
       }
       if (startBar != null) harmony.setStartBar(startBar);

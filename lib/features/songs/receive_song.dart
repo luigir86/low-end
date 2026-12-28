@@ -40,6 +40,7 @@ void receiveSong(NavigatorState navigator, Song song) {
     harmony: scope.harmony,
     metronome: scope.metronome,
     songs: scope.songs,
+    settings: scope.settings,
   );
   notices.show(l10n.songAlreadyMine(mine.title));
 }

@@ -84,6 +84,10 @@ class ChordRow extends StatefulWidget {
   /// icon button.
   static const sideWidth = 48.0;
 
+  /// How far the row reaches into the screen's side margin: the arrows keep
+  /// a full touch, out by the edge, and the bars get the room (Luigi, 28/12).
+  static const bleed = 16.0;
+
   /// Marks the chord the next line starts with, for tests.
   static const nextKey = Key('chordRowNext');
 
@@ -643,16 +647,32 @@ class _ChordSheetState extends State<ChordSheet>
   /// What is under the lines; it comes in as the drawer leaves the row.
   Widget _ground(BuildContext context, double open) {
     final shown = (open / 0.15).clamp(0.0, 1.0);
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerLow
-          .withValues(alpha: shown),
-      elevation: 3 * shown,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(LowEndShape.radius),
+    final theme = Theme.of(context);
+    const shape = BorderRadius.vertical(
+      top: Radius.circular(LowEndShape.radius),
+    );
+    // Lighter at the top, where it lies over the circle, and down to the
+    // ebony of the page at the bottom, so that it has no lower edge (Luigi,
+    // 28/12); its shadow falls only upwards, on the circle.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: shape,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            theme.colorScheme.surfaceContainerLow.withValues(alpha: shown),
+            theme.scaffoldBackgroundColor.withValues(alpha: shown),
+          ],
         ),
+        boxShadow: [
+          BoxShadow(
+            color: theme.colorScheme.shadow.withValues(alpha: 0.3 * shown),
+            blurRadius: 6,
+            offset: const Offset(0, -2),
+          ),
+        ],
       ),
-      clipBehavior: Clip.antiAlias,
       child: CustomPaint(
         painter: _SheetEdgePainter(
           LowEndColors.of(context).bottomNavigationBorder,
@@ -825,13 +845,18 @@ class _Drawer {
     return closed + (opened - closed) * open - (top(open) + over) + offset;
   }
 
-  /// How far the open lines scroll from [offset] to have [line] in sight.
+  /// How far the open lines scroll from [offset] to have [line] in sight,
+  /// with the line after it: what comes next is always seen. While both are
+  /// in sight nothing moves; when they are not, [line] goes to the top, so
+  /// that the lines move once for all those that fit, not at every line.
   double offsetFor(int line, double offset) {
     final room = height - _openTop - (arrow - overhang);
     final top = _openLine(line) - overhang;
-    final bottom = _openLine(line) + cell + ChordRow.inset;
-    final to = bottom > offset + room ? bottom - room : offset;
-    return math.min(to, top).clamp(0, math.max(0, content - room));
+    final next = math.min(line + 1, lines - 1);
+    final bottom = _openLine(next) + cell + ChordRow.inset;
+    final inSight = top >= offset && bottom <= offset + room;
+    final to = inSight ? offset : top;
+    return to.clamp(0, math.max(0, content - room));
   }
 }
 

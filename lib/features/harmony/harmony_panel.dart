@@ -82,6 +82,7 @@ class _HarmonyPanelState extends State<HarmonyPanel> {
           builder: (context, _) => build(),
         );
         return DialLayout(
+          headerBleed: ChordRow.bleed,
           // It listens to Harmony itself.
           dial: _FifthsDial(harmony: harmony, names: names, order: order),
           upper: _onChange(
@@ -1260,6 +1261,8 @@ class _ChordMenu extends StatelessWidget {
     );
     if (giro == null || giro == harmony.music.giro) return;
     songs.leave();
+    // Another giro starts with its bars closed, as a song chosen does.
+    if (field.mounted) AudioScope.of(field).settings.setAllBars(false);
     harmony.setGiro(giro);
   }
 }
