@@ -237,7 +237,7 @@ class DialLayout extends StatelessWidget {
   /// instrument.
   final Widget upper;
 
-  /// The third row: TAP between − and +, the chord or the progression, the
+  /// The third row: TAP with − and + beside it, the chord or the progression, the
   /// track and REC, the tuner's reference A.
   final Widget lower;
 

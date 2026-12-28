@@ -24,7 +24,8 @@ dell'accordatore:
   verticale resta allo schermo che scorre;
 - i battiti tornano su tutta la corona, dove lo swipe cambia di nuovo sezione;
 - la matita è tolta e TAP sta tra − e + (idea di Luigi, da provare): un tempo
-  preciso si scrive dal campo Tempo dell'Armonia.
+  preciso si scrive dal campo Tempo dell'Armonia. Dal 28/12 (Luigi) TAP sta a
+  sinistra e − e + affiancati in fondo a destra, come nell'Accordatore.
 
 ## Problema e scelta
 

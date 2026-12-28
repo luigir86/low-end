@@ -29,7 +29,7 @@ import 'time_signature.dart';
 /// In bars felt in groups (6/8) wider gaps split the groups, and a bar of one beat is a single
 /// segment that flashes. Touching the circle starts and stops it; below it, the
 /// tempo as a scale to drag ([TempoScale]), a row like the harmony's that chooses the bar (the time signature and what
-/// fills each beat), and one for the tempo: TAP between − and +.
+/// fills each beat), and one for the tempo: TAP, then − and + side by side at the right end.
 class MetronomeScreen extends StatelessWidget {
   const MetronomeScreen({super.key});
 
@@ -49,7 +49,8 @@ class MetronomeScreen extends StatelessWidget {
       header: TempoScale(metronome: metronome),
       // The upper row, two fields like the tuner's, chooses the bar: the time
       // signature and what fills each beat. The second only sets the tempo:
-      // TAP, under the mark of the scale, between − and +.
+      // TAP on the left, − and + side by side at the right end, as on the
+      // tuner (Luigi, 28/12).
       upper: Selected<Object>(
         listenable: metronome,
         select: () =>
@@ -75,6 +76,8 @@ class MetronomeScreen extends StatelessWidget {
           children: [
             Row(
               children: [
+                Expanded(child: _TapButton(metronome: metronome)),
+                const SizedBox(width: rowGap),
                 StepButton(
                   icon: Icons.remove,
                   tooltip: l10n.slower,
@@ -83,8 +86,6 @@ class MetronomeScreen extends StatelessWidget {
                       : null,
                   onHold: (unit) => metronome.nudge(-1, unit),
                 ),
-                const SizedBox(width: rowGap),
-                Expanded(child: _TapButton(metronome: metronome)),
                 const SizedBox(width: rowGap),
                 StepButton(
                   icon: Icons.add,
