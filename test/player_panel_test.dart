@@ -625,12 +625,12 @@ void main() {
       final screen = await _open(tester);
       RingWave wave() =>
           tester.widget<CustomPaint>(waves()).painter! as RingWave;
-      // No track: the bars rest, with no wave behind them.
+      // No track: the ring's edges, with no wave in them.
       expect(wave().peaks, isNull);
-      expect(wave().rest, isNotNull);
+      expect(wave().edge, isNotNull);
       await screen.player.open(_song);
       await screen.settle();
-      // Ready, nothing read yet: the wave of the track, still resting.
+      // Ready, nothing read yet: the wave of the track, no wave in the ring yet.
       expect(wave().peaks, same(screen.player.peaks));
       expect(screen.player.peaks!.length, 0);
 

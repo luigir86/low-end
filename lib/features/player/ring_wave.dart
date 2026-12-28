@@ -10,12 +10,11 @@ import 'track_peaks.dart';
 
 /// The wave of the track on the ring (RF-PLY-03, RF-PLY-15): one
 /// continuous shape round the ring, standing on its inner edge, its outer
-/// edge as far out as the loudness of each moment (Luigi, 28 December 2026:
-/// the bars only decorated, while the segments of Harmony and the
-/// metronome mean something). Where nothing is read yet, or there is no
-/// track, the ring rests: whole, off, with an edge, as the segments of the
-/// other dials, between the same inner and outer edges as Harmony's. It
-/// fills up in the direction of the clock as the file is read.
+/// edge as far out as the loudness of each moment. The ring itself is only
+/// its two edges, the same with a track or without, so that nothing jumps
+/// when a track opens (Luigi, 28 December 2026: the bars only decorated, and
+/// a full ring was too heavy); the wave fills it up in the direction of the
+/// clock as the file is read.
 class RingWave extends CustomPainter {
   RingWave({
     required this.peaks,
@@ -23,11 +22,10 @@ class RingWave extends CustomPainter {
     required this.color,
     this.passage,
     this.passageColor,
-    this.rest,
-    this.restEdge,
+    this.edge,
   }) : super(repaint: peaks);
 
-  /// The loudness to draw; none for a ring that only rests.
+  /// The loudness to draw; none for a ring with no wave.
   final TrackPeaks? peaks;
   final RingWindow window;
   final Color color;
@@ -37,21 +35,17 @@ class RingWave extends CustomPainter {
   final (Duration, Duration)? passage;
   final Color? passageColor;
 
-  /// The fill and edge of the ring where nothing is read; without [rest],
-  /// that part of the ring is not drawn.
-  final Color? rest;
-  final Color? restEdge;
+  /// The colour of the ring's two edges; without it they are not drawn.
+  final Color? edge;
 
   /// How many points go round the outer edge of the wave, whatever the
   /// length of the track: about one every 4 dp on a phone, close enough
   /// for a smooth line, few enough to work out at every new piece read.
   static const count = 240;
 
-  /// The distance from the ring's inner edge to the wave's outer edge, as
-  /// a fraction of twice the ring's thickness: the quietest, and how much
-  /// more the loudest.
-  static const flat = 0.06;
-  static const swell = 0.44;
+  /// How far out the quietest moment reaches, in dp: a thin line, so that a
+  /// silence still shows as read.
+  static const quiet = 4.0;
 
   /// The inner and outer radius of the wave at [height] (0..1) on [dial].
   ///
@@ -59,7 +53,7 @@ class RingWave extends CustomPainter {
   /// blocks of the tuner's inner band do: so the empty middle of the dial
   /// is as big as on the other tabs, whatever the loudness.
   static (double, double) radii(DialGeometry dial, double height) {
-    final length = dial.ringWidth * 2 * (flat + swell * height.clamp(0.0, 1.0));
+    final length = quiet + (dial.ringWidth - quiet) * height.clamp(0.0, 1.0);
     return (dial.ringInner, dial.ringInner + length);
   }
 
@@ -125,62 +119,57 @@ class RingWave extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final dial = PlayerDialGeometry(size, timed: window.length > Duration.zero);
-    final peaks = this.peaks;
-    var read = 0;
-    if (peaks != null && window.length > Duration.zero && peaks.length > 0) {
-      // Worked out again only when the peaks or the window change.
-      final key = (peaks.version, window);
-      var heights = switch (_worked[peaks]) {
-        (final k, final h) when k == key => h,
-        _ => null,
-      };
-      if (heights == null) {
-        heights = peaks.heights(window.from, window.to, count);
-        _worked[peaks] = (key, heights);
-      }
-      read = readCount(heights);
-      if (read > 0) {
-        final wave = wavePath(dial, heights, read);
-        canvas.drawPath(wave, Paint()..color = color);
-        final stretch = passage, inside = passageColor;
-        if (stretch != null && inside != null) {
-          final length = window.length.inMicroseconds;
-          double turn(Duration at) =>
-              ((at - window.from).inMicroseconds / length).clamp(0.0, 1.0);
-          final from = turn(stretch.$1), to = turn(stretch.$2);
-          if (to > from) {
-            canvas
-              ..save()
-              ..clipPath(
-                Path()
-                  ..moveTo(dial.center.dx, dial.center.dy)
-                  ..arcTo(
-                    Rect.fromCircle(center: dial.center, radius: dial.radius),
-                    from * 2 * math.pi - math.pi / 2,
-                    (to - from) * 2 * math.pi,
-                    false,
-                  )
-                  ..close(),
-              )
-              ..drawPath(wave, Paint()..color = inside)
-              ..restore();
-          }
-        }
-      }
+    final dial = PlayerDialGeometry(size);
+    final edge = this.edge;
+    if (edge != null) {
+      final line = Paint()
+        ..color = edge
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = DialGeometry.edgeWidth;
+      canvas
+        ..drawCircle(dial.center, dial.ringInner, line)
+        ..drawCircle(dial.center, dial.ringOuter, line);
     }
-    final rest = this.rest;
-    if (rest == null || read >= count) return;
-    // What is not read yet: the ring whole, off, with its edge, up to the
-    // outer edge of the ring.
-    dial.paintSegment(
-      canvas,
-      startAngle: read / count * 2 * math.pi,
-      sweep: (count - read) / count * 2 * math.pi,
-      color: rest,
-      border: restEdge,
-      corner: 0,
-    );
+    final peaks = this.peaks;
+    if (peaks == null || window.length <= Duration.zero || peaks.length == 0) {
+      return;
+    }
+    // Worked out again only when the peaks or the window change.
+    final key = (peaks.version, window);
+    var heights = switch (_worked[peaks]) {
+      (final k, final h) when k == key => h,
+      _ => null,
+    };
+    if (heights == null) {
+      heights = peaks.heights(window.from, window.to, count);
+      _worked[peaks] = (key, heights);
+    }
+    final read = readCount(heights);
+    if (read == 0) return;
+    final wave = wavePath(dial, heights, read);
+    canvas.drawPath(wave, Paint()..color = color);
+    final stretch = passage, inside = passageColor;
+    if (stretch == null || inside == null) return;
+    final length = window.length.inMicroseconds;
+    double turn(Duration at) =>
+        ((at - window.from).inMicroseconds / length).clamp(0.0, 1.0);
+    final from = turn(stretch.$1), to = turn(stretch.$2);
+    if (to <= from) return;
+    canvas
+      ..save()
+      ..clipPath(
+        Path()
+          ..moveTo(dial.center.dx, dial.center.dy)
+          ..arcTo(
+            Rect.fromCircle(center: dial.center, radius: dial.radius),
+            from * 2 * math.pi - math.pi / 2,
+            (to - from) * 2 * math.pi,
+            false,
+          )
+          ..close(),
+      )
+      ..drawPath(wave, Paint()..color = inside)
+      ..restore();
   }
 
   @override
@@ -190,6 +179,5 @@ class RingWave extends CustomPainter {
       old.color != color ||
       old.passage != passage ||
       old.passageColor != passageColor ||
-      old.rest != rest ||
-      old.restEdge != restEdge;
+      old.edge != edge;
 }

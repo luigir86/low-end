@@ -303,7 +303,7 @@ void main() {
       expect(whole.contains(dial.center + Offset(0, outer + 2)), isFalse);
     });
 
-    test('the bars are worked out once for the peaks and the window, not '
+    test('the heights are worked out once for the peaks and the window, not '
         'again by each painter', () {
       final peaks = _CountingPeaks()
         ..add(
@@ -353,16 +353,15 @@ void main() {
         isTrue,
       );
     });
-    test('rests with no track, and with none read and no rest colour paints '
-        'nothing, with no error', () {
-      for (final rest in [null, const Color(0xFF444444)]) {
+    test('with no track only the edges, or nothing with no edge colour, '
+        'with no error', () {
+      for (final edge in [null, const Color(0xFF999999)]) {
         final recorder = PictureRecorder();
         RingWave(
           peaks: null,
           window: RingWindow.whole(Duration.zero),
           color: const Color(0xFF888888),
-          rest: rest,
-          restEdge: const Color(0xFF999999),
+          edge: edge,
         ).paint(Canvas(recorder), const Size(300, 300));
         recorder.endRecording().dispose();
       }
@@ -382,10 +381,9 @@ void main() {
           color: const Color(0xFF888888),
           passage: passage,
           passageColor: const Color(0xFFCD7F32),
-          rest: const Color(0xFF444444),
-          restEdge: const Color(0xFF999999),
+          edge: const Color(0xFF999999),
         );
-        // Nothing read: resting bars, and no error.
+        // Nothing read: only the edges, and no error.
         painter.paint(canvas, const Size(300, 300));
         peaks.add(
           Uint16List.fromList([
@@ -486,16 +484,11 @@ void timeScaleTests() {
       expect(player.ringOuter, lessThan(other.ringOuter - 20));
       expect(player.hub, lessThan(player.ringInner));
       expect(PlayerDialGeometry(const Size(200, 200)).labelled, isFalse);
-      // With no track there are no times: the ring is as big as the others.
-      expect(
-        PlayerDialGeometry(const Size(328, 328), timed: false).ringOuter,
-        other.ringOuter,
-      );
     });
   });
 }
 
-/// Peaks that count how many times the ring's bars are worked out of them.
+/// Peaks that count how many times the ring's heights are worked out of them.
 class _CountingPeaks extends TrackPeaks {
   var worked = 0;
 
