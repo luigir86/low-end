@@ -119,17 +119,17 @@ void main() {
     names.dispose();
     // The tempo is typed in Harmony's field: here the scale, − and + do.
     expect(find.byIcon(Icons.edit_outlined), findsNothing);
-    // TAP in the middle, under the mark of the scale.
-    final row = tester.getRect(find.byKey(const Key('metronomeTempoScale')));
+    // TAP on the left, − and + side by side at the right end, as on the
+    // tuner (Luigi, 28/12).
     Finder chip(Finder inside) =>
         find.ancestor(of: inside, matching: find.byType(FilledButton));
     final tap = tester.getRect(chip(find.text('TAP')));
     final minus = tester.getRect(chip(find.byIcon(Icons.remove)));
     final plus = tester.getRect(chip(find.byIcon(Icons.add)));
-    expect(tap.center.dx, closeTo(row.center.dx, 0.5));
     expect(minus.width, closeTo(plus.width, 0.5));
-    expect(minus.right, lessThan(tap.left));
-    expect(plus.left, greaterThan(tap.right));
+    expect(tap.right, lessThan(minus.left));
+    expect(minus.right, lessThan(plus.left));
+    expect(plus.left - minus.right, closeTo(rowGap, 0.5));
     expect(scope.metronome.bpm, 80);
   });
 
