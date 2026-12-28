@@ -156,4 +156,60 @@ void main() {
       expect(h.skip(4).every((v) => v < 1.0 && v > 0.5), isTrue);
     });
   });
+
+  group('sketch', () {
+    test('fills the slices not read yet, the peaks win where they are', () {
+      // 8 frames (80 ms) of track, sketched in 4 values.
+      final peaks = TrackPeaks()
+        ..sketch(
+          _peaks([32000, 100, 100, 32000]),
+          const Duration(milliseconds: 80),
+        );
+      expect(peaks.drawable, isTrue);
+      expect(peaks.length, 0);
+      final early = peaks.heights(
+        Duration.zero,
+        const Duration(milliseconds: 80),
+        4,
+      );
+      expect(early[0], closeTo(1, 0.01));
+      expect(early[1], lessThan(0.5));
+      expect(early[3], closeTo(1, 0.01));
+      // The first two frames arrive, quiet: they replace the sketch there.
+      peaks.add(_peaks([100, 100]));
+      final later = peaks.heights(
+        Duration.zero,
+        const Duration(milliseconds: 80),
+        4,
+      );
+      expect(later[0], lessThan(0.5));
+      expect(later[3], closeTo(1, 0.01));
+    });
+
+    test('goes when the track is read, or cannot be', () {
+      final read = TrackPeaks()
+        ..sketch(_peaks([32000, 32000]), const Duration(milliseconds: 40))
+        ..add(_peaks([32000]))
+        ..finish();
+      expect(
+        read
+            .heights(Duration.zero, const Duration(milliseconds: 40), 4)[3]
+            .isNaN,
+        isTrue,
+      );
+      final unread = TrackPeaks()
+        ..sketch(_peaks([32000]), const Duration(milliseconds: 40))
+        ..fail();
+      expect(unread.drawable, isFalse);
+    });
+
+    test('is not taken once the track is read', () {
+      final peaks = TrackPeaks()
+        ..add(_peaks([5]))
+        ..finish();
+      final version = peaks.version;
+      peaks.sketch(_peaks([32000]), const Duration(milliseconds: 10));
+      expect(peaks.version, version);
+    });
+  });
 }

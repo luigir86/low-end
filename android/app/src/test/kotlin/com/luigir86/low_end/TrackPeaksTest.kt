@@ -68,4 +68,13 @@ class TrackPeaksTest {
         assertEquals(70_001, piece.count)
         assertEquals(300.toShort(), piece.data[70_000])
     }
+
+    @Test
+    fun `the sketch listens in the middle of every slice, sent as the peaks are`() {
+        assertEquals(listOf(50L, 150L, 250L, 350L), TrackPeaks.sketchTimes(400, 4).toList())
+        assertEquals(
+            listOf<Byte>(1, 0, 0xFF.toByte(), 0x7F),
+            TrackPeaks.littleEndian(shortArrayOf(1, 32767)).toList(),
+        )
+    }
 }

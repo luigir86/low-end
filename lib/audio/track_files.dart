@@ -36,8 +36,14 @@ abstract interface class TrackFiles {
   /// those 10 ms, 0 to 32767. The stream ends when the whole track has been
   /// read, or with an error if it cannot be (in a web page, beyond the
   /// limits of web_peaks_limits.dart, at once). Cancelling the subscription
-  /// stops the reading.
-  Stream<Uint16List> peaks(TrackRef track, {required Duration duration});
+  /// stops the reading. Before the first piece, [onSketch] may be given a
+  /// rough wave of the whole track: values spread evenly over it, each the
+  /// strongest sample heard near its place (Android, long tracks).
+  Stream<Uint16List> peaks(
+    TrackRef track, {
+    required Duration duration,
+    void Function(Uint16List sketch)? onSketch,
+  });
 
   /// Lets go of what was kept for [track]: the permission to read it
   /// (Android) or its blob (web).
@@ -58,6 +64,9 @@ class FakeTrackFiles implements TrackFiles {
   /// adds pieces, closes it or makes it fail.
   final peaksAsked = <TrackRef>[];
   final peakStreams = <StreamController<Uint16List>>[];
+
+  /// What each [peaks] call was given to send a sketch to.
+  final sketchTo = <void Function(Uint16List sketch)?>[];
 
   /// How many of those streams have been cancelled by their listener.
   var peaksCancelled = 0;
@@ -91,8 +100,13 @@ class FakeTrackFiles implements TrackFiles {
   }
 
   @override
-  Stream<Uint16List> peaks(TrackRef track, {required Duration duration}) {
+  Stream<Uint16List> peaks(
+    TrackRef track, {
+    required Duration duration,
+    void Function(Uint16List sketch)? onSketch,
+  }) {
     peaksAsked.add(track);
+    sketchTo.add(onSketch);
     final stream = StreamController<Uint16List>(
       onCancel: () => peaksCancelled++,
     );

@@ -216,6 +216,7 @@ class WebTrackFiles implements TrackFiles {
   Stream<Uint16List> peaks(
     TrackRef track, {
     required Duration duration,
+    void Function(Uint16List sketch)? onSketch,
   }) async* {
     final file = _files[track.uri] ?? _takes[track.uri];
     final read = _peaksFunction;

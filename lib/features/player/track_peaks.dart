@@ -30,10 +30,15 @@ class TrackPeaks extends ChangeNotifier {
   var _strongest = 0;
   var _version = 0;
   var _complete = false;
+  Uint16List? _sketch;
+  var _sketchFrames = 0;
   var _failed = false;
 
   /// Frames arrived so far.
   int get length => _length;
+
+  /// True when there is something to draw: peaks, or a [sketch].
+  bool get drawable => _length > 0 || _sketch != null;
 
   /// True once the whole track has been read.
   bool get complete => _complete;
@@ -67,10 +72,27 @@ class TrackPeaks extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A rough wave of the whole track, [values] spread evenly over its
+  /// [duration], drawn where the peaks have not arrived yet: a long track
+  /// shows its shape at once (28 December 2026).
+  void sketch(Uint16List values, Duration duration) {
+    final frames = duration.inMicroseconds ~/ frame.inMicroseconds;
+    if (_complete || _failed || values.isEmpty || frames <= 0) return;
+    _sketch = values;
+    _sketchFrames = frames;
+    for (final peak in values) {
+      if (peak > _strongest) _strongest = peak;
+    }
+    _version++;
+    notifyListeners();
+  }
+
   /// The whole track has been read.
   void finish() {
     if (_complete || _failed) return;
     _complete = true;
+    // Every peak is here: the sketch is not needed any more.
+    _sketch = null;
     _version++;
     notifyListeners();
   }
@@ -79,6 +101,8 @@ class TrackPeaks extends ChangeNotifier {
   void fail() {
     if (_complete || _failed) return;
     _failed = true;
+    // A sketch was only waiting for the peaks.
+    _sketch = null;
     _version++;
     notifyListeners();
   }
@@ -86,7 +110,8 @@ class TrackPeaks extends ChangeNotifier {
   /// The heights, 0 to 1, of [count] equal slices of the track between
   /// [from] and [to]: for each, the strongest peak in it, in decibels
   /// against the strongest peak arrived so far, over [rangeDb] (0 dB is 1,
-  /// [rangeDb] below or less is 0). NaN for a slice not read yet.
+  /// [rangeDb] below or less is 0). For a slice not read yet, its height in
+  /// the [sketch], or NaN without one.
   Float32List heights(Duration from, Duration to, int count) {
     final out = Float32List(count);
     if (count == 0) return out;
@@ -97,7 +122,7 @@ class TrackPeaks extends ChangeNotifier {
       final a = (first + span * i / count).floor();
       final b = math.max(a + 1, (first + span * (i + 1) / count).floor());
       if (a >= _length) {
-        out[i] = double.nan;
+        out[i] = _sketched(a, b);
         continue;
       }
       var peak = 0;
@@ -107,6 +132,20 @@ class TrackPeaks extends ChangeNotifier {
       out[i] = _height(peak);
     }
     return out;
+  }
+
+  /// The height of frames [a] to [b] from the sketch; NaN without one.
+  double _sketched(int a, int b) {
+    final sketch = _sketch;
+    if (sketch == null) return double.nan;
+    final n = sketch.length;
+    final first = math.min(n - 1, a * n ~/ _sketchFrames);
+    final last = math.min(n, math.max(first + 1, b * n ~/ _sketchFrames));
+    var peak = 0;
+    for (var k = first; k < last; k++) {
+      if (sketch[k] > peak) peak = sketch[k];
+    }
+    return _height(peak);
   }
 
   double _height(int peak) {
