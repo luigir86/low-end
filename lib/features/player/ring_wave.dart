@@ -44,11 +44,14 @@ class RingWave extends CustomPainter {
   /// How tall the ring rests when there are no [peaks].
   final double restHeight;
 
-  /// How many bars go round the ring, whatever the length of the track.
-  static const count = 72;
+  /// How many bars go round the ring, whatever the length of the track:
+  /// 36, wide, since 28 December 2026 (Luigi: 72 thin ones looked crowded,
+  /// with a track and without).
+  static const count = 36;
 
-  /// How much of its share of the turn a bar fills: the rest is the gap.
-  static const fill = 0.42;
+  /// How much of its share of the turn a bar fills: the rest is the gap,
+  /// a little narrower than a bar.
+  static const fill = 0.6;
 
   /// Half the length of a bar, as a fraction of the ring's thickness: the
   /// quietest, and how much more the loudest.
