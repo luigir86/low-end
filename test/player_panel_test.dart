@@ -377,13 +377,22 @@ void main() {
     final screen = await _open(tester, files: files);
     await screen.player.pick();
     await screen.settle();
-    expect(find.text('Blue Bossa · Kenny Dorham'), findsOneWidget);
+    // Each on its own line, the title above (RF-PLY-19).
+    Finder inHub(String text) =>
+        find.descendant(of: hub, matching: find.text(text));
+    expect(inHub('Blue Bossa'), findsOneWidget);
+    expect(inHub('Kenny Dorham'), findsOneWidget);
+    expect(
+      tester.getCenter(inHub('Blue Bossa')).dy,
+      lessThan(tester.getCenter(inHub('Kenny Dorham')).dy),
+    );
     expect(find.text('/ 6:00'), findsOneWidget);
     await tester.tap(hub);
     await screen.settle();
     // Playing, the hint is hidden; its line stays, so the clock keeps still.
     expect(find.text('Tap to start').hitTestable(), findsNothing);
-    expect(find.text('Blue Bossa · Kenny Dorham'), findsOneWidget);
+    expect(inHub('Blue Bossa'), findsOneWidget);
+    expect(inHub('Kenny Dorham'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -616,12 +625,12 @@ void main() {
       final screen = await _open(tester);
       RingWave wave() =>
           tester.widget<CustomPaint>(waves()).painter! as RingWave;
-      // No track: the bars rest, with no wave behind them.
+      // No track: the ring's edges, with no wave in them.
       expect(wave().peaks, isNull);
-      expect(wave().rest, isNotNull);
+      expect(wave().edge, isNotNull);
       await screen.player.open(_song);
       await screen.settle();
-      // Ready, nothing read yet: the wave of the track, still resting.
+      // Ready, nothing read yet: the wave of the track, no wave in the ring yet.
       expect(wave().peaks, same(screen.player.peaks));
       expect(screen.player.peaks!.length, 0);
 

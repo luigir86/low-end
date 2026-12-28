@@ -9,12 +9,9 @@ import '../../widgets/dial.dart';
 /// once kept a wheel there (RF-PLY-03). The ring of the wave sits
 /// inside the band, between it and the hub.
 class PlayerDialGeometry extends DialGeometry {
-  /// [timed] false for an empty Player: with no times to show, the ring
-  /// takes the whole dial, as on the other tabs.
-  PlayerDialGeometry(super.size, {this.timed = true});
-
-  /// Whether a track is open, its times shown in the band round the ring.
-  final bool timed;
+  /// The band is kept with no track too, so that the ring never changes
+  /// size when a track opens (Luigi, 28 December 2026).
+  PlayerDialGeometry(super.size);
 
   /// The smallest dial that shows the times: below it (a narrow landscape
   /// screen) only the ticks are drawn and the band stays thin.
@@ -22,7 +19,7 @@ class PlayerDialGeometry extends DialGeometry {
 
   /// The room kept outside the ring for the ticks and, on a dial large
   /// enough, the times.
-  double get band => !timed ? 0 : (labelled ? 28.0 : 10.0);
+  double get band => labelled ? 28.0 : 10.0;
 
   /// True when the dial is large enough for the times.
   bool get labelled => radius >= minLabelledRadius;

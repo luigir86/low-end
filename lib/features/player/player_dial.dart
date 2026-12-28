@@ -335,9 +335,9 @@ class _PlayerDialState extends State<PlayerDial> {
                 ),
               ),
             ),
-            // The bars: resting with no track, the wave filling in as the
-            // file is read (RF-PLY-15), the take while recording. A track
-            // with no wave (too long for a web page) keeps them resting.
+            // The ring: its two edges, and the wave filling in as the file
+            // is read (RF-PLY-15), or the take while recording. A track with
+            // no wave (too long for a web page) keeps only the edges.
             _layer(
               RingWave(
                 peaks: recording
@@ -353,11 +353,7 @@ class _PlayerDialState extends State<PlayerDial> {
                     ? (stretch.$1!, stretch.$2!)
                     : null,
                 passageColor: LowEndColors.of(context).activeFill,
-                rest: theme.colorScheme.outlineVariant,
-                // Short from the first moment of a recording, before the
-                // microphone gives a level, and not only after it.
-                restHeight: recording ? RingWave.resting : RingWave.idle,
-                restEdge: theme.colorScheme.outline,
+                edge: theme.colorScheme.outline,
               ),
             ),
             if (!recording && ready)
@@ -502,8 +498,10 @@ class _PlayerDialState extends State<PlayerDial> {
   }
 }
 
-/// How wide the title and artist are, of the middle's diameter (RF-PLY-19).
-const _marqueeFraction = 0.8;
+/// How wide the title and the artist are, of the middle's diameter
+/// (RF-PLY-19): narrow enough for the top line, which has the shortest
+/// chord of the round middle, not to be shrunk.
+const _marqueeFraction = 0.62;
 
 /// The middle of the dial: the button that plays and pauses, or asks for a
 /// track.
@@ -522,7 +520,7 @@ class _Hub extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(
+    final small = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
     final status = player.status;
@@ -557,18 +555,20 @@ class _Hub extends StatelessWidget {
       ),
       PlayerStatus.ready => RowsToFit(
         children: [
+          // The title and the artist each on its own line, so that each
+          // goes by slowly enough to be read (Luigi, 28 December 2026: on
+          // one line a long one raced past).
           if (player.hasTags)
-            SizedBox(
-              width: diameter * _marqueeFraction,
-              child: Marquee(
-                text: [
-                  player.title,
-                  player.artist,
-                ].whereType<String>().join(' \u00b7 '),
-                style: muted,
-                playing: player.isPlaying,
-              ),
-            ),
+            for (final text in [player.title, player.artist])
+              if (text != null)
+                SizedBox(
+                  width: diameter * _marqueeFraction,
+                  child: Marquee(
+                    text: text,
+                    style: small,
+                    playing: player.isPlaying,
+                  ),
+                ),
           // Paused: what touching does, as the other dials say it.
           ..._clockLines(
             context,
@@ -756,7 +756,7 @@ class _HubBox extends StatelessWidget {
 }
 
 /// The times of the track round the ring, once a track is open: a tick at
-/// round times outside the ring, clear of the bars, with the time on the
+/// round times outside the ring, clear of the wave, with the time on the
 /// longer ones (RF-PLY-03).
 class _RingPainter extends CustomPainter {
   _RingPainter({required this.window, required this.tick, required this.label});
@@ -771,15 +771,16 @@ class _RingPainter extends CustomPainter {
   static const _short = 4.0;
   static const _room = 3.0;
 
+  /// How many marks go round an empty Player: eight long ones, as many as
+  /// the times of a track at most, with five short ones between each two.
+  static const _emptyMarks = 48;
+
   @override
   void paint(Canvas canvas, Size size) {
     final dial = PlayerDialGeometry(size);
     final length = window.length;
-    if (length <= Duration.zero) return;
-    final scale = TimeScale.of(length);
     final from = dial.ringOuter + DialGeometry.edgeWidth;
-    void line(Duration at, double long, double width) {
-      final a = window.angleOf(window.from + at);
+    void mark(double a, double long, double width) {
       final dir = Offset(math.sin(a), -math.cos(a));
       canvas.drawLine(
         dial.center + dir * from,
@@ -791,6 +792,22 @@ class _RingPainter extends CustomPainter {
       );
     }
 
+    void line(Duration at, double long, double width) =>
+        mark(window.angleOf(window.from + at), long, width);
+    if (length <= Duration.zero) {
+      // No track: the marks of a clock, with no times, since none is known
+      // yet; a track then only adds its times (Luigi, 28 December 2026).
+      for (var k = 0; k < _emptyMarks; k++) {
+        final long = k % (_emptyMarks ~/ 8) == 0;
+        mark(
+          k / _emptyMarks * 2 * math.pi,
+          long ? _long : _short,
+          long ? 2 : 1.2,
+        );
+      }
+      return;
+    }
+    final scale = TimeScale.of(length);
     for (final at in scale.ticks(length)) {
       line(at, _short, 1.2);
     }
