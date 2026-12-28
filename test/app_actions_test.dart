@@ -313,6 +313,7 @@ void main() {
       'circle_layout': 'fifths',
       'keep_screen_on': true,
       'lock_gestures': false,
+      'harmony_all_bars': false,
     });
     expect(settings.a4, 438);
     await actions.call('settings_set', {'language': 'system'});
@@ -327,8 +328,10 @@ void main() {
       'circle_layout': 'chromatic',
       'keep_screen_on': false,
       'lock_gestures': true,
+      'harmony_all_bars': true,
     });
     expect(result['ok'], true);
+    expect(settings.allBars, isTrue);
     expect(settings.octaveNumbering, OctaveNumbering.italian);
     expect(settings.tuning, TunerTuning.violin);
     expect(settings.inTuneCents, 2);

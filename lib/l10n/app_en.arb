@@ -467,6 +467,14 @@
   "@chordRowEarlier": {
     "description": "Tooltip of the left arrow of the Harmony chord row: shows the four bars before."
   },
+  "chordRowAll": "Show all bars",
+  "@chordRowAll": {
+    "description": "Tooltip of the arrow over the Harmony chord row: opens every bar of the progression at once, over the bottom of the circle."
+  },
+  "chordRowOne": "Show one line",
+  "@chordRowOne": {
+    "description": "Tooltip of the arrow at the top of the open bars of the Harmony chord row: closes them back to one line."
+  },
   "chordRowLater": "Later bars",
   "@chordRowLater": {
     "description": "Tooltip of the right arrow of the Harmony chord row: shows the next four bars."

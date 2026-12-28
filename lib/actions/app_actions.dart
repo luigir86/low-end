@@ -651,6 +651,14 @@ class AppActions {
               'Turns off swiping between sections (the tabs and the actions '
               'still work).',
         },
+        'harmony_all_bars': {
+          'type': 'boolean',
+          'description':
+              'Shows every bar of a progression or song longer than the '
+              'chord row at once, in lines of four over the bottom of the '
+              'Harmony circle, as the arrow over the row does; false shows '
+              'one line. Portrait only; kept for every song.',
+        },
       },
     ),
     const AppAction(
@@ -1208,6 +1216,7 @@ class AppActions {
             : _enum(CircleLayout.values, args['circle_layout']);
         final screenOn = _bool(args, 'keep_screen_on');
         final locked = _bool(args, 'lock_gestures');
+        final allBars = _bool(args, 'harmony_all_bars');
         if (language != null) settings.setLanguage(code);
         if (naming != null) settings.setNaming(naming);
         if (transposition != null) settings.setTransposition(transposition);
@@ -1221,6 +1230,7 @@ class AppActions {
         if (layout != null) settings.setCircleLayout(layout);
         if (screenOn != null) settings.setKeepScreenOn(screenOn);
         if (locked != null) settings.setGesturesLocked(locked);
+        if (allBars != null) settings.setAllBars(allBars);
     }
   }
 
@@ -1385,6 +1395,7 @@ class AppActions {
         'circle_layout': settings.circleLayout.name,
         'keep_screen_on': settings.keepScreenOn,
         'lock_gestures': settings.gesturesLocked,
+        'harmony_all_bars': settings.allBars,
       },
       'tuner': {
         'status': tuner.status.name,

@@ -193,7 +193,19 @@ class DialLayout extends StatelessWidget {
     required this.upper,
     required this.lower,
     this.dialOverlay,
+    this.headerSheet,
   });
+
+  /// What may open upwards from the first row, over the bottom of the dial
+  /// but never over its hub: Harmony's bars, all at once (RF-ARM-25).
+  /// Portrait only. It gets the width of the rows and the height from just
+  /// under the hub to the bottom of the first row; only what it puts there
+  /// takes touches.
+  final Widget? headerSheet;
+
+  /// Room left between the hub and [headerSheet], so that the hub's edge
+  /// stays in sight.
+  static const sheetHubGap = 8.0;
 
   final Widget dial;
 
@@ -238,6 +250,8 @@ class DialLayout extends StatelessWidget {
   static const _bottomGap = 8.0;
 
   /// Keep the three rows aligned when enlarged captions need more room.
+  static double rowExtentOf(BuildContext context) => _rowExtent(context);
+
   static double _rowExtent(BuildContext context) =>
       math.max(rowHeight, MediaQuery.textScalerOf(context).scale(rowHeight));
 
@@ -323,6 +337,31 @@ class DialLayout extends StatelessWidget {
     );
   }
 
+  /// [child] with [sheet] over it from [top] to [bottom], across its whole
+  /// width, see [headerSheet].
+  static Widget _withSheet(
+    Widget? sheet, {
+    required double top,
+    required double bottom,
+    required Widget child,
+  }) {
+    if (sheet == null || bottom <= top) return child;
+    return Stack(
+      fit: StackFit.passthrough,
+      clipBehavior: Clip.none,
+      children: [
+        child,
+        Positioned(
+          top: top,
+          left: 0,
+          right: 0,
+          height: bottom - top,
+          child: sheet,
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (isLandscape(context)) return _landscape();
@@ -340,32 +379,41 @@ class DialLayout extends StatelessWidget {
             // The dial and the rows sit in the same place on every tab, and
             // the screen scrolls when they do not fit (very large text).
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: _withOverlay(
-              overlay,
-              top: m.top,
-              size: m.size,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  SizedBox(height: m.top),
-                  SizedBox.square(
-                    key: dialKey,
-                    dimension: m.size,
-                    // A layer of its own: a hub that changes (a beat, the
-                    // clock, a chord) does not repaint the rows under it. Its
-                    // own accessible node, so that the hub stays its own size.
-                    child: Semantics(
-                      container: true,
-                      child: RepaintBoundary(child: dial),
+            child: _withSheet(
+              headerSheet,
+              // From just under the hub to the bottom of the first row.
+              top:
+                  m.top +
+                  m.size / 2 * (1 + DialGeometry.hubFraction) +
+                  sheetHubGap,
+              bottom: m.top + m.size + m.gap + _rowExtent(context),
+              child: _withOverlay(
+                overlay,
+                top: m.top,
+                size: m.size,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    SizedBox(height: m.top),
+                    SizedBox.square(
+                      key: dialKey,
+                      dimension: m.size,
+                      // A layer of its own: a hub that changes (a beat, the
+                      // clock, a chord) does not repaint the rows under it. Its
+                      // own accessible node, so that the hub stays its own size.
+                      child: Semantics(
+                        container: true,
+                        child: RepaintBoundary(child: dial),
+                      ),
                     ),
-                  ),
-                  SizedBox(height: m.gap),
-                  for (final (i, row) in [header, upper, lower].indexed) ...[
-                    if (i > 0) const SizedBox(height: _rowGap),
-                    _row(context, i, row, Axis.horizontal),
+                    SizedBox(height: m.gap),
+                    for (final (i, row) in [header, upper, lower].indexed) ...[
+                      if (i > 0) const SizedBox(height: _rowGap),
+                      _row(context, i, row, Axis.horizontal),
+                    ],
+                    const SizedBox(height: _bottomGap),
                   ],
-                  const SizedBox(height: _bottomGap),
-                ],
+                ),
               ),
             ),
           ),

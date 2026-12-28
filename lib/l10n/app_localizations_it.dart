@@ -674,6 +674,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chordRowEarlier => 'Battute precedenti';
 
   @override
+  String get chordRowAll => 'Mostra tutte le battute';
+
+  @override
+  String get chordRowOne => 'Mostra una riga';
+
+  @override
   String get chordRowLater => 'Battute successive';
 
   @override

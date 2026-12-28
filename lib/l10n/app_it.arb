@@ -191,6 +191,8 @@
   "barOfBars": "Battuta {bar} di {count}",
   "chordRowStart": "Si parte da qui",
   "chordRowEarlier": "Battute precedenti",
+  "chordRowAll": "Mostra tutte le battute",
+  "chordRowOne": "Mostra una riga",
   "chordRowLater": "Battute successive",
   "chordRowThen": "poi",
   "keyLine": "{progression} in {key}",

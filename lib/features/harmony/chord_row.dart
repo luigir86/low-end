@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/settings.dart';
 import '../../app/style.dart';
 import '../../app/theme.dart';
 import '../../audio/pitch.dart';
@@ -31,10 +32,24 @@ import 'harmony_names.dart';
 /// Player's passage strip; off, like the strip with no track, outside a
 /// progression.
 class ChordRow extends StatefulWidget {
-  const ChordRow({super.key, required this.harmony, required this.names});
+  const ChordRow({
+    super.key,
+    required this.harmony,
+    required this.names,
+    required this.settings,
+  });
 
   final HarmonyController harmony;
   final NoteNames names;
+
+  /// Whether every bar is open over the circle ([ChordSheet]).
+  final AppSettings settings;
+
+  /// Whether [giro] is longer than a line, so that all its bars can open
+  /// over the circle (RF-ARM-25): in portrait, where there is room for them
+  /// between the hub and the row.
+  static bool opens(BuildContext context, Giro giro) =>
+      !DialLayout.isLandscape(context) && giro.length > barsPerLine(giro);
 
   /// Chords in a line: four bars of one chord, as a lead sheet writes
   /// them; in a giro with bars of two chords (RF-ARM-21), two bars, so that
@@ -82,17 +97,6 @@ class _ChordRowState extends State<ChordRow> {
   /// reaches another line, the row follows it again.
   int? _playingWhenBrowsed;
 
-  /// A touch on [bar] (RF-ARM-20), the same on every bar: it chooses the
-  /// bar the progression starts from. While nothing plays, nothing sounds:
-  /// the centre of the circle starts it from there. While it plays, the
-  /// music goes there on the next bar line (the bar playing starts again
-  /// from its top). A bar never starts or stops the music: the centre of
-  /// the circle does, or a note.
-  void _tap(int bar) {
-    HapticFeedback.selectionClick();
-    harmony.goToBar(bar);
-  }
-
   HarmonyController get harmony => widget.harmony;
 
   /// The bar heard now: while it waits to go to another bar, still the one
@@ -108,8 +112,16 @@ class _ChordRowState extends State<ChordRow> {
     final playing = active && harmony.isPlaying ? _heard : null;
     final lines = (steps.length + perLine - 1) ~/ perLine;
     final home = (playing ?? harmony.music.startBar) ~/ perLine;
+    final sheetOpen =
+        active &&
+        widget.settings.allBars &&
+        ChordRow.opens(context, harmony.music.giro);
     if (_browsed != null &&
-        (!active || (playing != null && home != _playingWhenBrowsed))) {
+        (!active ||
+            sheetOpen ||
+            (playing != null && home != _playingWhenBrowsed))) {
+      // Closing the open bars shows the line playing, or the one it starts
+      // from, never one looked at before.
       _browsed = null;
     }
     final line = (_browsed ?? home).clamp(0, lines - 1);
@@ -117,19 +129,12 @@ class _ChordRowState extends State<ChordRow> {
     final motion = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.short4;
+    final bars = _Bars(context, harmony, widget.names, motion);
 
     void browse(int to) => setState(() {
       _browsed = to;
       _playingWhenBrowsed = playing == null ? null : home;
     });
-
-    // How each bar is written: the chord sign, and its words for screen
-    // readers.
-    ({String sign, String words}) name(int bar) => writtenChord(
-      harmony.barChord(bar),
-      harmony.music.barLetter(bar),
-      widget.names,
-    );
 
     // While the last bar of a line of a longer progression plays, the chord
     // the next line starts with (the first bar, after the last line), in
@@ -143,56 +148,14 @@ class _ChordRowState extends State<ChordRow> {
         !harmony.goingToBar &&
         playing == from + perLine - 1;
 
-    // The chord a bar changes to halfway through (RF-ARM-21), or null.
-    ({String sign, String words, String numeral})? second(int bar) {
-      final chord = harmony.secondHalfChord(bar);
-      final step = harmony.music.giro.secondHalf(bar);
-      if (chord == null || step == null) return null;
-      final (:sign, :words) = writtenChord(
-        chord,
-        harmony.music.secondHalfLetter(bar),
-        widget.names,
-      );
-      return (sign: sign, words: words, numeral: step.numeral);
-    }
+    Widget cell(int bar) => bars.cell(bar, lineStart: from, playing: playing);
 
-    Widget cell(int bar) {
-      if (bar >= steps.length) return const SizedBox.shrink();
-      final lit = bar == playing;
-      final written = name(bar);
-      final two = second(bar);
-      return _BarCell(
-        key: ChordRow.barKey(bar),
-        sign: written.sign,
-        numeral: steps[bar].numeral,
-        second: two == null ? null : (sign: two.sign, numeral: two.numeral),
-        label:
-            '${l10n.barOfBars(bar + 1, steps.length)}, ${written.words}'
-            '${two == null ? '' : ' ${l10n.chordRowThen} ${two.words}'}',
-        lit: lit,
-        // In a bar of two chords, only the half heard is lit.
-        litHalf: lit && two != null ? harmony.heardHalf : null,
-        // The bar it starts from, stopped or playing, so that stopping holds
-        // no surprise; a bar touched while it plays becomes it at once (the
-        // music goes there on the bar line). A new style carries on to the
-        // bar that follows without moving it.
-        start: active && bar == harmony.music.startBar,
-        // The same chord as the bar before, inside the line: the repeat
-        // sign, as on a lead sheet; the bar playing still shows its name.
-        // A bar of two chords is always written out, as is the bar after
-        // one.
-        repeat:
-            bar > from &&
-            !lit &&
-            two == null &&
-            !harmony.music.splits(bar - 1) &&
-            name(bar - 1).sign == written.sign,
-        // The number of the line's first bar, as at the start of each line
-        // of a score; none for the first line, which plainly starts at bar
-        // 1 (a progression of four bars then shows none).
-        number: bar == from && bar > 0 ? bar + 1 : null,
-        motion: motion,
-        onTap: active ? () => _tap(bar) : null,
+    // Every bar open over the circle: they are all there, this one too, so
+    // the row keeps only its place.
+    if (sheetOpen) {
+      return const SizedBox(
+        key: ChordRow.rowKey,
+        height: LowEndShape.controlRowHeight,
       );
     }
 
@@ -224,7 +187,7 @@ class _ChordRowState extends State<ChordRow> {
                   ? _NextChord(
                       key: ChordRow.nextKey,
                       then: l10n.chordRowThen,
-                      name: name(next),
+                      name: bars.name(next),
                       tooltip: l10n.chordRowLater,
                       onTap: () => browse((line + 1) % lines),
                     )
@@ -255,6 +218,322 @@ class _ChordRowState extends State<ChordRow> {
             curve: Easing.standard,
             child: row,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// How each bar is written, the same in the row and in the open bars: the
+/// chord (or the two of a bar of two), its numeral, its edge and its fill.
+class _Bars {
+  _Bars(this.context, this.harmony, this.names, this.motion);
+
+  final BuildContext context;
+  final HarmonyController harmony;
+  final NoteNames names;
+  final Duration motion;
+
+  /// The chord of [bar] as a sign, and its words for screen readers.
+  ({String sign, String words}) name(int bar) =>
+      writtenChord(harmony.barChord(bar), harmony.music.barLetter(bar), names);
+
+  /// The chord a bar changes to halfway through (RF-ARM-21), or null.
+  ({String sign, String words, String numeral})? second(int bar) {
+    final chord = harmony.secondHalfChord(bar);
+    final step = harmony.music.giro.secondHalf(bar);
+    if (chord == null || step == null) return null;
+    final (:sign, :words) = writtenChord(
+      chord,
+      harmony.music.secondHalfLetter(bar),
+      names,
+    );
+    return (sign: sign, words: words, numeral: step.numeral);
+  }
+
+  /// The cell of [bar], in a line that starts with [lineStart]; [playing]
+  /// is the bar heard, or null.
+  Widget cell(int bar, {required int lineStart, required int? playing}) {
+    final l10n = AppLocalizations.of(context);
+    final steps = harmony.music.giro.bars;
+    if (bar >= steps.length) return const SizedBox.shrink();
+    final active = harmony.music.voicing == HarmonyVoicing.progression;
+    final lit = bar == playing;
+    final written = name(bar);
+    final two = second(bar);
+    return _BarCell(
+      key: ChordRow.barKey(bar),
+      sign: written.sign,
+      numeral: steps[bar].numeral,
+      second: two == null ? null : (sign: two.sign, numeral: two.numeral),
+      label:
+          '${l10n.barOfBars(bar + 1, steps.length)}, ${written.words}'
+          '${two == null ? '' : ' ${l10n.chordRowThen} ${two.words}'}',
+      lit: lit,
+      // In a bar of two chords, only the half heard is lit.
+      litHalf: lit && two != null ? harmony.heardHalf : null,
+      // The bar it starts from, stopped or playing, so that stopping holds
+      // no surprise; a bar touched while it plays becomes it at once (the
+      // music goes there on the bar line). A new style carries on to the
+      // bar that follows without moving it.
+      start: active && bar == harmony.music.startBar,
+      // The same chord as the bar before, inside the line: the repeat
+      // sign, as on a lead sheet; the bar playing still shows its name.
+      // A bar of two chords is always written out, as is the bar after
+      // one.
+      repeat:
+          bar > lineStart &&
+          !lit &&
+          two == null &&
+          !harmony.music.splits(bar - 1) &&
+          name(bar - 1).sign == written.sign,
+      // The number of the line's first bar, as at the start of each line
+      // of a score; none for the first line, which plainly starts at bar
+      // 1 (a progression of four bars then shows none).
+      number: bar == lineStart && bar > 0 ? bar + 1 : null,
+      motion: motion,
+      // A touch on a bar (RF-ARM-20), the same on every bar: it chooses
+      // the bar the progression starts from. While nothing plays, nothing
+      // sounds: the centre of the circle starts it from there. While it
+      // plays, the music goes there on the next bar line (the bar playing
+      // starts again from its top). A bar never starts or stops the music:
+      // the centre of the circle does, or a note.
+      onTap: active
+          ? () {
+              HapticFeedback.selectionClick();
+              harmony.goToBar(bar);
+            }
+          : null,
+    );
+  }
+}
+
+/// Every bar of a progression longer than the chord row at once
+/// (RF-ARM-25, Luigi's idea of 28 December 2026): the arrow over the row
+/// opens them upwards, line under line as the row writes them, over the
+/// bottom of the circle and never over its hub, which still starts and
+/// stops; the lowest line in the place of the row, the arrow at the top
+/// closes them again. Open or closed is kept for every song. While the
+/// player reads them the bar playing is lit as in the row, and a touch on a
+/// bar does what it does there. Where there is not room for every line
+/// (a small phone, two chords in a bar), the lines scroll and follow the
+/// music. In portrait only; in landscape the row keeps its arrows.
+class ChordSheet extends StatefulWidget {
+  const ChordSheet({
+    super.key,
+    required this.harmony,
+    required this.names,
+    required this.settings,
+  });
+
+  final HarmonyController harmony;
+  final NoteNames names;
+  final AppSettings settings;
+
+  /// The arrow that opens every bar, for tests.
+  static const openKey = Key('chordSheetOpen');
+
+  /// The open bars, for tests.
+  static const sheetKey = Key('chordSheet');
+
+  /// The arrow that closes them, for tests.
+  static const closeKey = Key('chordSheetClose');
+
+  /// Room for the arrow: as tall as an icon button.
+  static const arrowHeight = 48.0;
+
+  /// Between two lines of bars: room for the number of a line's first bar,
+  /// over its edge.
+  static const lineGap = 12.0;
+
+  @override
+  State<ChordSheet> createState() => _ChordSheetState();
+}
+
+class _ChordSheetState extends State<ChordSheet> {
+  final _scroll = ScrollController();
+
+  /// The line last brought into sight, so that the lines follow the music
+  /// only when it moves to another.
+  int? _followed;
+
+  HarmonyController get harmony => widget.harmony;
+
+  /// Height of a cell: as in the row.
+  static const _cellHeight = LowEndShape.controlRowHeight - 2 * ChordRow.inset;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Brings [line] into sight when the lines scroll.
+  void _follow(int line, Duration motion) {
+    if (line == _followed) return;
+    _followed = line;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      final position = _scroll.position;
+      const pitch = _cellHeight + ChordSheet.lineGap;
+      final top = line * pitch;
+      final bottom = top + _cellHeight;
+      double? to;
+      if (top < position.pixels) to = top;
+      if (bottom > position.pixels + position.viewportDimension) {
+        to = bottom - position.viewportDimension;
+      }
+      if (to == null) return;
+      to = to.clamp(0, position.maxScrollExtent);
+      if (motion == Duration.zero) {
+        _scroll.jumpTo(to);
+      } else {
+        _scroll.animateTo(to, duration: motion, curve: Easing.standard);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final giro = harmony.music.giro;
+    final active = harmony.music.voicing == HarmonyVoicing.progression;
+    if (!active || !ChordRow.opens(context, giro)) {
+      _followed = null;
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context);
+    final settings = widget.settings;
+    final open = settings.allBars;
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    final motion = reduce ? Duration.zero : Durations.short4;
+    final grow = reduce ? Duration.zero : Durations.medium2;
+    final extent = DialLayout.rowExtentOf(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final Widget child;
+        if (open) {
+          child = _sheet(context, box.maxHeight, motion);
+        } else if (box.maxHeight >= extent + ChordSheet.arrowHeight) {
+          // Just over the row, in the middle: borderless, as its arrows.
+          child = Padding(
+            padding: EdgeInsets.only(bottom: extent),
+            child: SizedBox(
+              height: ChordSheet.arrowHeight,
+              child: Semantics(
+                expanded: false,
+                child: IconButton(
+                  key: ChordSheet.openKey,
+                  tooltip: l10n.chordRowAll,
+                  onPressed: () => settings.setAllBars(true),
+                  icon: const Icon(Icons.expand_less),
+                ),
+              ),
+            ),
+          );
+        } else {
+          // No room over the row: its arrows are enough.
+          child = const SizedBox.shrink();
+        }
+        if (!open) _followed = null;
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: AnimatedSwitcher(
+            duration: grow,
+            switchInCurve: Easing.emphasizedDecelerate,
+            switchOutCurve: Easing.emphasizedAccelerate,
+            layoutBuilder: (current, previous) => Stack(
+              alignment: Alignment.bottomCenter,
+              children: [...previous, ?current],
+            ),
+            // The bars grow upwards from the row, and go back into it.
+            transitionBuilder: (child, animation) => SizeTransition(
+              sizeFactor: animation,
+              alignment: Alignment.bottomCenter,
+              child: child,
+            ),
+            child: KeyedSubtree(key: ValueKey(open), child: child),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _sheet(BuildContext context, double height, Duration motion) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final giro = harmony.music.giro;
+    final perLine = ChordRow.barsPerLine(giro);
+    final lines = (giro.length + perLine - 1) ~/ perLine;
+    final playing = harmony.isPlaying
+        ? (harmony.leavingBar ?? harmony.step)
+        : null;
+    final bars = _Bars(context, harmony, widget.names, motion);
+    _follow((playing ?? harmony.music.startBar) ~/ perLine, motion);
+    return Material(
+      key: ChordSheet.sheetKey,
+      // A sheet over the circle: it takes the touches meant for the notes
+      // under it.
+      color: scheme.surfaceContainerLow,
+      elevation: 3,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(LowEndShape.radius),
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: height),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: ChordSheet.arrowHeight,
+              child: Semantics(
+                expanded: true,
+                child: IconButton(
+                  key: ChordSheet.closeKey,
+                  tooltip: l10n.chordRowOne,
+                  onPressed: () => widget.settings.setAllBars(false),
+                  icon: const Icon(Icons.expand_more),
+                ),
+              ),
+            ),
+            Flexible(
+              child: SingleChildScrollView(
+                controller: _scroll,
+                // The lowest line where the row's bars are.
+                padding: const EdgeInsets.only(bottom: ChordRow.inset),
+                child: Column(
+                  children: [
+                    for (var line = 0; line < lines; line++) ...[
+                      if (line > 0) const SizedBox(height: ChordSheet.lineGap),
+                      SizedBox(
+                        height: _cellHeight,
+                        child: Row(
+                          children: [
+                            // The places of the row's arrows: the bars
+                            // stand where they stand in the row.
+                            const SizedBox(width: ChordRow.sideWidth),
+                            for (var i = 0; i < perLine; i++) ...[
+                              if (i > 0) const SizedBox(width: rowGap),
+                              Expanded(
+                                child: bars.cell(
+                                  line * perLine + i,
+                                  lineStart: line * perLine,
+                                  playing: playing,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(width: ChordRow.sideWidth),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

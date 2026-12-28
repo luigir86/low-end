@@ -672,6 +672,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chordRowEarlier => 'Earlier bars';
 
   @override
+  String get chordRowAll => 'Show all bars';
+
+  @override
+  String get chordRowOne => 'Show one line';
+
+  @override
   String get chordRowLater => 'Later bars';
 
   @override

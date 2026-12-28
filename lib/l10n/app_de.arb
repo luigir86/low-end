@@ -191,6 +191,8 @@
   "barOfBars": "Takt {bar} von {count}",
   "chordRowStart": "Hier geht es los",
   "chordRowEarlier": "Vorherige Takte",
+  "chordRowAll": "Alle Takte zeigen",
+  "chordRowOne": "Eine Zeile zeigen",
   "chordRowLater": "Nächste Takte",
   "chordRowThen": "dann",
   "keyLine": "{progression} in {key}",

@@ -1249,6 +1249,18 @@ abstract class AppLocalizations {
   /// **'Earlier bars'**
   String get chordRowEarlier;
 
+  /// Tooltip of the arrow over the Harmony chord row: opens every bar of the progression at once, over the bottom of the circle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all bars'**
+  String get chordRowAll;
+
+  /// Tooltip of the arrow at the top of the open bars of the Harmony chord row: closes them back to one line.
+  ///
+  /// In en, this message translates to:
+  /// **'Show one line'**
+  String get chordRowOne;
+
   /// Tooltip of the right arrow of the Harmony chord row: shows the next four bars.
   ///
   /// In en, this message translates to:

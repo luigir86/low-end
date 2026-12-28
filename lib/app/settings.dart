@@ -63,6 +63,7 @@ class AppSettings extends ChangeNotifier {
     _keepScreenOn = _read<bool>(prefs, _keepScreenOnKey) ?? true;
     _seenGuide = _read<bool>(prefs, _seenGuideKey) ?? false;
     _gesturesLocked = _read<bool>(prefs, _gesturesLockedKey) ?? false;
+    _allBars = _read<bool>(prefs, _allBarsKey) ?? false;
     _seenSwipeHint = _read<bool>(prefs, _seenSwipeHintKey) ?? false;
     final tolerance = _read<num>(prefs, _inTuneKey)?.toDouble();
     _inTuneCents = inTuneChoices.contains(tolerance) ? tolerance! : 5;
@@ -125,6 +126,7 @@ class AppSettings extends ChangeNotifier {
   static const _keepScreenOnKey = 'keep_screen_on';
   static const _seenGuideKey = 'seen_guide';
   static const _gesturesLockedKey = 'gestures_locked';
+  static const _allBarsKey = 'harmony_all_bars';
   static const _seenSwipeHintKey = 'seen_swipe_hint';
   static const _inTuneKey = 'in_tune_cents';
   static const _octaveNumberingKey = 'octave_numbering';
@@ -318,6 +320,20 @@ class AppSettings extends ChangeNotifier {
     if (value == _gesturesLocked) return;
     _gesturesLocked = value;
     _save(_prefs?.setBool(_gesturesLockedKey, value));
+    notifyListeners();
+  }
+
+  var _allBars = false;
+
+  /// Whether every bar of a long progression shows under the Harmony
+  /// circle at once (RF-ARM-25), opened over the bottom of the circle, or
+  /// only the line of the chord row. Kept between songs and launches.
+  bool get allBars => _allBars;
+
+  void setAllBars(bool value) {
+    if (value == _allBars) return;
+    _allBars = value;
+    _save(_prefs?.setBool(_allBarsKey, value));
     notifyListeners();
   }
 

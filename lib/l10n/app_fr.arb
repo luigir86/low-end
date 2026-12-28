@@ -191,6 +191,8 @@
   "barOfBars": "Mesure {bar} sur {count}",
   "chordRowStart": "On commence ici",
   "chordRowEarlier": "Mesures précédentes",
+  "chordRowAll": "Afficher toutes les mesures",
+  "chordRowOne": "Afficher une ligne",
   "chordRowLater": "Mesures suivantes",
   "chordRowThen": "puis",
   "keyLine": "{progression} en {key}",

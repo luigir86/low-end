@@ -744,6 +744,10 @@
         "lock_gestures": {
           "type": "boolean",
           "description": "Turns off swiping between sections (the tabs and the actions still work)."
+        },
+        "harmony_all_bars": {
+          "type": "boolean",
+          "description": "Shows every bar of a progression or song longer than the chord row at once, in lines of four over the bottom of the Harmony circle, as the arrow over the row does; false shows one line. Portrait only; kept for every song."
         }
       },
       "additionalProperties": false

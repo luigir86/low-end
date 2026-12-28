@@ -674,6 +674,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chordRowEarlier => 'Compases anteriores';
 
   @override
+  String get chordRowAll => 'Mostrar todos los compases';
+
+  @override
+  String get chordRowOne => 'Mostrar una línea';
+
+  @override
   String get chordRowLater => 'Compases siguientes';
 
   @override

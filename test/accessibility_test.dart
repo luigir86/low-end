@@ -13,6 +13,7 @@ import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/audio/track_files.dart';
 import 'package:low_end/audio/track_output.dart';
+import 'package:low_end/features/harmony/chord_row.dart';
 import 'package:low_end/features/harmony/giro_text.dart';
 import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/harmony/harmony_panel.dart';
@@ -317,6 +318,43 @@ void main() {
     await tester.tap(find.byKey(const Key('shareSong')));
     await tester.pumpAndSettle();
     expect(find.byType(SongSharePage), findsOneWidget);
+    await expectAccessible(tester);
+    handle.dispose();
+  });
+
+  testWidgets('every bar opened over the circle meets the guidelines', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({
+      'seen_guide': true,
+      'seen_swipe_hint': true,
+      'section': 'harmony',
+    });
+    await tester.pumpWidget(
+      LowEndApp(
+        toneOutput: SilentToneOutput(),
+        pianoOutput: SilentPianoOutput(),
+        micInput: FakeMicInput(),
+        settings: await AppSettings.load(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
+    await scope.actions.call('harmony_set', {
+      'voicing': 'progression',
+      'progression': 'blues',
+    });
+    await tester.pumpAndSettle();
+    // Closed: the arrow over the row.
+    expect(find.byKey(ChordSheet.openKey), findsOneWidget);
+    await expectAccessible(tester);
+    await tester.tap(find.byKey(ChordSheet.openKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChordSheet.sheetKey), findsOneWidget);
     await expectAccessible(tester);
     handle.dispose();
   });

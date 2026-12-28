@@ -109,7 +109,24 @@ class HarmonyPanel extends StatelessWidget {
           // The bars of the progression, where the Player has its strip; a
           // layer of its own, as its cells change colour at every bar.
           header: RepaintBoundary(
-            child: onHarmony(() => ChordRow(harmony: harmony, names: names)),
+            child: onHarmony(
+              () => ChordRow(
+                harmony: harmony,
+                names: names,
+                settings: scope.settings,
+              ),
+            ),
+          ),
+          // Every bar of a long progression, opened from the row over the
+          // bottom of the circle (RF-ARM-25).
+          headerSheet: RepaintBoundary(
+            child: onHarmony(
+              () => ChordSheet(
+                harmony: harmony,
+                names: names,
+                settings: scope.settings,
+              ),
+            ),
           ),
           // The menu also offers the song on screen.
           lower: ListenableBuilder(

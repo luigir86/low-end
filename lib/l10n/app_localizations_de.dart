@@ -678,6 +678,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chordRowEarlier => 'Vorherige Takte';
 
   @override
+  String get chordRowAll => 'Alle Takte zeigen';
+
+  @override
+  String get chordRowOne => 'Eine Zeile zeigen';
+
+  @override
   String get chordRowLater => 'Nächste Takte';
 
   @override

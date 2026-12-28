@@ -675,6 +675,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chordRowEarlier => 'Mesures précédentes';
 
   @override
+  String get chordRowAll => 'Afficher toutes les mesures';
+
+  @override
+  String get chordRowOne => 'Afficher une ligne';
+
+  @override
   String get chordRowLater => 'Mesures suivantes';
 
   @override

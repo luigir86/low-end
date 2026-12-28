@@ -191,6 +191,8 @@
   "barOfBars": "Compasso {bar} de {count}",
   "chordRowStart": "Começa aqui",
   "chordRowEarlier": "Compassos anteriores",
+  "chordRowAll": "Mostrar todos os compassos",
+  "chordRowOne": "Mostrar uma linha",
   "chordRowLater": "Próximos compassos",
   "chordRowThen": "depois",
   "keyLine": "{progression} em {key}",
