@@ -47,11 +47,18 @@ class RecordMicInput implements MicInput {
   var _source = 0;
 
   @override
-  Future<bool> requestPermission() =>
-      askForMicrophone(_rec.hasPermission, session: _session);
+  Future<bool> requestPermission() async {
+    await _stopping;
+    return askForMicrophone(() => microphoneAllowed(_rec), session: _session);
+  }
+
+  /// The stop under way. A start just after it waits: on the iPhone the end
+  /// of that stop took the microphone, and the session, from the new one.
+  Future<void>? _stopping;
 
   @override
   Future<Stream<Float64List>> start(int sampleRate) async {
+    await _stopping;
     // On the iPhone the web app's sound keeps playing while it listens.
     _session(listening: true);
     markWebAudioInUse();
@@ -94,6 +101,10 @@ class RecordMicInput implements MicInput {
         encoder: AudioEncoder.pcm16bits,
         sampleRate: sampleRate,
         numChannels: 1,
+        // Pieces of 50 ms on Android (bytes: two a sample) and as short in a
+        // browser: with longer ones the tuner gave eleven readings a second
+        // instead of twenty.
+        streamBufferSize: kIsWeb ? 1024 : 1600,
         // Phone voice processing would flatten and filter the low notes.
         autoGain: false,
         echoCancel: false,
@@ -104,6 +115,10 @@ class RecordMicInput implements MicInput {
         // Another app's music keeps playing; our own sound pauses only when
         // the tuner's dial is touched.
         audioInterruption: AudioInterruptionMode.none,
+        // A headset unplugged while listening: go on with the phone's
+        // microphone. Left alone, the capture would pause without a word,
+        // with the last note still lit.
+        audioRouteChange: AudioRouteChangeMode.follow,
         androidConfig: AndroidRecordConfig(
           audioSource: source,
           manageBluetooth: false,
@@ -111,9 +126,20 @@ class RecordMicInput implements MicInput {
       );
 
   @override
-  Future<void> stop() async {
-    await _recorder?.stop();
-    _session(listening: false);
+  Future<void> stop() => _stopping ??= _stop().whenComplete(() {
+    _stopping = null;
+  });
+
+  Future<void> _stop() async {
+    try {
+      // A browser that never answers must not keep the tuner off for good.
+      await _recorder?.stop().timeout(
+        const Duration(seconds: 2),
+        onTimeout: () => null,
+      );
+    } finally {
+      _session(listening: false);
+    }
   }
 }
 

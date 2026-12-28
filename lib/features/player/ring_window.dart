@@ -111,3 +111,18 @@ List<Duration> tickTimes(RingWindow window) {
       Duration(microseconds: t),
   ];
 }
+
+/// Whether the listening point, gone from [from] to [to] in a [length] drawn
+/// [pixels] long, has moved at least half a pixel: the playhead is drawn
+/// again only then, not 60 times a second for a move nobody sees. With
+/// nothing to draw on it always has.
+bool movedHalfPixel(
+  Duration from,
+  Duration to, {
+  required Duration length,
+  required double pixels,
+}) {
+  if (pixels <= 0 || length <= Duration.zero) return true;
+  final step = length.inMicroseconds / (2 * pixels);
+  return (to - from).inMicroseconds.abs() >= step;
+}

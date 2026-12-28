@@ -51,7 +51,8 @@ class TunerReading {
   /// The note actually heard.
   final Note played;
 
-  /// The note to tune to: the note heard, as the tuner is chromatic.
+  /// The note to tune to: the note heard, or the nearest open string of the
+  /// instrument chosen.
   final Note target;
 
   /// Distance from [target]: negative when flat, positive when sharp.
@@ -60,5 +61,9 @@ class TunerReading {
   /// How many cents either side of [target] still count as in tune.
   final double tolerance;
 
-  bool get inTune => cents.abs() <= tolerance;
+  /// The cents as they are written: what the verdict goes by, so that 5.4
+  /// cents, written +5, are not called sharp where 5 count as in tune.
+  int get wholeCents => cents.round();
+
+  bool get inTune => wholeCents.abs() <= tolerance;
 }

@@ -11,7 +11,7 @@ flowchart TB
   subgraph UI["Schermate (widget)"]
     HS[HomeShell<br/>schede, PageView, rail]
     MS[MetronomeScreen]
-    DP[DronePanel + drone_key_sheets<br/>Armonia, menu, Brani]
+    DP[DronePanel + harmony_key_sheets<br/>Armonia, menu, Brani]
     TP[TunerPanel]
     SP[SettingsPage]
   end
@@ -22,7 +22,7 @@ flowchart TB
   end
   subgraph CTRL["Controller (ChangeNotifier)"]
     MC[MetronomeController<br/>è anche il BarClock]
-    DC[DroneController<br/>Armonia]
+    DC[HarmonyController<br/>Armonia]
     TC[TunerController]
     NAV[AppNavigation]
     SET[AppSettings]
@@ -66,10 +66,10 @@ Tre livelli come dice `docs/architecture.md` (schermate → controller → uscit
 | `app/settings.dart` | 477 | Tutte le preferenze in `shared_preferences`, una chiave per valore (18 chiavi; l'Armonia in una sola, JSON), lettura tollerante agli errori; memoria del metronomo, della sezione e dell'Armonia |
 | `features/metronome/metronome_controller.dart` | 446 | Tempo, metro, suddivisione, TAP; genera la battuta (`ClickSound.bar`) e la manda all'uscita; tiene un cronometro per la luce; fa da `BarClock` per l'Armonia |
 | `features/harmony/harmony_music.dart` | 352 | Dal 18/12: **la musica dell'Armonia** come valore immutabile (`HarmonyMusic`): nota, accordo, giro, battuta di partenza, gradi, ortografia ♯/♭, note della tonalità, accordi del pianoforte. Non suona e non conta il tempo |
-| `features/harmony/drone_controller.dart` | 1485 | **Armonia**: suona `HarmonyMusic` (dal 18/12 il modello armonico sta lì); scelta pianoforte o suono tenuto, coda delle modifiche al suono, preparazione e pre-mix del loop, conteggio delle battute del giro, stato d'attesa per l'interfaccia |
+| `features/harmony/harmony_controller.dart` | 1485 | **Armonia**: suona `HarmonyMusic` (dal 18/12 il modello armonico sta lì); scelta pianoforte o suono tenuto, coda delle modifiche al suono, preparazione e pre-mix del loop, conteggio delle battute del giro, stato d'attesa per l'interfaccia |
 | `features/harmony/harmony.dart` | 592 | Dati: qualità d'accordo (rapporti puri e semitoni), il giro come dato (`Giro`, `GiroChord`, numeri romani ricavati dagli accordi), i giri del menu (`Progression.giro`), sezioni, brani di esempio con JSON |
 | `features/songs/example_song.dart` | 46 | `applySong`: applica un brano chiamando uno per uno i setter di Armonia e Metronomo |
-| `features/harmony/drone_panel.dart` + `drone_key_sheets.dart` | 1137 + 286 | Quadrante delle note, centro con conto alla rovescia e attesa, menu accordo/giro/stile, lista dei brani; anche funzioni di nome (`chordSymbol`, `progressionName`) usate dalla notifica |
+| `features/harmony/harmony_panel.dart` + `harmony_key_sheets.dart` | 1137 + 286 | Quadrante delle note, centro con conto alla rovescia e attesa, menu accordo/giro/stile, lista dei brani; anche funzioni di nome (`chordSymbol`, `progressionName`) usate dalla notifica |
 | `features/tuner/tuner_controller.dart` | 229 | Microfono, finestra scorrevole, YIN, mediana delle letture, stato e permessi |
 | `actions/app_actions.dart` | 1401 | Catalogo delle azioni (schema JSON), controllo degli argomenti, esecuzione sui controller, stato completo, parser dei link |
 | `audio/piano_output.dart` | 691 | `PianoLibrary` (lettura e decodifica FLAC, cache delle note), `SoLoudPianoOutput` (mix del loop, pre-mix prima del tocco, coda, tempi di conservazione dei campioni) |
@@ -88,7 +88,7 @@ Tre livelli come dice `docs/architecture.md` (schermate → controller → uscit
 
 ```mermaid
 flowchart LR
-  DC[harmony/drone_controller] -->|BarClock| MC[metronome_controller]
+  DC[harmony/harmony_controller] -->|BarClock| MC[metronome_controller]
   ES[songs/example_song] --> MC
   ES --> DC
   LEA[app/low_end_app] -->|chordSymbol, progressionName| DPN[harmony/harmony_names]
@@ -97,7 +97,7 @@ flowchart LR
   PO[audio/piano_output] -->|TimeSignature| MCF[metronome/time_signature]
 ```
 
-Da notare (fino al 5/11): il **metronomo dipendeva dall'Armonia** (l'interfaccia `BarClock` stava in `drone_controller.dart`; ora in `metronome/bar_clock.dart`), l'Armonia vive dentro la cartella dell'**accordatore** (`features/tuner/drone/`), le **impostazioni** conoscono i tipi interni di Armonia e Metronomo, e la **notifica** prende i nomi degli accordi da un file di schermata.
+Da notare (fino al 5/11): il **metronomo dipendeva dall'Armonia** (l'interfaccia `BarClock` stava in `harmony_controller.dart`; ora in `metronome/bar_clock.dart`), l'Armonia vive dentro la cartella dell'**accordatore** (`features/tuner/drone/`), le **impostazioni** conoscono i tipi interni di Armonia e Metronomo, e la **notifica** prende i nomi degli accordi da un file di schermata.
 
 ## 4. Flussi a runtime
 
@@ -114,7 +114,7 @@ Il motore SoLoud **non** parte all'avvio su Android: parte al primo suono o alla
 ```mermaid
 sequenceDiagram
   participant U as Dito
-  participant DC as DroneController
+  participant DC as HarmonyController
   participant PO as SoLoudPianoOutput
   participant PL as PianoLibrary
   participant BLP as BarLoopPlayer('piano')

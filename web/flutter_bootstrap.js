@@ -430,19 +430,37 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+// While the app holds it (lowEndHoldReload, set by the app while the
+// first-launch question is open), the reload waits: the question would
+// close with the page. Let go, it happens then (lowEndReleaseReload),
+// which says whether the page is going: what the app would show next
+// waits for the page opened again.
+var reloadWaiting = null;
+window.lowEndReleaseReload = function () {
+  const forced = reloadWaiting;
+  reloadWaiting = null;
+  return forced !== null && openUnderWorker(forced);
+};
+
+// Opens the page again under the worker; true if it does.
 function openUnderWorker(forced) {
-  if (window.crossOriginIsolated || window.lowEndAudioInUse) return;
+  if (window.crossOriginIsolated || window.lowEndAudioInUse) return false;
+  if (window.lowEndHoldReload) {
+    reloadWaiting = reloadWaiting === true || forced;
+    return false;
+  }
   if (forced) {
     location.replace(location.href);
-    return;
+    return true;
   }
   try {
-    if (sessionStorage.getItem('lowEndReloaded')) return;
+    if (sessionStorage.getItem('lowEndReloaded')) return false;
     sessionStorage.setItem('lowEndReloaded', '1');
   } catch (_) {
-    return;
+    return false;
   }
   location.reload();
+  return true;
 }
 
 // Whether this page came from a reload (a forced one when the worker, in,

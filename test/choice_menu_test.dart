@@ -53,6 +53,53 @@ void main() {
     expect(menu.clipBehavior, Clip.antiAlias);
   });
 
+  testWidgets('a field low on the screen opens its menu upwards, off the '
+      'tabs', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: LowEndTheme.dark,
+        home: Scaffold(
+          body: Align(
+            alignment: const Alignment(0, 0.8),
+            child: Builder(
+              builder: (field) => TextButton(
+                onPressed: () => showChoiceMenu(
+                  anchor: field,
+                  selected: 1,
+                  choices: const [
+                    Choice(value: 0, title: 'Zero'),
+                    Choice(value: 1, title: 'One', subtitle: 'The first'),
+                    Choice(value: 2, title: 'Two', section: 'More'),
+                    Choice(value: 3, title: 'Three'),
+                    Choice(value: 4, title: 'Four', divided: true),
+                  ],
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+          bottomNavigationBar: const SizedBox(key: Key('tabs'), height: 80),
+        ),
+      ),
+    );
+    final fieldTop = tester.getTopLeft(find.byType(TextButton)).dy;
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    final menu = find
+        .ancestor(of: find.text('Zero'), matching: find.byType(Material))
+        .last;
+    expect(tester.getBottomLeft(menu).dy, lessThanOrEqualTo(fieldTop - 4));
+    // Near it, not floating far above.
+    expect(tester.getBottomLeft(menu).dy, greaterThan(fieldTop - 32));
+    expect(
+      tester.getBottomLeft(menu).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('tabs'))).dy),
+    );
+    // Every line is there, the first first.
+    expect(tester.getTopLeft(find.text('Zero')).dy, lessThan(fieldTop));
+    expect(find.text('Four'), findsOneWidget);
+  });
+
   testWidgets('a long menu opens with the chosen line in the middle', (
     tester,
   ) async {

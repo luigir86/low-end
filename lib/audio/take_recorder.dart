@@ -56,7 +56,7 @@ class RecordTakeRecorder implements TakeRecorder {
 
   @override
   Future<bool> requestPermission() =>
-      askForMicrophone(_rec.hasPermission, session: _session);
+      askForMicrophone(() => microphoneAllowed(_rec), session: _session);
 
   @override
   Future<void> start(String name) async {
@@ -92,10 +92,18 @@ class RecordTakeRecorder implements TakeRecorder {
   /// until the app was closed. Never asking for the headset's microphone
   /// keeps it in music mode, and the phone's microphone is the better one
   /// for an instrument anyway.
+  ///
+  /// In a browser the take is a WAV held in memory until it stops: at
+  /// 24 kHz (sound up to 12 kHz, enough to hear how one played) it is half
+  /// the size of one at 48 kHz, some 2.9 MB a minute.
   @visibleForTesting
   static const takeConfig = RecordConfig(
     encoder: kIsWeb ? AudioEncoder.wav : AudioEncoder.aacLc,
+    sampleRate: kIsWeb ? 24000 : 44100,
     numChannels: 1,
+    // A headset unplugged while recording: the take goes on with the
+    // phone's microphone, instead of silently stopping there.
+    audioRouteChange: AudioRouteChangeMode.follow,
     androidConfig: AndroidRecordConfig(
       audioSource: AndroidAudioSource.mic,
       manageBluetooth: false,

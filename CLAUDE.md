@@ -1,6 +1,6 @@
 # Low End (Flutter, Android + web app)
 
-A free metronome, piano harmony ("Armonia", `drone` in the code), tuner and track player for musicians. No backend, no network, no tracking. How it is built: `docs/architecture.md`. What it must do: `docs/specs/requisiti.md` (Italian; it wins over any summary, this file included). Actions for assistants: `docs/llm.md`.
+A free metronome, piano harmony ("Armonia", `harmony` in the code), tuner and track player for musicians. No backend, no network, no tracking. How it is built: `docs/architecture.md`. What it must do: `docs/specs/requisiti.md` (Italian; it wins over any summary, this file included). Actions for assistants: `docs/llm.md`.
 
 ## Commands
 
@@ -24,7 +24,7 @@ cd android && ./gradlew :app:testDebugUnitTest   # Kotlin tests (Robolectric), a
 ## Product rules (keep them true)
 
 - Four sections (metronome, Harmony, tuner, Player); tabs only navigate. Each section starts/stops its own sound from the centre of its dial. No balance setting.
-- Entering the tuner stops nothing; touching the tuner dial (or `tuner_start`) pauses the metronome and Harmony, with no notice (the touch is the reason).
+- Entering the tuner stops nothing; touching the tuner dial (or `tuner_start`) pauses the metronome and Harmony, with no notice (the touch is the reason). A sound started while the tuner listens plays and pauses the tuner.
 - The Player plays alone: starting it pauses the metronome and Harmony, with no notice; starting either of them pauses the Player; touching the tuner dial pauses it too.
 - Harmony started while the click plays enters on the metronome's bar line with a countdown (and vice versa).
 - Notices sit at the top of the screen (`NoticeHost.of(context).show`, lib/app/notice.dart), never a bottom `SnackBar`: the controls are at the bottom. Pause notices ("Resume") only when the reason is not the player's own gesture: a call or the browser cutting the sound. Not for the tuner, the Player or headphones pulled out: they would cover the controls.

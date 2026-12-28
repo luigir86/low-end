@@ -163,6 +163,18 @@ abstract class AppLocalizations {
   /// **'Audio operation failed. Try again.'**
   String get takeError;
 
+  /// No description provided for @takeMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'REC needs the microphone. Allow it in the phone settings under Apps › Low End › Permissions, then tap REC again.'**
+  String get takeMicDenied;
+
+  /// No description provided for @takeMicDeniedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'REC needs the microphone. Allow it for this page in the browser settings, then tap REC again.'**
+  String get takeMicDeniedWeb;
+
   /// No description provided for @takeShareUnavailable.
   ///
   /// In en, this message translates to:
@@ -289,11 +301,11 @@ abstract class AppLocalizations {
   /// **'Tap the tempo'**
   String get tapTempo;
 
-  /// No description provided for @droneStop.
+  /// No description provided for @harmonyStop.
   ///
   /// In en, this message translates to:
   /// **'Stop the harmony'**
-  String get droneStop;
+  String get harmonyStop;
 
   /// No description provided for @subdivisionLabel.
   ///
@@ -319,18 +331,6 @@ abstract class AppLocalizations {
   /// **'12-bar blues'**
   String get progressionBlues;
 
-  /// Under i–♭VII–♭VI–V in the progression menu: its name and a well-known song that uses it.
-  ///
-  /// In en, this message translates to:
-  /// **'Andalusian cadence, like {song}'**
-  String progressionAndalusianLike(String song);
-
-  /// Under I–VI–ii–V in the progression menu: its name among jazz musicians (the turnaround of the A section of rhythm changes; French jazz musicians call it l’Anatole) and a well-known song that uses it.
-  ///
-  /// In en, this message translates to:
-  /// **'The turnaround, like {song}'**
-  String progressionAnatoleLike(String song);
-
   /// No description provided for @progressionCircleOfFifths.
   ///
   /// In en, this message translates to:
@@ -349,11 +349,11 @@ abstract class AppLocalizations {
   /// **'Like {song}'**
   String progressionLike(String song);
 
-  /// Under I–vi–IV–V in the progression menu: its common name (in Italian, the giro di Do) and a well-known song that uses it.
+  /// The caption of Rhythm changes in the progression menu.
   ///
   /// In en, this message translates to:
-  /// **'The ’50s progression, like {song}'**
-  String progressionGiroLike(String song);
+  /// **'The A section of {song}, two chords a bar'**
+  String progressionRhythmLike(String song);
 
   /// No description provided for @progressionSectionPopRock.
   ///
@@ -391,11 +391,11 @@ abstract class AppLocalizations {
   /// **'Thanks to the Power Flower Orchestra of Fossano, who inspired this app and put it to the test.'**
   String get thanksText;
 
-  /// No description provided for @droneChordDiminished.
+  /// No description provided for @harmonyChordDiminished.
   ///
   /// In en, this message translates to:
   /// **'{note} diminished'**
-  String droneChordDiminished(String note);
+  String harmonyChordDiminished(String note);
 
   /// No description provided for @referencePitch.
   ///
@@ -463,11 +463,23 @@ abstract class AppLocalizations {
   /// **'Play {name}'**
   String playSound(String name);
 
-  /// No description provided for @droneHint.
+  /// No description provided for @harmonyHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap a note to start'**
-  String get droneHint;
+  /// **'Tap to start'**
+  String get harmonyHint;
+
+  /// Under the time in the middle of the Player's dial while the track is paused: touching the middle plays it. Same words as metronomeHint and harmonyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to start'**
+  String get playerHint;
+
+  /// In the middle of the empty Player's dial, under the folder: touching the middle opens the system's file chooser. Built like playerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open'**
+  String get playerOpenHint;
 
   /// No description provided for @chordLabel.
   ///
@@ -490,7 +502,7 @@ abstract class AppLocalizations {
   /// No description provided for @chordMinor.
   ///
   /// In en, this message translates to:
-  /// **'Minor'**
+  /// **'Minor (−)'**
   String get chordMinor;
 
   /// No description provided for @chordDominant.
@@ -508,25 +520,25 @@ abstract class AppLocalizations {
   /// No description provided for @chordMajor7.
   ///
   /// In en, this message translates to:
-  /// **'Major 7th (maj7)'**
+  /// **'Major 7th (Δ7)'**
   String get chordMajor7;
 
   /// No description provided for @chordMinor7.
   ///
   /// In en, this message translates to:
-  /// **'Minor 7th (m7)'**
+  /// **'Minor 7th (−7)'**
   String get chordMinor7;
 
   /// No description provided for @chordHalfDiminished.
   ///
   /// In en, this message translates to:
-  /// **'Half-diminished (m7♭5)'**
+  /// **'Half-diminished (ø)'**
   String get chordHalfDiminished;
 
   /// No description provided for @chordDiminished.
   ///
   /// In en, this message translates to:
-  /// **'Diminished (dim)'**
+  /// **'Diminished (°)'**
   String get chordDiminished;
 
   /// No description provided for @chordSus4.
@@ -539,7 +551,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{note} half-diminished'**
-  String droneChordHalfDiminished(String note);
+  String harmonyChordHalfDiminished(String note);
 
   /// In the media notification while a progression plays: its name and the key it is in, such as ii–V–I in G. It does not change as the chords do.
   ///
@@ -551,19 +563,49 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{note} major'**
-  String droneChordMajor(String note);
+  String harmonyChordMajor(String note);
 
-  /// No description provided for @droneChordMinor.
+  /// No description provided for @harmonyChordMinor.
   ///
   /// In en, this message translates to:
   /// **'{note} minor'**
-  String droneChordMinor(String note);
+  String harmonyChordMinor(String note);
 
-  /// No description provided for @droneChordSeventh.
+  /// No description provided for @harmonyChordSeventh.
   ///
   /// In en, this message translates to:
   /// **'{note}7'**
-  String droneChordSeventh(String note);
+  String harmonyChordSeventh(String note);
+
+  /// G7, the dominant seventh, as a screen reader says it.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} 7th'**
+  String chordSpokenSeventh(String note);
+
+  /// G7♭9 as a screen reader says it.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} 7th flat 9'**
+  String chordSpokenFlat9(String note);
+
+  /// Cmaj7 as a screen reader says it.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} major 7th'**
+  String chordSpokenMajor7(String note);
+
+  /// Dm7 as a screen reader says it.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} minor 7th'**
+  String chordSpokenMinor7(String note);
+
+  /// Csus4 as a screen reader says it.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} suspended 4th'**
+  String chordSpokenSus4(String note);
 
   /// No description provided for @audioUnavailable.
   ///
@@ -616,7 +658,7 @@ abstract class AppLocalizations {
   /// The tuning fork at the end of the reference A row of the tuner, a toggle, for screen readers and its tooltip: it sounds the reference A, held, for tuning by ear. note is A in the note names chosen (A, La); hz the reference frequency, such as 440.
   ///
   /// In en, this message translates to:
-  /// **'Tuning fork, {note} {hz} Hz'**
+  /// **'Play the {note}, {hz} Hz'**
   String tuningForkLabel(String note, String hz);
 
   /// No description provided for @playAString.
@@ -642,6 +684,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The microphone could not start on this device.'**
   String get micUnavailable;
+
+  /// Why the tuner or REC cannot listen: the computer has no microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'No microphone was found. Connect one, then try again.'**
+  String get micMissing;
+
+  /// Why the tuner or REC cannot listen: another program holds the microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is held by another app or another page. Close it, then try again.'**
+  String get micBusy;
+
+  /// The button that starts the tuner’s microphone again, under the reason it did not listen.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get micRetry;
+
+  /// One line in the tuner's first row when the microphone is denied; the whole reason opens with micWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone not allowed'**
+  String get micDeniedShort;
+
+  /// One line in the tuner's first row when the microphone failed to start.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone unavailable'**
+  String get micFailedShort;
+
+  /// Tooltip of the button beside micDeniedShort that opens the whole explanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Why?'**
+  String get micWhy;
 
   /// No description provided for @inTune.
   ///
@@ -691,6 +769,12 @@ abstract class AppLocalizations {
   /// **'System language'**
   String get languageSystem;
 
+  /// The language field when it follows the phone's language: one short word, the menu keeps the whole name.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get languageSystemShort;
+
   /// No description provided for @noteNamesLabel.
   ///
   /// In en, this message translates to:
@@ -702,6 +786,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Follow the language'**
   String get noteNamesAuto;
+
+  /// The note names field when the names follow the language: one short word, the menu keeps the whole name.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get noteNamesAutoShort;
 
   /// No description provided for @noteNamesSolfege.
   ///
@@ -766,7 +856,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutDescription.
   ///
   /// In en, this message translates to:
-  /// **'Metronome, harmony and tuner for musicians. Made by an amateur double bass player with his friends in the orchestra in mind, and useful to everyone. Low End works offline. The tuner analyzes the sound on your device. In the Player you can record, save and share your own audio.'**
+  /// **'Metronome, harmony, tuner and track player for musicians. Made by an amateur double bass player with his friends in the orchestra in mind, and useful to everyone. Low End works offline. The tuner analyzes the sound on your device. In the Player you can record, save and share your own audio.'**
   String get aboutDescription;
 
   /// No description provided for @aboutPiano.
@@ -1054,13 +1144,13 @@ abstract class AppLocalizations {
   /// No description provided for @guideRing.
   ///
   /// In en, this message translates to:
-  /// **'Each section starts and stops when you tap the middle of its circle. In Harmony, tap a note.'**
+  /// **'Each section starts and stops when you tap the middle of its circle.'**
   String get guideRing;
 
   /// No description provided for @guideTempo.
   ///
   /// In en, this message translates to:
-  /// **'Hold − or + and the tempo keeps changing, faster the longer you hold.'**
+  /// **'Drag the tempo scale under the circle, or hold − or +: the tempo keeps changing, faster the longer you hold.'**
   String get guideTempo;
 
   /// No description provided for @guideSwipe.
@@ -1141,6 +1231,18 @@ abstract class AppLocalizations {
   /// **'Earlier bars'**
   String get chordRowEarlier;
 
+  /// Tooltip of the arrow over the Harmony chord row: opens every bar of the progression at once, over the bottom of the circle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all bars'**
+  String get chordRowAll;
+
+  /// Tooltip of the arrow at the top of the open bars of the Harmony chord row: closes them back to one line.
+  ///
+  /// In en, this message translates to:
+  /// **'Show one line'**
+  String get chordRowOne;
+
   /// Tooltip of the right arrow of the Harmony chord row: shows the next four bars.
   ///
   /// In en, this message translates to:
@@ -1213,6 +1315,18 @@ abstract class AppLocalizations {
   /// **'Subtonic'**
   String get degreeName7Minor;
 
+  /// A degree of the key a semitone up, as ♯iv: Subdominant, raised a semitone.
+  ///
+  /// In en, this message translates to:
+  /// **'{degree}, raised a semitone'**
+  String degreeRaised(String degree);
+
+  /// A degree of the key a semitone down, as ♭VII in a major key: Leading tone, lowered a semitone.
+  ///
+  /// In en, this message translates to:
+  /// **'{degree}, lowered a semitone'**
+  String degreeLowered(String degree);
+
   /// Said by screen readers on the key's tonic in the Harmony circle (marked by a small bronze dot).
   ///
   /// In en, this message translates to:
@@ -1276,20 +1390,374 @@ abstract class AppLocalizations {
   /// No description provided for @legendBars.
   ///
   /// In en, this message translates to:
-  /// **'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the ivory one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has an ivory outline. The middle of the circle starts and stops it; the arrows show the other bars.'**
+  /// **'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral (in small letters if the chord is minor): the ivory one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has an ivory outline. The middle of the circle starts and stops it; the arrows show the other bars.'**
   String get legendBars;
 
   /// No description provided for @songsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Example songs'**
+  /// **'Songs'**
   String get songsTitle;
 
-  /// No description provided for @songsSubtitle.
+  /// No description provided for @songsHint.
   ///
   /// In en, this message translates to:
-  /// **'Sets the key, the progression, the tempo and the style in one tap'**
-  String get songsSubtitle;
+  /// **'Choose a song. To change it, tap the pencil beside the progression.'**
+  String get songsHint;
+
+  /// The page of the song list with the example songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Examples'**
+  String get songsExamples;
+
+  /// The page of the song list with the player's own songs.
+  ///
+  /// In en, this message translates to:
+  /// **'My songs'**
+  String get songsMine;
+
+  /// The page of the player's own songs while there is none.
+  ///
+  /// In en, this message translates to:
+  /// **'The songs you save are here.\n\nTo start from an example, choose it and tap the pencil: the original stays as it is.'**
+  String get songsMineEmpty;
+
+  /// The button that starts a new song, and the title of its page.
+  ///
+  /// In en, this message translates to:
+  /// **'New song'**
+  String get songNew;
+
+  /// The button that takes a song from the message copied from a chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get songImport;
+
+  /// Menu of the Import button, in the songs: choose a picture that has the QR code of a song.
+  ///
+  /// In en, this message translates to:
+  /// **'From a picture with a QR code'**
+  String get songImportPicture;
+
+  /// Menu of the Import button, in the songs: the message or the link copied from a chat.
+  ///
+  /// In en, this message translates to:
+  /// **'From the copied link'**
+  String get songImportLink;
+
+  /// Notice: the clipboard holds no song. It says what to copy.
+  ///
+  /// In en, this message translates to:
+  /// **'No song to paste. Copy the message with the song’s link first.'**
+  String get songPasteNothing;
+
+  /// Notice: the picture chosen has no QR code of a song that can be read.
+  ///
+  /// In en, this message translates to:
+  /// **'No song found in this picture. Check that the whole QR code is in it.'**
+  String get songPictureNothing;
+
+  /// Notice: the link of a song cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'This song cannot be read. It may need a newer version of Low End.'**
+  String get songUnreadable;
+
+  /// Notice: the song received is already one of the player's own.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” is already among your songs'**
+  String songAlreadyMine(String title);
+
+  /// Notice: a song came in while another is being edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Save or close the song you are editing, then open the new one'**
+  String get songCloseFirst;
+
+  /// The pencil in Harmony, and the title of the page it opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit song'**
+  String get songEdit;
+
+  /// The pencil in Harmony, when what is on screen is not a song of the player's own: a new song starts from it.
+  ///
+  /// In en, this message translates to:
+  /// **'New song from this one'**
+  String get songFromThis;
+
+  /// The title of the page of a song someone sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Song received'**
+  String get songReceived;
+
+  /// Under the name of a song someone sent.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays among your songs only if you save it'**
+  String get songReceivedHint;
+
+  /// The field with the title of a song.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get songName;
+
+  /// What a screen reader says for the button songArtistOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the artist'**
+  String get songArtistAdd;
+
+  /// Button at the end of the field with the name of a song: opens the field of the artist under it. One short word.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get songArtistOpen;
+
+  /// Label of the field, on a song's page, for who made the song known.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist (optional)'**
+  String get songArtist;
+
+  /// The name a new song starts with: Song 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Song {number}'**
+  String songNumbered(String number);
+
+  /// Under the name of a copy: the song it starts from is not changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy of {title}: the original stays as it is'**
+  String songCopyOf(String title);
+
+  /// How many bars the song has (4, 8 or 12), over a very narrow field beside the time signature: one short word.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars'**
+  String get songBars;
+
+  /// How long a song is (4, 8 or 12 bars), before its key: "12 bars · F major".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bars'**
+  String songBarsCount(String count);
+
+  /// The time signature of a song, in a narrow field: as short as can be.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter'**
+  String get songMeter;
+
+  /// The field and the sheet with the key of a song.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get songKey;
+
+  /// Over the keys, before a new song.
+  ///
+  /// In en, this message translates to:
+  /// **'What key is it in?'**
+  String get songKeyQuestion;
+
+  /// A major key, beside a minor one.
+  ///
+  /// In en, this message translates to:
+  /// **'Major'**
+  String get songKeyMajor;
+
+  /// A minor key, beside a major one.
+  ///
+  /// In en, this message translates to:
+  /// **'Minor'**
+  String get songKeyMinor;
+
+  /// After changing between major and minor a song whose chords are written.
+  ///
+  /// In en, this message translates to:
+  /// **'The chords you chose stay the same'**
+  String get songChordsStay;
+
+  /// The bar whose chord is being chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar {bar}'**
+  String songBar(String bar);
+
+  /// The first of the two chords of a bar is being chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar {bar}, first chord'**
+  String songBarFirst(String bar);
+
+  /// The second of the two chords of a bar is being chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar {bar}, second chord'**
+  String songBarSecond(String bar);
+
+  /// Closes the chords of a bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get songBarDone;
+
+  /// The field with the kind of a chord: major, minor, seventh.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get songChordType;
+
+  /// The switch that puts two chords in a bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Two chords'**
+  String get songTwoChords;
+
+  /// The field with the piano's style.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get songStyle;
+
+  /// The button that stops Harmony on the page of a song.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get songStop;
+
+  /// The menu with Duplicate and Delete.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get songMore;
+
+  /// Goes on with a copy of the song.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get songDuplicate;
+
+  /// Asked before a song is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{title}”?'**
+  String songDeleteQuestion(String title);
+
+  /// Asked when the page of a changed song is closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get songLeaveQuestion;
+
+  /// Closes the page of a song without saving it.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get songLeave;
+
+  /// Goes back to the page of a changed song.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get songKeepEditing;
+
+  /// What the saved song has where Harmony now has something else: In the saved song: ♩ = 72.
+  ///
+  /// In en, this message translates to:
+  /// **'In the saved song: {values}'**
+  String songSavedAs(String values);
+
+  /// Takes the values of the saved song again.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get songPutBack;
+
+  /// Button under the bars of a song: its chords go back to how they were when the page was opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the chords'**
+  String get songRestoreChords;
+
+  /// Asked before the chords changed on this page are lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to the chords you started from?'**
+  String get songRestoreQuestion;
+
+  /// Button that confirms it.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get songRestore;
+
+  /// The section of the progression menu with the chords of the song on screen.
+  ///
+  /// In en, this message translates to:
+  /// **'The open song'**
+  String get songOpen;
+
+  /// The share button beside a song, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Share {title}'**
+  String songShareOne(String title);
+
+  /// Title of the page with a song's QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the song'**
+  String get songShareTitle;
+
+  /// Under the QR code of a song.
+  ///
+  /// In en, this message translates to:
+  /// **'Point another phone’s camera at it to open the song'**
+  String get songQrHint;
+
+  /// What a screen reader says of the QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code of {title}'**
+  String songQrOf(String title);
+
+  /// Button that opens the share sheet with the QR code as a picture, the chords and the link.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get songSend;
+
+  /// Notice: there is no share sheet here, so the message was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Song copied: paste it in a message'**
+  String get songCopied;
+
+  /// A notice: the song has just been saved, under this title.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” saved to your songs'**
+  String songSaved(String title);
+
+  /// A notice.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” deleted'**
+  String songDeleted(String title);
+
+  /// A notice: a track opened from another app is in the Player, under the page of a song.
+  ///
+  /// In en, this message translates to:
+  /// **'The track is open: save or close the song to hear it'**
+  String get songTrackWaits;
 
   /// No description provided for @tunerHeld.
   ///
@@ -1297,11 +1765,23 @@ abstract class AppLocalizations {
   /// **'Holding the last note'**
   String get tunerHeld;
 
-  /// No description provided for @aboutSource.
+  /// No description provided for @aboutSoundsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Source code: {url}'**
-  String aboutSource(String url);
+  /// **'Sounds'**
+  String get aboutSoundsTitle;
+
+  /// No description provided for @aboutCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Code and licenses'**
+  String get aboutCodeTitle;
+
+  /// No description provided for @aboutSourceRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get aboutSourceRow;
 
   /// Line of the settings' About section that opens the About box (version, licences).
   ///
@@ -1504,7 +1984,7 @@ abstract class AppLocalizations {
   /// No description provided for @playerNewPassage.
   ///
   /// In en, this message translates to:
-  /// **'New passage'**
+  /// **'Clear A and B'**
   String get playerNewPassage;
 
   /// Screen reader action on the Player's circle: marks the start of the loop (point A) at the point being heard, as the Mark start button does.
@@ -1566,6 +2046,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The installed app keeps its own settings: language and A start again from the defaults, and it asks for the microphone again.'**
   String get installSeparateNote;
+
+  /// The name of the 12-bar jazz blues with ii-V chords (as played at jam sessions) in the progression menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Jazz blues'**
+  String get progressionJazzBlues;
+
+  /// The name of the circle of fifths in a minor key (i-iv-bVII-bIII-bVI-ii-V) in the progression menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle of fifths in minor'**
+  String get progressionMinorCircleOfFifths;
+
+  /// The name of the progression of Pachelbel's Canon (I-V-vi-iii-IV-I-IV-V) in the progression menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Pachelbel’s Canon'**
+  String get progressionPachelbel;
+
+  /// The line under Pachelbel's Canon in the progression menu: it comes from the Baroque and much of pop uses it.
+  ///
+  /// In en, this message translates to:
+  /// **'From the Baroque to today’s pop'**
+  String get progressionCanonNote;
+
+  /// The name of I-vi-IV-V in the progression menu; in Italian the giro di Do.
+  ///
+  /// In en, this message translates to:
+  /// **'’50s progression'**
+  String get progressionFifties;
+
+  /// The name of i-bVII-bVI-V in the progression menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Andalusian cadence'**
+  String get progressionAndalusian;
+
+  /// The name of I-bVII-IV-I, in the Mixolydian mode, in the progression menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixolydian'**
+  String get progressionMixolydian;
+
+  /// The name of I-VI-ii-V in the progression menu; in French the Anatole.
+  ///
+  /// In en, this message translates to:
+  /// **'Turnaround'**
+  String get progressionTurnaround;
+
+  /// The line under a progression with a common name in the menu: its Roman numerals and a well-known song.
+  ///
+  /// In en, this message translates to:
+  /// **'{numerals}, like {song}'**
+  String progressionNumeralsLike(String numerals, String song);
+
+  /// As progressionNumeralsLike, when only the last part of the song has the progression.
+  ///
+  /// In en, this message translates to:
+  /// **'{numerals}, like the ending of {song}'**
+  String progressionNumeralsLikeEnding(String numerals, String song);
 }
 
 class _AppLocalizationsDelegate

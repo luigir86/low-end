@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart' show kTouchSlop;
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +13,7 @@ import 'clock_text.dart';
 import 'flag_drag.dart';
 import 'flag_painter.dart';
 import 'player_controller.dart';
+import 'player_pace.dart';
 import 'ring_window.dart';
 import 'track_peaks.dart';
 
@@ -66,10 +66,17 @@ class PassageStrip extends StatefulWidget {
 }
 
 class _PassageStripState extends State<PassageStrip>
-    with TickerProviderStateMixin {
-  late final Ticker _ticker = createTicker((_) => _read());
+    with SingleTickerProviderStateMixin {
+  late final _pace = PaceTimer(
+    _tick,
+    () =>
+        paceOf(widget.player, _window.length, _width - 2 * PassageStrip.margin),
+  );
 
-  /// Where the track is, read every frame while it plays.
+  /// Whether the section is the one on the screen.
+  var _seen = true;
+
+  /// Where the track is, read as it moves while it plays.
   final _position = ValueNotifier<Duration>(Duration.zero);
 
   /// The window on its way from [_from] to [_to] (RF-PLY-17): [_morph] runs
@@ -103,7 +110,6 @@ class _PassageStripState extends State<PassageStrip>
     widget.player.addListener(_sync);
     _to = _from = _wanted();
     _read();
-    _sync();
   }
 
   @override
@@ -120,16 +126,30 @@ class _PassageStripState extends State<PassageStrip>
     widget.player.removeListener(_sync);
     _quiet?.cancel();
     _push?.cancel();
-    _ticker.dispose();
+    _pace.stop();
     _morph.dispose();
     _position.dispose();
     super.dispose();
   }
 
-  /// Where the listening point is drawn on an empty strip.
-  static final _start = ValueNotifier(Duration.zero);
+  /// Never changes: what the strip listens to while it has no wave.
+  static final _still = ValueNotifier(0);
 
   void _read() => _position.value = widget.player.position;
+
+  /// While the track plays: the playhead moves once it has gone half a
+  /// pixel (see [paceOf]).
+  void _tick() {
+    final at = widget.player.position;
+    if (movedHalfPixel(
+      _position.value,
+      at,
+      length: _window.length,
+      pixels: _width - 2 * PassageStrip.margin,
+    )) {
+      _position.value = at;
+    }
+  }
 
   RingWindow _wanted() {
     final player = widget.player;
@@ -138,15 +158,17 @@ class _PassageStripState extends State<PassageStrip>
     return RingWindow.passage(a, b, player.duration);
   }
 
-  /// The frames run only while the track plays, to save battery.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _seen = TickerMode.valuesOf(context).enabled;
+    _sync();
+  }
+
+  /// It follows the track only while it plays and is seen, to save battery.
   void _sync() {
     _read();
-    final turning = widget.player.isPlaying;
-    if (turning && !_ticker.isActive) {
-      _ticker.start();
-    } else if (!turning && _ticker.isActive) {
-      _ticker.stop();
-    }
+    widget.player.isPlaying && _seen ? _pace.start() : _pace.stop();
     _retarget();
   }
 
@@ -317,6 +339,26 @@ class _PassageStripState extends State<PassageStrip>
     final b = empty ? null : player.loopEnd;
     final peaks = empty ? null : player.peaks;
     final looping = !empty && player.looping;
+    _StripPainter strip(RingWindow window, {bool pennants = false}) =>
+        _StripPainter(
+          window: window,
+          // The labels draw no wave: they do not change as it is read.
+          peaks: pennants ? null : peaks,
+          start: a,
+          end: b,
+          active: player.activeEdge,
+          looping: looping,
+          colors: FlagColors.of(theme, looping: looping),
+          fill: theme.colorScheme.outlineVariant,
+          outline: theme.colorScheme.outline,
+          tick: theme.colorScheme.onSurfaceVariant,
+          wave: theme.colorScheme.secondary,
+          startLabel: a == null ? '' : 'A ${_clock(a, l10n)}',
+          endLabel: b == null ? '' : '${_clock(b, l10n)} B',
+          textScaler: scale,
+          peaksVersion: pennants ? 0 : peaks?.version ?? 0,
+          pennants: pennants,
+        );
     return SizedBox(
       key: PassageStrip.stripKey,
       width: double.infinity,
@@ -336,50 +378,50 @@ class _PassageStripState extends State<PassageStrip>
                   return RepaintBoundary(
                     child: ExcludeSemantics(
                       child: ListenableBuilder(
-                        listenable: peaks ?? _position,
+                        // The wave as it is read; the playhead has its own
+                        // layer below, so nothing here follows the track.
+                        listenable: peaks ?? _still,
                         builder: (context, _) => CustomPaint(
                           size: Size(constraints.maxWidth, height),
-                          painter: _StripPainter(
-                            window: window,
-                            peaks: peaks,
-                            start: a,
-                            end: b,
-                            active: player.activeEdge,
-                            looping: looping,
-                            colors: FlagColors.of(theme, looping: looping),
-                            fill: theme.colorScheme.outlineVariant,
-                            outline: theme.colorScheme.outline,
-                            tick: theme.colorScheme.onSurfaceVariant,
-                            wave: theme.colorScheme.secondary,
-                            startLabel: a == null ? '' : 'A ${_clock(a, l10n)}',
-                            endLabel: b == null ? '' : '${_clock(b, l10n)} B',
-                            textScaler: scale,
-                            peaksVersion: peaks?.version ?? 0,
-                          ),
+                          painter: strip(window),
                         ),
                       ),
                     ),
                   );
                 },
               ),
-              RepaintBoundary(
-                child: ExcludeSemantics(
-                  child: AnimatedBuilder(
-                    animation: _morph,
-                    builder: (context, _) => CustomPaint(
-                      painter: _CursorPainter(
-                        position: empty ? _start : _position,
-                        window: empty
-                            ? RingWindow.whole(Duration.zero)
-                            : _window,
-                        margin: PassageStrip.margin,
-                        color: theme.colorScheme.onSurface,
-                        outline: theme.colorScheme.surface,
+              // No listening point on an empty strip: a lone line there
+              // read as a text cursor.
+              if (!empty)
+                RepaintBoundary(
+                  child: ExcludeSemantics(
+                    child: AnimatedBuilder(
+                      animation: _morph,
+                      builder: (context, _) => CustomPaint(
+                        painter: _CursorPainter(
+                          position: _position,
+                          window: _window,
+                          margin: PassageStrip.margin,
+                          color: theme.colorScheme.onSurface,
+                          outline: theme.colorScheme.surface,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              // The labels of A and B over the listening point.
+              if (a != null || b != null)
+                RepaintBoundary(
+                  child: ExcludeSemantics(
+                    child: AnimatedBuilder(
+                      animation: _morph,
+                      builder: (context, _) => CustomPaint(
+                        size: Size(constraints.maxWidth, height),
+                        painter: strip(_window, pennants: true),
+                      ),
+                    ),
+                  ),
+                ),
               // The poles, as sliders for a screen reader: an increase or a
               // decrease moves the flag by a tenth of a second (RF-PLY-16).
               if (a != null && b != null)
@@ -453,7 +495,13 @@ class _StripPainter extends CustomPainter {
     required this.endLabel,
     required this.textScaler,
     required this.peaksVersion,
+    this.pennants = false,
   });
+
+  /// Only the labels of A and B, on a layer of their own over the
+  /// listening point, so that the line never crosses their words; without
+  /// it, all the rest.
+  final bool pennants;
 
   final RingWindow window;
   final TrackPeaks? peaks;
@@ -475,6 +523,7 @@ class _StripPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (pennants) return _paintPennants(canvas, size);
     const inset = PassageStrip.inset;
     final box = RRect.fromRectAndRadius(
       Rect.fromLTRB(0, inset, size.width, size.height - inset),
@@ -518,7 +567,9 @@ class _StripPainter extends CustomPainter {
     // than the frames of the window.
     final read = peaks;
     final pennantH = math.max(20.0, textScaler.scale(20));
-    final top = pennantH + 2, bottom = size.height - pennantH - 2;
+    // Between the pennants, once there is one; until then, the whole strip.
+    final edge = start == null && end == null ? inset + 6.0 : pennantH;
+    final top = edge + 2, bottom = size.height - edge - 2;
     if (read != null && read.length > 0 && bottom > top) {
       final count = math.max(
         0,
@@ -561,14 +612,10 @@ class _StripPainter extends CustomPainter {
       }
     }
 
-    // The poles and the pennants: the active flag solid, the other hollow.
-    for (final (edge, time, label) in [
-      (LoopEdge.start, start, startLabel),
-      (LoopEdge.end, end, endLabel),
-    ]) {
+    // The poles: the label of each is drawn over the listening point.
+    for (final time in [start, end]) {
       if (time == null) continue;
       final px = x(time);
-      final look = edge == active ? FlagLook.solid : FlagLook.hollow;
       canvas.drawLine(
         Offset(px, inset),
         Offset(px, size.height - inset),
@@ -576,6 +623,23 @@ class _StripPainter extends CustomPainter {
           ..color = colors.primary
           ..strokeWidth = 2.5,
       );
+    }
+  }
+
+  /// The pennants of A and B: the active flag solid, the other hollow.
+  void _paintPennants(Canvas canvas, Size size) {
+    const inset = PassageStrip.inset;
+    if (window.length <= Duration.zero) return;
+    final inner = size.width - 2 * PassageStrip.margin;
+    double x(Duration t) => PassageStrip.margin + window.fractionOf(t) * inner;
+    final pennantH = math.max(20.0, textScaler.scale(20));
+    for (final (edge, time, label) in [
+      (LoopEdge.start, start, startLabel),
+      (LoopEdge.end, end, endLabel),
+    ]) {
+      if (time == null) continue;
+      final px = x(time);
+      final look = edge == active ? FlagLook.solid : FlagLook.hollow;
       final text = TextPainter(
         text: TextSpan(
           text: label,
@@ -604,19 +668,27 @@ class _StripPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_StripPainter old) =>
-      old.window != window ||
-      old.start != start ||
-      old.end != end ||
-      old.active != active ||
-      old.looping != looping ||
-      old.colors != colors ||
-      old.fill != fill ||
-      old.wave != wave ||
-      old.startLabel != startLabel ||
-      old.endLabel != endLabel ||
-      old.textScaler != textScaler ||
-      old.peaksVersion != peaksVersion;
+  bool shouldRepaint(_StripPainter old) {
+    if (old.pennants != pennants) return true;
+    // What both layers draw: where A and B are, and how.
+    final flags =
+        old.window != window ||
+        old.start != start ||
+        old.end != end ||
+        old.active != active ||
+        old.looping != looping ||
+        old.colors != colors ||
+        old.textScaler != textScaler;
+    if (flags) return true;
+    // Then the labels' words, or the strip with its wave and ticks.
+    return pennants
+        ? old.startLabel != startLabel || old.endLabel != endLabel
+        : old.fill != fill ||
+              old.outline != outline ||
+              old.tick != tick ||
+              old.wave != wave ||
+              old.peaksVersion != peaksVersion;
+  }
 }
 
 /// The listening point on the strip: a vertical line over the whole height,

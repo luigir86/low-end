@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart' as wall;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -12,9 +13,12 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/dial.dart';
 import '../../widgets/row_controls.dart';
+import '../../widgets/selected.dart';
 import '../../widgets/step_button.dart';
+import '../../widgets/touch_gate.dart';
 import 'metronome_controller.dart';
 import 'note_icon.dart';
+import 'signature_sheet.dart';
 import 'subdivision.dart';
 import 'tempo_scale.dart';
 import 'time_signature.dart';
@@ -34,23 +38,39 @@ class MetronomeScreen extends StatelessWidget {
     final metronome = AudioScope.of(context).metronome;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return ListenableBuilder(
-      listenable: metronome,
-      builder: (context, _) => DialLayout(
-        dial: _BeatRing(metronome: metronome),
-        header: TempoScale(metronome: metronome),
-        // The upper row, two fields like the tuner's, chooses the bar: the time
-        // signature and what fills each beat. The second only sets the tempo:
-        // TAP, under the mark of the scale, between − and +.
-        upper: Row(
+    // While the tempo runs under the finger only the scale and the middle of
+    // the dial follow it; the rows are built again when what they show
+    // changes.
+    return DialLayout(
+      dial: ListenableBuilder(
+        listenable: metronome,
+        builder: (context, _) => _BeatRing(metronome: metronome),
+      ),
+      header: TempoScale(metronome: metronome),
+      // The upper row, two fields like the tuner's, chooses the bar: the time
+      // signature and what fills each beat. The second only sets the tempo:
+      // TAP, under the mark of the scale, between − and +.
+      upper: Selected<Object>(
+        listenable: metronome,
+        select: () =>
+            (metronome.signature, metronome.subdivision, metronome.backbeat),
+        builder: (_) => Row(
           key: const Key('barSwitch'),
           children: [
             Expanded(child: _SignatureButton(metronome: metronome)),
-            const SizedBox(width: 8),
+            const SizedBox(width: rowGap),
             Expanded(child: _SubdivisionField(metronome: metronome)),
           ],
         ),
-        lower: Column(
+      ),
+      lower: Selected<Object>(
+        listenable: metronome,
+        select: () => (
+          metronome.bpm > MetronomeController.minBpm,
+          metronome.bpm < metronome.maxTempo,
+          metronome.audioFailed,
+        ),
+        builder: (_) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(
@@ -213,7 +233,8 @@ class _BeatRingState extends State<_BeatRing>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final hub = DialGeometry(constraints.biggest).hub;
+        final dial = DialGeometry(constraints.biggest);
+        final hub = dial.hub;
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -222,17 +243,21 @@ class _BeatRingState extends State<_BeatRing>
             ExcludeSemantics(
               child: Material(
                 type: MaterialType.transparency,
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: toggle,
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      painter: _RingPainter(
-                        metronome: metronome,
-                        signature: metronome.signature,
-                        frame: _ringFrame,
-                        colors: theme.colorScheme,
-                        beats: LowEndColors.of(context),
+                // The disc only: the corners of its square are not the dial.
+                child: TouchGate(
+                  takes: (at) => (at - dial.center).distance <= dial.radius,
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: toggle,
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: _RingPainter(
+                          metronome: metronome,
+                          signature: metronome.signature,
+                          frame: _ringFrame,
+                          colors: theme.colorScheme,
+                          beats: LowEndColors.of(context),
+                        ),
                       ),
                     ),
                   ),
@@ -243,6 +268,7 @@ class _BeatRingState extends State<_BeatRing>
               child: SizedBox.square(
                 dimension: hub * 2,
                 child: Semantics(
+                  container: true,
                   button: true,
                   label: playing ? l10n.metronomeStop : l10n.metronomeStart,
                   value:
@@ -339,7 +365,14 @@ class _RingPainter extends CustomPainter {
         // The only segment is always "the beat": it flashes and fades.
         final since = metronome.sinceBeat ?? Duration.zero;
         final t = math.exp(-since.inMicroseconds / 1e6 / _decay(metronome));
-        color = Color.lerp(colors.outlineVariant, beats.downbeat, t)!;
+        // More than three flashes a second are softer: a large bright one can
+        // harm who is sensitive to them (WCAG 2.3.1).
+        final strength = metronome.pulseBpm > 180 ? 0.35 : 1.0;
+        color = Color.lerp(
+          colors.outlineVariant,
+          beats.downbeat,
+          t * strength,
+        )!;
       } else if (b != beat) {
         // Playing, the other beats recede: only the lit one stands out.
         color = beat == null ? colors.outlineVariant : beats.beatReceded;
@@ -362,7 +395,7 @@ class _RingPainter extends CustomPainter {
       // December 2026; it grew and gave a small push until then).
       dial.paintSegment(
         canvas,
-        inner: dial.ringInner + 2,
+        inner: dial.ringInner,
         outer: dial.ringOuter - 2,
         startAngle: b * slice + start,
         sweep: slice - start - end,
@@ -413,33 +446,48 @@ class _Hub extends StatelessWidget {
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
-        // What touching does, or the figure the tempo counts and its name:
-        // "♩ Andante", "♩. Allegro · ♪ = 180" in 6/8.
-        if (!waiting) ...[
-          Text(
+        // The figure the tempo counts and its name: "♩ Andante", "♩. Allegro
+        // · ♪ = 180" in 6/8. Its line, and that of the hint, keep their
+        // place when they say nothing, so that the number does not move as
+        // the metronome starts.
+        _kept(
+          !waiting,
+          NoteText(
             tempoUnitCaption(metronome.signature, metronome.bpm),
             textAlign: TextAlign.center,
             // A little taller than the text: the note symbol comes from
-            // another font and was clipped at the top.
+            // another font and was clipped at the top. In the ink of the
+            // tempo, not muted as the hint under it: two grey lines one
+            // under the other read as one.
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+              color: theme.colorScheme.onSurface,
               height: 1.35,
             ),
           ),
-          // Stopped: the tempo keeps its name, and under it what touching
-          // does.
-          if (!playing)
-            Text(
-              l10n.metronomeHint,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+        ),
+        // Stopped, under the tempo's name, what touching does.
+        _kept(
+          !playing,
+          Text(
+            l10n.metronomeHint,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
-        ],
+          ),
+        ),
       ],
     );
   }
+
+  /// [line], or as much empty room when it is not [shown].
+  static Widget _kept(bool shown, Widget line) => Visibility(
+    visible: shown,
+    maintainSize: true,
+    maintainAnimation: true,
+    maintainState: true,
+    child: line,
+  );
 }
 
 /// What the tempo counts and how fast it is, under its number: "♩ Andante",
@@ -505,14 +553,17 @@ class _SubdivisionField extends StatelessWidget {
         key: const Key('subdivisionMenu'),
         label: l10n.subdivisionLabel,
         value: subdivisionName(l10n, subdivision),
-        display: Align(
-          alignment: AlignmentDirectional.centerStart,
-          heightFactor: 1,
-          // As tall as a line of text, so that the field grows with large
-          // text as the time signature beside it does.
-          child: NoteIcon(
-            subdivision,
-            height: MediaQuery.textScalerOf(context).scale(24),
+        // As tall as a line of text, so that the field grows with large text
+        // as the time signature beside it does; the longest shrinks to fit.
+        display: SizedBox(
+          height: MediaQuery.textScalerOf(context).scale(rowLineHeight),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: NoteIcon(
+              subdivision,
+              height: MediaQuery.textScalerOf(context).scale(rowLineHeight),
+            ),
           ),
         ),
         onTap: enabled ? () => _choose(field) : null,
@@ -531,11 +582,16 @@ class _SubdivisionField extends StatelessWidget {
           Choice(
             value: s,
             title: subdivisionName(l10n, s),
+            leadingWidth: 84,
             leading: SizedBox(
-              width: 110,
+              width: 84,
+              height: 26,
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: NoteIcon(s, height: 26),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: NoteIcon(s, height: 26),
+                ),
               ),
             ),
           ),
@@ -583,51 +639,25 @@ class _SignatureButton extends StatelessWidget {
 
   Future<void> _choose(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final picked = await showModalBottomSheet<TimeSignature>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Titled like the other sheets (the example songs).
-              Semantics(
-                header: true,
-                child: Text(
-                  l10n.timeSignature,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-              for (final s in TimeSignature.all)
-                ChoiceTile(
-                  title: Text(s.label),
-                  // How the bar is felt: 3/4 is "3", 6/8 is "3 + 3".
-                  subtitle: s.grouped ? Text(s.feel) : null,
-                  selected: s == metronome.signature,
-                  onTap: () => Navigator.of(context).pop(s),
-                ),
-              const Divider(),
-              // Kept whatever the bar, but heard, and so touchable, only in
-              // 2/4 and 4/4: elsewhere it is dimmed, as the subdivision field
-              // is in the bars counted in eighths.
-              ListenableBuilder(
-                listenable: metronome,
-                builder: (context, _) => SwitchListTile(
-                  key: const Key('backbeatSwitch'),
-                  value: metronome.backbeat,
-                  onChanged: metronome.backbeatApplies
-                      ? metronome.setBackbeat
-                      : null,
-                  title: Text(l10n.backbeatTitle),
-                  subtitle: Text(l10n.backbeatSubtitle),
-                ),
-              ),
-            ],
+    final picked = await askSignature(
+      context,
+      current: metronome.signature,
+      above: [
+        // Kept whatever the bar, but heard, and so touchable, only in
+        // 2/4 and 4/4: elsewhere it is dimmed, as the subdivision field
+        // is in the bars counted in eighths.
+        ListenableBuilder(
+          listenable: metronome,
+          builder: (context, _) => SwitchListTile(
+            key: const Key('backbeatSwitch'),
+            value: metronome.backbeat,
+            onChanged: metronome.backbeatApplies ? metronome.setBackbeat : null,
+            title: Text(l10n.backbeatTitle),
+            subtitle: Text(l10n.backbeatSubtitle),
           ),
         ),
-      ),
+        const Divider(),
+      ],
     );
     if (picked != null) metronome.setSignature(picked);
   }
@@ -643,7 +673,12 @@ class _TapButton extends StatefulWidget {
 }
 
 class _TapButtonState extends State<_TapButton> {
-  final _clock = Stopwatch()..start();
+  final _clock = wall.clock.stopwatch()..start();
+
+  /// When a finger last touched the button or left it: a press just after is
+  /// its release, already counted as it landed; any other comes from the
+  /// keyboard.
+  var _handAt = -const Duration(seconds: 1);
 
   @override
   Widget build(BuildContext context) {
@@ -661,18 +696,27 @@ class _TapButtonState extends State<_TapButton> {
       onTap: tap,
       child: Listener(
         // On touch down, not on release: the tap lands with the hand.
-        onPointerDown: (_) => tap(),
+        onPointerDown: (_) {
+          _handAt = _clock.elapsed;
+          tap();
+        },
+        onPointerUp: (_) => _handAt = _clock.elapsed,
         // As wide as the room it is given (half the row): the chip itself
         // only takes the width of its label.
         child: LayoutBuilder(
           builder: (context, box) => RowButton(
-            // The tap is counted by the Listener; this only shows the ripple.
-            onPressed: () {},
+            // The touch is counted by the Listener; Enter and Space here.
+            onPressed: () {
+              final since = _clock.elapsed - _handAt;
+              if (since > const Duration(milliseconds: 100)) tap();
+            },
             label: SizedBox(
               // Less the button's own padding.
               width: math.max(0, box.maxWidth - rowButtonInset),
               child: Center(
                 child: Text(
+                  // The same word in every language, as on the drum
+                  // machines; screen readers hear l10n.tapTempo instead.
                   'TAP',
                   style: rowButtonStyle(
                     context,

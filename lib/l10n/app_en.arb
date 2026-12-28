@@ -9,6 +9,8 @@
   "takeDeleteQuestion": "Delete the recording?",
   "takeDelete": "Delete",
   "takeError": "Audio operation failed. Try again.",
+  "takeMicDenied": "REC needs the microphone. Allow it in the phone settings under Apps › Low End › Permissions, then tap REC again.",
+  "takeMicDeniedWeb": "REC needs the microphone. Allow it for this page in the browser settings, then tap REC again.",
   "takeShareUnavailable": "This browser cannot share audio files. Save the file and attach it in WhatsApp.",
   "takeSaved": "Saved",
   "takeStarting": "Starting microphone…",
@@ -42,29 +44,11 @@
   "slower": "Slower",
   "faster": "Faster",
   "tapTempo": "Tap the tempo",
-  "droneStop": "Stop the harmony",
+  "harmonyStop": "Stop the harmony",
   "subdivisionLabel": "Subdivision",
   "progressionLabel": "Progression",
   "progressionMinorTwoFiveOne": "ii–V–i minor",
   "progressionBlues": "12-bar blues",
-  "progressionAndalusianLike": "Andalusian cadence, like {song}",
-  "@progressionAndalusianLike": {
-    "description": "Under i–♭VII–♭VI–V in the progression menu: its name and a well-known song that uses it.",
-    "placeholders": {
-      "song": {
-        "type": "String"
-      }
-    }
-  },
-  "progressionAnatoleLike": "The turnaround, like {song}",
-  "@progressionAnatoleLike": {
-    "description": "Under I–VI–ii–V in the progression menu: its name among jazz musicians (the turnaround of the A section of rhythm changes; French jazz musicians call it l’Anatole) and a well-known song that uses it.",
-    "placeholders": {
-      "song": {
-        "type": "String"
-      }
-    }
-  },
   "progressionCircleOfFifths": "Circle of fifths",
   "progressionMinorBlues": "Minor blues",
   "progressionLike": "Like {song}",
@@ -76,23 +60,16 @@
       }
     }
   },
-  "progressionGiroLike": "The ’50s progression, like {song}",
-  "@progressionGiroLike": {
-    "description": "Under I–vi–IV–V in the progression menu: its common name (in Italian, the giro di Do) and a well-known song that uses it.",
-    "placeholders": {
-      "song": {
-        "type": "String"
-      }
-    }
-  },
+  "progressionRhythmLike": "The A section of {song}, two chords a bar",
+  "@progressionRhythmLike": {"description": "The caption of Rhythm changes in the progression menu.", "placeholders": {"song": {"type": "String"}}},
   "progressionSectionPopRock": "Pop and rock",
   "progressionSectionBlues": "Blues",
   "progressionSectionJazz": "Jazz",
   "thanksTitle": "Thanks",
   "thanksInstagram": "Follow them on Instagram",
   "thanksText": "Thanks to the Power Flower Orchestra of Fossano, who inspired this app and put it to the test.",
-  "droneChordDiminished": "{note} diminished",
-  "@droneChordDiminished": {
+  "harmonyChordDiminished": "{note} diminished",
+  "@harmonyChordDiminished": {
     "placeholders": {
       "note": {
         "type": "String"
@@ -138,20 +115,28 @@
       }
     }
   },
-  "droneHint": "Tap a note to start",
+  "harmonyHint": "Tap to start",
+  "playerHint": "Tap to start",
+  "@playerHint": {
+    "description": "Under the time in the middle of the Player's dial while the track is paused: touching the middle plays it. Same words as metronomeHint and harmonyHint."
+  },
+  "playerOpenHint": "Tap to open",
+  "@playerOpenHint": {
+    "description": "In the middle of the empty Player's dial, under the folder: touching the middle opens the system's file chooser. Built like playerHint."
+  },
   "chordLabel": "Chord",
   "noteAlone": "Note only",
   "chordMajor": "Major",
-  "chordMinor": "Minor",
+  "chordMinor": "Minor (−)",
   "chordDominant": "Dominant 7th (7)",
   "chordDominantFlat9": "Dominant 7th ♭9 (7♭9)",
-  "chordMajor7": "Major 7th (maj7)",
-  "chordMinor7": "Minor 7th (m7)",
-  "chordHalfDiminished": "Half-diminished (m7♭5)",
-  "chordDiminished": "Diminished (dim)",
+  "chordMajor7": "Major 7th (Δ7)",
+  "chordMinor7": "Minor 7th (−7)",
+  "chordHalfDiminished": "Half-diminished (ø)",
+  "chordDiminished": "Diminished (°)",
   "chordSus4": "Suspended 4th (sus4)",
-  "droneChordHalfDiminished": "{note} half-diminished",
-  "@droneChordHalfDiminished": {
+  "harmonyChordHalfDiminished": "{note} half-diminished",
+  "@harmonyChordHalfDiminished": {
     "description": "The half-diminished seventh chord (m7♭5) in the middle of the Harmony circle.",
     "placeholders": {
       "note": {
@@ -171,8 +156,8 @@
       }
     }
   },
-  "droneChordMajor": "{note} major",
-  "@droneChordMajor": {
+  "harmonyChordMajor": "{note} major",
+  "@harmonyChordMajor": {
     "description": "The chord in the middle of the Harmony circle, such as A major.",
     "placeholders": {
       "note": {
@@ -180,22 +165,32 @@
       }
     }
   },
-  "droneChordMinor": "{note} minor",
-  "@droneChordMinor": {
+  "harmonyChordMinor": "{note} minor",
+  "@harmonyChordMinor": {
     "placeholders": {
       "note": {
         "type": "String"
       }
     }
   },
-  "droneChordSeventh": "{note}7",
-  "@droneChordSeventh": {
+  "harmonyChordSeventh": "{note}7",
+  "@harmonyChordSeventh": {
     "placeholders": {
       "note": {
         "type": "String"
       }
     }
   },
+  "chordSpokenSeventh": "{note} 7th",
+  "@chordSpokenSeventh": {"description": "G7, the dominant seventh, as a screen reader says it.", "placeholders": {"note": {"type": "String"}}},
+  "chordSpokenFlat9": "{note} 7th flat 9",
+  "@chordSpokenFlat9": {"description": "G7♭9 as a screen reader says it.", "placeholders": {"note": {"type": "String"}}},
+  "chordSpokenMajor7": "{note} major 7th",
+  "@chordSpokenMajor7": {"description": "Cmaj7 as a screen reader says it.", "placeholders": {"note": {"type": "String"}}},
+  "chordSpokenMinor7": "{note} minor 7th",
+  "@chordSpokenMinor7": {"description": "Dm7 as a screen reader says it.", "placeholders": {"note": {"type": "String"}}},
+  "chordSpokenSus4": "{note} suspended 4th",
+  "@chordSpokenSus4": {"description": "Csus4 as a screen reader says it.", "placeholders": {"note": {"type": "String"}}},
   "audioUnavailable": "Sound could not start on this device.",
   "audioDownloadFailed": "The sounds could not be downloaded. Check your connection and tap again.",
   "@audioDownloadFailed": {
@@ -213,7 +208,7 @@
   "stopListening": "Pause",
   "tunerWillPause": "Listening pauses what is playing",
   "tunerIdleHint": "Tuner paused: tap Listen",
-  "tuningForkLabel": "Tuning fork, {note} {hz} Hz",
+  "tuningForkLabel": "Play the {note}, {hz} Hz",
   "@tuningForkLabel": {
     "description": "The tuning fork at the end of the reference A row of the tuner, a toggle, for screen readers and its tooltip: it sounds the reference A, held, for tuning by ear. note is A in the note names chosen (A, La); hz the reference frequency, such as 440.",
     "placeholders": {
@@ -229,6 +224,18 @@
   "micPermissionDenied": "Low End needs the microphone to hear your instrument. If you said no, allow it in the phone settings under Apps › Low End › Permissions.",
   "micPermissionDeniedWeb": "Low End needs the microphone to hear your instrument. If you said no, allow it for this page in the browser settings, then tap Listen again.",
   "micUnavailable": "The microphone could not start on this device.",
+  "micMissing": "No microphone was found. Connect one, then try again.",
+  "@micMissing": {"description": "Why the tuner or REC cannot listen: the computer has no microphone."},
+  "micBusy": "The microphone is held by another app or another page. Close it, then try again.",
+  "@micBusy": {"description": "Why the tuner or REC cannot listen: another program holds the microphone."},
+  "micRetry": "Try again",
+  "@micRetry": {"description": "The button that starts the tuner’s microphone again, under the reason it did not listen."},
+  "micDeniedShort": "Microphone not allowed",
+  "@micDeniedShort": {"description": "One line in the tuner's first row when the microphone is denied; the whole reason opens with micWhy."},
+  "micFailedShort": "Microphone unavailable",
+  "@micFailedShort": {"description": "One line in the tuner's first row when the microphone failed to start."},
+  "micWhy": "Why?",
+  "@micWhy": {"description": "Tooltip of the button beside micDeniedShort that opens the whole explanation."},
   "inTune": "In tune",
   "flat": "Flat",
   "sharp": "Sharp",
@@ -247,8 +254,16 @@
   },
   "languageLabel": "Language",
   "languageSystem": "System language",
+  "languageSystemShort": "System",
+  "@languageSystemShort": {
+    "description": "The language field when it follows the phone's language: one short word, the menu keeps the whole name."
+  },
   "noteNamesLabel": "Note names",
   "noteNamesAuto": "Follow the language",
+  "noteNamesAutoShort": "Automatic",
+  "@noteNamesAutoShort": {
+    "description": "The note names field when the names follow the language: one short word, the menu keeps the whole name."
+  },
   "noteNamesSolfege": "Do Re Mi",
   "noteNamesLetters": "C D E",
   "noteNamesGerman": "C D E … H",
@@ -268,7 +283,7 @@
   },
   "aboutTooltip": "About",
   "aboutLegalese": "Free and open-source software, released under the MIT License.",
-  "aboutDescription": "Metronome, harmony and tuner for musicians. Made by an amateur double bass player with his friends in the orchestra in mind, and useful to everyone. Low End works offline. The tuner analyzes the sound on your device. In the Player you can record, save and share your own audio.",
+  "aboutDescription": "Metronome, harmony, tuner and track player for musicians. Made by an amateur double bass player with his friends in the orchestra in mind, and useful to everyone. Low End works offline. The tuner analyzes the sound on your device. In the Player you can record, save and share your own audio.",
   "aboutPiano": "Piano sounds: Salamander Grand Piano by Alexander Holm (public domain).",
   "aboutBass": "Double bass sounds: Meatbass by Karoryfer Lecolds, played by Drogomir Smolken (CC0, public domain).",
   "aboutViolin": "Violin sound (the tuner's A): Musical Instrument Samples, University of Iowa Electronic Music Studios (free to use without restrictions).",
@@ -382,8 +397,8 @@
   "inTuneZoneTitle": "In tune within",
   "inTuneZoneSubtitle": "How far off a note can be, in cents (hundredths of a semitone), and still show as in tune",
   "guideTitle": "Gestures and tips",
-  "guideRing": "Each section starts and stops when you tap the middle of its circle. In Harmony, tap a note.",
-  "guideTempo": "Hold − or + and the tempo keeps changing, faster the longer you hold.",
+  "guideRing": "Each section starts and stops when you tap the middle of its circle.",
+  "guideTempo": "Drag the tempo scale under the circle, or hold − or +: the tempo keeps changing, faster the longer you hold.",
   "guideSwipe": "Swipe left and right to switch sections.",
   "guideVolume": "The volume is the phone’s: use its volume buttons.",
   "guideDone": "Got it",
@@ -425,6 +440,14 @@
   "@chordRowEarlier": {
     "description": "Tooltip of the left arrow of the Harmony chord row: shows the four bars before."
   },
+  "chordRowAll": "Show all bars",
+  "@chordRowAll": {
+    "description": "Tooltip of the arrow over the Harmony chord row: opens every bar of the progression at once, over the bottom of the circle."
+  },
+  "chordRowOne": "Show one line",
+  "@chordRowOne": {
+    "description": "Tooltip of the arrow at the top of the open bars of the Harmony chord row: closes them back to one line."
+  },
   "chordRowLater": "Later bars",
   "@chordRowLater": {
     "description": "Tooltip of the right arrow of the Harmony chord row: shows the next four bars."
@@ -461,6 +484,10 @@
   "degreeName6": "Submediant",
   "degreeName7": "Leading tone",
   "degreeName7Minor": "Subtonic",
+  "degreeRaised": "{degree}, raised a semitone",
+  "@degreeRaised": {"description": "A degree of the key a semitone up, as ♯iv: Subdominant, raised a semitone.", "placeholders": {"degree": {"type": "String"}}},
+  "degreeLowered": "{degree}, lowered a semitone",
+  "@degreeLowered": {"description": "A degree of the key a semitone down, as ♭VII in a major key: Leading tone, lowered a semitone.", "placeholders": {"degree": {"type": "String"}}},
   "tonic": "Tonic",
   "@tonic": {"description": "Said by screen readers on the key's tonic in the Harmony circle (marked by a small bronze dot)."},
   "legendTitle": "Legend",
@@ -473,18 +500,276 @@
   "legendIntervals": "In Chord mode, in the middle, each note of the chord has its role under it: 1 the root, 3 the third, 5 the fifth, ♭7 the minor seventh.",
   "legendTab": "Two notes can be written with a sharp or a flat: under them a second card peeks out of the circle. Touch it to bring it to the front and write the note the other way; it plays nothing.",
   "@legendTab": {"description": "In the Harmony legend: the second card that peeks out of the circle under C♯ and F♯ (or D♭ and G♭); touching it swaps how they are written."},
-  "legendBars": "Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the ivory one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has an ivory outline. The middle of the circle starts and stops it; the arrows show the other bars.",
-  "songsTitle": "Example songs",
-  "songsSubtitle": "Sets the key, the progression, the tempo and the style in one tap",
-  "tunerHeld": "Holding the last note",
-  "aboutSource": "Source code: {url}",
-  "@aboutSource": {
+  "legendBars": "Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral (in small letters if the chord is minor): the ivory one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has an ivory outline. The middle of the circle starts and stops it; the arrows show the other bars.",
+  "songsTitle": "Songs",
+  "songsHint": "Choose a song. To change it, tap the pencil beside the progression.",
+  "songsExamples": "Examples",
+  "@songsExamples": {
+    "description": "The page of the song list with the example songs."
+  },
+  "songsMine": "My songs",
+  "@songsMine": {
+    "description": "The page of the song list with the player's own songs."
+  },
+  "songsMineEmpty": "The songs you save are here.\n\nTo start from an example, choose it and tap the pencil: the original stays as it is.",
+  "@songsMineEmpty": {
+    "description": "The page of the player's own songs while there is none."
+  },
+  "songNew": "New song",
+  "@songNew": {
+    "description": "The button that starts a new song, and the title of its page."
+  },
+  "songImport": "Import",
+  "@songImport": {
+    "description": "The button that takes a song from the message copied from a chat."
+  },
+  "songImportPicture": "From a picture with a QR code",
+  "@songImportPicture": {"description": "Menu of the Import button, in the songs: choose a picture that has the QR code of a song."},
+  "songImportLink": "From the copied link",
+  "@songImportLink": {"description": "Menu of the Import button, in the songs: the message or the link copied from a chat."},
+  "songPasteNothing": "No song to paste. Copy the message with the song’s link first.",
+  "@songPasteNothing": {
+    "description": "Notice: the clipboard holds no song. It says what to copy."
+  },
+  "songPictureNothing": "No song found in this picture. Check that the whole QR code is in it.",
+  "@songPictureNothing": {"description": "Notice: the picture chosen has no QR code of a song that can be read."},
+  "songUnreadable": "This song cannot be read. It may need a newer version of Low End.",
+  "@songUnreadable": {
+    "description": "Notice: the link of a song cannot be read."
+  },
+  "songAlreadyMine": "“{title}” is already among your songs",
+  "@songAlreadyMine": {
+    "description": "Notice: the song received is already one of the player's own.",
     "placeholders": {
-      "url": {
+      "title": {
         "type": "String"
       }
     }
   },
+  "songCloseFirst": "Save or close the song you are editing, then open the new one",
+  "@songCloseFirst": {
+    "description": "Notice: a song came in while another is being edited."
+  },
+  "songEdit": "Edit song",
+  "@songEdit": {
+    "description": "The pencil in Harmony, and the title of the page it opens."
+  },
+  "songFromThis": "New song from this one",
+  "@songFromThis": {
+    "description": "The pencil in Harmony, when what is on screen is not a song of the player's own: a new song starts from it."
+  },
+  "songReceived": "Song received",
+  "@songReceived": {
+    "description": "The title of the page of a song someone sent."
+  },
+  "songReceivedHint": "It stays among your songs only if you save it",
+  "@songReceivedHint": {
+    "description": "Under the name of a song someone sent."
+  },
+  "songName": "Name",
+  "@songName": {
+    "description": "The field with the title of a song."
+  },
+  "songArtistAdd": "Add the artist",
+  "@songArtistAdd": {"description": "What a screen reader says for the button songArtistOpen."},
+  "songArtistOpen": "Artist",
+  "@songArtistOpen": {"description": "Button at the end of the field with the name of a song: opens the field of the artist under it. One short word."},
+  "songArtist": "Artist (optional)",
+  "@songArtist": {"description": "Label of the field, on a song's page, for who made the song known."},
+  "songNumbered": "Song {number}",
+  "@songNumbered": {
+    "description": "The name a new song starts with: Song 1.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "songCopyOf": "Copy of {title}: the original stays as it is",
+  "@songCopyOf": {
+    "description": "Under the name of a copy: the song it starts from is not changed.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "songBars": "Bars",
+  "@songBars": {
+    "description": "How many bars the song has (4, 8 or 12), over a very narrow field beside the time signature: one short word."
+  },
+  "songBarsCount": "{count} bars",
+  "@songBarsCount": {"description": "How long a song is (4, 8 or 12 bars), before its key: \"12 bars · F major\".", "placeholders": {"count": {"type": "String"}}},
+  "songMeter": "Meter",
+  "@songMeter": {
+    "description": "The time signature of a song, in a narrow field: as short as can be."
+  },
+  "songKey": "Key",
+  "@songKey": {
+    "description": "The field and the sheet with the key of a song."
+  },
+  "songKeyQuestion": "What key is it in?",
+  "@songKeyQuestion": {
+    "description": "Over the keys, before a new song."
+  },
+  "songKeyMajor": "Major",
+  "@songKeyMajor": {
+    "description": "A major key, beside a minor one."
+  },
+  "songKeyMinor": "Minor",
+  "@songKeyMinor": {
+    "description": "A minor key, beside a major one."
+  },
+  "songChordsStay": "The chords you chose stay the same",
+  "@songChordsStay": {
+    "description": "After changing between major and minor a song whose chords are written."
+  },
+  "songBar": "Bar {bar}",
+  "@songBar": {
+    "description": "The bar whose chord is being chosen.",
+    "placeholders": {
+      "bar": {
+        "type": "String"
+      }
+    }
+  },
+  "songBarFirst": "Bar {bar}, first chord",
+  "@songBarFirst": {
+    "description": "The first of the two chords of a bar is being chosen.",
+    "placeholders": {
+      "bar": {
+        "type": "String"
+      }
+    }
+  },
+  "songBarSecond": "Bar {bar}, second chord",
+  "@songBarSecond": {
+    "description": "The second of the two chords of a bar is being chosen.",
+    "placeholders": {
+      "bar": {
+        "type": "String"
+      }
+    }
+  },
+  "songBarDone": "Done",
+  "@songBarDone": {
+    "description": "Closes the chords of a bar."
+  },
+  "songChordType": "Type",
+  "@songChordType": {
+    "description": "The field with the kind of a chord: major, minor, seventh."
+  },
+  "songTwoChords": "Two chords",
+  "@songTwoChords": {
+    "description": "The switch that puts two chords in a bar."
+  },
+  "songStyle": "Style",
+  "@songStyle": {
+    "description": "The field with the piano's style."
+  },
+  "songStop": "Stop",
+  "@songStop": {
+    "description": "The button that stops Harmony on the page of a song."
+  },
+  "songMore": "More",
+  "@songMore": {
+    "description": "The menu with Duplicate and Delete."
+  },
+  "songDuplicate": "Duplicate",
+  "@songDuplicate": {
+    "description": "Goes on with a copy of the song."
+  },
+  "songDeleteQuestion": "Delete “{title}”?",
+  "@songDeleteQuestion": {
+    "description": "Asked before a song is deleted.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "songLeaveQuestion": "Leave without saving?",
+  "@songLeaveQuestion": {
+    "description": "Asked when the page of a changed song is closed."
+  },
+  "songLeave": "Leave",
+  "@songLeave": {
+    "description": "Closes the page of a song without saving it."
+  },
+  "songKeepEditing": "Keep editing",
+  "@songKeepEditing": {
+    "description": "Goes back to the page of a changed song."
+  },
+  "songSavedAs": "In the saved song: {values}",
+  "@songSavedAs": {
+    "description": "What the saved song has where Harmony now has something else: In the saved song: ♩ = 72.",
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "songPutBack": "Restore",
+  "@songPutBack": {
+    "description": "Takes the values of the saved song again."
+  },
+  "songRestoreChords": "Restore the chords",
+  "@songRestoreChords": {"description": "Button under the bars of a song: its chords go back to how they were when the page was opened."},
+  "songRestoreQuestion": "Go back to the chords you started from?",
+  "@songRestoreQuestion": {"description": "Asked before the chords changed on this page are lost."},
+  "songRestore": "Restore",
+  "@songRestore": {"description": "Button that confirms it."},
+  "songOpen": "The open song",
+  "@songOpen": {
+    "description": "The section of the progression menu with the chords of the song on screen."
+  },
+  "songShareOne": "Share {title}",
+  "@songShareOne": {
+    "description": "The share button beside a song, for screen readers.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "songShareTitle": "Share the song",
+  "@songShareTitle": {"description": "Title of the page with a song's QR code."},
+  "songQrHint": "Point another phone’s camera at it to open the song",
+  "@songQrHint": {"description": "Under the QR code of a song."},
+  "songQrOf": "QR code of {title}",
+  "@songQrOf": {"description": "What a screen reader says of the QR code.", "placeholders": {"title": {"type": "String"}}},
+  "songSend": "Send",
+  "@songSend": {"description": "Button that opens the share sheet with the QR code as a picture, the chords and the link."},
+  "songCopied": "Song copied: paste it in a message",
+  "@songCopied": {
+    "description": "Notice: there is no share sheet here, so the message was copied."
+  },
+  "songSaved": "“{title}” saved to your songs",
+  "@songSaved": {
+    "description": "A notice: the song has just been saved, under this title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "songDeleted": "“{title}” deleted",
+  "@songDeleted": {
+    "description": "A notice.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "songTrackWaits": "The track is open: save or close the song to hear it",
+  "@songTrackWaits": {
+    "description": "A notice: a track opened from another app is in the Player, under the page of a song."
+  },
+  "tunerHeld": "Holding the last note",
+  "aboutSoundsTitle": "Sounds",
+  "aboutCodeTitle": "Code and licenses",
+  "aboutSourceRow": "Source code",
   "aboutVersionLicences": "Version and licenses",
   "@aboutVersionLicences": {
     "description": "Line of the settings' About section that opens the About box (version, licences)."
@@ -572,7 +857,7 @@
   "playerCaptureEnd": "Mark end",
   "playerLoopActive": "Loop active",
   "playerResumeLoop": "Resume loop",
-  "playerNewPassage": "New passage",
+  "playerNewPassage": "Clear A and B",
   "playerMarkStart": "Mark the start here",
   "@playerMarkStart": {
     "description": "Screen reader action on the Player's circle: marks the start of the loop (point A) at the point being heard, as the Mark start button does."
@@ -622,5 +907,25 @@
   "installSeparateNote": "The installed app keeps its own settings: language and A start again from the defaults, and it asks for the microphone again.",
   "@installSeparateNote": {
     "description": "Under the iPhone and Mac guides: Apple keeps the installed web app's data apart from Safari's."
-  }
+  },
+  "progressionJazzBlues": "Jazz blues",
+  "@progressionJazzBlues": {"description": "The name of the 12-bar jazz blues with ii-V chords (as played at jam sessions) in the progression menu."},
+  "progressionMinorCircleOfFifths": "Circle of fifths in minor",
+  "@progressionMinorCircleOfFifths": {"description": "The name of the circle of fifths in a minor key (i-iv-bVII-bIII-bVI-ii-V) in the progression menu."},
+  "progressionPachelbel": "Pachelbel’s Canon",
+  "@progressionPachelbel": {"description": "The name of the progression of Pachelbel's Canon (I-V-vi-iii-IV-I-IV-V) in the progression menu."},
+  "progressionCanonNote": "From the Baroque to today’s pop",
+  "@progressionCanonNote": {"description": "The line under Pachelbel's Canon in the progression menu: it comes from the Baroque and much of pop uses it."},
+  "progressionFifties": "’50s progression",
+  "@progressionFifties": {"description": "The name of I-vi-IV-V in the progression menu; in Italian the giro di Do."},
+  "progressionAndalusian": "Andalusian cadence",
+  "@progressionAndalusian": {"description": "The name of i-bVII-bVI-V in the progression menu."},
+  "progressionMixolydian": "Mixolydian",
+  "@progressionMixolydian": {"description": "The name of I-bVII-IV-I, in the Mixolydian mode, in the progression menu."},
+  "progressionTurnaround": "Turnaround",
+  "@progressionTurnaround": {"description": "The name of I-VI-ii-V in the progression menu; in French the Anatole."},
+  "progressionNumeralsLike": "{numerals}, like {song}",
+  "@progressionNumeralsLike": {"description": "The line under a progression with a common name in the menu: its Roman numerals and a well-known song.", "placeholders": {"numerals": {"type": "String"}, "song": {"type": "String"}}},
+  "progressionNumeralsLikeEnding": "{numerals}, like the ending of {song}",
+  "@progressionNumeralsLikeEnding": {"description": "As progressionNumeralsLike, when only the last part of the song has the progression.", "placeholders": {"numerals": {"type": "String"}, "song": {"type": "String"}}}
 }

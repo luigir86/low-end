@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 
 /// The sections of the app, one per tab, in tab order.
-enum AppSection { metronome, drone, player, tuner }
+enum AppSection { metronome, harmony, player, tuner }
 
 /// Which section is on screen. Kept outside the widgets so that taps and
 /// actions from an assistant (see `lib/actions/`) move the app the same way.
 class AppNavigation extends ChangeNotifier {
   /// Opens on [section]: the one the app was left on (see
   /// AppSettings.section), Harmony the first time.
-  AppNavigation({this._section = AppSection.drone});
+  AppNavigation({this._section = AppSection.harmony});
 
   AppSection _section;
   bool _covered = false;

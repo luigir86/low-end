@@ -3,14 +3,25 @@ import 'dart:typed_data';
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:low_end/app/home_shell.dart';
 import 'package:low_end/app/install_app.dart';
 import 'package:low_end/app/low_end_app.dart';
 import 'package:low_end/app/settings.dart';
+import 'package:low_end/audio/audio_scope.dart';
 import 'package:low_end/audio/mic_input.dart';
+import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/audio/track_files.dart';
 import 'package:low_end/audio/track_output.dart';
+import 'package:low_end/features/harmony/chord_row.dart';
+import 'package:low_end/features/harmony/giro_text.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
+import 'package:low_end/features/harmony/harmony_panel.dart';
+import 'package:low_end/features/songs/song.dart';
+import 'package:low_end/features/songs/song_bars.dart';
+import 'package:low_end/features/songs/song_share_page.dart';
 import 'package:low_end/widgets/dial.dart';
+import 'package:low_end/widgets/twelve_keys.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -123,7 +134,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Progression').last);
         await tester.pumpAndSettle();
-        expect(find.tooltip('Example songs'), findsOneWidget);
+        expect(find.tooltip('Songs'), findsOneWidget);
         await expectAccessible(tester);
 
         await tester.tap(_metronomeTab);
@@ -224,7 +235,131 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('drone keys and the reference pitch are labelled', (
+  testWidgets('the songs and the page where one is written meet the '
+      'guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({
+      'seen_guide': true,
+      'seen_swipe_hint': true,
+      'section': 'harmony',
+      'note_names': 'letters',
+    });
+    final settings = await AppSettings.load();
+    settings.songs.save(
+      Song(
+        title: 'Ballad',
+        pitchClass: 7,
+        giro: giroFromText('I | vi | IV V | I'),
+        bpm: 72,
+        style: HarmonyStyle.arpeggio,
+      ),
+    );
+    await tester.pumpWidget(
+      LowEndApp(
+        toneOutput: SilentToneOutput(),
+        pianoOutput: SilentPianoOutput(),
+        micInput: FakeMicInput(),
+        settings: settings,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
+    await scope.actions.call('harmony_set', {
+      'voicing': 'progression',
+      'song': 'Ballad',
+    });
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+
+    // The two pages of the list.
+    await tester.tap(find.tooltip('Songs'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('newSong')), findsOneWidget);
+    await expectAccessible(tester);
+    await tester.tap(find.text('Examples'));
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+    Navigator.of(tester.element(find.text('Examples'))).pop();
+    await tester.pumpAndSettle();
+
+    // The page, its chords, the key, and the bar that plays.
+    await tester.tap(find.byKey(const Key('editSongButton')));
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+    await tester.tap(find.byKey(SongBars.chordKey(2, 1)));
+    await tester.pumpAndSettle();
+    expect(find.byType(SongChordPanel), findsOneWidget);
+    await expectAccessible(tester);
+    await tester.tap(find.byKey(const Key('songListen')));
+    await tester.pump(const Duration(seconds: 1));
+    await expectAccessible(tester);
+    await tester.tap(find.byKey(const Key('songListen')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('songBarDone')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('songKey')));
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+    Navigator.of(tester.element(find.byType(TwelveKeys))).pop();
+    await tester.pumpAndSettle();
+    // Chords changed, there is a button to go back; then the page that shares.
+    await tester.ensureVisible(find.byKey(const Key('songLength')));
+    await tester.tap(find.byKey(const Key('songLength')));
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+    await tester.tap(find.text('8').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('songRestore')));
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+    await tester.tap(find.byKey(const Key('shareSong')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SongSharePage), findsOneWidget);
+    await expectAccessible(tester);
+    handle.dispose();
+  });
+
+  testWidgets('every bar opened over the circle meets the guidelines', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({
+      'seen_guide': true,
+      'seen_swipe_hint': true,
+      'section': 'harmony',
+    });
+    await tester.pumpWidget(
+      LowEndApp(
+        toneOutput: SilentToneOutput(),
+        pianoOutput: SilentPianoOutput(),
+        micInput: FakeMicInput(),
+        settings: await AppSettings.load(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
+    await scope.actions.call('harmony_set', {
+      'voicing': 'progression',
+      'progression': 'blues',
+    });
+    await tester.pumpAndSettle();
+    // Closed: the arrow over the row.
+    expect(find.byKey(ChordSheet.arrowKey), findsOneWidget);
+    await expectAccessible(tester);
+    await tester.tap(find.byKey(ChordSheet.arrowKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChordSheet.sheetKey), findsOneWidget);
+    await expectAccessible(tester);
+    handle.dispose();
+  });
+
+  testWidgets('harmony keys and the reference pitch are labelled', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
@@ -241,6 +376,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel(RegExp('Reference A')), findsWidgets);
     await expectAccessible(tester);
+
+    // The page of the version and licences, opened from the settings.
+    await tester.scrollUntilVisible(find.text('Version and licenses'), 100);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Version and licenses'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Source code'), 100);
+    await tester.pumpAndSettle();
+    expect(find.text('Source code'), findsOneWidget);
+    await expectAccessible(tester);
     handle.dispose();
   });
 
@@ -253,7 +398,10 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(DialLayout.dialKey),
-        matching: find.text('A'),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is Text && w.data == 'A' && w.key != HarmonyPanel.restSignKey,
+        ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));

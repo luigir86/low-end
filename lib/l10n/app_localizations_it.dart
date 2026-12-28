@@ -40,6 +40,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get takeError => 'Operazione audio non riuscita. Riprova.';
 
   @override
+  String get takeMicDenied =>
+      'REC ha bisogno del microfono. Consentilo nelle impostazioni del telefono in App › Low End › Autorizzazioni, poi tocca di nuovo REC.';
+
+  @override
+  String get takeMicDeniedWeb =>
+      'REC ha bisogno del microfono. Consentilo a questa pagina nelle impostazioni del browser, poi tocca di nuovo REC.';
+
+  @override
   String get takeShareUnavailable =>
       'Questo browser non può condividere file audio. Usa Salva, poi allega il file su WhatsApp.';
 
@@ -106,10 +114,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get faster => 'Più veloce';
 
   @override
-  String get tapTempo => 'Batti il tempo';
+  String get tapTempo => 'TAP, batti il tempo';
 
   @override
-  String get droneStop => 'Ferma l\'armonia';
+  String get harmonyStop => 'Ferma l\'armonia';
 
   @override
   String get subdivisionLabel => 'Suddivisione';
@@ -124,16 +132,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get progressionBlues => 'Blues di 12 battute';
 
   @override
-  String progressionAndalusianLike(String song) {
-    return 'Cadenza andalusa, come $song';
-  }
-
-  @override
-  String progressionAnatoleLike(String song) {
-    return 'Turnaround, come $song';
-  }
-
-  @override
   String get progressionCircleOfFifths => 'Ciclo delle quinte';
 
   @override
@@ -145,8 +143,8 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String progressionGiroLike(String song) {
-    return 'Giro di Do, come $song';
+  String progressionRhythmLike(String song) {
+    return 'La sezione A di $song, due accordi a battuta';
   }
 
   @override
@@ -169,7 +167,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Grazie alla Power Flower Orchestra di Fossano, che ha ispirato e provato quest\'app.';
 
   @override
-  String droneChordDiminished(String note) {
+  String harmonyChordDiminished(String note) {
     return '$note diminuito';
   }
 
@@ -215,7 +213,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get droneHint => 'Tocca una nota per avviare';
+  String get harmonyHint => 'Tocca per avviare';
+
+  @override
+  String get playerHint => 'Tocca per avviare';
+
+  @override
+  String get playerOpenHint => 'Tocca per aprire';
 
   @override
   String get chordLabel => 'Accordo';
@@ -227,7 +231,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chordMajor => 'Maggiore';
 
   @override
-  String get chordMinor => 'Minore';
+  String get chordMinor => 'Minore (−)';
 
   @override
   String get chordDominant => 'Settima di dominante (7)';
@@ -236,22 +240,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chordDominantFlat9 => 'Dominante ♭9 (7♭9)';
 
   @override
-  String get chordMajor7 => 'Settima maggiore (maj7)';
+  String get chordMajor7 => 'Settima maggiore (Δ7)';
 
   @override
-  String get chordMinor7 => 'Settima minore (m7)';
+  String get chordMinor7 => 'Minore settima (−7)';
 
   @override
-  String get chordHalfDiminished => 'Semidiminuito (m7♭5)';
+  String get chordHalfDiminished => 'Semidiminuito (ø)';
 
   @override
-  String get chordDiminished => 'Diminuito (dim)';
+  String get chordDiminished => 'Diminuito (°)';
 
   @override
   String get chordSus4 => 'Quarta sospesa (sus4)';
 
   @override
-  String droneChordHalfDiminished(String note) {
+  String harmonyChordHalfDiminished(String note) {
     return '$note semidiminuito';
   }
 
@@ -261,18 +265,43 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String droneChordMajor(String note) {
+  String harmonyChordMajor(String note) {
     return '$note maggiore';
   }
 
   @override
-  String droneChordMinor(String note) {
+  String harmonyChordMinor(String note) {
     return '$note minore';
   }
 
   @override
-  String droneChordSeventh(String note) {
+  String harmonyChordSeventh(String note) {
     return '${note}7';
+  }
+
+  @override
+  String chordSpokenSeventh(String note) {
+    return '$note settima';
+  }
+
+  @override
+  String chordSpokenFlat9(String note) {
+    return '$note settima, nona bemolle';
+  }
+
+  @override
+  String chordSpokenMajor7(String note) {
+    return '$note settima maggiore';
+  }
+
+  @override
+  String chordSpokenMinor7(String note) {
+    return '$note minore settima';
+  }
+
+  @override
+  String chordSpokenSus4(String note) {
+    return '$note quarta sospesa';
   }
 
   @override
@@ -304,7 +333,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String tuningForkLabel(String note, String hz) {
-    return 'Diapason, $note $hz Hz';
+    return 'Suona il $note, $hz Hz';
   }
 
   @override
@@ -321,6 +350,26 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get micUnavailable =>
       'Non è stato possibile avviare il microfono su questo dispositivo.';
+
+  @override
+  String get micMissing =>
+      'Non è stato trovato nessun microfono. Collegane uno, poi riprova.';
+
+  @override
+  String get micBusy =>
+      'Il microfono è occupato da un’altra app o da un’altra pagina. Chiudila, poi riprova.';
+
+  @override
+  String get micRetry => 'Riprova';
+
+  @override
+  String get micDeniedShort => 'Microfono non consentito';
+
+  @override
+  String get micFailedShort => 'Microfono non disponibile';
+
+  @override
+  String get micWhy => 'Perché?';
 
   @override
   String get inTune => 'Intonato';
@@ -349,10 +398,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get languageSystem => 'Lingua del sistema';
 
   @override
+  String get languageSystemShort => 'Sistema';
+
+  @override
   String get noteNamesLabel => 'Nomi delle note';
 
   @override
   String get noteNamesAuto => 'Come la lingua';
+
+  @override
+  String get noteNamesAutoShort => 'Automatico';
 
   @override
   String get noteNamesSolfege => 'Do Re Mi';
@@ -387,7 +442,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Metronomo, armonia e accordatore per musicisti. Un\'app realizzata da un contrabbassista amatoriale pensando agli amici dell\'orchestra, ma utile a tutti. Low End funziona offline. L\'accordatore analizza il suono sul dispositivo. In Ascolto puoi registrare, salvare e condividere il tuo audio.';
+      'Metronomo, armonia, accordatore e lettore di tracce per musicisti. Un\'app realizzata da un contrabbassista amatoriale pensando agli amici dell\'orchestra, ma utile a tutti. Low End funziona offline. L\'accordatore analizza il suono sul dispositivo. In Ascolto puoi registrare, salvare e condividere il tuo audio.';
 
   @override
   String get aboutPiano =>
@@ -551,11 +606,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get guideRing =>
-      'Ogni sezione parte e si ferma quando tocchi il centro del suo cerchio. In Armonia tocca una nota.';
+      'Ogni sezione parte e si ferma quando tocchi il centro del suo cerchio.';
 
   @override
   String get guideTempo =>
-      'Tieni premuto − o + e il tempo scorre, sempre più veloce.';
+      'Trascina la scala del tempo sotto il cerchio, oppure tieni premuto − o +: il tempo scorre, sempre più veloce.';
 
   @override
   String get guideSwipe => 'Scorri a destra e a sinistra per cambiare sezione.';
@@ -604,6 +659,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chordRowEarlier => 'Battute precedenti';
 
   @override
+  String get chordRowAll => 'Mostra tutte le battute';
+
+  @override
+  String get chordRowOne => 'Mostra una riga';
+
+  @override
   String get chordRowLater => 'Battute successive';
 
   @override
@@ -644,6 +705,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get degreeName7Minor => 'Sottotonica';
 
   @override
+  String degreeRaised(String degree) {
+    return '$degree alzata di un semitono';
+  }
+
+  @override
+  String degreeLowered(String degree) {
+    return '$degree abbassata di un semitono';
+  }
+
+  @override
   String get tonic => 'Tonica';
 
   @override
@@ -678,22 +749,236 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Sotto il cerchio, gli accordi della progressione a quattro battute per volta, come su uno spartito, ognuno con il suo numero romano: quello in avorio è la battuta che suona. Tocca una battuta per scegliere da dove parte la progressione (mentre suona, ci va alla stanghetta successiva): quella battuta ha il bordo avorio. Il centro del cerchio avvia e ferma; le frecce mostrano le altre battute.';
+      'Sotto il cerchio, gli accordi della progressione a quattro battute per volta, come su uno spartito, ognuno con il suo numero romano (in minuscolo se l\'accordo è minore): quello in avorio è la battuta che suona. Tocca una battuta per scegliere da dove parte la progressione (mentre suona, ci va alla stanghetta successiva): quella battuta ha il bordo avorio. Il centro del cerchio avvia e ferma; le frecce mostrano le altre battute.';
 
   @override
-  String get songsTitle => 'Brani d\'esempio';
+  String get songsTitle => 'Brani';
 
   @override
-  String get songsSubtitle =>
-      'Imposta tonalità, progressione, tempo e stile in un tocco';
+  String get songsHint =>
+      'Scegli un brano. Per cambiarlo, tocca la matita accanto alla progressione.';
+
+  @override
+  String get songsExamples => 'Esempi';
+
+  @override
+  String get songsMine => 'I miei';
+
+  @override
+  String get songsMineEmpty =>
+      'Qui trovi i brani che salvi.\n\nPer partire da un esempio, sceglilo e tocca la matita: l\'originale resta com\'è.';
+
+  @override
+  String get songNew => 'Nuovo brano';
+
+  @override
+  String get songImport => 'Importa';
+
+  @override
+  String get songImportPicture => 'Da un’immagine con il QR';
+
+  @override
+  String get songImportLink => 'Dal link copiato';
+
+  @override
+  String get songPasteNothing =>
+      'Nessun brano da incollare. Copia prima il messaggio con il link del brano.';
+
+  @override
+  String get songPictureNothing =>
+      'Nessun brano in questa immagine. Controlla che il QR ci sia tutto.';
+
+  @override
+  String get songUnreadable =>
+      'Questo brano non si può leggere. Forse serve una versione più recente di Low End.';
+
+  @override
+  String songAlreadyMine(String title) {
+    return '«$title» è già tra i tuoi brani';
+  }
+
+  @override
+  String get songCloseFirst =>
+      'Salva o chiudi il brano che stai modificando, poi apri quello nuovo';
+
+  @override
+  String get songEdit => 'Modifica brano';
+
+  @override
+  String get songFromThis => 'Nuovo brano da questo';
+
+  @override
+  String get songReceived => 'Brano ricevuto';
+
+  @override
+  String get songReceivedHint => 'Resta tra i tuoi brani solo se lo salvi';
+
+  @override
+  String get songName => 'Nome';
+
+  @override
+  String get songArtistAdd => 'Aggiungi l\'artista';
+
+  @override
+  String get songArtistOpen => 'Artista';
+
+  @override
+  String get songArtist => 'Artista (facoltativo)';
+
+  @override
+  String songNumbered(String number) {
+    return 'Brano $number';
+  }
+
+  @override
+  String songCopyOf(String title) {
+    return 'Copia di $title: l\'originale resta com\'è';
+  }
+
+  @override
+  String get songBars => 'Battute';
+
+  @override
+  String songBarsCount(String count) {
+    return '$count battute';
+  }
+
+  @override
+  String get songMeter => 'Misura';
+
+  @override
+  String get songKey => 'Tonalità';
+
+  @override
+  String get songKeyQuestion => 'In che tonalità è?';
+
+  @override
+  String get songKeyMajor => 'Maggiore';
+
+  @override
+  String get songKeyMinor => 'Minore';
+
+  @override
+  String get songChordsStay => 'Gli accordi già scelti restano quelli';
+
+  @override
+  String songBar(String bar) {
+    return 'Battuta $bar';
+  }
+
+  @override
+  String songBarFirst(String bar) {
+    return 'Battuta $bar, primo accordo';
+  }
+
+  @override
+  String songBarSecond(String bar) {
+    return 'Battuta $bar, secondo accordo';
+  }
+
+  @override
+  String get songBarDone => 'Fatto';
+
+  @override
+  String get songChordType => 'Tipo';
+
+  @override
+  String get songTwoChords => 'Due accordi';
+
+  @override
+  String get songStyle => 'Stile';
+
+  @override
+  String get songStop => 'Ferma';
+
+  @override
+  String get songMore => 'Altro';
+
+  @override
+  String get songDuplicate => 'Duplica';
+
+  @override
+  String songDeleteQuestion(String title) {
+    return 'Eliminare «$title»?';
+  }
+
+  @override
+  String get songLeaveQuestion => 'Uscire senza salvare?';
+
+  @override
+  String get songLeave => 'Esci';
+
+  @override
+  String get songKeepEditing => 'Continua a modificare';
+
+  @override
+  String songSavedAs(String values) {
+    return 'Nel brano salvato: $values';
+  }
+
+  @override
+  String get songPutBack => 'Ripristina';
+
+  @override
+  String get songRestoreChords => 'Ripristina gli accordi';
+
+  @override
+  String get songRestoreQuestion => 'Tornare agli accordi di partenza?';
+
+  @override
+  String get songRestore => 'Ripristina';
+
+  @override
+  String get songOpen => 'Il brano aperto';
+
+  @override
+  String songShareOne(String title) {
+    return 'Condividi $title';
+  }
+
+  @override
+  String get songShareTitle => 'Condividi il brano';
+
+  @override
+  String get songQrHint =>
+      'Inquadralo con la fotocamera di un altro telefono per aprire il brano';
+
+  @override
+  String songQrOf(String title) {
+    return 'QR di $title';
+  }
+
+  @override
+  String get songSend => 'Invia';
+
+  @override
+  String get songCopied => 'Brano copiato: incollalo in un messaggio';
+
+  @override
+  String songSaved(String title) {
+    return '«$title» salvato tra i tuoi brani';
+  }
+
+  @override
+  String songDeleted(String title) {
+    return '«$title» eliminato';
+  }
+
+  @override
+  String get songTrackWaits =>
+      'La traccia è aperta: salva o chiudi il brano per ascoltarla';
 
   @override
   String get tunerHeld => 'Ultima nota';
 
   @override
-  String aboutSource(String url) {
-    return 'Codice sorgente: $url';
-  }
+  String get aboutSoundsTitle => 'Suoni';
+
+  @override
+  String get aboutCodeTitle => 'Codice e licenze';
+
+  @override
+  String get aboutSourceRow => 'Codice sorgente';
 
   @override
   String get aboutVersionLicences => 'Versione e licenze';
@@ -804,7 +1089,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get playerResumeLoop => 'Riattiva loop';
 
   @override
-  String get playerNewPassage => 'Nuovo passaggio';
+  String get playerNewPassage => 'Cancella A e B';
 
   @override
   String get playerMarkStart => 'Segna l\'inizio qui';
@@ -844,4 +1129,38 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get installSeparateNote =>
       'L\'app installata ha impostazioni sue: lingua e La ripartono da quelle iniziali, e chiede di nuovo il microfono.';
+
+  @override
+  String get progressionJazzBlues => 'Blues jazz';
+
+  @override
+  String get progressionMinorCircleOfFifths => 'Ciclo delle quinte minore';
+
+  @override
+  String get progressionPachelbel => 'Canone di Pachelbel';
+
+  @override
+  String get progressionCanonNote => 'Dal barocco al pop di oggi';
+
+  @override
+  String get progressionFifties => 'Giro di Do';
+
+  @override
+  String get progressionAndalusian => 'Cadenza andalusa';
+
+  @override
+  String get progressionMixolydian => 'Misolidio';
+
+  @override
+  String get progressionTurnaround => 'Turnaround';
+
+  @override
+  String progressionNumeralsLike(String numerals, String song) {
+    return '$numerals, come $song';
+  }
+
+  @override
+  String progressionNumeralsLikeEnding(String numerals, String song) {
+    return '$numerals, come il finale di $song';
+  }
 }

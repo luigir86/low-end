@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../audio/audio_scope.dart';
-import '../features/harmony/drone_panel.dart';
+import '../features/harmony/harmony_panel.dart';
 import '../features/metronome/metronome_screen.dart';
 import '../features/player/player_panel.dart';
 import '../features/tuner/tuner_panel.dart';
@@ -19,6 +19,9 @@ import 'notice.dart';
 import 'settings.dart';
 import 'settings_page.dart';
 import 'style.dart';
+import 'system_io.dart'
+    if (dart.library.js_interop) 'system_web.dart'
+    as system;
 import 'theme.dart';
 import 'welcome.dart';
 
@@ -34,7 +37,7 @@ class _HomeShellState extends State<HomeShell> {
   /// One per [AppSection], in the same order.
   static const _screens = [
     MetronomeScreen(),
-    DronePanel(),
+    HarmonyPanel(),
     PlayerPanel(),
     TunerPanel(),
   ];
@@ -60,6 +63,10 @@ class _HomeShellState extends State<HomeShell> {
   /// True while the welcome of the first launch is open.
   var _guideOpen = false;
 
+  /// The web page is opening again under its service worker, once the
+  /// first-launch question closed: nothing more is shown on this one.
+  var _pageGoing = false;
+
   /// What this screen follows, out of its build: the section chosen
   /// elsewhere (the page slides to it) and the settings (the swipe hint).
   AppNavigation? _navigation;
@@ -76,15 +83,21 @@ class _HomeShellState extends State<HomeShell> {
       if (settings.seenGuide) return;
       // A link (a shortcut on the launcher icon) that already opened another
       // section has answered the question.
-      if (AudioScope.of(context).navigation.section != AppSection.drone) {
+      if (AudioScope.of(context).navigation.section != AppSection.harmony) {
         settings.markGuideSeen();
         return;
       }
       // The swipe hint waits for the guide to close, then still comes the
       // first time the phone is sideways (see [_hintSwipe]).
-      settings.markGuideSeen();
+      // Seen once closed: on the web the page may reload itself under its
+      // service worker meanwhile, and the question would be lost with it;
+      // the reload waits for it.
       _guideOpen = true;
+      system.holdPageReload(true);
       showWelcome(context).whenComplete(() {
+        settings.markGuideSeen();
+        // A page about to open again shows its hint once it has.
+        _pageGoing = system.holdPageReload(false);
         _guideOpen = false;
         // A phone already sideways gets its hint now.
         if (mounted) _hintSwipe();
@@ -172,22 +185,28 @@ class _HomeShellState extends State<HomeShell> {
   /// turns, when the settings change (gestures unlocked) and when the guide
   /// closes.
   void _hintSwipe() {
-    final settings = _settings;
-    // Not at the very first launch: the guide opens then.
-    if (!mounted ||
-        settings == null ||
-        !DialLayout.isLandscape(context) ||
-        settings.gesturesLocked ||
-        _guideOpen ||
-        settings.seenSwipeHint ||
-        !settings.seenGuide) {
-      return;
-    }
-    settings.markSwipeHintSeen();
+    if (!_mayHintSwipe) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      // Asked again: a song whose link opened the app has its page by now.
+      if (!_mayHintSwipe) return;
+      _settings!.markSwipeHintSeen();
       NoticeHost.of(context).show(AppLocalizations.of(context).swipeHint);
     });
+  }
+
+  bool get _mayHintSwipe {
+    final settings = _settings;
+    return mounted &&
+        settings != null &&
+        DialLayout.isLandscape(context) &&
+        !settings.gesturesLocked &&
+        !_guideOpen &&
+        !_pageGoing &&
+        // The page of a song is over the sections: the next time, then.
+        !AudioScope.of(context).songs.editing &&
+        !settings.seenSwipeHint &&
+        // Not at the very first launch: the guide opens then.
+        settings.seenGuide;
   }
 
   /// A tap on a tab goes to its section; what plays is started and stopped
@@ -362,7 +381,7 @@ List<_Tab> _tabs(AppLocalizations l10n) => [
     label: l10n.metronomeTab,
   ),
   (
-    section: AppSection.drone,
+    section: AppSection.harmony,
     icon: const SectionIcon(SectionGlyph.piano),
     selectedIcon: const SectionIcon(SectionGlyph.piano, filled: true),
     label: l10n.harmonyTab,
@@ -583,9 +602,6 @@ class _SettingsButton extends StatelessWidget {
   }
 }
 
-/// The icon of a tab, with a dot while its section plays: from the tuner or
-/// the other section, the click, the harmony or the track going on is seen,
-/// not only heard. The tuner's dot is its tuning fork sounding.
 /// The open tab's filled icon over a dark copy of itself, a little down and
 /// to the right: a shadow, as Threads marks its open tab (no pill).
 class _ShadowedIcon extends StatelessWidget {
@@ -616,6 +632,9 @@ class _ShadowedIcon extends StatelessWidget {
   }
 }
 
+/// The icon of a tab, with a dot while its section plays: from the tuner or
+/// the other section, the click, the harmony or the track going on is seen,
+/// not only heard. The tuner's dot is its tuning fork sounding.
 class _TabIcon extends StatelessWidget {
   const _TabIcon({required this.section, required this.icon});
 
@@ -627,7 +646,7 @@ class _TabIcon extends StatelessWidget {
     final scope = AudioScope.of(context);
     final Listenable sound = switch (section) {
       AppSection.metronome => scope.metronome,
-      AppSection.drone => scope.drone,
+      AppSection.harmony => scope.harmony,
       AppSection.player => scope.player,
       AppSection.tuner => scope.referenceTone,
     };
@@ -637,7 +656,7 @@ class _TabIcon extends StatelessWidget {
       builder: (context, _) {
         final playing = switch (section) {
           AppSection.metronome => scope.metronome.isPlaying,
-          AppSection.drone => scope.drone.isPlaying,
+          AppSection.harmony => scope.harmony.isPlaying,
           AppSection.player => scope.player.isPlaying,
           AppSection.tuner => scope.referenceTone.isPlaying,
         };

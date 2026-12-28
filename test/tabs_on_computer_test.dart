@@ -194,14 +194,14 @@ void main() {
       tester,
     ) async {
       final navigation = await open(tester, size);
-      expect(navigation.section, AppSection.drone);
+      expect(navigation.section, AppSection.harmony);
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
       addTearDown(mouse.removePointer);
       for (final (tab, section) in [
         ('Tuner', AppSection.tuner),
         ('Metronome', AppSection.metronome),
-        ('Harmony', AppSection.drone),
+        ('Harmony', AppSection.harmony),
       ]) {
         await click(
           tester,
@@ -229,7 +229,7 @@ void main() {
     }
     await mouse.up();
     await tester.pumpAndSettle();
-    expect(navigation.section, AppSection.drone);
+    expect(navigation.section, AppSection.harmony);
   });
 
   // Windows with "Animation effects" off: the browser asks for reduced
@@ -251,7 +251,7 @@ void main() {
       for (final (tab, section) in [
         ('Tuner', AppSection.tuner),
         ('Metronome', AppSection.metronome),
-        ('Harmony', AppSection.drone),
+        ('Harmony', AppSection.harmony),
       ]) {
         await tester.tap(name == 'rail' ? find.text(tab) : find.tooltip(tab));
         await tester.pumpAndSettle();

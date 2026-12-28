@@ -15,14 +15,21 @@ import '../../widgets/choice_menu.dart';
 import '../../widgets/cross_fade_paint.dart';
 import '../../widgets/dial.dart';
 import '../../widgets/row_controls.dart';
-import '../../widgets/style_icons.dart';
+import '../../widgets/selected.dart';
+import '../../widgets/touch_gate.dart';
+import '../metronome/note_icon.dart';
 import '../metronome/tempo_dialog.dart';
+import '../songs/song_book.dart';
+import '../songs/song_editor.dart';
+import '../songs/song_link.dart';
+import '../songs/songs_sheet.dart';
 import 'chord_row.dart';
-import 'drone_controller.dart';
-import 'drone_key_sheets.dart';
 import 'fifths_ring.dart';
 import 'harmony.dart';
+import 'harmony_controller.dart';
+import 'harmony_key_sheets.dart';
 import 'harmony_names.dart';
+import 'harmony_styles.dart';
 
 /// The twelve notes in circle-of-fifths order, C at the top and clockwise:
 /// each step is a fifth up, so the neighbours of a key are its closest
@@ -38,60 +45,109 @@ List<int> circleOrder(CircleLayout layout) => switch (layout) {
   CircleLayout.chromatic => chromaticCircle,
 };
 
-/// The drone: the twelve notes as segments of the dial, round the circle of
+/// The harmony: the twelve notes as segments of the dial, round the circle of
 /// fifths. Touching a segment plays that note and keeps it lit; touching
 /// another switches to it; touching the lit one again stops it.
-class DronePanel extends StatelessWidget {
-  const DronePanel({super.key});
+class HarmonyPanel extends StatefulWidget {
+  const HarmonyPanel({super.key});
+
+  /// The chord shown in the middle at rest, in Chord mode.
+  static const restSignKey = Key('harmonyRestSign');
+
+  @override
+  State<HarmonyPanel> createState() => _HarmonyPanelState();
+}
+
+class _HarmonyPanelState extends State<HarmonyPanel> {
+  /// The line of chords in the row, which the open bars start from.
+  final _chordPlace = ChordRowPlace();
 
   @override
   Widget build(BuildContext context) {
     final scope = AudioScope.of(context);
-    final drone = scope.drone;
+    final harmony = scope.harmony;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    // The settings (names, the circle's order) rebuild it all; Harmony's
+    // own changes only the parts that show them: the dial, the chord row
+    // and the tabs at every bar, the rows under them only when what they
+    // show changes (not at every bar of a progression).
     return ListenableBuilder(
-      listenable: Listenable.merge([drone, scope.settings]),
+      listenable: scope.settings,
       builder: (context, _) {
         final names = scope.settings.noteNames(Localizations.localeOf(context));
+        final order = circleOrder(scope.settings.circleLayout);
+        Widget onHarmony(Widget Function() build) => ListenableBuilder(
+          listenable: harmony,
+          builder: (context, _) => build(),
+        );
         return DialLayout(
-          dial: _FifthsDial(
-            drone: drone,
-            names: names,
-            order: circleOrder(scope.settings.circleLayout),
-          ),
-          upper: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Two halves like the metronome's first row: what plays, and
-              // the tempo it plays at, the metronome's, so that it can be
-              // changed without leaving Harmony.
-              Row(
-                children: [
-                  Expanded(child: _VoicingSwitch(drone: drone)),
-                  const SizedBox(width: rowGap),
-                  const Expanded(child: _TempoField()),
-                ],
-              ),
-              if (drone.audioFailed)
-                Semantics(
-                  liveRegion: true,
-                  // In a browser it is almost always a download that failed.
-                  child: Text(
-                    kIsWeb ? l10n.audioDownloadFailed : l10n.audioUnavailable,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: theme.colorScheme.error),
-                  ),
+          // It listens to Harmony itself.
+          dial: _FifthsDial(harmony: harmony, names: names, order: order),
+          upper: _onChange(
+            harmony,
+            (context) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Like the metronome's first row: what plays, and the tempo it
+                // plays at, the metronome's, so that it can be changed without
+                // leaving Harmony; after them how it is played.
+                Row(
+                  children: [
+                    Expanded(flex: 4, child: _VoicingSwitch(harmony: harmony)),
+                    const SizedBox(width: rowGap),
+                    const Expanded(flex: 3, child: _TempoField()),
+                    _StyleButton(harmony: harmony),
+                  ],
                 ),
-            ],
+                if (harmony.audioFailed)
+                  Semantics(
+                    liveRegion: true,
+                    // In a browser it is almost always a download that
+                    // failed.
+                    child: Text(
+                      kIsWeb ? l10n.audioDownloadFailed : l10n.audioUnavailable,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
+                  ),
+              ],
+            ),
           ),
-          // The bars of the progression, where the Player has its strip.
-          header: ChordRow(drone: drone, names: names),
-          lower: _ChordMenu(drone: drone),
-          dialOverlay: _RespellTabs(
-            drone: drone,
-            names: names,
-            order: circleOrder(scope.settings.circleLayout),
+          // The bars of the progression, where the Player has its strip; a
+          // layer of its own, as its cells change colour at every bar.
+          header: RepaintBoundary(
+            child: onHarmony(
+              () => ChordRow(
+                harmony: harmony,
+                names: names,
+                settings: scope.settings,
+                place: _chordPlace,
+              ),
+            ),
+          ),
+          // Every bar of a long progression, opened from the row over the
+          // bottom of the circle (RF-ARM-25).
+          headerSheet: RepaintBoundary(
+            child: onHarmony(
+              () => ChordSheet(
+                harmony: harmony,
+                names: names,
+                settings: scope.settings,
+                place: _chordPlace,
+              ),
+            ),
+          ),
+          // The menu also offers the song on screen.
+          lower: ListenableBuilder(
+            listenable: scope.songs,
+            builder: (context, _) => _onChange(
+              harmony,
+              (context) => _ChordMenu(harmony: harmony, songs: scope.songs),
+            ),
+          ),
+          dialOverlay: onHarmony(
+            () => _RespellTabs(harmony: harmony, names: names, order: order),
           ),
         );
       },
@@ -99,14 +155,29 @@ class DronePanel extends StatelessWidget {
   }
 }
 
+/// Rebuilds [builder] when Harmony changes what the rows under the dial
+/// show (what plays, the chord or progression, the style, a failure), not
+/// at each bar.
+Widget _onChange(HarmonyController harmony, WidgetBuilder builder) =>
+    Selected<Object>(
+      listenable: harmony,
+      select: () => (
+        harmony.music,
+        StyleLine.of(harmony),
+        harmony.hasPiano,
+        harmony.audioFailed,
+      ),
+      builder: builder,
+    );
+
 class _FifthsDial extends StatefulWidget {
   const _FifthsDial({
-    required this.drone,
+    required this.harmony,
     required this.names,
     required this.order,
   });
 
-  final DroneController drone;
+  final HarmonyController harmony;
   final NoteNames names;
   final List<int> order;
 
@@ -136,31 +207,32 @@ class _FifthsDialState extends State<_FifthsDial>
   /// How each of C♯ and F♯ was written, to see it change.
   Map<int, bool> _flat = const {};
 
-  DroneController get drone => widget.drone;
+  HarmonyController get harmony => widget.harmony;
 
   Map<int, bool> _flats() => {
-    for (final pc in DroneController.respellable) pc: drone.spelledFlat(pc),
+    for (final pc in HarmonyController.respellable)
+      pc: harmony.music.spelledFlat(pc),
   };
 
   @override
   void initState() {
     super.initState();
     _flat = _flats();
-    drone.addListener(_changed);
+    harmony.addListener(_changed);
   }
 
   @override
   void didUpdateWidget(_FifthsDial old) {
     super.didUpdateWidget(old);
-    if (old.drone != drone) {
-      old.drone.removeListener(_changed);
-      drone.addListener(_changed);
+    if (old.harmony != harmony) {
+      old.harmony.removeListener(_changed);
+      harmony.addListener(_changed);
     }
   }
 
   @override
   void dispose() {
-    drone.removeListener(_changed);
+    harmony.removeListener(_changed);
     swap.dispose();
     super.dispose();
   }
@@ -181,30 +253,31 @@ class _FifthsDialState extends State<_FifthsDial>
 
   @override
   Widget build(BuildContext context) {
-    final drone = widget.drone;
+    final harmony = widget.harmony;
+    final songs = AudioScope.of(context).songs;
     final names = widget.names;
     final order = widget.order;
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     // What is heard: while the progression waits to go to another bar,
     // still the bar playing (the hub counts down to the one coming).
-    final playing = drone.isPlaying ? drone.heardRoot : null;
+    final playing = harmony.isPlaying ? harmony.heardRoot : null;
     // Stopped, the note a touch on the hub will play: the chord's root has
     // an ivory outline; a progression's tonic has its bronze dot already.
-    final selected = drone.isPlaying
+    final selected = harmony.isPlaying
         ? null
-        : drone.showsKey
-        ? drone.note.pitchClass
-        : drone.rootPitchClass;
-    final chosen = drone.showsKey ? null : selected;
+        : harmony.music.showsKey
+        ? harmony.music.note.pitchClass
+        : harmony.rootPitchClass;
+    final chosen = harmony.music.showsKey ? null : selected;
     // With a progression the seven notes of the key are lit, its tonic
     // marked by a small bronze dot; the chords it plays are in the hub, in
     // Roman numerals.
-    final keyNotes = drone.keyNotes;
-    final tonic = drone.showsKey ? drone.note.pitchClass : null;
+    final keyNotes = harmony.music.keyNotes;
+    final tonic = harmony.music.showsKey ? harmony.music.note.pitchClass : null;
     // The rest of the chord sounding, in the second ivory: both ivories are
     // for the notes heard now, no other segment takes them.
-    final chord = drone.isPlaying ? drone.heardTones : const <int>{};
+    final chord = harmony.isPlaying ? harmony.heardTones : const <int>{};
     // The notes that recede into the disc, still there to be touched: with
     // a progression, all but the key's notes and the chord sounding; otherwise,
     // while it sounds, all but those sounding, so that a lit note always
@@ -213,22 +286,22 @@ class _FifthsDialState extends State<_FifthsDial>
       for (var pc = 0; pc < 12; pc++)
         if (pc != playing &&
             !chord.contains(pc) &&
-            (drone.showsKey ? !keyNotes.contains(pc) : playing != null))
+            (harmony.music.showsKey ? !keyNotes.contains(pc) : playing != null))
           pc,
     };
     // Each note written as the key, the chord heard or the player's choice
     // writes it (HarmonyMusic.circleLetter): the tab of C♯ or F♯ writes
     // them the other way.
-    String nameOf(int pc) => spell(pc, drone.circleLetterOf(pc), names);
+    String nameOf(int pc) => spell(pc, harmony.circleLetterOf(pc), names);
 
     final tabs = {
       for (final pc in order)
-        if (drone.canRespell(pc)) pc,
+        if (harmony.music.canRespell(pc)) pc,
     };
     final swapping = this.swapping;
     if (swapping != null) {
       // The name coming to the front, and the one going behind.
-      swapNames = (nameOf(swapping), respellingOf(drone, names, swapping));
+      swapNames = (nameOf(swapping), respellingOf(harmony, names, swapping));
     }
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -237,7 +310,7 @@ class _FifthsDialState extends State<_FifthsDial>
         // the app rebuilds after a language change): draw nothing then.
         if (size.shortestSide < 120) return const SizedBox.shrink();
         final dial = DialGeometry(size);
-        // A touch area per note, as wide as the ring is thick.
+        // A touch area per note, as wide as the ring is thick (see TouchGate).
         final key = math.max(48.0, dial.ringWidth);
         return Stack(
           children: [
@@ -270,38 +343,57 @@ class _FifthsDialState extends State<_FifthsDial>
                   width: key,
                   height: key,
                 ),
-                child: _NoteKey(
-                  name: nameOf(order[i]),
-                  playing: playing == order[i],
-                  chosen: selected == order[i],
-                  tonic: tonic == order[i],
-                  hidden: swapping == order[i],
-                  // A light fill: it takes dark ink.
-                  inChord: chord.contains(order[i]),
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    drone.tapNote(order[i]);
-                  },
-                  // C♯ or D♭, F♯ or G♭: holding the key switches to the
-                  // other name, as its tab does (_RespellTabs).
-                  respelling: tabs.contains(order[i])
-                      ? respellingOf(drone, names, order[i])
-                      : null,
-                  onLongPress: () => drone.toggleSpelling(order[i]),
+                // The squares of two neighbours overlap at their corners: a
+                // touch there is for the note it falls on.
+                child: TouchGate(
+                  takes: (at) =>
+                      dial.segmentAt(
+                        at +
+                            dial.ringPoint(i * math.pi / 6) -
+                            Offset(key / 2, key / 2),
+                        12,
+                      ) ==
+                      i,
+                  child: RepaintBoundary(
+                    child: _NoteKey(
+                      name: nameOf(order[i]),
+                      playing: playing == order[i],
+                      chosen: selected == order[i],
+                      tonic: tonic == order[i],
+                      hidden: swapping == order[i],
+                      // A light fill: it takes dark ink.
+                      inChord: chord.contains(order[i]),
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        harmony.tapNote(order[i]);
+                      },
+                      // C♯ or D♭, F♯ or G♭: holding the key switches to the
+                      // other name, as its tab does (_RespellTabs).
+                      respelling: tabs.contains(order[i])
+                          ? respellingOf(harmony, names, order[i])
+                          : null,
+                      onLongPress: () => harmony.toggleSpelling(order[i]),
+                    ),
+                  ),
                 ),
               ),
             // What is sounding, in the hub; large text shrinks to fit.
-            // Touching the hub stops the drone, or plays the last note
+            // Touching the hub stops the harmony, or plays the last note
             // again, like the metronome's ring.
             Center(
               child: SizedBox.square(
                 dimension: dial.hub * 2,
                 child: Semantics(
+                  container: true,
                   button: true,
-                  label: drone.isPlaying
-                      ? l10n.droneStop
+                  label: harmony.isPlaying
+                      ? l10n.harmonyStop
                       : l10n.playSound(
-                          spell(drone.note.pitchClass, drone.keyLetter, names),
+                          spell(
+                            harmony.music.note.pitchClass,
+                            harmony.music.keyLetter,
+                            names,
+                          ),
                         ),
                   child: Material(
                     type: MaterialType.transparency,
@@ -309,7 +401,7 @@ class _FifthsDialState extends State<_FifthsDial>
                       customBorder: const CircleBorder(),
                       onTap: () {
                         HapticFeedback.lightImpact();
-                        drone.toggle();
+                        harmony.toggle();
                       },
                       child: Center(
                         child: SizedBox.square(
@@ -318,7 +410,17 @@ class _FifthsDialState extends State<_FifthsDial>
                             fit: BoxFit.scaleDown,
                             child: SizedBox(
                               width: dial.hub * math.sqrt2,
-                              child: _DialCenter(drone: drone, names: names),
+                              child: RepaintBoundary(
+                                child: ListenableBuilder(
+                                  listenable: songs,
+                                  builder: (context, _) => _DialCenter(
+                                    harmony: harmony,
+                                    names: names,
+                                    song: songs.playing(harmony.music)?.title,
+                                    room: dial.hub * math.sqrt2,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -336,8 +438,8 @@ class _FifthsDialState extends State<_FifthsDial>
 }
 
 /// The other name of [pc]: D♭ when it is written C♯, and back.
-String respellingOf(DroneController drone, NoteNames names, int pc) =>
-    spell(pc, drone.respellingLetter(pc), names);
+String respellingOf(HarmonyController harmony, NoteNames names, int pc) =>
+    spell(pc, harmony.music.respellingLetter(pc), names);
 
 /// The touch areas of the cards that peek out of the ring under C♯ and F♯
 /// (painted by [FifthsPainter]): touching one brings it to the front, so
@@ -346,12 +448,12 @@ String respellingOf(DroneController drone, NoteNames names, int pc) =>
 /// below, since the tabs stick out of the dial's square.
 class _RespellTabs extends StatelessWidget {
   const _RespellTabs({
-    required this.drone,
+    required this.harmony,
     required this.names,
     required this.order,
   });
 
-  final DroneController drone;
+  final HarmonyController harmony;
   final NoteNames names;
   final List<int> order;
 
@@ -368,7 +470,7 @@ class _RespellTabs extends StatelessWidget {
         return Stack(
           children: [
             for (var i = 0; i < 12; i++)
-              if (drone.canRespell(order[i]))
+              if (harmony.music.canRespell(order[i]))
                 Positioned.fromRect(
                   rect: Rect.fromCenter(
                     center:
@@ -383,14 +485,15 @@ class _RespellTabs extends StatelessWidget {
                   ),
                   child: Semantics(
                     button: true,
-                    label: l10n.writeAs(respellingOf(drone, names, order[i])),
+                    label: l10n.writeAs(respellingOf(harmony, names, order[i])),
+                    onTap: () => harmony.toggleSpelling(order[i]),
                     excludeSemantics: true,
                     child: GestureDetector(
                       key: ValueKey('respell-${order[i]}'),
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
                         HapticFeedback.selectionClick();
-                        drone.toggleSpelling(order[i]);
+                        harmony.toggleSpelling(order[i]);
                       },
                     ),
                   ),
@@ -448,6 +551,8 @@ class _NoteKey extends StatelessWidget {
       label: playing ? l10n.stopSound(name) : l10n.playSound(name),
       value: tonic ? l10n.tonic : null,
       onLongPressHint: respelling == null ? null : l10n.writeAs(respelling),
+      onTap: onTap,
+      onLongPress: respelling == null ? null : onLongPress,
       excludeSemantics: true,
       child: Material(
         type: MaterialType.transparency,
@@ -490,10 +595,21 @@ class _NoteKey extends StatelessWidget {
 /// What the hub says: the hint, or what sounds, or, while the piano waits for
 /// the metronome's bar line, the seconds to go (as on the metronome).
 class _DialCenter extends StatefulWidget {
-  const _DialCenter({required this.drone, required this.names});
+  const _DialCenter({
+    required this.harmony,
+    required this.names,
+    required this.song,
+    required this.room,
+  });
 
-  final DroneController drone;
+  final HarmonyController harmony;
   final NoteNames names;
+
+  /// How wide the middle is.
+  final double room;
+
+  /// The title of the song Harmony plays, or null (see SongBook.playing).
+  final String? song;
 
   @override
   State<_DialCenter> createState() => _DialCenterState();
@@ -503,14 +619,14 @@ class _DialCenterState extends State<_DialCenter> {
   /// Redraws the countdown, only while there is one.
   Timer? _timer;
 
-  DroneController get drone => widget.drone;
+  HarmonyController get harmony => widget.harmony;
   NoteNames get names => widget.names;
 
   void _sync(bool waiting) {
     if (waiting && _timer == null) {
       _timer = Timer.periodic(const Duration(milliseconds: 100), (_) {
         if (!mounted) return;
-        if (drone.waitLeft == null) {
+        if (harmony.waitLeft == null) {
           _timer?.cancel();
           _timer = null;
         }
@@ -535,25 +651,75 @@ class _DialCenterState extends State<_DialCenter> {
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    // In a progression, the key in words: "ii–V–I in La maggiore".
-    final keyText = drone.showsKey ? keyLine(l10n, drone, names) : null;
-    if (!drone.isPlaying) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (keyText != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                keyText,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: theme.colorScheme.onSurface,
+    final song = harmony.music.showsKey ? widget.song : null;
+    // Spelled as in the key: D♯ in C♯ minor, G♭ in D♭.
+    final rootName = spell(harmony.rootPitchClass, harmony.rootLetter, names);
+    final chord = harmony.currentChord;
+    // The chord as a lead sheet writes it ("Sol⁷"), read aloud in words; a
+    // note alone by its name.
+    final sign = chord != null ? chordSign(chord, rootName) : rootName;
+    final spoken = chord != null ? chordSpoken(chord, rootName, names) : null;
+    if (!harmony.isPlaying) {
+      final line = theme.textTheme.titleMedium?.copyWith(
+        color: theme.colorScheme.onSurface,
+      );
+      // What will be practised over its key, each on a line of its own so
+      // that they keep their size: "ii–V–I", "La maggiore"; a song by its
+      // title; a giro the player wrote, whose chords are in the bars under
+      // the circle, by its key alone.
+      final giro = switch (harmony.music.progression) {
+        final p? when song == null => progressionShort(l10n, p),
+        _ => null,
+      };
+      final key = keyName(harmony, names);
+      // The whole shrinks to fit only with large text or a long name.
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (song != null)
+              _SongTitle(song, room: widget.room, lines: 2, style: line),
+            if (harmony.music.showsKey)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Semantics(
+                  label: giro == null ? key : l10n.keyLine(giro, key),
+                  excludeSemantics: true,
+                  child: Column(
+                    children: [
+                      if (giro != null)
+                        Text(giro, softWrap: false, style: line),
+                      Text(key, softWrap: false, style: line),
+                    ],
+                  ),
+                ),
+              )
+            else
+              // In Chord mode, what will sound, as the other dials show their
+              // value at rest ("80 Andante", "0:00 / 3:12").
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  sign,
+                  key: HarmonyPanel.restSignKey,
+                  softWrap: false,
+                  semanticsLabel: spoken,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurface,
+                  ),
                 ),
               ),
+            Text(
+              l10n.harmonyHint,
+              textAlign: TextAlign.center,
+              softWrap: false,
+              style: muted,
             ),
-          Text(l10n.droneHint, textAlign: TextAlign.center, style: muted),
-        ],
+          ],
+        ),
       );
     }
     // The note in the ink of the text, as on the other dials: the tab's
@@ -562,13 +728,6 @@ class _DialCenterState extends State<_DialCenter> {
       fontWeight: FontWeight.w700,
       color: theme.colorScheme.onSurface,
     );
-    // Spelled as in the key: D♯ in C♯ minor, G♭ in D♭.
-    final rootName = spell(drone.rootPitchClass, drone.rootLetter, names);
-    final chord = drone.currentChord;
-    // The chord as a lead sheet writes it ("Sol⁷"), read aloud in words; a
-    // note alone by its name.
-    final sign = chord != null ? chordSign(chord, rootName) : rootName;
-    final spoken = chord != null ? chordSymbol(chord, rootName, names) : null;
     // What is about to come in, small, under the beats to go or the wait.
     final coming = Text(
       sign,
@@ -579,8 +738,8 @@ class _DialCenterState extends State<_DialCenter> {
     // Waiting for a bar line (the metronome's, or the loop's own while the
     // old one fades): the beats to go, in the muted ink, and under them what
     // is about to come in.
-    final left = drone.waitLeft;
-    final beats = drone.beatsLeft;
+    final left = harmony.waitLeft;
+    final beats = harmony.beatsLeft;
     final waiting = beats != null && left! >= const Duration(milliseconds: 300);
     _sync(left != null);
     if (waiting) {
@@ -601,7 +760,7 @@ class _DialCenterState extends State<_DialCenter> {
     // Touched, and not yet heard: the recordings (in a browser the audio
     // engine too) are still being read or downloaded. Something turns, and
     // says what is happening, so that the wait does not look like a fault.
-    if (drone.showsWait) {
+    if (harmony.showsWait) {
       return Semantics(
         liveRegion: true,
         child: Column(
@@ -615,7 +774,7 @@ class _DialCenterState extends State<_DialCenter> {
             coming,
             const SizedBox(height: 4),
             Text(
-              kIsWeb && drone.startsSlowly
+              kIsWeb && harmony.startsSlowly
                   ? l10n.soundsDownloadingSlowly
                   : l10n.soundsPreparing,
               textAlign: TextAlign.center,
@@ -625,7 +784,7 @@ class _DialCenterState extends State<_DialCenter> {
         ),
       );
     }
-    final inProgression = drone.voicing == DroneVoicing.progression;
+    final inProgression = harmony.music.voicing == HarmonyVoicing.progression;
     // Every line stays on one line, and the hub shrinks as a whole when the
     // widest is too wide (large text, a long name): all lines keep their
     // sizes to each other, nothing breaks in two or is cut at the circle.
@@ -668,30 +827,38 @@ class _DialCenterState extends State<_DialCenter> {
                     // In Chord mode each note with its role in the chord
                     // under it: Do Mi Sol Si♭ over 1 3 5 ♭7.
                     _ChordTones(
-                      notes: _chordNotes(chord, drone.rootLetter, names),
+                      notes: _chordNotes(chord, harmony.rootLetter, names),
                       roles: ['1', ...chord.quality.intervals],
                       style: muted,
                     )
                   else if (chord != null)
                     Text(
-                      _chordNotes(chord, drone.rootLetter, names).join(' '),
+                      _chordNotes(chord, harmony.rootLetter, names).join(' '),
                       textAlign: TextAlign.center,
                       style: muted,
                     )
                   else
                     Text(
-                      l10n.frequencyHz(decimalText(l10n, drone.frequency)),
+                      l10n.frequencyHz(decimalText(l10n, harmony.frequency)),
                       style: muted,
                     ),
                 ],
               ),
             ),
-            if (inProgression) ...[
+            if (song != null)
+              // The title alone, whole if it can be: the circle marks the key.
+              _SongTitle(
+                song,
+                spoken: '$song · ${keyName(harmony, names)}',
+                room: widget.room,
+                style: muted,
+              )
+            else if (inProgression) ...[
               // Which progression: "Blues in Fa". A progression named by its
               // numerals shows only the key ("Do minore"): the numerals are
               // in the bars under the circle (see [ChordRow]).
               Text(
-                hubKeyLine(l10n, drone, names),
+                hubKeyLine(l10n, harmony, names),
                 textAlign: TextAlign.center,
                 style: muted,
               ),
@@ -701,6 +868,43 @@ class _DialCenterState extends State<_DialCenter> {
       ),
     );
   }
+}
+
+/// The title of a song in the middle of the dial, on one line or, where there
+/// is room, two ([lines]). As wide as the middle ([room]) and no more, a long
+/// one ending in "…": the player chose how long it is, and it must not shrink
+/// what is beside it.
+class _SongTitle extends StatelessWidget {
+  const _SongTitle(
+    this.title, {
+    this.spoken,
+    required this.room,
+    this.lines = 1,
+    this.style,
+  });
+
+  final String title;
+
+  /// What a screen reader says, if more than the title.
+  final String? spoken;
+  final double room;
+  final int lines;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(
+      maxWidth: MediaQuery.textScalerOf(context).scale(room),
+    ),
+    child: Text(
+      title,
+      semanticsLabel: spoken,
+      maxLines: lines,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: style,
+    ),
+  );
 }
 
 /// The notes of a chord with their roles under them, in columns: Do Mi Sol
@@ -784,10 +988,6 @@ class _SoftChange extends StatelessWidget {
   }
 }
 
-/// The whole progression in Roman numerals, in rows of four bars as a lead
-/// sheet is written (twelve-bar blues as three phrases of four), the bar
-/// playing in the ink of the text and bold: where you are, and what comes.
-/// Every row in the same muted ink, so that only the bar playing stands out.
 /// A chord in the hub, as a lead sheet writes it: the root in the size of
 /// every dial's value, what kind of chord raised beside it in the size of a
 /// headline ("Re−7", "Mi♭Δ7"). Read aloud in words: "Re minore 7" would be
@@ -847,23 +1047,24 @@ class _ChordSign extends StatelessWidget {
   }
 }
 
-/// Chord (the note alone being one of them) or Progression, full width, as
-/// tall as the other sections' first row.
+/// Chord (the note alone being one of them) or Progression, as tall as the
+/// other sections' first row.
 class _VoicingSwitch extends StatelessWidget {
-  const _VoicingSwitch({required this.drone});
+  const _VoicingSwitch({required this.harmony});
 
-  final DroneController drone;
+  final HarmonyController harmony;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final progression = drone.voicing == DroneVoicing.progression;
+    final progression = harmony.music.voicing == HarmonyVoicing.progression;
     // A field like the metronome's and the tuner's first row.
     return Builder(
       builder: (field) => LabeledField(
         key: const Key('voicingMenu'),
         label: l10n.voicingLabel,
         value: progression ? l10n.progressionLabel : l10n.chordLabel,
+        fitValue: true,
         onTap: () async {
           final p = await showChoiceMenu<bool>(
             anchor: field,
@@ -883,7 +1084,9 @@ class _VoicingSwitch extends StatelessWidget {
           );
           if (p == null) return;
           // Back from a progression, the note alone or the chord last chosen.
-          drone.setVoicing(p ? DroneVoicing.progression : drone.chordVoicing);
+          harmony.setVoicing(
+            p ? HarmonyVoicing.progression : harmony.music.chordVoicing,
+          );
         },
       ),
     );
@@ -905,18 +1108,19 @@ class _TempoField extends StatelessWidget {
       listenable: metronome,
       builder: (context, _) => LabeledField(
         key: const Key('harmonyTempo'),
+        typed: true,
         label: l10n.tempoLabel,
         // Heard as "Tempo, 80 BPM".
         value: l10n.bpmValue('${metronome.bpm}'),
         // The note comes from the music font, taller than the text: the line
         // keeps the height of the text, so the field matches the one beside it.
-        display: Text(
+        display: NoteText(
           '${metronome.signature.beatUnit.symbol} = ${metronome.bpm}',
           maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: style,
           strutStyle: StrutStyle.fromTextStyle(style!, forceStrutHeight: true),
         ),
+        fitValue: true,
         onTap: () => showTempoDialog(context, metronome),
       ),
     );
@@ -924,27 +1128,29 @@ class _TempoField extends StatelessWidget {
 }
 
 /// What the chord menu offers: the note alone, or a chord built on it.
-typedef _ChordChoice = ({DroneVoicing voicing, ChordQuality? quality});
+typedef _ChordChoice = ({HarmonyVoicing voicing, ChordQuality? quality});
 
-/// Which chord (the note alone first) or which progression; the button for
-/// the sound options beside it, and before a progression the example songs.
+/// Which chord (the note alone first) or which progression; a progression has
+/// the songs before it, and after it the pencil that writes one.
 class _ChordMenu extends StatelessWidget {
-  const _ChordMenu({required this.drone});
+  const _ChordMenu({required this.harmony, required this.songs});
 
-  final DroneController drone;
+  final HarmonyController harmony;
+  final SongBook songs;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    const _ChordChoice alone = (voicing: DroneVoicing.root, quality: null);
-    final _ChordChoice current = drone.voicing == DroneVoicing.chord
-        ? (voicing: DroneVoicing.chord, quality: drone.chord)
+    const _ChordChoice alone = (voicing: HarmonyVoicing.root, quality: null);
+    final _ChordChoice current = harmony.music.voicing == HarmonyVoicing.chord
+        ? (voicing: HarmonyVoicing.chord, quality: harmony.music.chord)
         : alone;
-    final inProgression = drone.voicing == DroneVoicing.progression;
+    final inProgression = harmony.music.voicing == HarmonyVoicing.progression;
+    final own = songs.ownPlaying(harmony.music);
     return Row(
       children: [
-        // The example songs set the key, the progression and the tempo:
-        // in sight beside the progressions, not inside the options.
+        // The songs set the key, the progression and the tempo: in sight
+        // beside the progressions, not inside the options.
         if (inProgression)
           RowIconButton(
             key: const Key('songsButton'),
@@ -963,23 +1169,13 @@ class _ChordMenu extends StatelessWidget {
                     label: l10n.progressionLabel,
                     // The switch above already names it.
                     showLabel: false,
-                    value: progressionName(l10n, drone.progression),
-                    onTap: () async {
-                      final p = await showChoiceMenu(
-                        anchor: field,
-                        selected: drone.progression,
-                        choices: [
-                          for (final p in Progression.values)
-                            Choice(
-                              value: p,
-                              title: progressionName(l10n, p),
-                              subtitle: progressionNote(l10n, p),
-                              section: progressionSectionName(l10n, p.section),
-                            ),
-                        ],
-                      );
-                      if (p != null) drone.setProgression(p);
-                    },
+                    // A song of the player's own by its title, whatever its
+                    // chords. A progression's name shrinks rather than being
+                    // cut; numerals of no song end in "…", they are in the
+                    // bars.
+                    value: own?.title ?? giroName(l10n, harmony.music.giro),
+                    fitValue: own == null && harmony.music.progression != null,
+                    onTap: () => _chooseProgression(field),
                   )
                 : LabeledField(
                     key: const Key('chordMenu'),
@@ -997,7 +1193,10 @@ class _ChordMenu extends StatelessWidget {
                           Choice(value: alone, title: l10n.noteAlone),
                           for (final q in ChordQuality.values)
                             Choice(
-                              value: (voicing: DroneVoicing.chord, quality: q),
+                              value: (
+                                voicing: HarmonyVoicing.chord,
+                                quality: q,
+                              ),
                               title: chordName(l10n, q),
                             ),
                         ],
@@ -1006,80 +1205,83 @@ class _ChordMenu extends StatelessWidget {
                       // One change: the chord alone would strike the note
                       // again from the top, and the hand-over to the chord
                       // begun during that start would be lost.
-                      drone.applyAll(() {
-                        if (c.quality case final q?) drone.setChord(q);
-                        drone.setVoicing(c.voicing);
+                      harmony.applyAll(() {
+                        if (c.quality case final q?) harmony.setChord(q);
+                        harmony.setVoicing(c.voicing);
                       });
                     },
                   ),
           ),
         ),
-        _StyleButton(drone: drone),
+        if (inProgression)
+          RowIconButton(
+            key: const Key('editSongButton'),
+            icon: Icons.edit_outlined,
+            // From anything but a song of the player's own a new one starts.
+            tooltip: songs.ownPlaying(harmony.music) == null
+                ? l10n.songFromThis
+                : l10n.songEdit,
+            onPressed: () => openSongEditor(Navigator.of(context)),
+          ),
       ],
     );
   }
+
+  /// The menu of the progressions, and after them that of the player's song
+  /// on screen, when it is none of them: chosen another, it is one touch
+  /// away in the songs.
+  Future<void> _chooseProgression(BuildContext field) async {
+    final l10n = AppLocalizations.of(field);
+    final own = songs.ownPlaying(harmony.music);
+    final giro = await showChoiceMenu<Giro>(
+      anchor: field,
+      selected: harmony.music.giro,
+      choices: [
+        for (final p in Progression.values)
+          Choice(
+            value: p.giro,
+            title: progressionName(l10n, p),
+            subtitle: progressionNote(l10n, p),
+            section: progressionSectionName(l10n, p.section),
+          ),
+        if (own != null && Progression.of(own.giro) == null)
+          Choice(
+            value: own.giro,
+            title: own.title,
+            subtitle: songSummary(
+              l10n,
+              own,
+              AudioScope.of(field).settings
+                  .noteNames(Localizations.localeOf(field)),
+            ),
+            section: l10n.songOpen,
+          ),
+      ],
+    );
+    if (giro == null || giro == harmony.music.giro) return;
+    songs.leave();
+    harmony.setGiro(giro);
+  }
 }
 
-/// The lines of the style menu: the four ways the piano plays, at the
-/// metronome's tempo, then the held tone and, apart, the legend.
-enum _StyleLine {
-  held(DroneStyle.held),
-  beat(DroneStyle.beat),
-  arpeggio(DroneStyle.arpeggio),
-  walking(DroneStyle.walking),
-  tone(null),
-  legend(null);
-
-  const _StyleLine(this.piano);
-
-  /// The style of the piano, null for the held tone and the legend.
-  final DroneStyle? piano;
-
-  /// The line of what Harmony plays now.
-  static _StyleLine of(DroneController drone) =>
-      drone.usesPiano ? values.firstWhere((l) => l.piano == drone.style) : tone;
-}
-
-/// The picture of a line: the piano's chord written as in a score (whole
-/// notes held a bar, quarter notes on every beat, quarter notes one after
-/// the other for the arpeggio), footprints for the walking bass, a wave for
-/// the held tone.
-Widget _styleIcon(_StyleLine line) => switch (line) {
-  _StyleLine.held => const StyleIcon(StyleGlyph.heldChord),
-  _StyleLine.beat => const StyleIcon(StyleGlyph.struckChord),
-  _StyleLine.arpeggio => const StyleIcon(StyleGlyph.arpeggio),
-  _StyleLine.walking => const StyleIcon(StyleGlyph.footprints),
-  _StyleLine.tone => const StyleIcon(StyleGlyph.wave),
-  _StyleLine.legend => const Icon(Icons.info_outline),
-};
-
-String _styleName(AppLocalizations l10n, _StyleLine line) => switch (line) {
-  _StyleLine.held => l10n.styleHeld,
-  _StyleLine.beat => l10n.styleBeat,
-  _StyleLine.arpeggio => l10n.styleArpeggio,
-  _StyleLine.walking => l10n.styleWalking,
-  _StyleLine.tone => l10n.continuousToneTitle,
-  _StyleLine.legend => l10n.legendButton,
-};
-
-/// The button at the end of the chord row: the picture of the style
+/// The button beside the tempo, in both modes: the picture of the style
 /// playing, so that it is in sight, and under it the menu of the styles.
 /// The screen reader hears its name ("Style: Walking bass").
 class _StyleButton extends StatelessWidget {
-  const _StyleButton({required this.drone});
+  const _StyleButton({required this.harmony});
 
-  final DroneController drone;
+  final HarmonyController harmony;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final metronome = AudioScope.of(context).metronome;
-    final current = _StyleLine.of(drone);
+    final current = StyleLine.of(harmony);
     return Builder(
       builder: (button) => RowIconButton(
         key: const Key('styleButton'),
-        picture: _styleIcon(current),
-        tooltip: l10n.styleButton(_styleName(l10n, current)),
+        picture: styleLineIcon(current),
+        tooltip: l10n.styleButton(styleLineName(l10n, current)),
         onPressed: () async {
           // The piano keeps the metronome's time, wherever it is set: said
           // over its four styles.
@@ -1087,34 +1289,34 @@ class _StyleButton extends StatelessWidget {
             '${metronome.signature.beatUnit.symbol} = ${metronome.bpm}',
             metronome.signature.label,
           );
-          final line = await showChoiceMenu<_StyleLine>(
+          final line = await showChoiceMenu<StyleLine>(
             anchor: button,
             selected: current,
             choices: [
-              for (final l in _StyleLine.values)
-                if (l.piano == null || drone.hasPiano)
+              for (final l in StyleLine.values)
+                if (l.piano == null || harmony.hasPiano)
                   Choice(
                     value: l,
-                    title: _styleName(l10n, l),
-                    subtitle: l == _StyleLine.tone
+                    title: styleLineName(l10n, l),
+                    subtitle: l == StyleLine.tone
                         ? l10n.continuousToneSubtitle
                         : null,
-                    leading: _styleIcon(l),
+                    leading: styleLineIcon(l),
                     section: l.piano != null ? tempo : null,
                     // The held tone after the piano, the legend after all.
                     divided:
-                        l == _StyleLine.legend ||
-                        (l == _StyleLine.tone && drone.hasPiano),
+                        l == StyleLine.legend ||
+                        (l == StyleLine.tone && harmony.hasPiano),
                   ),
             ],
           );
           if (line == null) return;
-          if (line == _StyleLine.legend) {
+          if (line == StyleLine.legend) {
             if (context.mounted) unawaited(showKeySheet(context));
             return;
           }
-          if (line.piano case final piano?) drone.setStyle(piano);
-          drone.setContinuous(line == _StyleLine.tone);
+          if (line.piano case final piano?) harmony.setStyle(piano);
+          harmony.setContinuous(line == StyleLine.tone);
         },
       ),
     );
@@ -1123,16 +1325,8 @@ class _StyleButton extends StatelessWidget {
 
 /// The notes of [chord], root first, spelled by thirds from the letter of the
 /// root (HarmonyMusic.spelledChord): C E G, D♭ F A♭.
-List<String> _chordNotes(DroneChord chord, int rootLetter, NoteNames names) => [
-  for (final n in HarmonyMusic.spelledChord(chord, rootLetter))
-    spell(n.pitchClass, n.letter, names),
-];
-
-/// The picture of a piano style, the same as in the style menu: what the
-/// example songs show beside the style they set.
-Widget styleIconOf(DroneStyle style) =>
-    _styleIcon(_StyleLine.values.firstWhere((l) => l.piano == style));
-
-/// The name of a piano style, as in the style menu.
-String styleNameOf(AppLocalizations l10n, DroneStyle style) =>
-    _styleName(l10n, _StyleLine.values.firstWhere((l) => l.piano == style));
+List<String> _chordNotes(HarmonyChord chord, int rootLetter, NoteNames names) =>
+    [
+      for (final n in HarmonyMusic.spelledChord(chord, rootLetter))
+        spell(n.pitchClass, n.letter, names),
+    ];

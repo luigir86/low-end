@@ -9,6 +9,7 @@ import 'click_sound.dart';
 import 'freeverb.dart';
 import 'in_steps.dart';
 import 'walking_bass.dart';
+import 'wav.dart';
 
 /// How the piano plays a chord or a progression, one bar after another.
 enum PianoStyle {
@@ -1297,7 +1298,7 @@ abstract final class PianoSound {
     yield* Freeverb.room().loopSteps(r.value.sound, sound);
     yield* _narrowSteps(sound.value, style);
     final wav = StepResult<Uint8List>();
-    yield* ClickSound.stereoWavSteps(sound.value.left, sound.value.right, wav);
+    yield* stereoWavSteps(sound.value.left, sound.value.right, wav);
     out.value = (wav: wav.value, scale: r.value.scale);
   }
 
@@ -1436,7 +1437,7 @@ abstract final class PianoSound {
     yield* Freeverb.room().fromSilenceSteps(dry, sound);
     yield* _narrowSteps(sound.value, style);
     final wav = StepResult<Uint8List>();
-    yield* ClickSound.stereoWavSteps(
+    yield* stereoWavSteps(
       Float32List.sublistView(sound.value.left, before),
       Float32List.sublistView(sound.value.right, before),
       wav,

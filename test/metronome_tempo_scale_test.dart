@@ -216,7 +216,8 @@ void main() {
       owner.semanticsOwner?.performAction(node.id, SemanticsAction.increase);
     });
     await tester.pumpAndSettle();
-    expect(scope.metronome.bpm, 81);
+    // By fives, as a swipe with TalkBack: the exact tempo is typed.
+    expect(scope.metronome.bpm, 85);
     expect(scope.metronome.isPlaying, isFalse);
     scope.metronome.setBpm(250);
     await tester.pumpAndSettle();
@@ -287,7 +288,7 @@ void main() {
       const Offset(-250, 0),
     );
     await tester.pumpAndSettle();
-    expect(scope.navigation.section, AppSection.drone);
+    expect(scope.navigation.section, AppSection.harmony);
     expect(scope.metronome.bpm, 80);
   });
 }

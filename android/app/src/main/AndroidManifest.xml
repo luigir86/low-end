@@ -3,7 +3,7 @@
     <!-- The tuner listens to the instrument through the microphone, and REC
          in the Player records a take. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- The drone and the metronome keep playing with the screen off, kept
+    <!-- Harmony and the metronome keep playing with the screen off, kept
          alive by a foreground service with a notification. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -60,16 +60,20 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <!-- Action links for assistants, shortcuts and automation apps, such
-                 as lowend://action/drone_play?note=A. They do only
+                 as lowend://action/harmony_play?note=A. They do only
                  what the on-screen buttons do (a start opens its own
                  section; tuner_start pauses the metronome and Harmony);
                  the names and arguments are in docs/llm-actions.json,
-                 generated from lib/actions/app_actions.dart. -->
+                 generated from lib/actions/app_actions.dart. And the link
+                 of a song someone sent, lowend://song?title=...
+                 (lib/features/songs/song_link.dart): it opens on its page,
+                 and is kept only if the player saves it. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="lowend" android:host="action"/>
+                <data android:scheme="lowend" android:host="song"/>
             </intent-filter>
             <!-- "Open with Low End": an audio file tapped or shared in
                  another app (WhatsApp, mail, Files) opens in the Player
@@ -99,6 +103,13 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="audio/*"/>
                 <data android:mimeType="application/mp4"/>
+            </intent-filter>
+            <!-- A picture shared from a chat, with the QR code of a song
+                 (SongPictures.kt). -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="image/*"/>
             </intent-filter>
         </activity>
         <!-- Not exported: only the app's own notification and headset

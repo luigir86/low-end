@@ -116,6 +116,7 @@ class PitchDetector {
         if (d[i] < d[lag]) lag = i;
       }
       if (lag < _minLag) return null;
+      lag = _octaveBelow(d, lag, maxLag, fill);
       // What [_period] reads: the next lag, and for a short period its
       // multiples up to [_farthest].
       fill(lag < _shortPeriod ? math.min(maxLag, _farthest + 4) : lag + 1);
@@ -139,6 +140,41 @@ class PitchDetector {
     if (!hz.isFinite || hz < minFrequency || hz > maxFrequency) return null;
     return hz;
   }
+
+  /// The period of a low string whose octave is louder than itself: [lag],
+  /// or the dip twice as far when that one is far deeper.
+  ///
+  /// Just after the pluck a bass's low E♭ is mostly its second harmonic: the
+  /// dip at half the period passes the threshold, but shallow, while the
+  /// true one is nearly a zero. A note really that high repeats as well at
+  /// twice its period, not better.
+  int _octaveBelow(
+    Float64List d,
+    int lag,
+    int maxLag,
+    void Function(int upTo) fill,
+  ) {
+    if (sampleRate / lag >= _lowNote ||
+        2 * lag + 4 >= maxLag ||
+        d[lag] <= _cleanDip) {
+      return lag;
+    }
+    final reach = math.max(2, (lag * 0.04).ceil());
+    final to = math.min(maxLag - 1, 2 * lag + reach);
+    fill(to);
+    var twice = 2 * lag - reach;
+    for (var i = twice; i <= to; i++) {
+      if (d[i] < d[twice]) twice = i;
+    }
+    return d[twice] < d[lag] / 2 ? twice : lag;
+  }
+
+  /// Below this, in Hz, a note may be the octave of a bass string (see
+  /// [_octaveBelow]).
+  static const _lowNote = 100.0;
+
+  /// A dip this deep is a note of its own.
+  static const _cleanDip = 0.03;
 
   /// The period whose first dip is at [lag], to a fraction of a sample.
   ///

@@ -75,6 +75,7 @@ class ReferencePitchRow extends StatelessWidget {
                 label: l10n.referencePitch,
                 value: '${a4.round()} Hz',
                 fitValue: true,
+                typed: true,
                 onTap: () => _choose(context),
               ),
             ),

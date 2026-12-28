@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart' show kTouchSlop;
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
@@ -11,11 +10,16 @@ import '../../app/style.dart';
 import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/dial.dart';
+import '../../widgets/rows_to_fit.dart';
+import '../../widgets/selected.dart';
+import '../../widgets/touch_gate.dart';
 import 'clock_text.dart';
 import 'flag_drag.dart';
 import 'flag_painter.dart';
 import 'marquee.dart';
 import 'player_controller.dart';
+import 'player_pace.dart';
+import 'recording_controller.dart';
 import 'ring_wave.dart';
 import 'ring_window.dart';
 import 'time_scale.dart';
@@ -34,6 +38,7 @@ class PlayerDial extends StatefulWidget {
     required this.player,
     this.recordingTime,
     this.takeLevels,
+    this.onStopRecording,
   });
 
   final PlayerController player;
@@ -45,6 +50,10 @@ class PlayerDial extends StatefulWidget {
   /// The loudness of the take so far, drawn as a wave that grows round the
   /// ring while recording (RF-PLY-20).
   final TrackPeaks? takeLevels;
+
+  /// A touch in the middle while recording: stops, as Stop does. Null while
+  /// the microphone opens and while the take is being kept.
+  final VoidCallback? onStopRecording;
 
   /// Marks the middle of the dial, for tests.
   static const hubKey = Key('playerHub');
@@ -61,11 +70,16 @@ class PlayerDial extends StatefulWidget {
   State<PlayerDial> createState() => _PlayerDialState();
 }
 
-class _PlayerDialState extends State<PlayerDial>
-    with SingleTickerProviderStateMixin {
-  late final Ticker _ticker = createTicker((_) => _read());
+class _PlayerDialState extends State<PlayerDial> {
+  late final _pace = PaceTimer(
+    _tick,
+    () => paceOf(widget.player, _window.length, _edgeLength),
+  );
 
-  /// Where the track is, read every frame while it plays.
+  /// Whether the section is the one on the screen.
+  var _seen = true;
+
+  /// Where the track is, read as it moves while it plays.
   final _position = ValueNotifier<Duration>(Duration.zero);
 
   /// The same in whole seconds: the clock in the middle changes once a
@@ -74,9 +88,6 @@ class _PlayerDialState extends State<PlayerDial>
 
   /// The size of the dial, for the gestures.
   var _size = Size.zero;
-
-  /// True when the phone asks for no animation.
-  var _reduce = false;
 
   /// The grip held on the ring, and how the finger goes round: the angle
   /// counted on past a whole turn, so that 12 o'clock is a wall, not a jump
@@ -106,7 +117,7 @@ class _PlayerDialState extends State<PlayerDial>
   @override
   void dispose() {
     widget.player.removeListener(_sync);
-    _ticker.dispose();
+    _pace.stop();
     _position.dispose();
     _seconds.dispose();
     super.dispose();
@@ -118,15 +129,36 @@ class _PlayerDialState extends State<PlayerDial>
     _seconds.value = at.inSeconds;
   }
 
-  /// The frames run only while the track plays, to save battery.
+  /// How long the ring is round its outer edge, in pixels.
+  double get _edgeLength =>
+      _size.isEmpty ? 0.0 : 2 * math.pi * PlayerDialGeometry(_size).ringOuter;
+
+  /// While the track plays: the ring is drawn again only once the listening
+  /// point has gone half a pixel round its edge (see [paceOf]).
+  void _tick() {
+    final at = widget.player.position;
+    _seconds.value = at.inSeconds;
+    if (movedHalfPixel(
+      _position.value,
+      at,
+      length: _window.length,
+      pixels: _edgeLength,
+    )) {
+      _position.value = at;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _seen = TickerMode.valuesOf(context).enabled;
+    _sync();
+  }
+
+  /// It follows the track only while it plays and is seen, to save battery.
   void _sync() {
     _read();
-    final turning = widget.player.isPlaying;
-    if (turning && !_ticker.isActive) {
-      _ticker.start();
-    } else if (!turning && _ticker.isActive) {
-      _ticker.stop();
-    }
+    widget.player.isPlaying && _seen ? _pace.start() : _pace.stop();
   }
 
   RingWindow get _window {
@@ -154,14 +186,16 @@ class _PlayerDialState extends State<PlayerDial>
     player.seek(_window.timeAt(touchAngle(at, _size)));
   }
 
-  /// The centre of the grip of a flag at [time]: on the ring, inside its
-  /// outer edge, so that the whole grip can be touched.
-  Offset _gripCentre(Duration time) {
-    final dial = PlayerDialGeometry(_size);
-    final angle = _window.angleOf(time);
-    return dial.center +
-        Offset(math.sin(angle), -math.cos(angle)) *
-            (dial.ringOuter - gripRadius(dial));
+  /// The centre of the grip of [edge] at [time] (see [gripCentre]).
+  Offset _gripCentre(LoopEdge edge, Duration time) {
+    final player = widget.player;
+    return gripCentre(
+      PlayerDialGeometry(_size),
+      _window,
+      edge,
+      time: time,
+      other: edge == LoopEdge.start ? player.loopEnd : player.loopStart,
+    );
   }
 
   /// The grip under [at], within a 48 dp target; of two, the nearer.
@@ -176,7 +210,7 @@ class _PlayerDialState extends State<PlayerDial>
       (LoopEdge.end, player.loopEnd),
     ]) {
       if (time == null) continue;
-      final away = (at - _gripCentre(time)).distance;
+      final away = (at - _gripCentre(edge, time)).distance;
       if (away <= PlayerDial.gripReach && away < bestAway) {
         best = edge;
         bestAway = away;
@@ -234,9 +268,13 @@ class _PlayerDialState extends State<PlayerDial>
     if (recorded == null) return _dial(context);
     // While recording, the ring grows to the next round length when the
     // take reaches the end of the turn.
-    return ValueListenableBuilder<Duration>(
-      valueListenable: recorded,
-      builder: (context, _, _) => _dial(context),
+    // The dial again only when the take's ring grows to its next round
+    // length, not at every second: the clock in the middle listens to the
+    // time itself.
+    return Selected<Duration>(
+      listenable: recorded,
+      select: () => recordingTurn(recorded.value),
+      builder: _dial,
     );
   }
 
@@ -256,7 +294,6 @@ class _PlayerDialState extends State<PlayerDial>
       _takeTime = take == null ? null : _TakeTime(take);
     }
     final takeTime = _takeTime;
-    _reduce = MediaQuery.disableAnimationsOf(context);
     final ready = player.status == PlayerStatus.ready;
     final duration = player.duration;
     final position = player.position;
@@ -284,12 +321,11 @@ class _PlayerDialState extends State<PlayerDial>
         return Stack(
           fit: StackFit.expand,
           children: [
-            // Drawn again only when the track changes.
+            // The times round the ring, drawn again only when the track
+            // changes.
             _layer(
               _RingPainter(
                 window: window,
-                fill: theme.colorScheme.outlineVariant,
-                edge: theme.colorScheme.outline,
                 tick: theme.colorScheme.onSurfaceVariant,
                 label: theme.textTheme.bodySmall!.copyWith(
                   fontSize: LowEndType.small,
@@ -299,30 +335,27 @@ class _PlayerDialState extends State<PlayerDial>
                 ),
               ),
             ),
-            // The wave fills in as the file is read (RF-PLY-15); a track
-            // with none (too long for a web page) has none.
-            if (!recording && ready && peaks != null)
-              RepaintBoundary(
-                child: ExcludeSemantics(
-                  child: ListenableBuilder(
-                    listenable: peaks,
-                    builder: (context, _) => AnimatedOpacity(
-                      opacity: peaks.length > 0 ? 1 : 0,
-                      duration: _reduce ? Duration.zero : Durations.medium1,
-                      curve: Easing.standard,
-                      child: CustomPaint(
-                        painter: RingWave(
-                          peaks: peaks,
-                          window: window,
-                          color: Theme.of(context).colorScheme.secondary,
-                          passage: loopOn ? (stretch.$1!, stretch.$2!) : null,
-                          passageColor: LowEndColors.of(context).activeFill,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+            // The ring: its two edges, and the wave filling in as the file
+            // is read (RF-PLY-15), or the take while recording. A track with
+            // no wave (too long for a web page) keeps only the edges.
+            _layer(
+              RingWave(
+                peaks: recording
+                    ? take
+                    : ready
+                    ? peaks
+                    : null,
+                window: window,
+                color: recording
+                    ? theme.colorScheme.error
+                    : theme.colorScheme.secondary,
+                passage: !recording && loopOn
+                    ? (stretch.$1!, stretch.$2!)
+                    : null,
+                passageColor: LowEndColors.of(context).activeFill,
+                edge: theme.colorScheme.outline,
               ),
+            ),
             if (!recording && ready)
               _layer(
                 _PassageArc(
@@ -338,14 +371,7 @@ class _PlayerDialState extends State<PlayerDial>
                 ),
               ),
             // The take as it is recorded, and where the recording is.
-            if (take != null && takeTime != null) ...[
-              _layer(
-                RingWave(
-                  peaks: take,
-                  window: window,
-                  color: theme.colorScheme.error,
-                ),
-              ),
+            if (takeTime != null) ...[
               _layer(
                 _PlayheadPainter(
                   position: takeTime,
@@ -379,6 +405,7 @@ class _PlayerDialState extends State<PlayerDial>
             // the listening point. The middle is a button above it.
             if (!recording)
               Semantics(
+                container: true,
                 slider: true,
                 enabled: ready,
                 label: l10n.playerTrack,
@@ -437,22 +464,30 @@ class _PlayerDialState extends State<PlayerDial>
                 widthFactor: hubFraction,
                 heightFactor: hubFraction,
                 // Keep the corners of the hub square available for seeking.
-                child: ClipOval(
-                  child: recording
-                      ? Center(
-                          child: ValueListenableBuilder<Duration>(
-                            valueListenable: widget.recordingTime!,
-                            builder: (context, time, _) => Text(
-                              clockText(time),
-                              style: theme.textTheme.displaySmall,
-                            ),
+                // On a small dial the middle reaches the grips of A and B: a
+                // touch on a grip is for the grip.
+                child: TouchGate(
+                  takes: (at) =>
+                      _gripAt(
+                        at +
+                            _size.center(Offset.zero) -
+                            Offset(_size.width, _size.height) *
+                                (hubFraction / 2),
+                      ) ==
+                      null,
+                  child: ClipOval(
+                    child: recording
+                        ? _RecordingHub(
+                            time: widget.recordingTime!,
+                            decimal: decimal,
+                            onStop: widget.onStopRecording,
+                          )
+                        : _Hub(
+                            player: widget.player,
+                            seconds: _seconds,
+                            decimal: decimal,
                           ),
-                        )
-                      : _Hub(
-                          player: widget.player,
-                          seconds: _seconds,
-                          decimal: decimal,
-                        ),
+                  ),
                 ),
               ),
             ),
@@ -463,8 +498,10 @@ class _PlayerDialState extends State<PlayerDial>
   }
 }
 
-/// How wide the title and artist are, of the middle's diameter (RF-PLY-19).
-const _marqueeFraction = 0.8;
+/// How wide the title and the artist are, of the middle's diameter
+/// (RF-PLY-19): narrow enough for the top line, which has the shortest
+/// chord of the round middle, not to be shrunk.
+const _marqueeFraction = 0.62;
 
 /// The middle of the dial: the button that plays and pauses, or asks for a
 /// track.
@@ -483,7 +520,7 @@ class _Hub extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(
+    final small = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
     final status = player.status;
@@ -495,110 +532,236 @@ class _Hub extends StatelessWidget {
       PlayerStatus.empty => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // The folder and what a touch does, as the other dials say
+          // "Tap to start" (Luigi, 27 December 2026: the folder alone did
+          // not say what to do).
           Icon(
             Icons.folder_open,
             size: 32,
             color: LowEndColors.of(context).pressFill,
           ),
-          Text(l10n.playerChoose, style: muted, textAlign: TextAlign.center),
+          Text(
+            l10n.playerOpenHint,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
       PlayerStatus.opening => const SizedBox.square(
         dimension: 32,
         child: CircularProgressIndicator(strokeWidth: 3),
       ),
-      PlayerStatus.ready => Column(
-        mainAxisSize: MainAxisSize.min,
+      PlayerStatus.ready => RowsToFit(
         children: [
+          // The title and the artist each on its own line, so that each
+          // goes by slowly enough to be read (Luigi, 28 December 2026: on
+          // one line a long one raced past).
           if (player.hasTags)
-            SizedBox(
-              width: diameter * _marqueeFraction,
-              child: Marquee(
-                text: [
-                  player.title,
-                  player.artist,
-                ].whereType<String>().join(' \u00b7 '),
-                style: muted,
-                playing: player.isPlaying,
+            for (final text in [player.title, player.artist])
+              if (text != null)
+                SizedBox(
+                  width: diameter * _marqueeFraction,
+                  child: Marquee(
+                    text: text,
+                    style: small,
+                    playing: player.isPlaying,
+                  ),
+                ),
+          // Paused: what touching does, as the other dials say it.
+          ..._clockLines(
+            context,
+            clock: ValueListenableBuilder<int>(
+              valueListenable: seconds,
+              builder: (context, s, _) => _Clock(
+                clockText(Duration(seconds: s), decimalSeparator: decimal),
               ),
             ),
-          ValueListenableBuilder<int>(
-            valueListenable: seconds,
-            builder: (context, s, _) => Text(
-              clockText(Duration(seconds: s), decimalSeparator: decimal),
-              style: theme.textTheme.displaySmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          Text(
-            '/ ${clockText(player.duration, decimalSeparator: decimal)}',
-            style: muted,
+            total: '/ ${clockText(player.duration, decimalSeparator: decimal)}',
+            hint: !player.isPlaying,
           ),
         ],
       ),
     };
+    // Tapping before the track is ready is ignored: the chooser is for an
+    // empty Player only.
+    final onTap = status == PlayerStatus.opening
+        ? null
+        : () {
+            HapticFeedback.lightImpact();
+            if (status == PlayerStatus.empty) {
+              // First thing asked: a web page opens its chooser only
+              // inside the touch.
+              player.pick();
+            } else {
+              player.toggle();
+            }
+          };
     return Semantics(
+      container: true,
       button: true,
+      enabled: onTap != null,
       label: label,
+      // The ink's own is left out with the rest of the middle.
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           key: PlayerDial.hubKey,
           customBorder: const CircleBorder(),
-          // Tapping before the track is ready is ignored: the chooser is
-          // for an empty Player only.
-          onTap: status == PlayerStatus.opening
-              ? null
-              : () {
-                  HapticFeedback.lightImpact();
-                  if (status == PlayerStatus.empty) {
-                    // First thing asked: a web page opens its chooser only
-                    // inside the touch.
-                    player.pick();
-                  } else {
-                    player.toggle();
-                  }
-                },
-          child: LayoutBuilder(
-            builder: (context, box) => Center(
-              child: FractionallySizedBox(
-                // Clear of the ring and of the A and B grips on it.
-                widthFactor: 0.8,
-                heightFactor: 0.8,
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: content(box.biggest.shortestSide),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          onTap: onTap,
+          child: _HubBox(rows: status == PlayerStatus.ready, child: content),
         ),
       ),
     );
   }
 }
 
-/// The ring and the times of the track round it: a whole ring, off, until a
-/// track is open; then a tick at round times outside the ring, clear of the
-/// wave, with the time on the longer ones (RF-PLY-03).
-class _RingPainter extends CustomPainter {
-  _RingPainter({
-    required this.window,
-    required this.fill,
-    required this.edge,
-    required this.tick,
-    required this.label,
+/// The lines under the title in the middle: the [clock], how long it can be,
+/// and what a touch does. The hint's line is kept when it is hidden, so that
+/// the clock sits in the same place playing, paused and recording.
+List<Widget> _clockLines(
+  BuildContext context, {
+  required Widget clock,
+  required String total,
+  required bool hint,
+}) {
+  final theme = Theme.of(context);
+  final muted = theme.colorScheme.onSurfaceVariant;
+  return [
+    // Changes every second: painted alone, not the dial round it.
+    RepaintBoundary(child: clock),
+    Text(total, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+    Visibility(
+      visible: hint,
+      maintainSize: true,
+      maintainAnimation: true,
+      maintainState: true,
+      child: Text(
+        AppLocalizations.of(context).playerHint,
+        textAlign: TextAlign.center,
+        style: theme.textTheme.bodySmall?.copyWith(color: muted),
+      ),
+    ),
+  ];
+}
+
+/// The clock in the middle: bold, in figures of one width so that they do
+/// not jump.
+class _Clock extends StatelessWidget {
+  const _Clock(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      text,
+      style: theme.textTheme.displaySmall?.copyWith(
+        fontWeight: FontWeight.bold,
+        color: theme.colorScheme.onSurface,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
+  }
+}
+
+/// The middle while recording: the take's clock where the Player's stands,
+/// over the longest take, so that it does not jump when the take is done.
+class _RecordingHub extends StatelessWidget {
+  const _RecordingHub({
+    required this.time,
+    required this.decimal,
+    required this.onStop,
   });
 
+  final ValueListenable<Duration> time;
+  final String decimal;
+
+  /// The middle starts and stops the sound on every dial: here it stops the
+  /// recording, and the take is kept.
+  final VoidCallback? onStop;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    enabled: onStop != null,
+    label: AppLocalizations.of(context).takeStop,
+    onTap: onStop,
+    excludeSemantics: true,
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        key: PlayerDial.hubKey,
+        customBorder: const CircleBorder(),
+        onTap: switch (onStop) {
+          null => null,
+          final stop => () {
+            HapticFeedback.lightImpact();
+            stop();
+          },
+        },
+        child: _HubBox(
+          rows: true,
+          child: (_) => RowsToFit(
+            children: _clockLines(
+              context,
+              clock: ValueListenableBuilder<Duration>(
+                valueListenable: time,
+                builder: (context, time, _) =>
+                    _Clock(clockText(time, decimalSeparator: decimal)),
+              ),
+              total:
+                  '/ ${clockText(RecordingController.longest, decimalSeparator: decimal)}',
+              hint: false,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Where the middle's content sits: clear of the ring and of the A and B
+/// grips on it, shrunk to fit. [child] gets the middle's diameter; one made
+/// of [rows] shrinks by itself, to the round room.
+class _HubBox extends StatelessWidget {
+  const _HubBox({required this.child, this.rows = false});
+
+  final bool rows;
+
+  final Widget Function(double diameter) child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => Center(
+      child: FractionallySizedBox(
+        widthFactor: rows ? 0.9 : 0.8,
+        heightFactor: rows ? 0.9 : 0.8,
+        child: Center(
+          child: rows
+              ? child(box.biggest.shortestSide)
+              : FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: child(box.biggest.shortestSide),
+                ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The times of the track round the ring, once a track is open: a tick at
+/// round times outside the ring, clear of the wave, with the time on the
+/// longer ones (RF-PLY-03).
+class _RingPainter extends CustomPainter {
+  _RingPainter({required this.window, required this.tick, required this.label});
+
   final RingWindow window;
-  final Color fill;
-  final Color edge;
   final Color tick;
   final TextStyle label;
 
@@ -608,22 +771,16 @@ class _RingPainter extends CustomPainter {
   static const _short = 4.0;
   static const _room = 3.0;
 
+  /// How many marks go round an empty Player: eight long ones, as many as
+  /// the times of a track at most, with five short ones between each two.
+  static const _emptyMarks = 48;
+
   @override
   void paint(Canvas canvas, Size size) {
     final dial = PlayerDialGeometry(size);
-    dial.paintSegment(
-      canvas,
-      startAngle: 0,
-      sweep: 2 * math.pi,
-      color: fill,
-      border: edge,
-    );
     final length = window.length;
-    if (length <= Duration.zero) return;
-    final scale = TimeScale.of(length);
     final from = dial.ringOuter + DialGeometry.edgeWidth;
-    void line(Duration at, double long, double width) {
-      final a = window.angleOf(window.from + at);
+    void mark(double a, double long, double width) {
       final dir = Offset(math.sin(a), -math.cos(a));
       canvas.drawLine(
         dial.center + dir * from,
@@ -635,6 +792,22 @@ class _RingPainter extends CustomPainter {
       );
     }
 
+    void line(Duration at, double long, double width) =>
+        mark(window.angleOf(window.from + at), long, width);
+    if (length <= Duration.zero) {
+      // No track: the marks of a clock, with no times, since none is known
+      // yet; a track then only adds its times (Luigi, 28 December 2026).
+      for (var k = 0; k < _emptyMarks; k++) {
+        final long = k % (_emptyMarks ~/ 8) == 0;
+        mark(
+          k / _emptyMarks * 2 * math.pi,
+          long ? _long : _short,
+          long ? 2 : 1.2,
+        );
+      }
+      return;
+    }
+    final scale = TimeScale.of(length);
     for (final at in scale.ticks(length)) {
       line(at, _short, 1.2);
     }
@@ -658,17 +831,15 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.window != window ||
-      old.fill != fill ||
-      old.edge != edge ||
-      old.tick != tick ||
-      old.label != label;
+      old.window != window || old.tick != tick || old.label != label;
 }
 
 /// The selected passage stays visible even for a track without peaks.
 class _PassageArc extends CustomPainter {
+  // It follows the playhead only while the passage has a start and no end
+  // yet: once both are set the arc stands still.
   _PassageArc(this.window, this.start, this.end, this.position, this.color)
-    : super(repaint: position);
+    : super(repaint: start != null && end == null ? position : null);
   final RingWindow window;
   final Duration? start;
   final Duration? end;
@@ -768,8 +939,9 @@ class _PlayheadPainter extends CustomPainter {
   final Color color;
   final Color outline;
 
-  /// How far the line sticks out of the ring on each side, and its two
-  /// widths, see [DialGeometry.ringWidth].
+  /// How far the line sticks out past the ring's outer edge, and its two
+  /// widths, see [DialGeometry.ringWidth]. Inside, its round end stops on
+  /// the ring's inner edge: the middle stays as wide as on the other dials.
   static const _overhang = 0.06;
   static const _inner = 3.0;
   static const _outer = 6.0;
@@ -779,8 +951,7 @@ class _PlayheadPainter extends CustomPainter {
     final dial = PlayerDialGeometry(size);
     final angle = window.angleOf(position.value);
     final dir = Offset(math.sin(angle), -math.cos(angle));
-    final from =
-        dial.center + dir * (dial.ringInner - dial.ringWidth * _overhang);
+    final from = dial.center + dir * (dial.ringInner + _outer / 2);
     final to =
         dial.center + dir * (dial.ringOuter + dial.ringWidth * _overhang);
     canvas.drawLine(
@@ -813,6 +984,34 @@ class _PlayheadPainter extends CustomPainter {
 double gripRadius(DialGeometry dial) =>
     (dial.ringWidth * 0.32).clamp(10.0, 13.0);
 
+/// Where the grip of a flag at [time] sits on the ring: inside the ring's
+/// outer edge, so that the whole grip can be touched. When A and B are so
+/// close that their grips would cover each other (a short passage), A
+/// steps in to the ring's inner edge and B out, so that both can be seen
+/// and taken (the finger takes the nearer).
+Offset gripCentre(
+  DialGeometry dial,
+  RingWindow window,
+  LoopEdge edge, {
+  required Duration time,
+  Duration? other,
+}) {
+  final r = gripRadius(dial);
+  final angle = window.angleOf(time);
+  final dir = Offset(math.sin(angle), -math.cos(angle));
+  final edgeward = dial.ringOuter - r;
+  if (other == null) return dial.center + dir * edgeward;
+  final there = window.angleOf(other);
+  final apart =
+      (dir - Offset(math.sin(there), -math.cos(there))).distance * edgeward;
+  if (apart >= 2 * r + 4) return dial.center + dir * edgeward;
+  // A on the ring's inner edge, B a grip and a gap further out, past the
+  // ring's outer edge if the ring is too thin for both.
+  final inner = math.min(edgeward, dial.ringInner + r);
+  final outer = math.max(edgeward, inner + 2 * r + 4);
+  return dial.center + dir * (edge == LoopEdge.start ? inner : outer);
+}
+
 /// A and B on the ring: a round grip with the letter, solid for the flag the
 /// strip's arrows move, hollow for the other, as on the strip (RF-PLY-08).
 class _GripPainter extends CustomPainter {
@@ -840,10 +1039,13 @@ class _GripPainter extends CustomPainter {
       (LoopEdge.end, end, 'B'),
     ]) {
       if (time == null) continue;
-      final angle = window.angleOf(time);
-      final centre =
-          dial.center +
-          Offset(math.sin(angle), -math.cos(angle)) * (dial.ringOuter - r);
+      final centre = gripCentre(
+        dial,
+        window,
+        edge,
+        time: time,
+        other: edge == LoopEdge.start ? end : start,
+      );
       final solid = edge == active || end == null;
       canvas.drawCircle(centre, r + 2, Paint()..color = colors.surface);
       canvas.drawCircle(

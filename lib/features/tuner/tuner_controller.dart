@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../audio/mic_input.dart';
+import '../../audio/mic_trouble.dart';
 import '../../audio/pitch_detector.dart';
 
 enum TunerStatus { idle, starting, listening, permissionDenied, failed }
@@ -50,6 +51,11 @@ class TunerController extends ChangeNotifier {
   double? _frequency;
 
   TunerStatus get status => _status;
+
+  /// Why the tuner [TunerStatus.failed], when the browser says it.
+  MicTrouble? get trouble => _trouble;
+  MicTrouble? _trouble;
+
   bool get isListening =>
       _status == TunerStatus.listening || _status == TunerStatus.starting;
 
@@ -73,7 +79,7 @@ class TunerController extends ChangeNotifier {
 
   /// Asked before the tuner starts by itself, when it comes back on screen:
   /// false keeps it still, for the player to start it (the app says no while
-  /// the metronome or the drone plays, which listening would stop).
+  /// the metronome or the harmony plays, which listening would stop).
   bool Function()? autoStartAllowed;
 
   /// Starts listening unless the player paused the tuner or [autoStartAllowed]
@@ -93,6 +99,7 @@ class TunerController extends ChangeNotifier {
     // it must then leave the microphone and the status alone.
     bool stale() => _disposed || generation != _generation;
     _status = TunerStatus.starting;
+    _trouble = null;
     _notify();
     try {
       final allowed = await _mic.requestPermission();
@@ -123,7 +130,10 @@ class TunerController extends ChangeNotifier {
     } catch (error) {
       if (stale()) return;
       debugPrint('Tuner could not start: $error');
-      _status = TunerStatus.failed;
+      _trouble = MicTrouble.of(error);
+      _status = _trouble == MicTrouble.denied
+          ? TunerStatus.permissionDenied
+          : TunerStatus.failed;
       await _stopMic();
     }
     _notify();
@@ -194,7 +204,9 @@ class TunerController extends ChangeNotifier {
     }
     _sinceReading += samples.length;
     if (_filled < size || _sinceReading < _hop) return;
-    _sinceReading = 0;
+    // What is over counts for the next one, or the readings come later and
+    // later than every 50 ms.
+    _sinceReading %= _hop;
     _addReading(_detector.detect(_window, expected: _frequency));
   }
 
@@ -207,6 +219,9 @@ class TunerController extends ChangeNotifier {
         _frequency = null;
       }
     } else {
+      // After a silence the old note does not take part in the new one's
+      // median: it lit up again for a reading.
+      if (wasHeld) _recent.clear();
       _missed = 0;
       _recent.add(hz);
       if (_recent.length > 3) _recent.removeAt(0);

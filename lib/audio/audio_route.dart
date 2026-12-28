@@ -15,6 +15,10 @@ abstract class AudioRoute {
   /// outputLatencyFor): the screen shows the beat that much later.
   Duration get outputLatency;
 
+  /// Fires when the sound starts to come out elsewhere, with another
+  /// [outputLatency].
+  Stream<void> get moved;
+
   /// Fires when the headphones are unplugged (or a Bluetooth headset goes
   /// away) and Android is about to send the sound to the speaker.
   Stream<void> get unplugged;
@@ -46,6 +50,7 @@ class AndroidAudioRoute implements AudioRoute {
   static const _channel = MethodChannel('low_end/audio_route');
   final _unplugged = StreamController<void>.broadcast();
   final _interrupted = StreamController<void>.broadcast();
+  final _moved = StreamController<void>.broadcast();
   var _kind = AudioOutputKind.speaker;
   var _playing = false;
 
@@ -60,12 +65,20 @@ class AndroidAudioRoute implements AudioRoute {
     }
   }
 
-  void _setKind(String? name) => _kind = switch (name) {
-    'wired' => AudioOutputKind.wired,
-    'bluetooth' => AudioOutputKind.bluetooth,
-    'ble' => AudioOutputKind.bleAudio,
-    _ => AudioOutputKind.speaker,
-  };
+  void _setKind(String? name) {
+    final kind = switch (name) {
+      'wired' => AudioOutputKind.wired,
+      'bluetooth' => AudioOutputKind.bluetooth,
+      'ble' => AudioOutputKind.bleAudio,
+      _ => AudioOutputKind.speaker,
+    };
+    if (kind == _kind || _moved.isClosed) return;
+    _kind = kind;
+    _moved.add(null);
+  }
+
+  @override
+  Stream<void> get moved => _moved.stream;
 
   @override
   Duration get outputLatency => outputLatencyFor(_kind);
@@ -88,6 +101,7 @@ class AndroidAudioRoute implements AudioRoute {
     _channel.setMethodCallHandler(null);
     _unplugged.close();
     _interrupted.close();
+    _moved.close();
   }
 }
 
@@ -111,6 +125,9 @@ class SpeakerAudioRoute implements AudioRoute {
   }
 
   @override
+  Stream<void> get moved => const Stream.empty();
+
+  @override
   Stream<void> get unplugged => const Stream.empty();
 
   @override
@@ -131,8 +148,19 @@ class FakeAudioRoute implements AudioRoute {
   final _unplugged = StreamController<void>.broadcast();
   final _interrupted = StreamController<void>.broadcast();
 
+  final _moved = StreamController<void>.broadcast();
+
   @override
   Duration outputLatency = Duration.zero;
+
+  @override
+  Stream<void> get moved => _moved.stream;
+
+  /// Acts as if the sound now came out [latency] late.
+  void moveTo(Duration latency) {
+    outputLatency = latency;
+    _moved.add(null);
+  }
 
   /// Acts as if the headphones had just been pulled out.
   void unplug() => _unplugged.add(null);

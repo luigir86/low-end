@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'click_sound.dart';
 import 'peaking_filter.dart';
+import 'wav.dart';
 
 /// The drone's voice, made in code: a warm, organ- or bowed-string-like
 /// tone with a full set of harmonics that slowly breathe, instead of a bare
@@ -107,7 +108,7 @@ abstract final class DroneSound {
     for (var i = 0; i < clearer.length; i++) {
       clearer[i] *= _level;
     }
-    return ClickSound.wav(clearer);
+    return monoWav(clearer);
   }
 
   /// More of the middle a phone's speaker plays, where the tone's root

@@ -16,6 +16,7 @@ class Choice<T> {
     required this.title,
     this.subtitle,
     this.leading,
+    this.leadingWidth = 24,
     this.section,
     this.divided = false,
     this.short,
@@ -25,6 +26,9 @@ class Choice<T> {
   final String title;
   final String? subtitle;
   final Widget? leading;
+
+  /// How wide [leading] is, to know how tall the menu will be.
+  final double leadingWidth;
   final String? section;
   final bool divided;
 
@@ -37,8 +41,10 @@ class Choice<T> {
 /// instrument of the tuner, what fills the beat, the chord and the
 /// progression, the reference A and the in-tune zone in the settings.
 ///
-/// It opens under the control that [anchor] is the context of, starting at
-/// its edge and at least as wide as it, with the round corners and the
+/// It opens under the control that [anchor] is the context of (over it,
+/// upwards, when the control is in the lower half of the screen and the
+/// menu fits above it, so that it does not cover the tabs), starting at its edge and at least as wide as
+/// it, with the round corners and the
 /// raised surface of the theme (`popupMenuTheme`). Every line is at least
 /// 48 dp high, and the [selected] one is marked the same way as in the
 /// lists of the sheets: its words in the accent and a tick at the end, so
@@ -56,12 +62,28 @@ Future<T?> showChoiceMenu<T>({
   final overlay = Overlay.of(anchor).context.findRenderObject()! as RenderBox;
   final topLeft = box.localToGlobal(Offset.zero, ancestor: overlay);
   final field = topLeft & box.size;
-  // Under the field: its bottom edge is the top of the menu.
+  final padding = MediaQuery.paddingOf(anchor);
+  final tall = _menuHeight(anchor, choices, math.max(field.width, 320));
+  // A field in the lower half of the screen (the rows under the dials)
+  // opens its menu upwards, over the dial, when the whole menu fits there,
+  // so that it does not cover the tabs; one higher up, or a menu too long
+  // for the room above, opens under it and moves up as far as it must.
+  // Its bottom edge is then the bottom of the menu, its top edge otherwise
+  // the top.
+  final room = field.top - padding.top - 8;
+  // Upwards, 8 dp clear of the field, so that its name on the border shows,
+  // and with as much again kept in case the words take a little more room.
+  const gap = 8.0;
+  final upwards =
+      field.center.dy > overlay.size.height / 2 && tall + 2 * gap <= room;
+  final top = upwards
+      ? math.max(field.top - tall - 2 * gap, padding.top + 8)
+      : field.bottom;
   final position = RelativeRect.fromLTRB(
     field.left,
-    field.bottom,
+    top,
     overlay.size.width - field.right,
-    overlay.size.height - field.bottom,
+    overlay.size.height - top,
   );
   return showMenu<T>(
     context: anchor,
@@ -73,6 +95,8 @@ Future<T?> showChoiceMenu<T>({
     constraints: BoxConstraints(
       minWidth: field.width,
       maxWidth: math.max(field.width, 320),
+      // Upwards, never over the field nor down to the tabs.
+      maxHeight: upwards ? field.top - gap - top : double.infinity,
     ),
     items: [
       for (final (i, c) in choices.indexed) ...[
@@ -265,4 +289,45 @@ class ChoiceTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// About how tall the menu of [choices] will be at [width]: each line as
+/// its words are laid out (at least 48 dp), the headings and the rules
+/// between the sections, and the menu's own 8 dp above and below.
+double _menuHeight<T>(
+  BuildContext context,
+  List<Choice<T>> choices,
+  double width,
+) {
+  final theme = Theme.of(context);
+  final scaler = MediaQuery.textScalerOf(context);
+  double high(String text, TextStyle? style, double room) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout(maxWidth: math.max(1, room));
+    final height = painter.height;
+    painter.dispose();
+    return height;
+  }
+
+  var tall = 16.0;
+  for (final (i, c) in choices.indexed) {
+    // The line's padding (12 + 8 on each side), the tick's room and the
+    // picture before the words.
+    final room =
+        width - 40 - 36 - (c.leading == null ? 0 : c.leadingWidth + 12);
+    var line = 8 + high(c.title, theme.textTheme.bodyLarge, room);
+    if (c.subtitle case final subtitle?) {
+      line += high(subtitle, theme.textTheme.bodySmall, room);
+    }
+    tall += math.max(kMinInteractiveDimension, line);
+    if (c.section != null && (i == 0 || choices[i - 1].section != c.section)) {
+      tall += 32 + (i > 0 ? 16 : 0);
+    } else if (c.divided && i > 0) {
+      tall += 16;
+    }
+  }
+  return tall;
 }

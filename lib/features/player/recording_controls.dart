@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -93,41 +94,43 @@ class RecordingRow extends StatefulWidget {
   State<RecordingRow> createState() => _RecordingRowState();
 }
 
-class _RecordingRowState extends State<RecordingRow>
-    with SingleTickerProviderStateMixin {
-  late final pulse = AnimationController(
-    vsync: this,
-    duration: Durations.extralong1,
-    value: 1,
-  );
+class _RecordingRowState extends State<RecordingRow> {
+  /// Whether the red dot is at full strength: it blinks, as a recorder's
+  /// lamp does, with two drawings a second and not one for every frame of
+  /// the screen over a take that may last an hour.
+  final _lit = ValueNotifier(true);
+  static const _blink = Duration(milliseconds: 600);
+  Timer? _blinks;
 
   @override
   void initState() {
     super.initState();
-    widget.recording.addListener(syncPulse);
+    widget.recording.addListener(_syncBlink);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    syncPulse();
+    _syncBlink();
   }
 
-  void syncPulse() {
+  void _syncBlink() {
     if (!mounted) return;
     final on = widget.recording.status == RecordingStatus.recording;
     if (on && !MediaQuery.disableAnimationsOf(context)) {
-      if (!pulse.isAnimating) pulse.repeat(min: .4, max: 1, reverse: true);
+      _blinks ??= Timer.periodic(_blink, (_) => _lit.value = !_lit.value);
     } else {
-      pulse.stop();
-      pulse.value = 1;
+      _blinks?.cancel();
+      _blinks = null;
+      _lit.value = true;
     }
   }
 
   @override
   void dispose() {
-    widget.recording.removeListener(syncPulse);
-    pulse.dispose();
+    widget.recording.removeListener(_syncBlink);
+    _blinks?.cancel();
+    _lit.dispose();
     super.dispose();
   }
 
@@ -170,23 +173,35 @@ class _RecordingRowState extends State<RecordingRow>
                     child: Row(
                       children: [
                         if (started) ...[
-                          FadeTransition(
-                            opacity: pulse,
-                            child: Icon(
-                              Icons.circle,
-                              color: theme.colorScheme.error,
-                              size: 14,
+                          RepaintBoundary(
+                            child: ValueListenableBuilder<bool>(
+                              valueListenable: _lit,
+                              // A box and not an icon: a glyph that changes
+                              // colour is laid out again, and the page with it.
+                              builder: (context, lit, _) => DecoratedBox(
+                                key: const Key('recordingDot'),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: theme.colorScheme.error.withValues(
+                                    alpha: lit ? 1 : 0.4,
+                                  ),
+                                ),
+                                child: const SizedBox.square(dimension: 12),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 6),
                         ],
                         Expanded(
                           child: started
-                              ? ValueListenableBuilder<Duration>(
-                                  valueListenable: recording.elapsed,
-                                  builder: (context, time, _) => Text(
-                                    clockText(time),
-                                    style: theme.textTheme.bodyLarge,
+                              // Changes every second: painted alone.
+                              ? RepaintBoundary(
+                                  child: ValueListenableBuilder<Duration>(
+                                    valueListenable: recording.elapsed,
+                                    builder: (context, time, _) => Text(
+                                      clockText(time),
+                                      style: theme.textTheme.bodyLarge,
+                                    ),
                                   ),
                                 )
                               : Text(
@@ -243,7 +258,14 @@ class _RecordingRowState extends State<RecordingRow>
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Icon(Icons.stop, size: 24),
+                    // As tall as the buttons beside it, with large text too.
+                    child: SizedBox(
+                      height: math.max(
+                        24,
+                        MediaQuery.textScalerOf(context).scale(rowLineHeight),
+                      ),
+                      child: const Icon(Icons.stop, size: 24),
+                    ),
                   ),
                 ),
               ),

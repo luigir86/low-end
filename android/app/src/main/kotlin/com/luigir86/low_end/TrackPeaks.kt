@@ -32,14 +32,25 @@ object TrackPeaks {
     private const val FRAME_US = 10_000L
     private const val SEND_EVERY_MS = 250L
     private const val TIMEOUT_US = 10_000L
+    // Below the screen and the sound, but not in Android's background group,
+    // which keeps a thread to the slow cores and a small share of them: the
+    // wave of a long track filled far too slowly there (Luigi, 27/12).
+    private const val PRIORITY = 4
 
     private val main = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor(ThreadFactory { job ->
         Thread({
-            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+            Process.setThreadPriority(PRIORITY)
             job.run()
         }, "track-peaks")
     })
+
+    // How many samples (per channel) the 10 ms number [frame] holds. At rates
+    // that 100 does not divide (22050, 11025 Hz) it changes from one to the
+    // next, so that the wave does not drift from the sound: 1.4 s after ten
+    // minutes, when every frame had the same.
+    internal fun samplesIn(frame: Long, sampleRate: Int): Int =
+        max(1, ((frame + 1) * sampleRate / 100 - frame * sampleRate / 100).toInt())
 
     // Set when the reading in progress must stop.
     private var stopCurrent: AtomicBoolean? = null
@@ -78,6 +89,85 @@ object TrackPeaks {
         return File(File(context.cacheDir, "peaks"), "$hash-$size.u16")
     }
 
+    // A long track is read in up to this many pieces at once, each with its
+    // own decoder: one decoder alone, kept full, still took too long on a
+    // 9-minute M4A (Luigi, 27/12 evening). One piece a minute, so that a
+    // short track starts no decoder it does not need.
+    private const val PIECES = 4
+    private const val PIECE_US = 60_000_000L
+    // A piece starts decoding a little before its first frame, so that the
+    // decoder has settled when its frames begin.
+    private const val PRE_ROLL_US = 200_000L
+
+    // The 10 ms frame that sample number [sample] falls in: frame f holds the
+    // samples from f * rate / 100 (rounded down) to the next one, as
+    // [samplesIn] counts them.
+    internal fun frameOf(sample: Long, sampleRate: Int): Long =
+        ((sample + 1) * 100 - 1) / sampleRate
+
+    // Where the [pieces] of a track of [frames] frames begin, the first at 0.
+    internal fun starts(frames: Long, pieces: Int): LongArray =
+        LongArray(pieces) { frames * it / pieces }
+
+    internal fun piecesFor(durationUs: Long): Int =
+        if (durationUs <= 0) 1 else (durationUs / PIECE_US).toInt().coerceIn(1, PIECES)
+
+    // One piece of the track: the frames from [start] to [end] (the last
+    // piece has no end), written by its decoder while the sender reads the
+    // ones it has finished.
+    internal class Piece(val start: Long, val end: Long) {
+        @Volatile var data = ShortArray(if (end == Long.MAX_VALUE) 1 shl 16 else (end - start).toInt())
+        // Frames finished, from [start]: written after the frames themselves.
+        @Volatile var count = 0
+        // Finished: all its frames, or the end of the file came first ([last]).
+        @Volatile var done = false
+        @Volatile var last = false
+        @Volatile var error: String? = null
+
+        fun put(frame: Long, peak: Int) {
+            val at = (frame - start).toInt()
+            var held = data
+            if (at >= held.size) {
+                held = held.copyOf(max(at + 1, held.size * 2))
+                data = held
+            }
+            held[at] = peak.toShort()
+            if (at + 1 > count) count = at + 1
+        }
+    }
+
+    // How many frames from the start can be sent: every finished piece, and
+    // what the first unfinished one has, up to the piece where the file ends.
+    internal fun ready(pieces: List<Piece>): Long {
+        var total = 0L
+        for (piece in pieces) {
+            total += piece.count
+            if (!piece.done || piece.last) break
+        }
+        return total
+    }
+
+    // Frames [from, to) of the track, as little-endian 16-bit values.
+    internal fun bytes(pieces: List<Piece>, from: Long, to: Long): ByteArray {
+        val out = ByteArray(((to - from) * 2).toInt())
+        var at = 0
+        var offset = 0L
+        for (piece in pieces) {
+            val data = piece.data
+            val size = piece.count.toLong()
+            var frame = max(from, offset)
+            while (frame < min(to, offset + size)) {
+                val peak = data[(frame - offset).toInt()].toInt()
+                out[at++] = (peak and 0xFF).toByte()
+                out[at++] = ((peak shr 8) and 0xFF).toByte()
+                frame++
+            }
+            offset += size
+            if (offset >= to) break
+        }
+        return out
+    }
+
     private fun read(context: Context, uri: Uri, cache: File?, events: EventChannel.EventSink, stop: AtomicBoolean) {
         if (cache != null && cache.isFile && cache.length() > 0 && cache.length() % 2 == 0L) {
             try {
@@ -93,67 +183,138 @@ object TrackPeaks {
                 // Unreadable: read the file again.
             }
         }
+        val track: Int
+        val durationUs: Long
+        try {
+            if (stop.get()) return
+            val probe = MediaExtractor()
+            try {
+                probe.setDataSource(context, uri, null)
+                track = (0 until probe.trackCount).firstOrNull {
+                    probe.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
+                } ?: -1
+                durationUs = if (track < 0) 0 else probe.getTrackFormat(track).let {
+                    if (it.containsKey(MediaFormat.KEY_DURATION)) it.getLong(MediaFormat.KEY_DURATION) else 0
+                }
+            } finally {
+                probe.release()
+            }
+        } catch (e: Exception) {
+            fail(events, stop, e.message ?: e.javaClass.simpleName)
+            return
+        }
+        if (track < 0) {
+            fail(events, stop, "No audio track.")
+            return
+        }
+        val count = piecesFor(durationUs)
+        val from = starts(durationUs / FRAME_US, count)
+        val pieces = List(count) { Piece(from[it], if (it + 1 < count) from[it + 1] else Long.MAX_VALUE) }
+        // Set when the pieces still decoding are no longer wanted.
+        val abandon = AtomicBoolean(false)
+        val decoders = Executors.newFixedThreadPool(count, ThreadFactory { job ->
+            Thread({
+                Process.setThreadPriority(PRIORITY)
+                job.run()
+            }, "track-peaks-piece")
+        })
+        try {
+            for (piece in pieces) decoders.execute { decode(context, uri, track, piece) { stop.get() || abandon.get() } }
+            var sent = 0L
+            val all = ByteArrayOutputStream()   // everything, to keep in the cache
+            while (!stop.get()) {
+                val finished = pieces.all { it.done || it.error != null }
+                val problem = pieces.firstNotNullOfOrNull { it.error }
+                if (problem != null) {
+                    fail(events, stop, problem)
+                    return
+                }
+                val upTo = ready(pieces)
+                if (upTo > sent) {
+                    val data = bytes(pieces, sent, upTo)
+                    sent = upTo
+                    all.write(data)
+                    main.post { if (!stop.get()) events.success(data) }
+                }
+                if (finished) break
+                Thread.sleep(SEND_EVERY_MS)
+            }
+            if (stop.get()) return
+            keep(cache, all)
+            main.post { if (!stop.get()) events.endOfStream() }
+        } finally {
+            // A piece still decoding sees the stop, or the error, and ends.
+            abandon.set(true)
+            decoders.shutdown()
+        }
+    }
+
+    // Decodes one [piece] of the file: from a little before its first frame
+    // to its last one, or to the end of the file.
+    private fun decode(context: Context, uri: Uri, track: Int, piece: Piece, stopped: () -> Boolean) {
         var extractor: MediaExtractor? = null
         var codec: MediaCodec? = null
         try {
-            if (stop.get()) return
             extractor = MediaExtractor()
             extractor.setDataSource(context, uri, null)
-            var chosen: MediaFormat? = null
-            for (i in 0 until extractor.trackCount) {
-                val f = extractor.getTrackFormat(i)
-                if (f.getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true) {
-                    extractor.selectTrack(i)
-                    chosen = f
-                    break
-                }
+            extractor.selectTrack(track)
+            val format = extractor.getTrackFormat(track)
+            if (piece.start > 0) {
+                extractor.seekTo(max(0, piece.start * FRAME_US - PRE_ROLL_US), MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
             }
-            if (chosen == null) {
-                fail(events, stop, "No audio track.")
-                return
-            }
-            val decoder = MediaCodec.createDecoderByType(chosen.getString(MediaFormat.KEY_MIME)!!)
+            val decoder = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
             codec = decoder
-            decoder.configure(chosen, null, null, 0)
+            decoder.configure(format, null, null, 0)
             decoder.start()
 
-            var sampleRate = chosen.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-            var channels = max(1, chosen.getInteger(MediaFormat.KEY_CHANNEL_COUNT))
+            var sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+            var channels = max(1, format.getInteger(MediaFormat.KEY_CHANNEL_COUNT))
             var encoding = AudioFormat.ENCODING_PCM_16BIT
 
-            val out = ByteArrayOutputStream()
-            val all = ByteArrayOutputStream()   // everything, to keep in the cache
-            var nextFrame = 0L      // the frame being filled
-            var inFrame = 0         // samples (per channel) already in it
+            var next = -1L          // the number of the next sample (per channel)
+            var frame = -1L         // the frame being filled
             var framePeak = 0       // its strongest sample so far
-            var channel = 0         // which channel the next sample is of
+            var reachedEnd = false  // the piece's last frame is passed
+            var shorts = ShortArray(0)
+            var floats = FloatArray(0)
 
-            fun emit(peak: Int) {
-                out.write(peak and 0xFF)
-                out.write((peak shr 8) and 0xFF)
-                nextFrame++
+            // One sample of every channel, at its strongest, into its frame.
+            fun take(v: Int) {
+                val f = frameOf(next++, sampleRate)
+                if (f != frame) {
+                    if (frame >= piece.start) piece.put(frame, framePeak)
+                    frame = f
+                    framePeak = 0
+                    if (f >= piece.end) reachedEnd = true
+                }
+                if (v > framePeak) framePeak = v
             }
 
             val info = MediaCodec.BufferInfo()
             var inputDone = false
             var outputDone = false
-            var lastSend = System.currentTimeMillis()
-            while (!outputDone && !stop.get()) {
-                if (!inputDone) {
-                    val index = decoder.dequeueInputBuffer(TIMEOUT_US)
-                    if (index >= 0) {
-                        val buffer = decoder.getInputBuffer(index)!!
-                        val size = extractor.readSampleData(buffer, 0)
-                        if (size < 0) {
-                            decoder.queueInputBuffer(index, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                            inputDone = true
-                        } else {
-                            decoder.queueInputBuffer(index, 0, size, extractor.sampleTime, 0)
-                            extractor.advance()
-                        }
+            while (!outputDone && !reachedEnd && !stopped()) {
+                // The decoder is kept full: every free input buffer is
+                // filled, and every decoded one is read, without waiting;
+                // only when neither moved is there a short wait. One input
+                // and one wait at a time left the decoder idle between
+                // them: a 9-minute M4A took far too long (Luigi, 27/12).
+                var moved = false
+                while (!inputDone) {
+                    val index = decoder.dequeueInputBuffer(0)
+                    if (index < 0) break
+                    val buffer = decoder.getInputBuffer(index)!!
+                    val size = extractor.readSampleData(buffer, 0)
+                    if (size < 0) {
+                        decoder.queueInputBuffer(index, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                        inputDone = true
+                    } else {
+                        decoder.queueInputBuffer(index, 0, size, extractor.sampleTime, 0)
+                        extractor.advance()
                     }
+                    moved = true
                 }
-                val index = decoder.dequeueOutputBuffer(info, TIMEOUT_US)
+                val index = decoder.dequeueOutputBuffer(info, if (moved) 0 else TIMEOUT_US)
                 if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                     val f = decoder.outputFormat
                     sampleRate = f.getInteger(MediaFormat.KEY_SAMPLE_RATE)
@@ -164,88 +325,71 @@ object TrackPeaks {
                         AudioFormat.ENCODING_PCM_16BIT
                     }
                     if (encoding != AudioFormat.ENCODING_PCM_16BIT && encoding != AudioFormat.ENCODING_PCM_FLOAT) {
-                        fail(events, stop, "Unsupported PCM encoding $encoding.")
+                        piece.error = "Unsupported PCM encoding $encoding."
                         return
                     }
+                    // Counted again from the next buffer's own time.
+                    next = -1
                 } else if (index >= 0) {
-                    val perFrame = max(1, sampleRate / 100)
                     if (info.size > 0) {
-                        // Follow the file's own clock: a buffer that starts
-                        // later than the count says (the decoder skipped a
-                        // piece) is filled up with silence.
-                        val expectedUs = nextFrame * FRAME_US + inFrame * 1_000_000L / sampleRate
-                        if (info.presentationTimeUs - expectedUs > FRAME_US) {
-                            if (inFrame > 0) emit(framePeak)
-                            inFrame = 0
-                            framePeak = 0
-                            channel = 0
-                            val target = info.presentationTimeUs / FRAME_US
-                            while (nextFrame < target) emit(0)
-                        }
+                        // Follow the file's own clock: the first buffer, and
+                        // one that starts later than the count says (the
+                        // decoder skipped a piece, left silent), are placed
+                        // by their time.
+                        val at = info.presentationTimeUs * sampleRate / 1_000_000L
+                        if (next < 0 || at - next > sampleRate / 100) next = max(0, at)
                         val buffer = decoder.getOutputBuffer(index)!!
                         buffer.position(info.offset)
                         buffer.limit(info.offset + info.size)
                         buffer.order(ByteOrder.LITTLE_ENDIAN)
+                        // Copied out at once: a value at a time from the
+                        // buffer is far slower.
                         if (encoding == AudioFormat.ENCODING_PCM_FLOAT) {
                             val samples = buffer.asFloatBuffer()
-                            while (samples.hasRemaining()) {
-                                val v = min(32767, (abs(samples.get()) * 32767f).toInt())
-                                if (v > framePeak) framePeak = v
-                                if (++channel == channels) {
-                                    channel = 0
-                                    if (++inFrame == perFrame) {
-                                        emit(framePeak)
-                                        inFrame = 0
-                                        framePeak = 0
-                                    }
-                                }
+                            val n = samples.remaining()
+                            if (floats.size < n) floats = FloatArray(n)
+                            samples.get(floats, 0, n)
+                            var i = 0
+                            while (i + channels <= n && !reachedEnd) {
+                                var v = 0f
+                                for (c in 0 until channels) v = max(v, abs(floats[i + c]))
+                                take(min(32767, (v * 32767f).toInt()))
+                                i += channels
                             }
                         } else {
                             val samples = buffer.asShortBuffer()
-                            while (samples.hasRemaining()) {
-                                val v = min(32767, abs(samples.get().toInt()))
-                                if (v > framePeak) framePeak = v
-                                if (++channel == channels) {
-                                    channel = 0
-                                    if (++inFrame == perFrame) {
-                                        emit(framePeak)
-                                        inFrame = 0
-                                        framePeak = 0
-                                    }
-                                }
+                            val n = samples.remaining()
+                            if (shorts.size < n) shorts = ShortArray(n)
+                            samples.get(shorts, 0, n)
+                            var i = 0
+                            while (i + channels <= n && !reachedEnd) {
+                                var v = 0
+                                for (c in 0 until channels) v = max(v, abs(shorts[i + c].toInt()))
+                                take(min(32767, v))
+                                i += channels
                             }
                         }
                     }
                     decoder.releaseOutputBuffer(index, false)
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputDone = true
                 }
-                val now = System.currentTimeMillis()
-                if (now - lastSend >= SEND_EVERY_MS) {
-                    send(events, stop, out, all)
-                    lastSend = now
-                }
             }
-            if (stop.get()) return
-            if (inFrame > 0) emit(framePeak)
-            send(events, stop, out, all)
-            keep(cache, all)
-            main.post { if (!stop.get()) events.endOfStream() }
+            if (stopped()) return
+            if (reachedEnd) {
+                // Every frame of the piece, a silent last one too.
+                piece.count = (piece.end - piece.start).toInt()
+            } else {
+                if (frame >= piece.start) piece.put(frame, framePeak)
+                piece.last = true
+            }
+            piece.done = true
         } catch (e: Exception) {
-            fail(events, stop, e.message ?: e.javaClass.simpleName)
+            piece.error = e.message ?: e.javaClass.simpleName
         } finally {
             try { codec?.stop() } catch (_: Exception) {}
             try { codec?.release() } catch (_: Exception) {}
             try { extractor?.release() } catch (_: Exception) {}
         }
-    }
-
-    // Sends what has been read since the last time.
-    private fun send(events: EventChannel.EventSink, stop: AtomicBoolean, out: ByteArrayOutputStream, all: ByteArrayOutputStream) {
-        if (out.size() == 0) return
-        val data = out.toByteArray()
-        out.reset()
-        all.write(data)
-        main.post { if (!stop.get()) events.success(data) }
     }
 
     // Writes the whole of the peaks, whole or not at all.

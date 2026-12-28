@@ -71,13 +71,13 @@ void main() {
     await _until(
       tester,
       'the harmony sounding',
-      () => scope.drone.isPlaying && !scope.drone.isStarting,
+      () => scope.harmony.isPlaying && !scope.harmony.isStarting,
       timeout: const Duration(seconds: 30),
     );
     await _wait(tester, const Duration(seconds: 2));
-    expect(scope.drone.audioFailed, isFalse, reason: 'the piano failed');
+    expect(scope.harmony.audioFailed, isFalse, reason: 'the piano failed');
     await tester.tap(find.bySemanticsLabel(RegExp('^Stop the harmony')));
-    await _until(tester, 'the harmony stopped', () => !scope.drone.isPlaying);
+    await _until(tester, 'the harmony stopped', () => !scope.harmony.isPlaying);
 
     // Tuner: the microphone opens (the emulator's hears nothing).
     await _open(tester, 'Tuner');
@@ -142,12 +142,13 @@ void main() {
     );
     expect(scope.player.duration, greaterThan(const Duration(seconds: 1)));
     // The take can be ready while the recorder is still closing: until
-    // then the dial's centre shows the recording clock, not Play.
+    // then the dial's centre is still the recording's, and does nothing.
     await _until(
       tester,
       'Play in the dial',
-      () => find.byKey(PlayerDial.hubKey).evaluate().isNotEmpty,
+      () => scope.recording.status == RecordingStatus.idle,
     );
+    await tester.pump();
     await tester.tap(find.byKey(PlayerDial.hubKey));
     await _until(tester, 'the take playing', () => scope.player.isPlaying);
     await _wait(tester, const Duration(seconds: 1));

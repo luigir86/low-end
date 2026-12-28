@@ -58,12 +58,15 @@ class SettingsPage extends StatelessWidget {
                     field: _MenuField<String>(
                       key: const Key('languageMenu'),
                       label: l10n.languageLabel,
-                      width: _MenuField.wide,
                       // '' is the phone's language: a menu closed without a
                       // choice gives null.
                       selected: settings.languageCode ?? '',
                       choices: [
-                        Choice(value: '', title: l10n.languageSystem),
+                        Choice(
+                          value: '',
+                          title: l10n.languageSystem,
+                          short: l10n.languageSystemShort,
+                        ),
                         // Each language in its own name, so it can be found
                         // whatever the app is showing.
                         const Choice(value: 'en', title: 'English'),
@@ -84,12 +87,12 @@ class SettingsPage extends StatelessWidget {
                     field: _MenuField<NoteNaming>(
                       key: const Key('noteNamesMenu'),
                       label: l10n.noteNamesLabel,
-                      width: _MenuField.wide,
                       selected: settings.naming,
                       choices: [
                         Choice(
                           value: NoteNaming.auto,
                           title: l10n.noteNamesAuto,
+                          short: l10n.noteNamesAutoShort,
                         ),
                         Choice(
                           value: NoteNaming.solfege,
@@ -125,7 +128,6 @@ class SettingsPage extends StatelessWidget {
                     field: _MenuField<OctaveNumbering>(
                       key: const Key('octaveNumberingMenu'),
                       label: l10n.octaveNumberingLabel,
-                      width: _MenuField.wide,
                       selected: settings.octaveNumbering,
                       choices: [
                         // Each with what it calls the A of 440 Hz and a bass's
@@ -157,13 +159,8 @@ class SettingsPage extends StatelessWidget {
                       onSelected: settings.setOctaveNumbering,
                     ),
                   ),
-                ],
-              ),
-              // Everything the tuner compares with, together.
-              SectionGroup(
-                title: l10n.tunerTab,
-                grouped: true,
-                children: [
+                  // For the tuner and the harmony alike, so with what the
+                  // whole app shows (26 December 2026; it was the tuner's).
                   _MenuTile(
                     title: Text(l10n.referencePitch),
                     subtitle: Text(l10n.referencePitchHint(example)),
@@ -185,6 +182,13 @@ class SettingsPage extends StatelessWidget {
                       onSelected: settings.setReferencePitch,
                     ),
                   ),
+                ],
+              ),
+              // What the tuner compares with.
+              SectionGroup(
+                title: l10n.tunerTab,
+                grouped: true,
+                children: [
                   _MenuTile(
                     title: Text(l10n.inTuneZoneTitle),
                     subtitle: Text(l10n.inTuneZoneSubtitle),
@@ -251,7 +255,6 @@ class SettingsPage extends StatelessWidget {
                     field: _MenuField<CircleLayout>(
                       key: const Key('circleLayoutMenu'),
                       label: l10n.circleLayoutLabel,
-                      width: _MenuField.wide,
                       selected: settings.circleLayout,
                       choices: [
                         Choice(
@@ -405,11 +408,37 @@ class _MenuTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (_MenuField.textScale(context) < _MenuField.stackedFrom) {
-      return ListTile(
-        contentPadding: contentPadding,
-        title: title,
-        subtitle: subtitle,
-        trailing: field,
+      final words = subtitle;
+      if (words == null) {
+        return ListTile(
+          contentPadding: contentPadding,
+          title: title,
+          trailing: field,
+        );
+      }
+      // The words under the name and its field, as wide as the block:
+      // squeezed beside the field they took three lines (26 December 2026).
+      final theme = Theme.of(context);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            contentPadding: _MenuField.tilePadding,
+            title: title,
+            trailing: field,
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
+            child: DefaultTextStyle.merge(
+              style:
+                  ListTileTheme.of(context).subtitleTextStyle ??
+                  theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+              child: words,
+            ),
+          ),
+        ],
       );
     }
     return Column(
@@ -438,11 +467,12 @@ class _MenuField<T> extends StatelessWidget {
     required this.selected,
     required this.choices,
     required this.onSelected,
-    this.width = 136,
   });
 
-  /// For words rather than numbers: "Follow the language".
-  static const double wide = 176;
+  /// One width for every menu of the page, so that their edges line up
+  /// (26 December 2026). A long choice has a short name for the field
+  /// ("System" for "System language"), so that nothing shrinks in it.
+  static const double width = 176;
 
   /// Around a tile whose only line is its title, so that two such fields
   /// one under the other do not touch. Across, the Material 3 list tile's
@@ -451,7 +481,6 @@ class _MenuField<T> extends StatelessWidget {
   static const tilePadding = EdgeInsetsDirectional.fromSTEB(12, 4, 12, 4);
 
   final String label;
-  final double width;
   final T selected;
   final List<Choice<T>> choices;
   final ValueChanged<T> onSelected;

@@ -54,6 +54,15 @@ void main() {
       expect(r.target, const Note(9, 1));
       expect(r.inTune, isTrue);
     });
+
+    test('the verdict goes by the cents as they are written', () {
+      TunerReading off(double cents) =>
+          TunerReading.of(440 * math.pow(2, cents / 1200).toDouble());
+      expect(off(5.4).wholeCents, 5);
+      expect(off(5.4).inTune, isTrue);
+      expect(off(-5.4).inTune, isTrue);
+      expect(off(5.6).inTune, isFalse);
+    });
   });
 
   group('TunerController', () {
@@ -74,6 +83,59 @@ void main() {
       expect(tuner.status, TunerStatus.idle);
       expect(tuner.frequency, isNull);
       expect(mic.isCapturing, isFalse);
+    });
+
+    test('gives twenty readings a second, whatever the pieces', () async {
+      final mic = FakeMicInput();
+      final tuner = TunerController(mic);
+      await tuner.start();
+      var readings = 0;
+      tuner.addListener(() => readings++);
+      // Three seconds in pieces of 30 ms, the pitch always a little higher:
+      // every reading is told.
+      var turns = 0.0;
+      for (var i = 0; i < 100; i++) {
+        final piece = Float64List(480);
+        for (var s = 0; s < 480; s++) {
+          turns += (110 + (i * 480 + s) / 2000) / 16000;
+          piece[s] = 0.3 * math.sin(2 * math.pi * turns);
+        }
+        mic.add(piece);
+        await Future<void>.delayed(Duration.zero);
+      }
+      // Fifteen, when what was over at a reading was thrown away.
+      expect(readings, greaterThan(52));
+      await tuner.stop();
+      tuner.dispose();
+    });
+
+    test('a new string does not light the old note again', () async {
+      final mic = FakeMicInput();
+      final tuner = TunerController(mic);
+      await tuner.start();
+      for (var i = 0; i < 10; i++) {
+        mic.add(_sine(55, 800, chunk: i));
+        await Future<void>.delayed(Duration.zero);
+      }
+      for (var i = 0; i < 12; i++) {
+        mic.add(Float64List(800));
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(tuner.held, isTrue);
+      final heard = <double?>[];
+      tuner.addListener(() {
+        if (!tuner.held) heard.add(tuner.frequency);
+      });
+      for (var i = 0; i < 6; i++) {
+        mic.add(_sine(110, 800, chunk: i));
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(heard, isNotEmpty);
+      for (final hz in heard) {
+        expect(hz, closeTo(110, 3));
+      }
+      await tuner.stop();
+      tuner.dispose();
     });
 
     test('reports a refused microphone', () async {
@@ -140,6 +202,36 @@ void main() {
     await tester.tap(find.tooltip('Metronome'));
     await tester.pumpAndSettle();
     expect(mic.isCapturing, isFalse);
+  });
+
+  testWidgets('a reading redraws the dial and the scale, not the rows under '
+      'them', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    final mic = FakeMicInput();
+    await tester.pumpWidget(
+      LowEndApp(toneOutput: SilentToneOutput(), micInput: mic),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.tooltip('Tuner'));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 5; i++) {
+      mic.add(_sine(98, 1600, chunk: i));
+      await tester.pump();
+    }
+    final rebuilt = <String>{};
+    debugOnRebuildDirtyWidget = (element, _) =>
+        rebuilt.add(element.widget.runtimeType.toString());
+    for (var i = 5; i < 15; i++) {
+      // A little sharp, then a little flat: the readings move.
+      mic.add(_sine(98 + (i % 2) * 0.8, 1600, chunk: i));
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    debugOnRebuildDirtyWidget = null;
+    expect(rebuilt, containsAll(['_StrobeDisc', '_CentsBar']));
+    expect(rebuilt, isNot(contains('ReferencePitchRow')));
+    expect(rebuilt, isNot(contains('LabeledField')));
   });
 
   /// Opens the tuner on a narrow phone and plays [hz] until a reading shows.

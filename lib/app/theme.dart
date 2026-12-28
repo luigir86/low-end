@@ -303,8 +303,10 @@ abstract final class LowEndTheme {
         activeFill: active,
         onActiveFill: onActive,
         // The strobe at rest is a quiet grey of the palette, far from the
-        // saturated verdict colours.
-        strobeIdle: shade(0.5),
+        // saturated verdict colours: as dark as its blocks may be and still
+        // stand 3 : 1 on the disc (WCAG 1.4.11), so that at rest it does
+        // not look lit next to the other dials (was 0.5, 3.7 : 1).
+        strobeIdle: shade(0.44),
         strobeOuter: shade(0.66),
         strobeInner: ink,
         // The tabs on the ground, like the rest of the screen, under a thin
@@ -334,24 +336,6 @@ abstract final class LowEndTheme {
         beatReceded: Color.lerp(disc, ground, 0.6)!,
         beatSilent: Color.alphaBlend(chord.withValues(alpha: 0.35), disc),
         beatWeak: Color.alphaBlend(chord.withValues(alpha: 0.6), disc),
-      ),
-    );
-  }
-
-  /// Preview another accent on the neutrals of a palette (the active one
-  /// unless [on] says otherwise).
-  static ThemeData withAccent(Color accent, {BrandPalette? on}) {
-    final base = on ?? LowEndBrand.palette;
-    return forPalette(
-      BrandPalette(
-        name: 'Preview',
-        brand: accent,
-        accent: accent,
-        dark: base.dark,
-        light: base.light,
-        active: base.active,
-        activeSoft: base.activeSoft,
-        tint: base.tint,
       ),
     );
   }

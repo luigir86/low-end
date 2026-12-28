@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:clock/clock.dart' as wall;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_soloud/flutter_soloud.dart';
 
@@ -125,6 +126,10 @@ class BarLoopPlayer {
   /// was: until then it reports no position (see [_untilOwnStart]).
   Duration? _startsAt;
 
+  /// Where in its loop that voice comes in (see [play] with landsOn), until
+  /// it does.
+  Duration _comesInAt = Duration.zero;
+
   /// How many times [stop] was called: a play that a stop overtook while it
   /// got ready starts nothing (it throws [LoopNotWanted]).
   var _stops = 0;
@@ -201,6 +206,12 @@ class BarLoopPlayer {
   /// too close or gone, on the next one), the old loop let go there at the
   /// level it was let down to.
   ///
+  /// [landsOn], for a loop that hands over the same music carried on, says
+  /// how many bars into itself it comes in, given how many bars after its
+  /// own start the old loop would be then: only here is it known on which
+  /// bar line the new one lands, later than aimed at when it took long to
+  /// get ready.
+  ///
   /// [atMeeting], for a loop that starts [fromTheTop] while the other
   /// one hands over (see [beginHandOver]), comes in where the other's new
   /// loop does, this loop playing on until then, let down with it: the
@@ -221,6 +232,7 @@ class BarLoopPlayer {
     Future<Uint8List> Function(Duration position)? tailFor,
     bool handOver = false,
     bool atMeeting = false,
+    int Function(int bars)? landsOn,
     bool Function()? wanted,
   }) async {
     // A stop while this play gets ready overtakes it (see [_stops]).
@@ -301,7 +313,10 @@ class BarLoopPlayer {
         : oldWaits != null
         ? -oldWaits
         : _soloud.getPosition(old);
-    final since = Stopwatch()..start();
+    // Its place in the loop at a time counted from then.
+    final oldFrom = oldWaits == null ? Duration.zero : _comesInAt;
+    final oldReadAt = waitedFrom;
+    final since = wall.clock.stopwatch()..start();
     var position = Duration.zero;
     var delay = Duration.zero;
     if (carryOn) {
@@ -353,7 +368,7 @@ class BarLoopPlayer {
       try {
         final loading = _Tail.load(
           tailFor,
-          oldThen + (wait ?? Duration.zero),
+          oldFrom + oldThen + (wait ?? Duration.zero),
           _length,
           since,
           _soloud,
@@ -452,14 +467,25 @@ class BarLoopPlayer {
       // The other loop is playing: come in on its next "one", on the
       // engine's own clock, read once for the start and the stop below.
       delay = wait;
-      position = Duration.zero;
       startsAt = waitedFrom + wait;
+      position = Duration.zero;
+      if (landsOn != null &&
+          handingOver &&
+          oldThen != null &&
+          _bar > Duration.zero) {
+        final then = oldFrom + oldThen + (startsAt - oldReadAt);
+        final bars = (then.inMicroseconds / _bar.inMicroseconds).round();
+        position = bar * landsOn(bars);
+        if (position >= length) position = Duration.zero;
+      }
       handle = _soloud.playScheduled(
         source,
         startsAt,
         looping: true,
         volume: _volume,
       );
+      // Before it comes in: its start stays where it was scheduled.
+      if (position > Duration.zero) _soloud.seek(handle, position);
       final t = tail?.playAt(
         startsAt,
         handingOver ? _volume * _handOverDown : _volume,
@@ -472,6 +498,7 @@ class BarLoopPlayer {
     _length = length;
     _bar = bar;
     _startsAt = startsAt;
+    _comesInAt = startsAt == null ? Duration.zero : position;
     _heardFrom = switchAt == null ? null : switchAt + _switchLead;
     transport.unregister(name, old);
     transport.register(name, handle, bar, startsAt: startsAt);
@@ -752,7 +779,7 @@ class BarLoopPlayer {
         heardTail != null &&
         _soloud.getIsValidVoiceHandle(heard.handle)) {
       try {
-        final since = Stopwatch()..start();
+        final since = wall.clock.stopwatch()..start();
         final tail = await _Tail.load(
           heardTail,
           _soloud.getPosition(heard.handle),

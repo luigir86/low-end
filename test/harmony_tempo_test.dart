@@ -10,7 +10,7 @@ import 'package:low_end/audio/audio_scope.dart';
 import 'package:low_end/audio/click_output.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<ByteData> _font(String path) async =>
@@ -47,7 +47,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
-    scope.navigation.open(AppSection.drone);
+    scope.navigation.open(AppSection.harmony);
     await tester.pumpAndSettle();
     return scope;
   }
@@ -57,8 +57,8 @@ void main() {
       tester,
     ) async {
       final scope = await open(tester, scale: scale);
-      for (final voicing in [DroneVoicing.progression, DroneVoicing.root]) {
-        scope.drone.setVoicing(voicing);
+      for (final voicing in [HarmonyVoicing.progression, HarmonyVoicing.root]) {
+        scope.harmony.setVoicing(voicing);
         await tester.pumpAndSettle();
         final mode = tester.getRect(find.byKey(const Key('voicingMenu')));
         final tempo = tester.getRect(find.byKey(const Key('harmonyTempo')));
@@ -87,7 +87,7 @@ void main() {
     await tester.tap(find.text('120 BPM'));
     await tester.pumpAndSettle();
     expect(scope.metronome.bpm, 120);
-    expect(scope.navigation.section, AppSection.drone);
+    expect(scope.navigation.section, AppSection.harmony);
     expect(find.text('♩ = 120'), findsOneWidget);
     // Set on the metronome, it shows here too.
     scope.metronome.setBpm(96);

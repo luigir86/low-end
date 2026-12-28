@@ -8,8 +8,8 @@ import 'package:low_end/audio/audio_scope.dart';
 import 'package:low_end/audio/click_output.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 import 'package:low_end/widgets/reference_pitch_row.dart';
 import 'package:low_end/widgets/row_controls.dart';
@@ -265,16 +265,16 @@ void main() {
     final scope = await _pump(tester, AppSettings());
     await tester.tap(find.tooltip('Harmony').last);
     await tester.pumpAndSettle();
-    scope.drone
+    scope.harmony
       ..setProgression(Progression.twoFiveOne)
-      ..setVoicing(DroneVoicing.progression);
+      ..setVoicing(HarmonyVoicing.progression);
     await tester.pump();
     await tester.tap(find.text('C').first);
     await tester.pump();
     // II–V–I in C starts on Dm7: D F A C.
     expect(find.text('D F A C'), findsOneWidget);
     expect(find.textContaining(' of C'), findsNothing);
-    scope.drone.stop();
+    scope.harmony.stop();
   });
 
   testWidgets('the instrument field is as tall as the reference A under it', (

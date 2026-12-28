@@ -9,6 +9,8 @@ import '../../widgets/dial.dart';
 /// once kept a wheel there (RF-PLY-03). The ring of the wave sits
 /// inside the band, between it and the hub.
 class PlayerDialGeometry extends DialGeometry {
+  /// The band is kept with no track too, so that the ring never changes
+  /// size when a track opens (Luigi, 28 December 2026).
   PlayerDialGeometry(super.size);
 
   /// The smallest dial that shows the times: below it (a narrow landscape

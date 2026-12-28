@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/audio/click_output.dart';
 import 'package:low_end/audio/click_sound.dart';
@@ -287,6 +288,56 @@ void main() {
     metronome.tap(half * 2 + const Duration(milliseconds: 20));
     metronome.tap(half * 3);
     expect(metronome.bpm, 120, reason: 'a slightly late tap is averaged');
+  });
+
+  test('a tap from a new button (the phone turned) starts a new count', () {
+    for (final ms in [5000, 5500, 6000]) {
+      metronome.tap(Duration(milliseconds: ms));
+    }
+    expect(metronome.bpm, 120);
+    // The button made again counts from its own zero.
+    metronome.tap(const Duration(milliseconds: 100));
+    expect(metronome.bpm, 120);
+    metronome.tap(const Duration(milliseconds: 700));
+    expect(metronome.bpm, 100);
+  });
+
+  test('a change while it waits for the piano waits for the bar line too', () {
+    fakeAsync((async) {
+      final waiting = MetronomeController(output);
+      output.delay = const Duration(seconds: 2);
+      waiting.start();
+      async.elapse(const Duration(milliseconds: 500));
+      expect(waiting.waitLeft, isNotNull);
+      waiting.setSubdivision(Subdivision.eighths);
+      async.elapse(Duration.zero);
+      expect(output.fromTheTop, isTrue);
+      // Heard, a change carries on from where the bar is.
+      output.delay = Duration.zero;
+      waiting.setBackbeat(true);
+      async.elapse(const Duration(seconds: 3));
+      waiting.setBackbeat(false);
+      async.elapse(Duration.zero);
+      expect(output.fromTheTop, isFalse);
+      waiting.dispose();
+    });
+  });
+
+  test('the light keeps to the sound: a bar is the samples it plays', () async {
+    for (final (signature, bpm) in [
+      (TimeSignature.fourFour, 138),
+      (TimeSignature.sixEight, 138),
+      (TimeSignature.fourFour, 97),
+    ]) {
+      metronome
+        ..setSignature(signature)
+        ..setBpm(bpm);
+      await metronome.start();
+      final heard = _samples(output.bar!) * 1000000 / ClickSound.sampleRate;
+      // A microsecond a bar: two thousandths of a second an hour.
+      expect(metronome.barLength.inMicroseconds, closeTo(heard, 1));
+      await metronome.stop();
+    }
   });
 
   test('a pause between taps starts a new count', () {

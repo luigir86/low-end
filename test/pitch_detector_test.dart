@@ -32,6 +32,21 @@ void main() {
     }
   });
 
+  test('a low string whose octave is louder is not read an octave up', () {
+    // E♭1 just after the pluck: mostly its second harmonic, and noise.
+    final random = math.Random(1);
+    final string = _string(38.89, n, harmonics: [0.12, 1, 0.1, 0.35, 0.08]);
+    final heard = Float64List.fromList([
+      for (final s in string) s + (random.nextDouble() - 0.5) * 0.02,
+    ]);
+    expect(detector.detect(heard), closeTo(38.89, 0.4));
+    // A note really that high stays there, clean or not.
+    final real = Float64List.fromList([
+      for (final s in _string(77.78, n)) s + (random.nextDouble() - 0.5) * 0.15,
+    ]);
+    expect(detector.detect(real), closeTo(77.78, 0.8));
+  });
+
   test('keeps following a fading string through the noise', () {
     // A quiet A string, as it rings out, under room noise.
     final random = math.Random(2);

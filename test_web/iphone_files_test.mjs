@@ -115,6 +115,58 @@ test('a browser that cannot share says to save the file instead', async () => {
   assert.deepEqual((await probe()).errors, []);
 });
 
+test('the QR code of a song is sent as a picture, and read back from one', async () => {
+  await openApp({ link: '#/song?title=Ballad&artist=Low%20End&key=G&chords=I-vi-IV.V-I&bpm=72' });
+  // The first opening reloads itself once its service worker is in.
+  await waitFor('the page of the song under the worker', async () =>
+    (await browser.run(() => window.crossOriginIsolated && !!navigator.serviceWorker.controller)) && find(/^Save$/), 90000);
+  await sleep(1000);
+  // The picture shared is kept, and is what the chooser then gives.
+  await browser.run(() => {
+    const share = navigator.share;
+    navigator.share = function (data) {
+      window.__sent = data;
+      return share.call(this, data);
+    };
+    const click = HTMLInputElement.prototype.click;
+    HTMLInputElement.prototype.click = function () {
+      click.call(this);
+      if (this.type !== 'file') return;
+      const chosen = new DataTransfer();
+      chosen.items.add(window.__sent.files[0]);
+      this.files = chosen.files;
+      this.dispatchEvent(new Event('change'));
+    };
+  });
+  await tap(/^Share$/);
+  await waitFor('the button that sends', () => find(/^Send$/), 10000);
+  // The picture is drawn as the page opens.
+  await sleep(2000);
+  await tap(/^Send$/);
+  const shared = await waitFor('the picture shared', async () => (await probe()).shares[0], 10000);
+  assert.notEqual(shared.active, false, 'shared after the touch had ended: Safari refuses it');
+  assert.equal(shared.files[0].name, 'Ballad.png');
+  assert.equal(shared.files[0].type, 'image/png');
+  assert.match(await browser.run(() => window.__sent.text), /^Ballad – Low End\n[\s\S]*song\.html#title=Ballad/);
+  await tap(/^Back$/);
+  await tap(/^Close$/);
+  await appOnScreen();
+  await tap(/^Songs$/);
+  // The sheet, its page and the menu each stop before they are touched.
+  await sleep(800);
+  await tap(/^My songs/, { role: 'tab' });
+  await sleep(800);
+  await tap(/^Import$/);
+  await sleep(500);
+  await tap(/^From a picture/, { role: null });
+  assert.equal(await waitFor('the chooser', async () => (await probe()).choosers[0], 10000), 'image/*');
+  await waitFor('the page of the song read', () => find(/^Save$/), 20000);
+  await tap(/^Save$/);
+  await appOnScreen();
+  await tap(/^Songs$/);
+  await waitFor('the song in the list', () => find(/^Ballad/), 10000);
+  assert.deepEqual((await probe()).errors, []);
+});
 
 test('a take played to its end then loops between A and B', async () => {
   await openApp();

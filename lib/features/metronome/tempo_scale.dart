@@ -26,6 +26,9 @@ class TempoScale extends StatefulWidget {
 
 class _TempoScaleState extends State<TempoScale>
     with SingleTickerProviderStateMixin {
+  /// How far a screen reader's increase or decrease goes, in BPM.
+  static const _readerStep = 5;
+
   /// The tempo under the mark, with its decimals while the scale moves.
   late final _position = AnimationController.unbounded(
     vsync: this,
@@ -145,15 +148,19 @@ class _TempoScaleState extends State<TempoScale>
         final bpm = _metronome.bpm;
         final up = bpm < _metronome.maxTempo;
         final down = bpm > MetronomeController.minBpm;
+        // A screen reader goes by fives, to the next round number: − and +
+        // are there for the single steps.
+        String after(int way) =>
+            l10n.bpmValue('${_metronome.nudged(way, _readerStep)}');
         return Semantics(
           slider: true,
           label: l10n.tempoScale,
           hint: l10n.tempoScaleHint,
           value: l10n.bpmValue('$bpm'),
-          increasedValue: up ? l10n.bpmValue('${bpm + 1}') : null,
-          decreasedValue: down ? l10n.bpmValue('${bpm - 1}') : null,
-          onIncrease: up ? () => _metronome.step(1) : null,
-          onDecrease: down ? () => _metronome.step(-1) : null,
+          increasedValue: up ? after(1) : null,
+          decreasedValue: down ? after(-1) : null,
+          onIncrease: up ? () => _metronome.nudge(1, _readerStep) : null,
+          onDecrease: down ? () => _metronome.nudge(-1, _readerStep) : null,
           excludeSemantics: true,
           child: RawGestureDetector(
             key: const Key('metronomeTempoScale'),
@@ -251,7 +258,11 @@ class _ScalePainter extends CustomPainter {
         canvas,
         here,
         '$bpm',
-        style.copyWith(color: faded(style.color!)),
+        style.copyWith(
+          color: style.color!.withValues(
+            alpha: style.color!.a * ScaleLook.shownNumber(here, size.width),
+          ),
+        ),
         scaler,
       );
     }

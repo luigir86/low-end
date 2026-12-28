@@ -113,10 +113,6 @@ class SectionFloat extends InheritedWidget {
     );
   }
 
-  /// The ring and the hub of a section: they stay on the disc and fade
-  /// with their section (see [page]).
-  static Widget ring(BuildContext context, Widget child) => child;
-
   /// A row of controls: it fades with its section (see [page]) and drifts a
   /// little the way the finger goes, over the still disc.
   static Widget row(BuildContext context, Widget child, {required Axis axis}) {

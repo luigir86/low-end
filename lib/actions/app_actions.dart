@@ -8,8 +8,9 @@ import '../app/install_app.dart';
 import '../app/settings.dart';
 import '../audio/pitch.dart';
 import '../audio/recorded_track.dart';
-import '../features/harmony/drone_controller.dart';
+import '../features/harmony/giro_text.dart';
 import '../features/harmony/harmony.dart';
+import '../features/harmony/harmony_controller.dart';
 import '../features/metronome/metronome_controller.dart';
 import '../features/metronome/subdivision.dart';
 import '../features/metronome/time_signature.dart';
@@ -17,6 +18,8 @@ import '../features/player/player_controller.dart';
 import '../features/player/recording_controller.dart';
 import '../features/player/take_name.dart';
 import '../features/songs/example_song.dart';
+import '../features/songs/song.dart';
+import '../features/songs/song_book.dart';
 import '../features/tuner/reference_tone.dart';
 import '../features/tuner/tuner_controller.dart';
 import '../features/tuner/tuner_reading.dart';
@@ -78,7 +81,7 @@ class ActionError implements Exception {
 /// pauses the metronome and Harmony (`_pauseForTuner` in low_end_app.dart).
 class AppActions {
   AppActions({
-    required this.drone,
+    required this.harmony,
     required this.metronome,
     required this.tuner,
     this.referenceTone,
@@ -88,11 +91,12 @@ class AppActions {
     required this.settings,
     this.openLink = about.openLink,
     this.shareApp,
+    this.shareSong,
     this.install,
     this.showInstall,
   });
 
-  final DroneController drone;
+  final HarmonyController harmony;
   final MetronomeController metronome;
   final TunerController tuner;
 
@@ -105,6 +109,9 @@ class AppActions {
   final AppNavigation navigation;
   final AppSettings settings;
 
+  /// The player's own songs.
+  SongBook get songs => settings.songs;
+
   /// Opens a web address outside the app (the store page for rate_app); a
   /// test passes one that only writes the address down.
   final Future<void> Function(String url) openLink;
@@ -113,6 +120,10 @@ class AppActions {
   /// app's language (the "Share" button of the settings); null where there
   /// is none (some tests).
   final Future<void> Function()? shareApp;
+
+  /// Opens the page that shares a song of the player's own; null where there
+  /// is none (some tests).
+  final Future<void> Function(Song song)? shareSong;
 
   /// Whether and how the web app can be installed from where it runs; null
   /// where there is nothing to install (some tests).
@@ -126,7 +137,7 @@ class AppActions {
     'type': 'string',
     'description':
         'Note name in English (A, Bb, F#) or solfège (La, Sib, Fa#, Ré). The '
-        'drone always plays it in octave 3 (A3 = 220 Hz with A4 at 440), so '
+        'harmony always plays it in octave 3 (A3 = 220 Hz with A4 at 440), so '
         'an octave number, if given, is ignored.',
   };
 
@@ -135,12 +146,16 @@ class AppActions {
       name: 'get_state',
       description:
           'Returns what the app is doing now, without changing anything: the '
-          'section on screen (metronome, drone, tuner, player); the tuner (status '
+          'section on screen (metronome, harmony, tuner, player); the tuner (status '
           'idle, starting, listening, permissionDenied or failed, the '
           'last note heard with its cents off, and whether its tuning fork '
           'sounds); the Harmony section, called '
-          'drone (playing, note, voicing, chord, progression, style, held tone, '
-          'current step of a progression and the bar it starts from); the metronome (playing, '
+          'harmony (playing, note, voicing, chord, progression, its chords in '
+          'Roman numerals, whether its key is minor, the title of the song '
+          'it is, style, held tone, '
+          'current step of a progression and the bar it starts from); the '
+          "player's own songs, as song_save takes them, and whether the page "
+          'of a song is open; the metronome (playing, '
           'tempo, time signature, subdivision, click on 2 and 4); the '
           'Player (the track open with its name and length in seconds, '
           'playing, position in seconds, and the problem if the last file '
@@ -170,7 +185,7 @@ class AppActions {
       parameters: {
         'section': {
           'type': 'string',
-          'enum': ['metronome', 'drone', 'player', 'tuner'],
+          'enum': ['metronome', 'harmony', 'player', 'tuner'],
         },
       },
       required: ['section'],
@@ -209,11 +224,12 @@ class AppActions {
     const AppAction(
       name: 'tuner_tone_stop',
       description:
-          "Stops the tuner's tuning fork. The microphone stays off until "
+          "Stops the tuner's tuning fork. If the tuner was listening when it "
+          'started, it listens again; otherwise the microphone stays off until '
           'tuner_start or a touch on the middle of the dial.',
     ),
     const AppAction(
-      name: 'drone_play',
+      name: 'harmony_play',
       description:
           'Opens the Harmony section (so the tuner, if listening, stops '
           'listening) and plays the piano to practise on: a note, a chord or '
@@ -222,10 +238,10 @@ class AppActions {
           "playing, the piano comes in on the metronome's next bar line, "
           'after a countdown shown on screen; "playing" is already true '
           'then.',
-      parameters: _droneParameters,
+      parameters: _harmonyParameters,
     ),
     const AppAction(
-      name: 'drone_stop',
+      name: 'harmony_stop',
       description:
           'Stops the Harmony piano (also during the countdown before it '
           'comes in). Does not change section.',
@@ -258,18 +274,117 @@ class AppActions {
       parameters: _metronomeParameters,
     ),
     const AppAction(
-      name: 'drone_set',
+      name: 'harmony_set',
       description:
           'Changes the Harmony settings (give any of them) without starting, '
           'stopping or changing section.',
-      parameters: _droneParameters,
+      parameters: _harmonyParameters,
+    ),
+    const AppAction(
+      name: 'song_save',
+      description:
+          "Keeps a song among the player's own, in the place of the one with "
+          'the same title if there is one; the title of an example gets a '
+          'number after it. Nothing is played: play it with harmony_play and '
+          'its title as song. To propose a song without saving it, give the '
+          'person a link such as lowend://song?title=Ballad&key=G&'
+          'chords=I-vi-IV.V-I&bpm=72&time_signature=4/4&style=arpeggio, with '
+          'the same fields: it opens its page, where they decide.',
+      parameters: {
+        'title': {
+          'type': 'string',
+          'description': 'Its name, at most 40 characters.',
+        },
+        'artist': {
+          'type': 'string',
+          'description':
+              'Who made it known, at most 40 characters; left out, it has '
+              'none.',
+        },
+        'key': {
+          'type': 'string',
+          'description':
+              'The key: a letter with b or # if needed, and m for a minor '
+              'one: G, Bb, F#m.',
+        },
+        'chords': {
+          'type': 'string',
+          'description':
+              'The chords as Roman numerals in that key, 4, 8 or 12 bars '
+              'parted by |, each with one chord or two parted by a space: '
+              '"I | vi | IV V | I". Small letters for minor chords, capitals '
+              'for the others, with b or # before the numeral off the major '
+              'scale (bVII, also in a minor key: i | bVI | bIII | bVII); '
+              'after it 7 (V7 dominant, ii7 minor seventh), maj7, 7b9, m7b5 '
+              '(ii only in small letters: iim7b5), dim (viidim) or sus4.',
+        },
+        'bpm': {
+          'type': 'integer',
+          'minimum': MetronomeController.minBpm,
+          'maximum': MetronomeController.maxEighthBpm,
+          'description':
+              'The tempo, in the beats of the time signature; at most 250, '
+              'more only in the bars counted in eighths.',
+        },
+        'time_signature': {
+          'type': 'string',
+          'enum': [
+            '1/1',
+            '2/4',
+            '3/4',
+            '4/4',
+            '5/4',
+            '6/8',
+            '7/8',
+            '9/8',
+            '12/8',
+          ],
+          'description': '4/4 if not given.',
+        },
+        'style': {
+          'type': 'string',
+          'enum': ['held', 'beat', 'arpeggio', 'walking'],
+          'description':
+              'How the piano plays it, as in harmony_play; beat if not given.',
+        },
+      },
+      required: ['title', 'key', 'chords', 'bpm'],
+    ),
+    const AppAction(
+      name: 'song_delete',
+      description:
+          "Deletes one of the player's own songs. It cannot be undone: ask "
+          'the person first.',
+      parameters: {
+        'title': {
+          'type': 'string',
+          'description': 'Its title, as in the state under songs.',
+        },
+      },
+      required: ['title'],
+    ),
+    const AppAction(
+      name: 'song_share',
+      description:
+          "Opens the page that shares one of the player's own songs: its QR "
+          "code, which another phone's camera opens in Low End, and a button "
+          "with which the person sends it through the phone's share sheet, as "
+          'a picture with its chords and a link.',
+      parameters: {
+        'title': {
+          'type': 'string',
+          'description': 'Its title, as in the state under songs.',
+        },
+      },
+      required: ['title'],
     ),
     const AppAction(
       name: 'player_open',
       description:
           "Opens the Player and the phone's file chooser, where the person "
           'picks an audio file (MP3, M4A, WAV, FLAC). Only the person can '
-          'choose; the answer comes when the chooser closes. In the web app '
+          'choose; the answer comes when the chooser closes. Over a take not '
+          'saved the app asks before deleting it. In the web app '
           'the chooser needs a touch on the page, so this action fails '
           'there.',
     ),
@@ -396,7 +511,8 @@ class AppActions {
       name: 'player_record',
       description:
           'Opens the Player and records a take from the microphone, like '
-          'REC; the track open pauses. Android asks for the microphone the '
+          'REC; the track open pauses. Fails while a take that is not saved '
+          'is open: close it first, if the person agrees to lose it. Android asks for the microphone the '
           'first time. Recording stops when the Player leaves the screen or '
           'the app goes to the background, and the take is kept.',
     ),
@@ -436,7 +552,7 @@ class AppActions {
     AppAction(
       name: 'set_reference_pitch',
       description:
-          'Sets the frequency of A4, shared by the tuner and the drone, '
+          'Sets the frequency of A4, shared by the tuner and the harmony, '
           'and saves it in the settings. Whole hertz only.',
       parameters: {
         'hz': {
@@ -535,6 +651,14 @@ class AppActions {
               'Turns off swiping between sections (the tabs and the actions '
               'still work).',
         },
+        'harmony_all_bars': {
+          'type': 'boolean',
+          'description':
+              'Shows every bar of a progression or song longer than the '
+              'chord row at once, in lines of four over the bottom of the '
+              'Harmony circle, as the arrow over the row does; false shows '
+              'one line. Portrait only; kept for every song.',
+        },
       },
     ),
     const AppAction(
@@ -617,7 +741,7 @@ class AppActions {
     },
   };
 
-  static const _droneParameters = {
+  static const _harmonyParameters = {
     'note': _note,
     'voicing': {
       'type': 'string',
@@ -651,28 +775,36 @@ class AppActions {
       'enum': [
         'oneSixFourFive',
         'oneFiveSixFour',
+        'pachelbel',
+        'mixolydian',
         'andalusian',
         'blues',
         'minorBlues',
+        'jazzBlues',
         'twoFiveOne',
         'minorTwoFiveOne',
         'oneSixTwoFive',
         'rhythmChanges',
         'circleOfFifths',
+        'minorCircleOfFifths',
       ],
       'description':
           'The progression played when voicing is "progression", one chord a '
-          'bar (two in Rhythm changes), each 4, 8 or 12 bars long, from the '
-          'easiest: pop and rock '
-          '(I-vi-IV-V, I-V-vi-IV or the Andalusian cadence, '
-          'minor), blues (12-bar blues, minor blues) and jazz (ii-V-I as '
+          'bar (two in some bars of Rhythm changes and the jazz blues), each '
+          '4, 8 or 12 bars long, from the easiest: pop and rock '
+          '(I-vi-IV-V, I-V-vi-IV, Pachelbel\'s Canon as D A Bm F#m G D G A, '
+          'Mixolydian I-bVII-IV-I as F Eb Bb F, or the Andalusian cadence, '
+          'minor), blues (12-bar blues, minor blues, the jazz blues of a '
+          'jam session as F7 | Bb7 | F7 | Cm7 F7 | Bb7 | Bdim | F7 | D7 | '
+          'Gm7 | C7 | F7 D7 | Gm7 C7) and jazz (ii-V-I as '
           'Dm7 G7 Cmaj7 A7, minor ii-V-i as Dm7b5 G7b9 Cm7 Cm7, I-VI-ii-V as '
           'Cmaj7 A7 Dm7 G7, the turnaround of I Got Rhythm, Rhythm changes as '
           'the 8-bar A section of I Got Rhythm with two chords a bar, Cmaj7 '
           'A7 | Dm7 G7 | Cmaj7 A7 | Dm7 G7 | Cmaj7 C7 | Fmaj7 F#dim | Cmaj7 '
           'A7 | Dm7 G7, the second chord halfway through the bar in 4/4, '
-          'circle of fifths in 8 bars as in Autumn Leaves; the major ii-V-I '
-          'and the circle end on a VI7 that turns the loop around, the minor '
+          'circle of fifths in 8 bars as in Autumn Leaves, and the one in minor '
+          'as Am7 Dm7 G7 Cmaj7 Fmaj7 Bm7b5 E7b9 Am7; the major ii-V-I '
+          'and the major circle end on a VI7 that turns the loop around, the minor '
           'ii-V-i rests on the i for two bars). I-vi-IV-V, the "giro di Do", is the one '
           'chosen first. Numerals are written as musicians write them: small '
           'letters for minor chords (i, ii, iv, vi), capitals for major and '
@@ -718,26 +850,21 @@ class AppActions {
     },
     'song': {
       'type': 'string',
-      'enum': [
-        'Stand by Me',
-        'With or Without You',
-        'Hit the Road Jack',
-        'Sweet Home Chicago',
-        'Mr. P.C.',
-        'Tune Up',
-        'Blue Bossa',
-        'I Got Rhythm',
-        'Autumn Leaves',
-      ],
       'description':
-          'An example song, a preset: sets its key, its progression, its '
-          'tempo (the metronome goes to 4/4 at that tempo; I Got Rhythm plays '
-          'Rhythm changes, two chords a bar) and its style on '
-          'the piano (the held tone gives way to it), as touching it in the '
-          'list of example songs does: walking for Mr. P.C., Tune Up, I Got '
-          'Rhythm and Autumn Leaves, arpeggio for Blue Bossa, held for With '
-          'or Without '
-          'You, beat for the others. A note, progression, style or held '
+          'A song by its title, a preset: sets its key, its progression, its '
+          'tempo and time signature (the metronome goes to them) and its '
+          'style on the piano (the held tone gives way to it), as touching '
+          'it in the list of songs does. One of the examples: Stand by Me, '
+          "With or Without You, Canon in D, Hey Jude, Hit the "
+          'Road Jack, Sweet Home Chicago, Mr. P.C., '
+          "Billie's Bounce, Tune Up, Blue Bossa, I Got Rhythm, Autumn Leaves "
+          'or Fly Me to the Moon '
+          '(all in 4/4; I Got Rhythm plays Rhythm changes, two chords a bar; '
+          "walking for Mr. P.C., Billie's Bounce, Tune Up, I Got Rhythm, "
+          'Autumn Leaves and Fly Me to the Moon, arpeggio for Blue Bossa, held '
+          'for With or Without You and Canon in D, beat for the others). '
+          "Or one of the player's own, listed in the state "
+          'under songs (see song_save). A note, progression, style or held '
           'tone given too is applied after it.',
     },
   };
@@ -747,8 +874,10 @@ class AppActions {
   /// app directly (an assistant through the action layer, the screens) may.
   static const settingsActions = {'set_reference_pitch', 'settings_set'};
 
-  /// Actions that start the microphone (the tuner listening, a recording)
-  /// or discard, close or rename a track or a take. A web page could use
+  /// Actions that start the microphone (the tuner listening, a recording),
+  /// that discard, close or rename a track or a take, or that change the
+  /// player's own songs (a link that carries a song opens its page instead,
+  /// see song_link.dart). A web page could use
   /// them through a link with no one looking, so they too are refused from
   /// a link; the screens and an assistant calling the action layer directly
   /// may.
@@ -758,6 +887,28 @@ class AppActions {
     'player_record_stop',
     'player_close',
     'player_take_rename',
+    'song_save',
+    'song_delete',
+  };
+
+  /// Actions that would change the song being written on its page: refused
+  /// while it is open, since the page would only put it back.
+  static const _songActions = {
+    'harmony_play',
+    'harmony_set',
+    'metronome_start',
+    'metronome_set',
+    'song_save',
+    'song_delete',
+  };
+
+  /// The names the Harmony actions had when the section was called the
+  /// drone in the code: links and assistants that still use them get the
+  /// same actions.
+  static const formerNames = {
+    'drone_play': 'harmony_play',
+    'drone_stop': 'harmony_stop',
+    'drone_set': 'harmony_set',
   };
 
   /// Runs the action [name] and returns `{ok: true, state: …}`, or
@@ -769,6 +920,7 @@ class AppActions {
     Map<String, Object?> args = const {},
     bool fromLink = false,
   ]) async {
+    name = formerNames[name] ?? name;
     try {
       final action = catalog.where((a) => a.name == name).firstOrNull;
       if (action == null) throw ActionError('Unknown action "$name".');
@@ -781,9 +933,10 @@ class AppActions {
       }
       if (fromLink && noLinkActions.contains(name)) {
         throw ActionError(
-          '"$name" uses the microphone or closes or renames what is in the '
-          'Player, so it cannot be run from a link: use the app, or call '
-          'the action directly instead of through a lowend:// link.',
+          '"$name" uses the microphone, or changes what is in the Player or '
+          "among the player's songs, so it cannot be run from a link: use "
+          'the app, or call the action directly instead of through a '
+          'lowend:// link.',
         );
       }
       for (final key in args.keys) {
@@ -793,6 +946,12 @@ class AppActions {
       }
       for (final key in action.required) {
         if (args[key] == null) throw ActionError('"$name" needs "$key".');
+      }
+      if (songs.editing && args.isNotEmpty && _songActions.contains(name)) {
+        throw ActionError(
+          'The person is writing a song on its page: what it sets can only '
+          'be changed there until they save or close it.',
+        );
       }
       await _run(name, args);
       return {'ok': true, 'state': state()};
@@ -820,7 +979,12 @@ class AppActions {
       case 'get_state':
         break;
       case 'open_section':
-        navigation.open(_enum(AppSection.values, args['section']));
+        navigation.open(
+          // Harmony's former name, in links made before it was renamed.
+          args['section'] == 'drone'
+              ? AppSection.harmony
+              : _enum(AppSection.values, args['section']),
+        );
       case 'tuner_start':
         navigation.open(AppSection.tuner);
         // Opening the tab starts the tuner only when nothing plays and it was
@@ -931,6 +1095,12 @@ class AppActions {
       case 'player_record':
         final rec = _requireRecording();
         if (rec.active) throw ActionError('A take is already recording.');
+        if (player.hasUnsavedTake) {
+          throw ActionError(
+            'A take that is not saved is open, and a new one would delete it: '
+            'ask the person, then close it with player_close.',
+          );
+        }
         navigation.open(AppSection.player);
         await rec.start();
         if (!rec.active) {
@@ -957,13 +1127,13 @@ class AppActions {
           throw ActionError('"name" must be a text with letters or digits.');
         }
         player.renameTake(clean);
-      case 'drone_play':
-        final change = _droneChange(args);
+      case 'harmony_play':
+        final change = _harmonyChange(args);
         // Each sound plays from its own section; on the tuner it would
         // pause again at once.
-        navigation.open(AppSection.drone);
+        navigation.open(AppSection.harmony);
         change();
-        if (!drone.isPlaying) await drone.start();
+        if (!harmony.isPlaying) await harmony.start();
       case 'metronome_start':
         final change = _metronomeChange(args);
         navigation.open(AppSection.metronome);
@@ -979,10 +1149,10 @@ class AppActions {
           );
         }
         _metronomeChange(args)();
-      case 'drone_stop':
-        await drone.stop();
-      case 'drone_set':
-        _droneChange(args)();
+      case 'harmony_stop':
+        await harmony.stop();
+      case 'harmony_set':
+        _harmonyChange(args)();
       case 'set_reference_pitch':
         final hz = _number(args['hz'], 'hz');
         if (!isReferencePitch(hz)) {
@@ -1005,6 +1175,20 @@ class AppActions {
           );
         }
         await show();
+      case 'song_save':
+        try {
+          final song = Song.fromFields(args);
+          songs.save(song, replacing: songs.named(song.title)?.title);
+        } on FormatException catch (error) {
+          throw ActionError(error.message);
+        }
+      case 'song_delete':
+        songs.delete(_ownSong(args['title']).title);
+      case 'song_share':
+        final song = _ownSong(args['title']);
+        final share = shareSong;
+        if (share == null) throw ActionError('Sharing is not available here.');
+        await share(song);
       case 'share_app':
         final share = shareApp;
         if (share == null) throw ActionError('Sharing is not available here.');
@@ -1043,6 +1227,7 @@ class AppActions {
             : _enum(CircleLayout.values, args['circle_layout']);
         final screenOn = _bool(args, 'keep_screen_on');
         final locked = _bool(args, 'lock_gestures');
+        final allBars = _bool(args, 'harmony_all_bars');
         if (language != null) settings.setLanguage(code);
         if (naming != null) settings.setNaming(naming);
         if (transposition != null) settings.setTransposition(transposition);
@@ -1056,6 +1241,7 @@ class AppActions {
         if (layout != null) settings.setCircleLayout(layout);
         if (screenOn != null) settings.setKeepScreenOn(screenOn);
         if (locked != null) settings.setGesturesLocked(locked);
+        if (allBars != null) settings.setAllBars(allBars);
     }
   }
 
@@ -1094,9 +1280,9 @@ class AppActions {
     };
   }
 
-  /// Checks the drone arguments and returns the change they ask for, to be
+  /// Checks the harmony arguments and returns the change they ask for, to be
   /// made only once all of them are known to be good.
-  void Function() _droneChange(Map<String, Object?> args) {
+  void Function() _harmonyChange(Map<String, Object?> args) {
     int? pitchClass;
     if (args['note'] case final Object note) {
       pitchClass =
@@ -1105,7 +1291,7 @@ class AppActions {
     }
     final voicing = args['voicing'] == null
         ? null
-        : _enum(DroneVoicing.values, args['voicing']);
+        : _enum(HarmonyVoicing.values, args['voicing']);
     final progression = args['progression'] == null
         ? null
         : _enum(Progression.values, args['progression']);
@@ -1117,7 +1303,7 @@ class AppActions {
     final tone = styleArg == 'tone';
     final style = styleArg == null || tone
         ? null
-        : _enum(DroneStyle.values, styleArg);
+        : _enum(HarmonyStyle.values, styleArg);
     final heldToneArg = _bool(args, 'held_tone');
     if (heldToneArg != null && styleArg != null && heldToneArg != tone) {
       throw ActionError(
@@ -1126,17 +1312,17 @@ class AppActions {
     }
     final heldTone = heldToneArg ?? (styleArg == null ? null : tone);
     final flat = _bool(args, 'flat');
+    final title = args['song'];
+    final example = exampleSongs.where((s) => s.title == title).firstOrNull;
+    final own = example != null || title == null ? null : _ownSong(title);
     int? startBar;
     if (args['start_bar'] case final Object v) {
       final bar = _number(v, 'start_bar');
       final length =
-          ((progression ??
-                          exampleSongs
-                              .where((s) => s.title == args['song'])
-                              .firstOrNull
-                              ?.progression)
-                      ?.giro ??
-                  drone.music.giro)
+          (progression?.giro ??
+                  example?.progression.giro ??
+                  own?.giro ??
+                  harmony.music.giro)
               .length;
       if (bar != bar.roundToDouble() || bar < 1 || bar > length) {
         throw ActionError(
@@ -1145,33 +1331,42 @@ class AppActions {
       }
       startBar = bar.toInt() - 1;
     }
-    final song = switch (args['song']) {
-      null => null,
-      final Object title =>
-        exampleSongs.where((s) => s.title == title).firstOrNull ??
-            (throw ActionError(
-              '"song" must be one of '
-              '${exampleSongs.map((s) => s.title).join(', ')}.',
-            )),
-    };
     // Every change of one call is one change of the sound (RF-ARM-15).
-    return () => drone.applyAll(() {
-      if (song != null) {
-        applySong(song, drone: drone, metronome: metronome);
+    return () => harmony.applyAll(() {
+      if (example != null) {
+        applySong(
+          example,
+          harmony: harmony,
+          metronome: metronome,
+          songs: songs,
+        );
       }
-      if (pitchClass != null) drone.setPitchClass(pitchClass);
-      if (voicing != null) drone.setVoicing(voicing);
-      if (chord != null) drone.setChord(chord);
-      if (progression != null) drone.setProgression(progression);
-      if (startBar != null) drone.setStartBar(startBar);
-      if (style != null) drone.setStyle(style);
-      if (heldTone != null) drone.setContinuous(heldTone);
-      final key = drone.note.pitchClass;
-      if (flat != null && flat != drone.spelledFlat(key)) {
-        drone.toggleSpelling(key);
+      if (own != null) {
+        applyOwnSong(own, harmony: harmony, metronome: metronome, songs: songs);
       }
+      if (pitchClass != null) harmony.setPitchClass(pitchClass);
+      if (voicing != null) harmony.setVoicing(voicing);
+      if (chord != null) harmony.setChord(chord);
+      if (progression != null) {
+        songs.leave();
+        harmony.setProgression(progression);
+      }
+      if (startBar != null) harmony.setStartBar(startBar);
+      if (style != null) harmony.setStyle(style);
+      if (heldTone != null) harmony.setContinuous(heldTone);
+      final key = harmony.music.note.pitchClass;
+      if (flat != null) harmony.setSpelling(key, flat: flat);
     });
   }
+
+  /// The player's own song called [title].
+  Song _ownSong(Object? title) =>
+      songs.named('$title') ??
+      (throw ActionError(
+        'No song is called "$title". The examples are '
+        '${exampleSongs.map((s) => s.title).join(', ')}; the player\'s own: '
+        '${songs.songs.isEmpty ? 'none' : songs.songs.map((s) => s.title).join(', ')}.',
+      ));
 
   /// The boolean argument [key], or null when not given.
   static bool? _bool(Map<String, Object?> args, String key) =>
@@ -1211,6 +1406,7 @@ class AppActions {
         'circle_layout': settings.circleLayout.name,
         'keep_screen_on': settings.keepScreenOn,
         'lock_gestures': settings.gesturesLocked,
+        'harmony_all_bars': settings.allBars,
       },
       'tuner': {
         'status': tuner.status.name,
@@ -1229,28 +1425,34 @@ class AppActions {
                 'in_tune': reading.inTune,
               },
       },
-      'drone': {
-        'playing': drone.isPlaying,
-        'note': noteId(drone.note),
-        'frequency_hz': _round(drone.frequency),
-        'voicing': drone.voicing.name,
-        'chord': drone.chord.name,
-        'progression': drone.progression.name,
-        'style': drone.continuous ? 'tone' : drone.style.name,
-        'held_tone': drone.continuous,
-        'flat': drone.spelledFlat(drone.note.pitchClass),
-        'progression_step': drone.voicing == DroneVoicing.progression
-            ? drone.step
+      'harmony': {
+        'playing': harmony.isPlaying,
+        'note': noteId(harmony.music.note),
+        'frequency_hz': _round(harmony.frequency),
+        'voicing': harmony.music.voicing.name,
+        'chord': harmony.music.chord.name,
+        // Null for chords the player wrote.
+        'progression': harmony.music.progression?.name,
+        'chords': giroToText(harmony.music.giro),
+        'minor_key': harmony.music.giro.minor,
+        'song': songs.playing(harmony.music)?.title,
+        'style': harmony.continuous ? 'tone' : harmony.style.name,
+        'held_tone': harmony.continuous,
+        'flat': harmony.music.spelledFlat(harmony.music.note.pitchClass),
+        'progression_step': harmony.music.voicing == HarmonyVoicing.progression
+            ? harmony.step
             : null,
         // In a bar of two chords, which one plays: 1 or 2 (RF-ARM-21).
         'progression_half':
-            drone.voicing == DroneVoicing.progression &&
-                drone.splits(drone.step)
-            ? drone.half + 1
+            harmony.music.voicing == HarmonyVoicing.progression &&
+                harmony.music.splits(harmony.step)
+            ? harmony.half + 1
             : null,
-        'start_bar': drone.startBar + 1,
-        'audio_failed': drone.audioFailed,
+        'start_bar': harmony.music.startBar + 1,
+        'audio_failed': harmony.audioFailed,
       },
+      'songs': [for (final song in songs.songs) song.toFields()],
+      'song_page_open': songs.editing,
       'player': {
         'track': player.track == null
             ? null
@@ -1292,13 +1494,13 @@ class AppActions {
     };
   }
 
-  /// Turns `lowend://action/drone_play?note=A` (or just its path,
-  /// `/drone_play?note=A`, as Flutter hands deep links over) into an
+  /// Turns `lowend://action/harmony_play?note=A` (or just its path,
+  /// `/harmony_play?note=A`, as Flutter hands deep links over) into an
   /// action name and its arguments, or null when it isn't an action link.
   static (String, Map<String, Object?>)? parseLink(Uri uri) {
     final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
     if (segments.isEmpty) return null;
-    final name = segments.last;
+    final name = formerNames[segments.last] ?? segments.last;
     final action = catalog.where((a) => a.name == name).firstOrNull;
     if (action == null) return null;
     return (

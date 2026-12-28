@@ -96,7 +96,7 @@ void main() {
 
       // 1. Harmony, where the app first opens: the progression it opens on
       // (I–VI–IV–V in A, Stand by Me), playing.
-      final dialCentre = tester.getCenter(find.text(l10n.droneHint));
+      final dialCentre = tester.getCenter(find.text(l10n.harmonyHint));
       await tester.tapAt(dialCentre);
       await settle();
       await tester.pump(const Duration(milliseconds: 600));

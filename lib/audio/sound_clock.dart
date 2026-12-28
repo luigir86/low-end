@@ -1,3 +1,5 @@
+import 'package:clock/clock.dart' as wall;
+
 import 'loop_transport.dart';
 
 /// The screen's clock for a loop the audio engine plays: where in the loop
@@ -5,7 +7,7 @@ import 'loop_transport.dart';
 /// not before it, and how long until a sound that waits comes in. The
 /// sound keeps its own perfect time in the engine; this only follows it.
 class SoundClock {
-  SoundClock([Stopwatch? watch]) : _watch = watch ?? Stopwatch();
+  SoundClock([Stopwatch? watch]) : _watch = watch ?? wall.clock.stopwatch();
 
   final Stopwatch _watch;
 
@@ -18,6 +20,9 @@ class SoundClock {
   /// Where in the loop the clock started (see [heard]).
   Duration get startedAt => _startedAt;
 
+  /// How long after the engine plays it the sound is heard.
+  Duration _latency = Duration.zero;
+
   /// Lines the clock up with a loop that began as [start] says, heard
   /// [latency] after the engine plays it. A [fresh] start (from the top of
   /// the loop) lights up once its first sound comes out; a loop carrying
@@ -27,6 +32,7 @@ class SoundClock {
     required Duration latency,
     required bool fresh,
   }) {
+    _latency = latency;
     if (fresh) {
       _startedAt = start.position;
       _waiting = start.delay + latency;
@@ -47,6 +53,18 @@ class SoundClock {
     _watch
       ..reset()
       ..start();
+  }
+
+  /// The same sound is now heard [latency] after the engine plays it (it
+  /// comes out of other headphones): the clock moves by the difference.
+  void realign(Duration latency) {
+    final later = latency - _latency;
+    _latency = latency;
+    if (waitLeft == null) {
+      _startedAt -= later;
+    } else {
+      _waiting += later;
+    }
   }
 
   void stop() => _watch.stop();

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- The page a shared song opens (lib/features/songs/song_link.dart):
+       …/low-end/song.html#title=…&key=…&chords=… It passes the song on to
+       the Android app or to the web app beside it. The song is after the
+       "#", which the browser never sends: this page is all the site knows. -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#18140F">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="♪ Low End">
+  <meta property="og:description" content="A song to play in Low End: metronome, harmony, tuner and track player for musicians.">
+  <meta property="og:image" content="https://luigir86.github.io/low-end/icons/Icon-512.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>Low End</title>
+  <style>
+    html { background: #18140F; color: #F1E9DD; font: 16px/1.5 system-ui, sans-serif; }
+    body {
+      box-sizing: border-box; min-height: 100vh; margin: 0 auto; padding: 24px;
+      max-width: 420px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+    }
+    img { width: 144px; height: 144px; object-fit: contain; }
+    h1 { margin: 8px 0 0; font-size: 24px; line-height: 1.25; overflow-wrap: anywhere; }
+    p { margin: 8px 0 0; color: #C9BDAC; }
+    #artist { margin-top: 0; overflow-wrap: anywhere; }
+    #hint { margin-top: 16px; overflow-wrap: anywhere; }
+    .buttons { margin-top: 24px; width: 100%; display: grid; gap: 12px; }
+    a, button {
+      box-sizing: border-box; min-height: 48px; padding: 12px 24px; border-radius: 24px;
+      border: 1.5px solid #D4A373; background: none; color: #D4A373;
+      font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+    }
+    .first { background: #D4A373; color: #18140F; }
+    :focus-visible { outline: 3px solid #F1E9DD; outline-offset: 2px; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <img src="brand-mark.png" alt="">
+  <h1 id="title">Low End</h1>
+  <p id="artist" hidden></p>
+  <p id="lead"></p>
+  <div class="buttons">
+    <a id="open" hidden></a>
+    <a id="play" hidden></a>
+    <button id="copy" type="button" hidden></button>
+  </div>
+  <p id="hint" hidden></p>
+
+  <!-- The names of the app's buttons in "hint" are those of lib/l10n: a test
+       (web_song_page_test.dart) keeps them so. -->
+  <script type="application/json" id="texts">
+{
+  "en": {
+    "lead": "A song for Low End, the free metronome and harmony for musicians.",
+    "broken": "This link is incomplete: ask for it again.",
+    "open": "Open in Low End",
+    "play": "Play in the browser",
+    "copy": "Copy the song",
+    "copied": "Copied",
+    "store": "No Low End yet? Get it from Google Play, then come back here and tap Open again.",
+    "hint": "Is Low End on your Home Screen? Copy the song, then in Harmony choose Songs, My songs, Import, From the copied link."
+  },
+  "it": {
+    "lead": "Un brano per Low End, il metronomo con l'armonia per musicisti, gratuito.",
+    "broken": "Questo link è incompleto: fattelo mandare di nuovo.",
+    "open": "Apri in Low End",
+    "play": "Suona nel browser",
+    "copy": "Copia il brano",
+    "copied": "Copiato",
+    "store": "Non hai ancora Low End? Installala da Google Play, poi torna qui e tocca di nuovo Apri.",
+    "hint": "Hai Low End nella schermata Home? Copia il brano, poi in Armonia scegli Brani, I miei, Importa, Dal link copiato."
+  },
+  "es": {
+    "lead": "Un tema para Low End, el metrónomo con armonía para músicos, gratis.",
+    "broken": "Este enlace está incompleto: pide que te lo envíen de nuevo.",
+    "open": "Abrir en Low End",
+    "play": "Tocar en el navegador",
+    "copy": "Copiar el tema",
+    "copied": "Copiado",
+    "store": "¿Aún no tienes Low End? Instálala desde Google Play y luego vuelve aquí y toca Abrir otra vez.",
+    "hint": "¿Tienes Low End en la pantalla de inicio? Copia el tema y luego, en Armonía, elige Temas, Mis temas, Importar, Del enlace copiado."
+  },
+  "fr": {
+    "lead": "Un morceau pour Low End, le métronome avec harmonie pour musiciens, gratuit.",
+    "broken": "Ce lien est incomplet : demandez qu’on vous le renvoie.",
+    "open": "Ouvrir dans Low End",
+    "play": "Jouer dans le navigateur",
+    "copy": "Copier le morceau",
+    "copied": "Copié",
+    "store": "Pas encore Low End ? Installez-la depuis Google Play, puis revenez ici et touchez de nouveau Ouvrir.",
+    "hint": "Low End est sur votre écran d’accueil ? Copiez le morceau, puis dans Harmonie choisissez Morceaux, Mes morceaux, Importer, Du lien copié."
+  },
+  "de": {
+    "lead": "Ein Song für Low End, das kostenlose Metronom mit Harmonie für Musiker.",
+    "broken": "Dieser Link ist unvollständig: Lass ihn dir noch einmal schicken.",
+    "open": "In Low End öffnen",
+    "play": "Im Browser spielen",
+    "copy": "Song kopieren",
+    "copied": "Kopiert",
+    "store": "Noch kein Low End? Installiere es bei Google Play, komm dann hierher zurück und tippe noch einmal auf Öffnen.",
+    "hint": "Hast du Low End auf dem Home-Bildschirm? Kopiere den Song und wähle dann in Harmonie Songs, Meine Songs, Importieren, Aus dem kopierten Link."
+  },
+  "pt": {
+    "lead": "Uma música para o Low End, o metrônomo com harmonia para músicos, grátis.",
+    "broken": "Este link está incompleto: peça para enviarem de novo.",
+    "open": "Abrir no Low End",
+    "play": "Tocar no navegador",
+    "copy": "Copiar a música",
+    "copied": "Copiado",
+    "store": "Ainda não tem o Low End? Instale pelo Google Play, depois volte aqui e toque em Abrir de novo.",
+    "hint": "Tem o Low End na tela de início? Copie a música e depois, em Harmonia, escolha Músicas, Minhas músicas, Importar, Do link copiado."
+  }
+}
+  </script>
+  <script>
+    (function () {
+      var texts = JSON.parse(document.getElementById('texts').textContent);
+      var asked = navigator.languages || [navigator.language || 'en'];
+      var language = asked
+        .map(function (tag) { return tag.slice(0, 2).toLowerCase(); })
+        .find(function (tag) { return texts[tag]; }) || 'en';
+      var text = texts[language];
+      document.documentElement.lang = language;
+      var at = function (id) { return document.getElementById(id); };
+      var show = function (id, words) {
+        at(id).textContent = words;
+        at(id).hidden = false;
+      };
+
+      // Only the fields of a song, each written anew: whatever else someone
+      // put in the address goes no further.
+      var fields = new URLSearchParams(location.hash.slice(1));
+      var song = ['title', 'artist', 'key', 'chords', 'bpm', 'time_signature', 'style']
+        .filter(function (name) { return fields.get(name); })
+        .map(function (name) {
+          return name + '=' + encodeURIComponent(fields.get(name));
+        })
+        .join('&');
+      if (!fields.get('title') || !fields.get('key') || !fields.get('chords')) {
+        show('lead', text.broken);
+        return;
+      }
+      show('title', fields.get('title'));
+      if (fields.get('artist')) show('artist', fields.get('artist'));
+      show('lead', text.lead);
+      document.title = fields.get('title') + ' · Low End';
+
+      var android = /Android/.test(navigator.userAgent);
+      // An iPad says it is a Mac, but has a touch screen.
+      var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+        (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+      if (android) {
+        // Where the app is missing, or too old to know songs, the store.
+        at('open').href = 'intent://song?' + song +
+          '#Intent;scheme=lowend;S.browser_fallback_url=' +
+          encodeURIComponent('https://play.google.com/store/apps/details?id=com.luigir86.low_end') +
+          ';end';
+        show('open', text.open);
+        show('hint', text.store);
+      }
+      at('play').href = './#/song?' + song;
+      show('play', text.play);
+      (android ? at('open') : at('play')).className = 'first';
+      if (apple) {
+        // The app on the Home Screen has its own store, and no link opens
+        // it: the song goes through the clipboard.
+        show('copy', text.copy);
+        show('hint', text.hint);
+        at('copy').onclick = function () {
+          var link = location.href;
+          Promise.resolve().then(function () {
+            return navigator.clipboard.writeText(link);
+          }).then(function () {
+            at('copy').textContent = text.copied;
+          }, function () {
+            // Refused (the browser inside a chat may): the link itself, to
+            // be held and copied by hand.
+            show('hint', link);
+            getSelection().selectAllChildren(at('hint'));
+          });
+        };
+      }
+    })();
+  </script>
+</body>
+</html>

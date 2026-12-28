@@ -20,9 +20,12 @@ class LabeledField extends StatelessWidget {
     required this.value,
     required this.onTap,
     this.showLabel = true,
+    this.spoken,
     this.display,
+    this.leading,
     this.accent = false,
     this.fitValue = false,
+    this.typed = false,
     this.onClear,
     this.clearTooltip,
   });
@@ -31,9 +34,15 @@ class LabeledField extends StatelessWidget {
   final bool showLabel;
   final String value;
 
+  /// What a screen reader says in place of [value]: "72 BPM" for "72".
+  final String? spoken;
+
   /// Shown in place of [value] (the notes of a subdivision); [value] is
   /// still what a screen reader says.
   final Widget? display;
+
+  /// An icon before the value, always at its full size.
+  final Widget? leading;
 
   /// The value and the border in the accent: a setting away from its usual
   /// value (the Player slowed down), to be noticed at a glance.
@@ -43,6 +52,10 @@ class LabeledField extends StatelessWidget {
   /// narrow field with large text it shrinks a little instead of ending
   /// in "…".
   final bool fitValue;
+
+  /// The value is typed in a sheet of numbers (a tempo, the reference
+  /// A), not picked from a list: a pencil in place of the caret.
+  final bool typed;
 
   /// Null: the field is dimmed and does nothing.
   final VoidCallback? onTap;
@@ -80,7 +93,7 @@ class LabeledField extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
-      value: value,
+      value: spoken ?? value,
       excludeSemantics: true,
       enabled: onTap != null,
       onTap: onTap,
@@ -91,7 +104,10 @@ class LabeledField extends StatelessWidget {
           onTap: onTap,
           child: InputDecorator(
             decoration: InputDecoration(
-              labelText: showLabel ? label : null,
+              // Shrunk to fit rather than cut short with large text.
+              label: showLabel
+                  ? FittedBox(fit: BoxFit.scaleDown, child: Text(label))
+                  : null,
               floatingLabelBehavior: FloatingLabelBehavior.always,
               border: const OutlineInputBorder(
                 borderRadius: BorderRadius.all(
@@ -111,14 +127,31 @@ class LabeledField extends StatelessWidget {
               contentPadding: const EdgeInsets.fromLTRB(12, 16, 4, 16),
               // The X lies over this room, as wide as its touch.
               suffixIcon: onClear == null
-                  ? const Icon(Icons.arrow_drop_down)
+                  ? Icon(
+                      typed ? Icons.edit_outlined : Icons.arrow_drop_down,
+                      size: typed ? 18 : null,
+                    )
                   : const SizedBox(width: kMinInteractiveDimension - 4),
               suffixIconConstraints: const BoxConstraints(
                 minWidth: 28,
                 minHeight: 24,
               ),
             ),
-            child: display ?? _value(context, theme),
+            child: switch (leading) {
+              null => _value(context, theme),
+              final icon => Row(
+                children: [
+                  IconTheme.merge(
+                    data: IconThemeData(
+                      color: theme.textTheme.bodyLarge?.color,
+                    ),
+                    child: icon,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: _value(context, theme)),
+                ],
+              ),
+            },
           ),
         ),
       ),
@@ -126,15 +159,17 @@ class LabeledField extends StatelessWidget {
   }
 
   Widget _value(BuildContext context, ThemeData theme) {
-    final text = Text(
-      value,
-      maxLines: 1,
-      overflow: fitValue ? TextOverflow.visible : TextOverflow.ellipsis,
-      softWrap: false,
-      style: theme.textTheme.bodyLarge?.copyWith(
-        color: accent ? LowEndColors.of(context).pressFill : null,
-      ),
-    );
+    final text =
+        display ??
+        Text(
+          value,
+          maxLines: 1,
+          overflow: fitValue ? TextOverflow.visible : TextOverflow.ellipsis,
+          softWrap: false,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: accent ? LowEndColors.of(context).pressFill : null,
+          ),
+        );
     if (!fitValue) return text;
     // The field keeps the height of a whole line, as tall as the buttons
     // beside it; only the words shrink.
@@ -219,7 +254,9 @@ class RowButton extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = LowEndColors.of(context);
     final on = toggled ?? false;
-    final edged = outlined || toggled == false;
+    // Off (nothing to do yet) it is only an outline, as a switch that is
+    // off: a grey disc drew the eye more than the buttons that work.
+    final edged = outlined || toggled == false || onPressed == null;
     final edge = colors.pressFill;
     final button = FilledButton(
       onPressed: onPressed,

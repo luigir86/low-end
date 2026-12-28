@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/actions/app_actions.dart';
 import 'package:low_end/app/app_navigation.dart';
@@ -19,12 +20,13 @@ import 'package:low_end/audio/take_recorder.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/audio/track_files.dart';
 import 'package:low_end/audio/track_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/metronome_controller.dart';
 import 'package:low_end/features/player/player_controller.dart';
 import 'package:low_end/features/player/player_dial.dart';
 import 'package:low_end/features/player/player_panel.dart';
 import 'package:low_end/features/player/recording_controller.dart';
+import 'package:low_end/features/player/recording_controls.dart';
 import 'package:low_end/features/player/ring_wave.dart';
 import 'package:low_end/features/player/track_peaks.dart';
 import 'package:low_end/features/tuner/tuner_controller.dart';
@@ -82,6 +84,79 @@ void main() {
     const config = RecordTakeRecorder.takeConfig;
     expect(config.androidConfig.manageBluetooth, isFalse);
     expect(config.androidConfig.audioSource, AndroidAudioSource.mic);
+  });
+
+  test('a headset unplugged does not stop a take, nor the tuner', () {
+    // The record package's default pauses the capture without a word.
+    expect(
+      RecordTakeRecorder.takeConfig.audioRouteChange,
+      AudioRouteChangeMode.follow,
+    );
+    expect(
+      RecordMicInput.micConfig(44100, AndroidAudioSource.mic).audioRouteChange,
+      AudioRouteChangeMode.follow,
+    );
+  });
+
+  group('a take not saved is not lost unasked (RF-PLY-21)', () {
+    var asked = 0;
+    var answer = false;
+
+    setUp(() async {
+      asked = 0;
+      player.askTakeLoss = () async {
+        asked++;
+        return answer;
+      };
+      await recording.start();
+      await recording.finish();
+      files.next = _other;
+    });
+
+    test('a file chosen asks; a no keeps the take', () async {
+      answer = false;
+      final take = player.track;
+      await player.pick();
+      expect(asked, 1);
+      expect(player.track, same(take));
+      expect(files.released, [_other]);
+      // The file under the take, chosen again, keeps its right to be read.
+      files.next = _song;
+      await player.pick();
+      expect(files.released, [_other]);
+    });
+
+    test('a yes opens the file', () async {
+      answer = true;
+      await player.openChosen(_other);
+      expect(asked, 1);
+      expect(player.track, _other);
+    });
+
+    test('a chooser closed with no choice asks nothing', () async {
+      files.next = null;
+      await player.pick();
+      expect(asked, 0);
+      expect(player.track, isA<RecordedTrack>());
+    });
+
+    test('a saved take goes without a question', () async {
+      (player.track! as RecordedTrack).saved = true;
+      await player.pick();
+      expect(asked, 0);
+      expect(player.track, _other);
+    });
+
+    test('a file that does not open brings the take back', () async {
+      answer = true;
+      final take = player.track;
+      output.failWith = TrackOpenException(TrackProblem.unreadable);
+      await player.pick();
+      expect(player.track, same(take));
+      // Deleting it, the track under it is still there.
+      await player.close();
+      expect(player.track, _song);
+    });
   });
 
   group('recording (RF-PLY-20)', () {
@@ -299,6 +374,23 @@ void main() {
       expect(recording.levels, isNull);
     });
 
+    test('a take stops by itself after an hour and is kept', () {
+      fakeAsync((async) {
+        // Its own, so that its clock is the test's.
+        final timed = RecordingController(recorder, player: player);
+        timed.start();
+        async.flushMicrotasks();
+        expect(timed.status, RecordingStatus.recording);
+        async.elapse(RecordingController.longest - const Duration(seconds: 2));
+        expect(timed.status, RecordingStatus.recording);
+        async.elapse(const Duration(seconds: 3));
+        async.flushMicrotasks();
+        expect(timed.status, RecordingStatus.idle);
+        expect(player.track, isA<RecordedTrack>());
+        timed.dispose();
+      });
+    });
+
     test('the ring of a take grows by round lengths', () {
       expect(recordingTurn(Duration.zero), const Duration(minutes: 1));
       expect(recordingTurn(_s(59.9)), const Duration(minutes: 1));
@@ -329,7 +421,7 @@ void main() {
 
     setUp(() {
       actions = AppActions(
-        drone: DroneController(SilentToneOutput()),
+        harmony: HarmonyController(SilentToneOutput()),
         metronome: MetronomeController(SilentClickOutput()),
         tuner: TunerController(FakeMicInput()),
         player: player,
@@ -394,12 +486,73 @@ void main() {
       expect(await actions.call('player_close'), containsPair('ok', false));
     });
 
+    test('player_record does not delete a take not saved', () async {
+      await actions.call('player_record');
+      await actions.call('player_record_stop');
+      final take = player.track;
+      final result = await actions.call('player_record');
+      expect(result['ok'], isFalse);
+      expect('${result['error']}', contains('player_close'));
+      expect(player.track, same(take));
+    });
+
     test('player_record says when the microphone is not allowed', () async {
       recorder.granted = false;
       final result = await actions.call('player_record');
       expect(result['ok'], isFalse);
       expect(recording.active, isFalse);
     });
+  });
+
+  testWidgets('the middle stops the recording, and the screen stays on while '
+      'it records', (tester) async {
+    SharedPreferences.setMockInitialValues({'seen_guide': true});
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    final awake = FakeScreenAwake();
+    final received = StreamController<TrackRef>();
+    addTearDown(received.close);
+    await tester.pumpWidget(
+      LowEndApp(
+        toneOutput: SilentToneOutput(),
+        clickOutput: SilentClickOutput(),
+        micInput: FakeMicInput(),
+        trackOutput: SilentTrackOutput(),
+        trackFiles: FakeTrackFiles(next: _song),
+        takeRecorder: FakeTakeRecorder(),
+        receivedTracks: received.stream,
+        screenAwake: awake,
+        settings: AppSettings()
+          ..rememberSection(AppSection.player)
+          ..setKeepScreenOn(false),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final scope = AudioScope.of(tester.element(find.byType(HomeShell)));
+    await tester.tap(find.byKey(PlayerPanel.recordKey));
+    await tester.pump();
+    await tester.pump();
+    expect(scope.recording.status, RecordingStatus.recording);
+    expect(awake.on, isTrue);
+    await tester.tap(find.byKey(PlayerDial.hubKey));
+    await tester.pumpAndSettle();
+    expect(scope.recording.active, isFalse);
+    expect(awake.on, isFalse);
+    final take = scope.player.track;
+    expect(take, isA<RecordedTrack>());
+    // A file from another app asks before the take goes.
+    received.add(_other);
+    await tester.pumpAndSettle();
+    expect(find.text('Delete the recording?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(scope.player.track, same(take));
+    received.add(_other);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(deleteKey));
+    await tester.pumpAndSettle();
+    expect(scope.player.track, _other);
   });
 
   testWidgets('REC, Stop and the take row in the app', (tester) async {

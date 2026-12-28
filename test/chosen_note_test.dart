@@ -11,13 +11,12 @@ import 'package:low_end/app/settings.dart';
 import 'package:low_end/audio/audio_scope.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
-
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<DroneController> _launch(WidgetTester tester) async {
+Future<HarmonyController> _launch(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({
     'seen_guide': true,
     'seen_swipe_hint': true,
@@ -29,11 +28,11 @@ Future<DroneController> _launch(WidgetTester tester) async {
     LowEndApp(
       toneOutput: SilentToneOutput(),
       micInput: FakeMicInput(),
-      settings: AppSettings()..rememberSection(AppSection.drone),
+      settings: AppSettings()..rememberSection(AppSection.harmony),
     ),
   );
   await tester.pumpAndSettle();
-  return AudioScope.of(tester.element(find.byType(HomeShell))).drone;
+  return AudioScope.of(tester.element(find.byType(HomeShell))).harmony;
 }
 
 /// The notes of the ring the screen reader hears as selected.
@@ -55,13 +54,13 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    final drone = await _launch(tester);
-    drone
-      ..setVoicing(DroneVoicing.chord)
+    final harmony = await _launch(tester);
+    harmony
+      ..setVoicing(HarmonyVoicing.chord)
       ..setChord(ChordQuality.dominant)
       ..setPitchClass(7);
     await tester.pump();
-    expect(drone.isPlaying, isFalse);
+    expect(harmony.isPlaying, isFalse);
     expect(_selected(tester), ['Play G']);
     // Bold is kept for the root that sounds; the chosen one is outlined.
     expect(_weight(tester, 'G'), FontWeight.w400);
@@ -73,10 +72,10 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    final drone = await _launch(tester);
-    drone
+    final harmony = await _launch(tester);
+    harmony
       ..setProgression(Progression.twoFiveOne)
-      ..setVoicing(DroneVoicing.progression)
+      ..setVoicing(HarmonyVoicing.progression)
       ..setPitchClass(0);
     await tester.pump();
     expect(_selected(tester), ['Play C']);
@@ -85,14 +84,14 @@ void main() {
 
   testWidgets('playing, only the note heard is selected', (tester) async {
     final handle = tester.ensureSemantics();
-    final drone = await _launch(tester);
-    drone
-      ..setVoicing(DroneVoicing.root)
+    final harmony = await _launch(tester);
+    harmony
+      ..setVoicing(HarmonyVoicing.root)
       ..setPitchClass(9);
-    await tester.runAsync(drone.start);
+    await tester.runAsync(harmony.start);
     await tester.pump();
     expect(_selected(tester), ['Stop A']);
-    await tester.runAsync(drone.stop);
+    await tester.runAsync(harmony.stop);
     await tester.pump(const Duration(seconds: 2));
     expect(_selected(tester), ['Play A']);
     handle.dispose();

@@ -18,6 +18,11 @@ void registerAssetLicenses() {
     yield LicenseEntryWithLineBreaks([
       'AndroidX Media3 (ExoPlayer)',
     ], await rootBundle.loadString('assets/licenses/Apache-2.0.txt'));
+    // The QR codes of songs are read by zxing2, a Dart port of the Java
+    // ZXing library (its own licence is listed with the packages).
+    yield LicenseEntryWithLineBreaks([
+      'ZXing',
+    ], await rootBundle.loadString('assets/licenses/Apache-2.0.txt'));
     yield const LicenseEntryWithLineBreaks(
       ['Salamander Grand Piano V3'],
       'Piano recordings by Alexander Holm, released into the public domain '

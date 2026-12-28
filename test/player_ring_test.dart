@@ -258,58 +258,113 @@ void main() {
   group('the wave', () {
     final dial = DialGeometry(const Size(300, 300));
 
-    test('has as many slices as there are peaks, up to 720', () {
-      expect(RingWave.slicesFor(Duration.zero), 0);
-      expect(RingWave.slicesFor(const Duration(milliseconds: 35)), 3);
-      expect(RingWave.slicesFor(const Duration(minutes: 6)), 720);
+    test('the wave stays inside the ring, stands on its inner edge, and '
+        'grows with the height', () {
+      final (quietIn, quietOut) = RingWave.radii(dial, 0);
+      final (loudIn, loudOut) = RingWave.radii(dial, 1);
+      expect(loudIn, closeTo(dial.ringInner, 0.01));
+      expect(loudOut, closeTo(dial.ringOuter, 0.01));
+      // The middle of the dial stays as big as on the other tabs: the wave
+      // starts on the ring's inner edge.
+      expect(quietIn, closeTo(dial.ringInner, 0.01));
+      expect(quietOut, greaterThan(quietIn));
+      expect(quietOut, lessThan(loudOut));
+      // Out of range heights stay inside the ring.
+      expect(RingWave.radii(dial, 3).$2, closeTo(dial.ringOuter, 0.01));
     });
 
-    test('stays inside the ring, swells with the height and is flat in '
-        'silence', () {
-      final loud = RingWave.shape(
+    test('the wave is one shape from the top to what is read, between the '
+        "ring's edges", () {
+      final heights = Float32List(RingWave.count)
+        ..fillRange(0, RingWave.count, double.nan);
+      for (var i = 0; i < RingWave.count ~/ 4; i++) {
+        heights[i] = 1;
+      }
+      final read = RingWave.readCount(heights);
+      expect(read, RingWave.count ~/ 4);
+      final quarter = RingWave.wavePath(dial, heights, read).getBounds();
+      // A quarter of the turn, from 12 to 3 o'clock, loud: up to the
+      // ring's outer edge, never past it.
+      expect(quarter.top, closeTo(dial.center.dy - dial.ringOuter, 0.5));
+      expect(quarter.right, closeTo(dial.center.dx + dial.ringOuter, 0.5));
+      expect(quarter.left, closeTo(dial.center.dx, 0.5));
+      expect(quarter.bottom, closeTo(dial.center.dy, 0.5));
+      // All read: a whole ring with its middle empty.
+      heights.fillRange(0, RingWave.count, 0.5);
+      final whole = RingWave.wavePath(
         dial,
-        Float32List.fromList(List.filled(8, 1)),
+        heights,
+        RingWave.readCount(heights),
       );
-      final quiet = RingWave.shape(
-        dial,
-        Float32List.fromList(List.filled(8, 0)),
-      );
-      expect(loud, isNotNull);
-      expect(quiet, isNotNull);
-      final l = loud!.getBounds(), q = quiet!.getBounds();
-      // The slices of 8 are centred at 22.5°, 67.5°…: the widest point is at
-      // 67.5° or 112.5°, whose sine is [k].
-      final k = math.sin(math.pi * 0.375);
-      // The loudest reaches 0.9 of the thickness from the inner edge.
-      expect(
-        l.right - dial.center.dx,
-        closeTo(k * (dial.ringInner + dial.ringWidth * 0.9), 1),
-      );
-      expect(l.right - dial.center.dx, lessThan(dial.ringOuter));
-      expect(l.width, greaterThan(q.width));
-      // Silence is a thin line round the middle of the ring.
-      final middle = dial.ringInner + dial.ringWidth / 2;
-      expect(
-        q.right - dial.center.dx,
-        closeTo(k * (middle + dial.ringWidth * 0.01), 1),
-      );
+      expect(whole.contains(dial.center), isFalse);
+      final (inner, outer) = RingWave.radii(dial, 0.5);
+      final between = dial.center + Offset(0, (inner + outer) / 2);
+      expect(whole.contains(between), isTrue);
+      expect(whole.contains(dial.center + Offset(0, outer + 2)), isFalse);
     });
 
-    test('stops at the first slice not read', () {
-      final heights = Float32List.fromList([
-        1,
-        1,
-        1,
-        double.nan,
-        double.nan,
-        double.nan,
-      ]);
-      final path = RingWave.shape(dial, heights)!;
-      // Three of six slices: half a turn, the bounds are the right half.
-      final b = path.getBounds();
-      expect(b.left, greaterThanOrEqualTo(dial.center.dx));
-      expect(RingWave.shape(dial, Float32List.fromList([double.nan])), isNull);
-      expect(RingWave.shape(dial, Float32List(0)), isNull);
+    test('the heights are worked out once for the peaks and the window, not '
+        'again by each painter', () {
+      final peaks = _CountingPeaks()
+        ..add(
+          Uint16List.fromList([
+            for (var i = 0; i < 6000; i++) (i * 37) % 32000,
+          ]),
+        );
+      RingWave painter(RingWindow window) => RingWave(
+        peaks: peaks,
+        window: window,
+        color: const Color(0xFF888888),
+      );
+      final whole = RingWindow.whole(const Duration(minutes: 1));
+      void paint(RingWave wave) {
+        final recorder = PictureRecorder();
+        wave.paint(Canvas(recorder), const Size(300, 300));
+        recorder.endRecording().dispose();
+      }
+
+      paint(painter(whole));
+      paint(painter(whole));
+      paint(painter(RingWindow.whole(const Duration(minutes: 1))));
+      expect(peaks.worked, 1);
+      // Another window, or more peaks read: once more each.
+      paint(painter(RingWindow.whole(const Duration(minutes: 2))));
+      expect(peaks.worked, 2);
+      peaks.add(Uint16List.fromList([for (var i = 0; i < 100; i++) 9000]));
+      paint(painter(RingWindow.whole(const Duration(minutes: 2))));
+      expect(peaks.worked, 3);
+    });
+
+    test('the playhead moves on screen once it has gone half a pixel', () {
+      const length = Duration(seconds: 100);
+      // 100 s on 1000 pixels: half a pixel is 50 ms.
+      bool moved(int ms) => movedHalfPixel(
+        Duration.zero,
+        Duration(milliseconds: ms),
+        length: length,
+        pixels: 1000,
+      );
+      expect(moved(49), isFalse);
+      expect(moved(50), isTrue);
+      expect(moved(-50), isTrue);
+      // Nothing to draw on yet: always.
+      expect(
+        movedHalfPixel(Duration.zero, Duration.zero, length: length, pixels: 0),
+        isTrue,
+      );
+    });
+    test('with no track only the edges, or nothing with no edge colour, '
+        'with no error', () {
+      for (final edge in [null, const Color(0xFF999999)]) {
+        final recorder = PictureRecorder();
+        RingWave(
+          peaks: null,
+          window: RingWindow.whole(Duration.zero),
+          color: const Color(0xFF888888),
+          edge: edge,
+        ).paint(Canvas(recorder), const Size(300, 300));
+        recorder.endRecording().dispose();
+      }
     });
 
     test('paints, whole or partly read, with or without a passage', () {
@@ -326,8 +381,9 @@ void main() {
           color: const Color(0xFF888888),
           passage: passage,
           passageColor: const Color(0xFFCD7F32),
+          edge: const Color(0xFF999999),
         );
-        // Nothing read: nothing drawn, and no error.
+        // Nothing read: only the edges, and no error.
         painter.paint(canvas, const Size(300, 300));
         peaks.add(
           Uint16List.fromList([
@@ -430,4 +486,15 @@ void timeScaleTests() {
       expect(PlayerDialGeometry(const Size(200, 200)).labelled, isFalse);
     });
   });
+}
+
+/// Peaks that count how many times the ring's heights are worked out of them.
+class _CountingPeaks extends TrackPeaks {
+  var worked = 0;
+
+  @override
+  Float32List heights(Duration from, Duration to, int count) {
+    worked++;
+    return super.heights(from, to, count);
+  }
 }

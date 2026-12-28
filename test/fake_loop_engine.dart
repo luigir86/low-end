@@ -112,7 +112,9 @@ class FakeLoopEngine implements LoopEngine {
   void seek(SoundHandle handle, Duration time) {
     final voice = _voice(handle)!;
     voice.offset = time;
-    if (voice.startsAt != null) voice.startsAt = now;
+    // One still to come in keeps its start, as SoLoud's delay does.
+    final start = voice.startsAt;
+    if (start != null && start < now) voice.startsAt = now;
   }
 
   @override

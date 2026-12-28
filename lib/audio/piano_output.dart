@@ -19,7 +19,7 @@ import 'soloud_engine.dart';
 import 'walking_bass.dart';
 import 'web_audio_engine.dart';
 
-/// Plays the chords of the drone on the piano, one bar after another, in
+/// Plays the chords of the harmony on the piano, one bar after another, in
 /// time with the metronome.
 ///
 /// Kept behind an interface so the rest of the app can be tested without a
@@ -42,6 +42,9 @@ abstract class PianoOutput {
   /// [patient]: the player is told to wait for this loop (a new song), so
   /// in a page it is mixed a slice at a time, the screen and the wait it
   /// shows moving in between, rather than as fast as it can.
+  ///
+  /// [landsOn] says on which bar of the loop a [handOver] comes in, once it
+  /// is known on which bar line (see BarLoopPlayer.play).
   Future<LoopStart> play({
     required List<PianoChord> chords,
     required PianoStyle style,
@@ -55,6 +58,7 @@ abstract class PianoOutput {
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
+    int Function(int bars)? landsOn,
   });
 
   /// Asked by [play] once its loop is mixed, just before it sounds: when it
@@ -118,13 +122,8 @@ Future<Float32List> decodeFlacWithEngine(Uint8List flac, int frames) async {
 /// The piano recordings, read and decoded when a chord first needs them,
 /// and kept while they may be needed again.
 class PianoLibrary {
-  PianoLibrary(this._decode, {AssetBundle? bundle, this.oneAtATime = true})
+  PianoLibrary(this._decode, {AssetBundle? bundle})
     : _bundle = bundle ?? rootBundle;
-
-  /// Whether the double bass is read ten files at a time, leaving the screen
-  /// a frame between them (see [_doubleBass]): on Android too, where the
-  /// files are decoded on the screen's thread as well.
-  final bool oneAtATime;
 
   final FlacDecoder _decode;
   final AssetBundle _bundle;
@@ -186,27 +185,16 @@ class PianoLibrary {
       () async {
         final files = BassSamples.all.toList();
         final watch = Stopwatch()..start();
-        final List<Int16List> takes;
-        if (oneAtATime) {
-          takes = [];
-          const batch = 10;
-          for (var i = 0; i < files.length; i += batch) {
-            takes.addAll(
-              (await Future.wait([
-                for (final (root, layer, take) in files.skip(i).take(batch))
-                  _channel(BassSamples.assetOf(root, layer, take)),
-              ])).map(BassSamples.voiced),
-            );
-            await Future<void>.delayed(Duration.zero);
-          }
-        } else {
-          takes = [
-            for (final take in await Future.wait([
-              for (final (root, layer, take) in files)
+        final takes = <Int16List>[];
+        const batch = 10;
+        for (var i = 0; i < files.length; i += batch) {
+          takes.addAll(
+            (await Future.wait([
+              for (final (root, layer, take) in files.skip(i).take(batch))
                 _channel(BassSamples.assetOf(root, layer, take)),
-            ]))
-              BassSamples.voiced(take),
-          ];
+            ])).map(BassSamples.voiced),
+          );
+          await Future<void>.delayed(Duration.zero);
         }
         // How long it takes on a real phone, to look at in the logs.
         if (kDebugMode) {
@@ -353,12 +341,6 @@ class SoLoudPianoOutput implements PianoOutput {
   /// The loop mixed ahead of the touch, if any (see [prerender]).
   _Ahead? _ahead;
 
-  static String _keyOf(PianoLoop loop) =>
-      '${loop.chords} ${loop.style.name} ${loop.bpm} '
-      '${loop.signature.numerator}/${loop.signature.denominator} '
-      '${loop.signature.groups} ${loop.a4} ${loop.phase} '
-      '${loop.secondHalves}';
-
   /// Lets the recordings go a while after the piano stops: started again
   /// soon, it need not read them again.
   Timer? _forget;
@@ -386,9 +368,15 @@ class SoLoudPianoOutput implements PianoOutput {
 
   void _forgetAfter(Duration wait) {
     _forget?.cancel();
+    // The loop mixed ahead goes with the recordings: a few seconds of
+    // sound, megabytes kept for a touch that may never come.
     _forget = _keepWhilePageOpen
         ? null
-        : Timer(wait, () => _mixer.then((m) => m.clear()));
+        : Timer(wait, () {
+            _ahead?.work?.cancel();
+            _ahead = null;
+            _mixer.then((m) => m.clear());
+          });
   }
 
   @override
@@ -405,6 +393,7 @@ class SoLoudPianoOutput implements PianoOutput {
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
+    int Function(int bars)? landsOn,
   }) async {
     _forget?.cancel();
     _plays++;
@@ -424,7 +413,7 @@ class SoLoudPianoOutput implements PianoOutput {
     // so that the screen and the wait it shows keep moving (P1): longer
     // slices than ahead of a touch, since the sound is awaited, and longer
     // still for a change that waits for its bar line).
-    final key = _keyOf(loop);
+    final key = pianoLoopKey(loop);
     var rendered = await _mixedAhead(key);
     if (rendered == null) {
       await _mixAhead(
@@ -445,6 +434,7 @@ class SoLoudPianoOutput implements PianoOutput {
       onPulse: onTheBeat ? bar ~/ signature.beats : null,
       tailFor: was == null ? null : (position) => _tail(was, position),
       handOver: handOver,
+      landsOn: landsOn,
       wanted: stillWanted,
     );
     // Only now is it the player's loop: a stop while it was got ready lets
@@ -510,7 +500,7 @@ class SoLoudPianoOutput implements PianoOutput {
   /// Mixes [loop] ahead (see [prerender]), in a page [slice] at a time
   /// with the screen in between.
   Future<void> _mixAhead(PianoLoop loop, {required Duration slice}) async {
-    final key = _keyOf(loop);
+    final key = pianoLoopKey(loop);
     if (_ahead?.key == key) {
       try {
         await _ahead!.loop;
@@ -600,6 +590,7 @@ class SilentPianoOutput implements PianoOutput {
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
+    int Function(int bars)? landsOn,
   }) async {
     if (stillWanted?.call() == false) throw const LoopNotWanted();
     this.handOver = handOver;

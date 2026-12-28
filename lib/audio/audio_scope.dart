@@ -4,10 +4,12 @@ import '../actions/app_actions.dart';
 import '../app/app_navigation.dart';
 import '../app/install_app.dart';
 import '../app/settings.dart';
-import '../features/harmony/drone_controller.dart';
+import '../features/harmony/harmony_controller.dart';
 import '../features/metronome/metronome_controller.dart';
 import '../features/player/player_controller.dart';
 import '../features/player/recording_controller.dart';
+import '../features/songs/song_book.dart';
+import '../features/songs/song_pictures.dart';
 import '../features/tuner/reference_tone.dart';
 import '../features/tuner/tuner_controller.dart';
 
@@ -18,7 +20,7 @@ import '../features/tuner/tuner_controller.dart';
 class AudioScope extends InheritedWidget {
   const AudioScope({
     super.key,
-    required this.drone,
+    required this.harmony,
     required this.metronome,
     required this.tuner,
     required this.referenceTone,
@@ -28,10 +30,11 @@ class AudioScope extends InheritedWidget {
     required this.actions,
     required this.settings,
     required this.install,
+    required this.songPictures,
     required super.child,
   });
 
-  final DroneController drone;
+  final HarmonyController harmony;
   final MetronomeController metronome;
   final TunerController tuner;
 
@@ -45,8 +48,14 @@ class AudioScope extends InheritedWidget {
   final AppActions actions;
   final AppSettings settings;
 
+  /// The player's own songs, and which song is on screen.
+  SongBook get songs => settings.songs;
+
   /// "Install the app", in a browser tab of the web app.
   final AppInstall install;
+
+  /// The songs' QR codes as pictures: sent, chosen, shared to the app.
+  final SongPictures songPictures;
 
   static AudioScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AudioScope>();
@@ -56,7 +65,7 @@ class AudioScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(AudioScope oldWidget) =>
-      drone != oldWidget.drone ||
+      harmony != oldWidget.harmony ||
       metronome != oldWidget.metronome ||
       tuner != oldWidget.tuner ||
       referenceTone != oldWidget.referenceTone ||
@@ -65,5 +74,6 @@ class AudioScope extends InheritedWidget {
       navigation != oldWidget.navigation ||
       actions != oldWidget.actions ||
       settings != oldWidget.settings ||
-      install != oldWidget.install;
+      install != oldWidget.install ||
+      songPictures != oldWidget.songPictures;
 }

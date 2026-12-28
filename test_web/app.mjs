@@ -85,8 +85,9 @@ afterEach(async (t) => {
 /// before its service worker is in; [storage] is put in the page's
 /// localStorage first (iphoneMic: 'no' for a player who refuses the
 /// microphone, see iphone.js). In WebKit the page takes the JavaScript build
-/// unless [storage] says otherwise (see the top of this file).
-export async function openApp({ firstOpening = false, storage = {} } = {}) {
+/// unless [storage] says otherwise (see the top of this file). With [link], a
+/// page of the site is opened in the app's place, and not waited for.
+export async function openApp({ firstOpening = false, storage = {}, link = '' } = {}) {
   if (iphone) storage = { lowEndEngine: 'js', ...storage };
   browser = iphone
     ? await WebKit.start({ features: ['+RequiresUserGestureForAudioPlayback', '+RequiresUserGestureForMediaPlayback', ...(process.env.LOW_END_WEB_FEATURES ?? '').split(',').filter(Boolean)] })
@@ -101,8 +102,8 @@ export async function openApp({ firstOpening = false, storage = {} } = {}) {
       localStorage.setItem(`flutter.${key}`, JSON.stringify(value));
     }
   }, storage);
-  await browser.go(app);
-  await appOnScreen({ firstOpening });
+  await browser.go(app + link);
+  if (!link) await appOnScreen({ firstOpening });
   return browser;
 }
 

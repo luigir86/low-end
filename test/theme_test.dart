@@ -303,7 +303,7 @@ void main() {
   ]) {
     test('accent ${_hex(accent)} preserves neutrals and readable controls', () {
       // On the neutral anthracite, where a hue shift would show.
-      final theme = LowEndTheme.withAccent(accent, on: LowEndBrand.red);
+      final theme = _withAccent(accent, on: LowEndBrand.red);
       final c = theme.colorScheme;
       final e = theme.extension<LowEndColors>()!;
       final red = LowEndTheme.forPalette(LowEndBrand.red);
@@ -353,11 +353,27 @@ void main() {
   test('bronze and FFM red keep their values and choose readable ink', () {
     expect(_hex(LowEndBrand.ffmRed), '#A6282C');
     expect(_hex(LowEndBrand.bronze), '#D4A373');
-    final bronze = LowEndTheme.withAccent(LowEndBrand.bronze)
-        .extension<LowEndColors>()!;
+    final bronze = _withAccent(LowEndBrand.bronze).extension<LowEndColors>()!;
     expect(bronze.onPressFill, Palette.inkOnLight);
-    final red = LowEndTheme.withAccent(LowEndBrand.ffmRed)
-        .extension<LowEndColors>()!;
+    final red = _withAccent(LowEndBrand.ffmRed).extension<LowEndColors>()!;
     expect(red.onPressFill, Palette.inkOnDark);
   });
+}
+
+/// Another accent previewed on the neutrals of a palette (the active one
+/// unless [on] says otherwise).
+ThemeData _withAccent(Color accent, {BrandPalette? on}) {
+  final base = on ?? LowEndBrand.palette;
+  return LowEndTheme.forPalette(
+    BrandPalette(
+      name: 'Preview',
+      brand: accent,
+      accent: accent,
+      dark: base.dark,
+      light: base.light,
+      active: base.active,
+      activeSoft: base.activeSoft,
+      tint: base.tint,
+    ),
+  );
 }

@@ -1,11 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/audio/pitch.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
+import 'package:low_end/features/harmony/harmony_names.dart';
+
+import 'degree_labels.dart';
 
 /// The giro as data and what Harmony plays as music (HarmonyMusic), apart
-/// from the controller that plays it: the ten progressions read the same
+/// from the controller that plays it: the progressions read the same
 /// as before, and a giro that is not one of them goes through all the same.
 void main() {
   group('the giro', () {
@@ -53,7 +56,7 @@ void main() {
   group('the music of Harmony', () {
     HarmonyMusic giroIn(int key, Progression p) => HarmonyMusic(
       pitchClass: key,
-      voicing: DroneVoicing.progression,
+      voicing: HarmonyVoicing.progression,
       progression: p,
     );
 
@@ -70,6 +73,25 @@ void main() {
       expect(giroIn(8, Progression.blues).keyLetter, letterOf(8, flat: true));
     });
 
+    test('the giri added on 28/12 read as their songs are played', () {
+      String chords(int key, Progression p) =>
+          giroChords(giroIn(key, p), NoteNames.letters);
+      expect(
+        chords(2, Progression.pachelbel),
+        'D | A | B− | F♯− | G | D | G | A',
+      );
+      expect(chords(4, Progression.mixolydian), 'E | D | A | E');
+      expect(
+        chords(9, Progression.minorCircleOfFifths),
+        'A−7 | D−7 | G7 | CΔ7 | FΔ7 | Bø | E7♭9 | A−7',
+      );
+      expect(
+        chords(5, Progression.jazzBlues),
+        'F7 | B♭7 | F7 | C−7 F7 | B♭7 | B° | F7 | D7 | G−7 | C7 | F7 D7 | '
+        'G−7 C7',
+      );
+    });
+
     test('the held tone plays the 7♭9 without its ♭9', () {
       final m = giroIn(0, Progression.minorTwoFiveOne);
       expect(m.barChord(1).quality, ChordQuality.dominantFlat9);
@@ -79,14 +101,14 @@ void main() {
     test('what sounds: the note alone, the chord on it, or the bar', () {
       final m = HarmonyMusic(pitchClass: 2, chord: ChordQuality.minor7);
       expect(m.chordAt(3), isNull);
-      expect(m.copyWith(voicing: DroneVoicing.chord).chordAt(3), (
+      expect(m.copyWith(voicing: HarmonyVoicing.chord).chordAt(3), (
         root: 2,
         quality: ChordQuality.minor7,
       ));
       expect(
         m
-            .copyWith(voicing: DroneVoicing.progression)
-            .withProgression(Progression.oneSixFourFive)
+            .copyWith(voicing: HarmonyVoicing.progression)
+            .withGiro(Progression.oneSixFourFive.giro)
             .chordAt(1),
         (root: 11, quality: ChordQuality.minor),
       );
@@ -97,16 +119,16 @@ void main() {
       expect(c.keyNotes, {0, 2, 4, 5, 7, 9, 11});
       expect(c.keyLetterOf(11), letterOf(11));
       expect(c.keyLetterOf(1), isNull);
-      expect(c.degreeLabels[9], 'vi · VI');
+      expect(degreeLabels(c)[9], 'vi · VI');
       // G♭ major has C♭, not B.
       final gFlat = HarmonyMusic(
         pitchClass: 6,
-        voicing: DroneVoicing.progression,
+        voicing: HarmonyVoicing.progression,
         flats: {6},
       );
       expect(gFlat.keyLetterOf(11), letterOf(0));
       expect(HarmonyMusic().keyNotes, isEmpty);
-      expect(HarmonyMusic().degreeLabels, isEmpty);
+      expect(degreeLabels(HarmonyMusic()), isEmpty);
     });
 
     test('a chord is spelled by thirds from its root\'s letter', () {
@@ -138,7 +160,7 @@ void main() {
       // G♭ major: B is C♭.
       final gFlat = HarmonyMusic(
         pitchClass: 6,
-        voicing: DroneVoicing.progression,
+        voicing: HarmonyVoicing.progression,
         flats: {6},
       );
       expect(gFlat.circleLetter(11), letterOf(0));
@@ -200,7 +222,7 @@ void main() {
       expect(() => m.copyWith(startBar: 12), throwsRangeError);
       final other = m
           .copyWith(startBar: 6)
-          .withProgression(Progression.andalusian);
+          .withGiro(Progression.andalusian.giro);
       expect(other.startBar, 0);
       expect(other.giro, Progression.andalusian.giro);
       expect(other.pitchClass, 1);
@@ -217,33 +239,33 @@ void main() {
       ]);
       final m = HarmonyMusic(
         pitchClass: 4,
-        voicing: DroneVoicing.progression,
+        voicing: HarmonyVoicing.progression,
         giro: giro,
       );
       expect(m.bars, 4);
       expect(m.barChord(1), (root: 7, quality: ChordQuality.major));
       expect(m.barLetter(1), letterOf(7));
-      expect(m.degreeLabels[7], '♭III');
+      expect(degreeLabels(m)[7], '♭III');
       expect(m.pianoChords, hasLength(4));
       expect(m.copyWith(pitchClass: 5).giro, giro);
     });
   });
 
   test('the controller plays its music: each choice is a new value', () {
-    final drone = DroneController(SilentToneOutput());
-    final before = drone.music;
-    drone
-      ..setVoicing(DroneVoicing.progression)
+    final harmony = HarmonyController(SilentToneOutput());
+    final before = harmony.music;
+    harmony
+      ..setVoicing(HarmonyVoicing.progression)
       ..setProgression(Progression.blues)
       ..setStartBar(4)
       ..setPitchClass(5)
       ..toggleSpelling(1);
     expect(before, HarmonyMusic(), reason: 'the old value did not change');
-    expect(drone.music.giro, Progression.blues.giro);
-    expect(drone.music.startBar, 4);
-    expect(drone.music.pitchClass, 5);
-    expect(drone.music.spelledFlat(1), isTrue);
-    expect(drone.music.voicing, DroneVoicing.progression);
-    drone.dispose();
+    expect(harmony.music.giro, Progression.blues.giro);
+    expect(harmony.music.startBar, 4);
+    expect(harmony.music.pitchClass, 5);
+    expect(harmony.music.spelledFlat(1), isTrue);
+    expect(harmony.music.voicing, HarmonyVoicing.progression);
+    harmony.dispose();
   });
 }

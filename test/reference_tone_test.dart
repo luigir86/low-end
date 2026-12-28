@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // The tuner's tuning fork (RF-ACC-11): the reference A held for tuning by
 // ear, from the end of the tuner's reference A row.
 
@@ -133,27 +135,69 @@ void main() {
     expect(app.fork.frequencies, isEmpty);
     expect(app.tuner.isListening, isTrue);
 
-    // Touched again, it sounds; touched once more, it stops, and the
-    // microphone stays off until the middle is touched.
+    // Touched again, it sounds; touched once more, it stops, and the tuner,
+    // which was listening, listens again.
     await app.tapFork();
     await app.tapFork();
     expect(app.tone.isPlaying, isFalse);
+    expect(app.tuner.isListening, isTrue);
+  });
+
+  testWidgets('stopped, the tuner listens again if it was listening', (
+    tester,
+  ) async {
+    final app = await _open(tester);
+    expect(app.tuner.isListening, isTrue);
+    unawaited(app.tone.start());
+    await app.settle();
     expect(app.tuner.isListening, isFalse);
+    unawaited(app.tone.stop());
+    await tester.pump(const Duration(milliseconds: 100));
+    // The A dies away first.
+    expect(app.tuner.isListening, isFalse);
+    await app.settle();
+    expect(app.tuner.isListening, isTrue);
+
+    // Paused by the player, it stays so.
+    unawaited(app.tuner.pause());
+    await app.settle();
+    unawaited(app.tone.start());
+    await app.settle();
+    unawaited(app.tone.stop());
+    await app.settle();
+    expect(app.tuner.isListening, isFalse);
+
+    // Another sound stops the fork: the tuner stays still, and coming back
+    // with nothing playing it listens.
+    unawaited(app.tuner.start());
+    await app.settle();
+    unawaited(app.tone.start());
+    await app.settle();
+    unawaited(app.scope.metronome.start());
+    await app.settle();
+    expect(app.tone.isPlaying, isFalse);
+    expect(app.tuner.isListening, isFalse);
+    unawaited(app.scope.metronome.stop());
+    app.scope.navigation.open(AppSection.metronome);
+    await app.settle();
+    app.scope.navigation.open(AppSection.tuner);
+    await app.settle();
+    expect(app.tuner.isListening, isTrue);
   });
 
   testWidgets('it plays alone: it pauses Harmony, and Harmony stops it', (
     tester,
   ) async {
     final app = await _open(tester);
-    await app.scope.drone.start();
+    await app.scope.harmony.start();
     await app.settle();
-    expect(app.scope.drone.isPlaying, isTrue);
+    expect(app.scope.harmony.isPlaying, isTrue);
 
     await app.tapFork();
     expect(app.tone.isPlaying, isTrue);
-    expect(app.scope.drone.isPlaying, isFalse);
+    expect(app.scope.harmony.isPlaying, isFalse);
 
-    await app.scope.drone.start();
+    await app.scope.harmony.start();
     await app.settle();
     expect(app.tone.isPlaying, isFalse);
     expect(app.fork.frequencies, isEmpty);
@@ -210,7 +254,7 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
     final app = await _open(tester);
-    final fork = find.bySemanticsLabel('Tuning fork, A 440 Hz');
+    final fork = find.bySemanticsLabel('Play the A, 440 Hz');
     expect(fork, findsOneWidget);
     expect(
       tester.getSemantics(fork),
@@ -267,7 +311,10 @@ void main() {
       expect(find.descendant(of: row, matching: fork), findsOneWidget);
       // It took the pencil's place: the field opens the same choice.
       expect(
-        find.descendant(of: row, matching: find.byIcon(Icons.edit_outlined)),
+        find.descendant(
+          of: row,
+          matching: find.widgetWithIcon(IconButton, Icons.edit_outlined),
+        ),
         findsNothing,
       );
       final box = tester.getSize(fork);
@@ -281,7 +328,7 @@ void main() {
           )
           .style!;
       final colors = LowEndColors.of(tester.element(fork));
-      final label = find.bySemanticsLabel(RegExp('^Tuning fork, '));
+      final label = find.bySemanticsLabel(RegExp('^Play the '));
       Tristate toggled() =>
           tester.getSemantics(label).flagsCollection.isToggled;
 

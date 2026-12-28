@@ -4,8 +4,8 @@ import 'package:low_end/audio/loop_transport.dart';
 import 'package:low_end/audio/piano_output.dart';
 import 'package:low_end/audio/piano_sound.dart';
 import 'package:low_end/audio/tone_output.dart';
-import 'package:low_end/features/harmony/drone_controller.dart';
 import 'package:low_end/features/harmony/harmony.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
 import 'package:low_end/features/metronome/metronome_controller.dart';
 import 'package:low_end/features/metronome/subdivision.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
@@ -18,37 +18,41 @@ void main() {
       (tester) async {
         final piano = _LoggingPiano();
         final metronome = MetronomeController(SilentClickOutput());
-        final drone = DroneController(
+        final harmony = HarmonyController(
           SilentToneOutput(),
           piano: piano,
           clock: metronome,
         );
         ExampleSong song(String title) =>
             exampleSongs.singleWhere((s) => s.title == title);
-        applySong(song('Autumn Leaves'), drone: drone, metronome: metronome);
-        drone.start();
+        applySong(
+          song('Autumn Leaves'),
+          harmony: harmony,
+          metronome: metronome,
+        );
+        harmony.start();
         await tester.pump(const Duration(seconds: 3));
         expect(piano.log, ['play walking 112']);
         piano.log.clear();
 
-        applySong(song('Stand by Me'), drone: drone, metronome: metronome);
+        applySong(song('Stand by Me'), harmony: harmony, metronome: metronome);
         // The old song goes on, fading, and the beats to its bar line are
         // counted (RF-ARM-15): one change for the whole song.
         await tester.pump(const Duration(milliseconds: 100));
-        expect(drone.isPlaying, isTrue);
-        expect(drone.isStarting, isFalse);
-        expect(drone.step, 0);
+        expect(harmony.isPlaying, isTrue);
+        expect(harmony.isStarting, isFalse);
+        expect(harmony.step, 0);
         expect(piano.handOvers, 1);
-        expect(drone.beatsLeft, isNotNull);
+        expect(harmony.beatsLeft, isNotNull);
         await tester.pump(const Duration(seconds: 1));
         // Only the new song, at its own tempo, handed over without a stop.
         expect(piano.log, ['play beat 118 patient']);
         expect(piano.handOver, isTrue);
-        expect(drone.isStarting, isFalse);
+        expect(harmony.isStarting, isFalse);
 
-        drone.stop();
+        harmony.stop();
         await tester.pump(const Duration(seconds: 1));
-        drone.dispose();
+        harmony.dispose();
         metronome.dispose();
       },
     );
@@ -60,21 +64,25 @@ void main() {
         final piano = _LoggingPiano();
         final clicks = SilentClickOutput();
         final metronome = MetronomeController(clicks);
-        final drone = DroneController(
+        final harmony = HarmonyController(
           SilentToneOutput(),
           piano: piano,
           clock: metronome,
         );
         ExampleSong song(String title) =>
             exampleSongs.singleWhere((s) => s.title == title);
-        applySong(song('Autumn Leaves'), drone: drone, metronome: metronome);
+        applySong(
+          song('Autumn Leaves'),
+          harmony: harmony,
+          metronome: metronome,
+        );
         metronome.start();
-        drone.start();
+        harmony.start();
         await tester.pump(const Duration(seconds: 3));
         final plays = clicks.plays;
         piano.log.clear();
 
-        applySong(song('I Got Rhythm'), drone: drone, metronome: metronome);
+        applySong(song('I Got Rhythm'), harmony: harmony, metronome: metronome);
         await tester.pump(const Duration(milliseconds: 100));
         // One new bar for the whole song, asked to come in with the
         // piano's new loop, from its "one".
@@ -89,10 +97,10 @@ void main() {
         expect(piano.log, hasLength(1));
         expect(piano.handOver, isTrue);
 
-        drone.stop();
+        harmony.stop();
         metronome.stop();
         await tester.pump(const Duration(seconds: 1));
-        drone.dispose();
+        harmony.dispose();
         metronome.dispose();
       },
     );
@@ -102,7 +110,7 @@ void main() {
     ) async {
       final clicks = SilentClickOutput();
       final metronome = MetronomeController(clicks);
-      final drone = DroneController(
+      final harmony = HarmonyController(
         SilentToneOutput(),
         piano: _LoggingPiano(),
         clock: metronome,
@@ -111,121 +119,70 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       applySong(
         exampleSongs.singleWhere((s) => s.title == 'I Got Rhythm'),
-        drone: drone,
+        harmony: harmony,
         metronome: metronome,
       );
       await tester.pump(const Duration(milliseconds: 100));
       expect(clicks.atMeeting, isFalse);
       metronome.stop();
       await tester.pump(const Duration(milliseconds: 100));
-      drone.dispose();
+      harmony.dispose();
       metronome.dispose();
     });
 
     test('not playing, a song plays nothing', () async {
       final piano = _LoggingPiano();
       final metronome = MetronomeController(SilentClickOutput());
-      final drone = DroneController(
+      final harmony = HarmonyController(
         SilentToneOutput(),
         piano: piano,
         clock: metronome,
       );
-      addTearDown(drone.dispose);
+      addTearDown(harmony.dispose);
       addTearDown(metronome.dispose);
-      applySong(exampleSongs.first, drone: drone, metronome: metronome);
+      applySong(exampleSongs.first, harmony: harmony, metronome: metronome);
       await Future<void>.delayed(Duration.zero);
       expect(piano.log, isEmpty);
-      expect(drone.isPlaying, isFalse);
+      expect(harmony.isPlaying, isFalse);
     });
   });
 
   group('a song is a whole preset, as an object', () {
-    test('every example song reads back the same from JSON', () {
-      for (final song in exampleSongs) {
-        final back = ExampleSong.fromJson(song.toJson());
-        expect(back.toJson(), song.toJson(), reason: song.title);
-        expect(back.signature, same(song.signature), reason: song.title);
-      }
-    });
+    test('a song can carry its metronome settings', () {
+      const waltz = ExampleSong(
+        'My waltz',
+        '',
+        7,
+        Progression.blues,
+        90,
+        HarmonyStyle.arpeggio,
+        signature: TimeSignature.threeFour,
+        subdivision: Subdivision.swungEighths,
+        backbeat: false,
+      );
 
-    test('the JSON uses the names of the actions', () {
-      final tuneUp = exampleSongs.singleWhere((s) => s.title == 'Tune Up');
-      expect(tuneUp.toJson(), {
-        'title': 'Tune Up',
-        'artist': 'Miles Davis',
-        'key': 2,
-        'progression': 'twoFiveOne',
-        'bpm': 120,
-        'style': 'walking',
-        'signature': '4/4',
-      });
-    });
-
-    test('a song made elsewhere can carry its metronome settings', () {
-      final waltz = ExampleSong.fromJson({
-        'title': 'My waltz',
-        'key': 7,
-        'progression': 'blues',
-        'bpm': 90,
-        'style': 'arpeggio',
-        'signature': '3/4',
-        'subdivision': 'swing_eighths',
-        'backbeat': false,
-      });
-      expect(waltz.artist, '');
-      expect(waltz.signature, TimeSignature.threeFour);
-      expect(waltz.subdivision, Subdivision.swungEighths);
-      expect(ExampleSong.fromJson(waltz.toJson()).toJson(), waltz.toJson());
-
-      final drone = DroneController(
+      final harmony = HarmonyController(
         SilentToneOutput(),
         piano: SilentPianoOutput(),
       );
       final metronome = MetronomeController(SilentClickOutput());
-      addTearDown(drone.dispose);
+      addTearDown(harmony.dispose);
       addTearDown(metronome.dispose);
       metronome.setBackbeat(true);
-      applySong(waltz, drone: drone, metronome: metronome);
+      applySong(waltz, harmony: harmony, metronome: metronome);
       expect(metronome.signature, TimeSignature.threeFour);
       expect(metronome.bpm, 90);
       expect(metronome.subdivision, Subdivision.swungEighths);
       expect(metronome.backbeat, isFalse);
-      expect(drone.style, DroneStyle.arpeggio);
-      expect(drone.note.pitchClass, 7);
+      expect(harmony.style, HarmonyStyle.arpeggio);
+      expect(harmony.music.note.pitchClass, 7);
 
       // A song without them leaves the player's.
       metronome.setBackbeat(true);
-      applySong(exampleSongs.first, drone: drone, metronome: metronome);
+      applySong(exampleSongs.first, harmony: harmony, metronome: metronome);
       expect(metronome.subdivision, Subdivision.swungEighths);
       expect(metronome.backbeat, isTrue);
       expect(metronome.signature, TimeSignature.fourFour);
-    });
-
-    test('a wrong song says which field is wrong', () {
-      final good = exampleSongs.first.toJson();
-      for (final (field, value) in [
-        ('title', null),
-        ('key', 12),
-        ('key', 'A'),
-        ('bpm', 0),
-        ('progression', 'nope'),
-        ('style', 'tone'),
-        ('signature', '4/3'),
-        ('subdivision', 'eighths!'),
-        ('backbeat', 'yes'),
-      ]) {
-        expect(
-          () => ExampleSong.fromJson({...good, field: value}),
-          throwsA(
-            isA<FormatException>().having(
-              (e) => e.message,
-              'message',
-              contains('"$field"'),
-            ),
-          ),
-          reason: '$field = $value',
-        );
-      }
     });
   });
 }
@@ -249,6 +206,7 @@ class _LoggingPiano extends SilentPianoOutput {
     bool onTheBeat = false,
     bool patient = false,
     bool handOver = false,
+    int Function(int bars)? landsOn,
   }) async {
     log.add('play ${style.name} $bpm${patient ? ' patient' : ''}');
     await Future<void>.delayed(const Duration(milliseconds: 500));
@@ -265,6 +223,7 @@ class _LoggingPiano extends SilentPianoOutput {
       onTheBeat: onTheBeat,
       patient: patient,
       handOver: handOver,
+      landsOn: landsOn,
     );
   }
 

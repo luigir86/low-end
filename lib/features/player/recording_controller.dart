@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:clock/clock.dart' as wall;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/app_navigation.dart';
+import '../../audio/mic_trouble.dart';
 import '../../audio/recorded_track.dart';
 import '../../audio/take_recorder.dart';
 import 'player_controller.dart';
@@ -26,7 +28,7 @@ enum RecordingStatus {
 }
 
 /// Why a recording did not start or could not be kept.
-enum RecordingProblem { permissionDenied, failed }
+enum RecordingProblem { permissionDenied, micMissing, micBusy, failed }
 
 /// The Player's recording: REC starts it, Stop opens the take in the Player
 /// over the track being studied (which comes back when the take is removed,
@@ -59,7 +61,7 @@ class RecordingController extends ChangeNotifier {
   late final AppLifecycleListener _lifecycle;
 
   var _status = RecordingStatus.idle;
-  final _clock = Stopwatch();
+  final _clock = wall.clock.stopwatch();
   final _elapsed = ValueNotifier<Duration>(Duration.zero);
   final _problems = StreamController<RecordingProblem>.broadcast();
   Timer? _tick;
@@ -84,6 +86,11 @@ class RecordingController extends ChangeNotifier {
 
   /// How often the microphone's loudness is read for the wave.
   static const sampleEvery = Duration(milliseconds: 100);
+
+  /// The longest take: the ring's last turn. Then the recording stops by
+  /// itself and keeps the take, as Stop would; in a browser a take is held
+  /// in memory until it stops, and an hour is already some 170 MB.
+  static const longest = Duration(minutes: 60);
 
   /// The loudness of the take so far, drawn in the ring while it records;
   /// null before the microphone records and once the take is kept or thrown
@@ -127,16 +134,22 @@ class RecordingController extends ChangeNotifier {
       _clock
         ..reset()
         ..start();
-      _tick = Timer.periodic(
-        const Duration(seconds: 1),
-        (_) => _elapsed.value = _clock.elapsed,
-      );
+      _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+        _elapsed.value = _clock.elapsed;
+        if (_clock.elapsed >= longest) finish();
+      });
       _levels = TrackPeaks(fullScale: true);
       _sampler = Timer.periodic(sampleEvery, (_) => _sample());
       notifyListeners();
     } catch (error) {
       debugPrint('The recording could not start: $error');
-      if (!_ending && !_disposed) _fail(RecordingProblem.failed);
+      if (_ending || _disposed) return;
+      _fail(switch (MicTrouble.of(error)) {
+        MicTrouble.denied => RecordingProblem.permissionDenied,
+        MicTrouble.missing => RecordingProblem.micMissing,
+        MicTrouble.busy => RecordingProblem.micBusy,
+        null => RecordingProblem.failed,
+      });
     }
   }
 

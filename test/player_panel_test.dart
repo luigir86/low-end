@@ -7,6 +7,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
+import 'package:flutter/rendering.dart'
+    show RenderCustomPaint, debugOnProfilePaint, debugProfilePaintsEnabled;
 import 'package:flutter/semantics.dart' show SemanticsAction, SemanticsNode;
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
@@ -88,6 +90,8 @@ Future<_Screen> _open(
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({'seen_guide': true}));
+  _recClockTests();
+  _recPaints();
 
   final hub = find.byKey(const Key('playerHub'));
 
@@ -373,12 +377,22 @@ void main() {
     final screen = await _open(tester, files: files);
     await screen.player.pick();
     await screen.settle();
-    expect(find.text('Blue Bossa · Kenny Dorham'), findsOneWidget);
+    // Each on its own line, the title above (RF-PLY-19).
+    Finder inHub(String text) =>
+        find.descendant(of: hub, matching: find.text(text));
+    expect(inHub('Blue Bossa'), findsOneWidget);
+    expect(inHub('Kenny Dorham'), findsOneWidget);
+    expect(
+      tester.getCenter(inHub('Blue Bossa')).dy,
+      lessThan(tester.getCenter(inHub('Kenny Dorham')).dy),
+    );
     expect(find.text('/ 6:00'), findsOneWidget);
     await tester.tap(hub);
     await screen.settle();
-    expect(find.text('Tap to start'), findsNothing);
-    expect(find.text('Blue Bossa · Kenny Dorham'), findsOneWidget);
+    // Playing, the hint is hidden; its line stays, so the clock keeps still.
+    expect(find.text('Tap to start').hitTestable(), findsNothing);
+    expect(inHub('Blue Bossa'), findsOneWidget);
+    expect(inHub('Kenny Dorham'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -436,7 +450,8 @@ void main() {
       find.descendant(of: hub, matching: find.byIcon(Icons.pause)),
       findsNothing,
     );
-    expect(find.text('Tap to start'), findsNothing);
+    // Playing, the hint is hidden; its line stays, so the clock keeps still.
+    expect(find.text('Tap to start').hitTestable(), findsNothing);
     expect(find.bySemanticsLabel('Pause'), findsWidgets);
 
     screen.output.advance(const Duration(seconds: 72));
@@ -453,6 +468,42 @@ void main() {
     expect(find.text('/ 6:00'), findsOneWidget);
     // The position stays.
     expect(find.text('1:12'), findsOneWidget);
+    // Paused, the middle says what touching does, as the other dials do.
+    expect(
+      find.descendant(of: hub, matching: find.text('Tap to start')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('playing, the playheads are drawn when they move a pixel, '
+      'not every frame', (tester) async {
+    final screen = await _open(tester);
+    await screen.player.open(_song);
+    await screen.settle();
+    await tester.tap(hub);
+    await screen.settle();
+    expect(screen.player.isPlaying, isTrue);
+
+    var paints = 0;
+    debugProfilePaintsEnabled = true;
+    debugOnProfilePaint = (object) {
+      final name = object is RenderCustomPaint
+          ? '${object.painter.runtimeType}'
+          : '';
+      if (name.contains('Playhead') || name.contains('Cursor')) paints++;
+    };
+    addTearDown(() {
+      debugProfilePaintsEnabled = false;
+      debugOnProfilePaint = null;
+    });
+    // A second of a six-minute track, in 60 frames: the dial's edge is
+    // about a thousand pixels long, so the point goes about three pixels.
+    for (var i = 0; i < 60; i++) {
+      screen.output.advance(const Duration(microseconds: 16667));
+      await tester.pump(const Duration(microseconds: 16667));
+    }
+    expect(paints, greaterThan(0));
+    expect(paints, lessThan(30));
   });
 
   testWidgets('a touch on the ring moves the listening point', (tester) async {
@@ -569,41 +620,25 @@ void main() {
       (w) => w is CustomPaint && w.painter.runtimeType.toString() == 'RingWave',
     );
 
-    testWidgets('appears as the file is read, and a track with none still '
-        'plays', (tester) async {
+    testWidgets('rests until the file is read, then fills in, and a track '
+        'with none still plays', (tester) async {
       final screen = await _open(tester);
-      expect(waves(), findsNothing);
+      RingWave wave() =>
+          tester.widget<CustomPaint>(waves()).painter! as RingWave;
+      // No track: the ring's edges, with no wave in them.
+      expect(wave().peaks, isNull);
+      expect(wave().edge, isNotNull);
       await screen.player.open(_song);
       await screen.settle();
-      // Ready, nothing read yet: the layer is there, still clear.
-      expect(waves(), findsOneWidget);
-      expect(
-        tester
-            .widget<AnimatedOpacity>(
-              find.ancestor(
-                of: waves(),
-                matching: find.byType(AnimatedOpacity),
-              ),
-            )
-            .opacity,
-        0,
-      );
+      // Ready, nothing read yet: the wave of the track, no wave in the ring yet.
+      expect(wave().peaks, same(screen.player.peaks));
+      expect(screen.player.peaks!.length, 0);
 
       final stream = screen.files.peakStreams.last;
       stream.add(Uint16List.fromList([for (var i = 0; i < 3000; i++) i * 10]));
       await tester.pump();
       await screen.settle();
-      expect(
-        tester
-            .widget<AnimatedOpacity>(
-              find.ancestor(
-                of: waves(),
-                matching: find.byType(AnimatedOpacity),
-              ),
-            )
-            .opacity,
-        1,
-      );
+      expect(screen.player.peaks!.length, greaterThan(0));
       stream.add(
         Uint16List.fromList([for (var i = 0; i < 3000; i++) 30000 - i * 10]),
       );
@@ -718,7 +753,7 @@ void main() {
       expect(screen.player.looping, isTrue);
       expect(dialRect(tester), dial);
       expect(tester.getCenter(button), center);
-      await tester.tap(find.tooltip('New passage'));
+      await tester.tap(find.tooltip('Clear A and B'));
       await screen.settle();
       expect(screen.player.loopStart, isNull);
       expect(screen.player.loopEnd, isNull);
@@ -825,6 +860,44 @@ void main() {
       await screen.settle();
       expect(screen.player.activeEdge, LoopEdge.start);
       expect(screen.player.loopStart, a);
+    });
+
+    testWidgets('A and B close together: both grips seen and taken', (
+      tester,
+    ) async {
+      final screen = await track(tester);
+      final close = a + const Duration(seconds: 1);
+      await screen.player.setLoop(a, close);
+      await screen.settle();
+      final dial = dialRect(tester);
+      final geometry = PlayerDialGeometry(dial.size);
+      Offset at(LoopEdge edge) =>
+          dial.topLeft +
+          gripCentre(
+            geometry,
+            whole,
+            edge,
+            time: edge == LoopEdge.start ? a : close,
+            other: edge == LoopEdge.start ? close : a,
+          );
+      final r = gripRadius(geometry);
+      expect(
+        (at(LoopEdge.start) - at(LoopEdge.end)).distance,
+        greaterThanOrEqualTo(2 * r + 2),
+      );
+      // A stays on the ring, nearer the middle.
+      expect(
+        (at(LoopEdge.start) - dial.topLeft - geometry.center).distance - r,
+        greaterThanOrEqualTo(geometry.ringInner),
+      );
+      await tester.tapAt(at(LoopEdge.start));
+      await screen.settle();
+      expect(screen.player.activeEdge, LoopEdge.start);
+      await tester.tapAt(at(LoopEdge.end));
+      await screen.settle();
+      expect(screen.player.activeEdge, LoopEdge.end);
+      expect(screen.player.loopStart, a);
+      expect(screen.player.loopEnd, close);
     });
 
     testWidgets(
@@ -967,7 +1040,7 @@ void main() {
         1000,
       );
       await tester.pumpAndSettle();
-      expect(screen.scope.navigation.section, AppSection.drone);
+      expect(screen.scope.navigation.section, AppSection.harmony);
       expect(screen.player.loopStart, a);
     });
 
@@ -1062,7 +1135,7 @@ void main() {
       await screen.settle();
       await tester.flingFrom(ring(tester, 0, -0.4), const Offset(400, 0), 1000);
       await tester.pumpAndSettle();
-      expect(screen.scope.navigation.section, AppSection.drone);
+      expect(screen.scope.navigation.section, AppSection.harmony);
       expect(screen.player.loopStart, a);
       expect(screen.player.loopEnd, b);
     });
@@ -1096,5 +1169,63 @@ void main() {
       await screen.settle();
       expect(shown(), whole);
     });
+  });
+}
+
+void _recClockTests() {
+  testWidgets('the clock in the middle stays put when a take is done', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'seen_guide': true});
+    final screen = await _open(tester);
+    await tester.tap(find.tooltip('Record'));
+    await screen.settle();
+    Rect clock() => tester.getRect(
+      find.descendant(
+        of: find.byKey(DialLayout.dialKey).hitTestable(),
+        matching: find.textContaining(RegExp(r'^\d+:\d\d$')),
+      ),
+    );
+    final recording = clock();
+    expect(
+      find.descendant(
+        of: find.byKey(DialLayout.dialKey).hitTestable(),
+        matching: find.text('/ 1:00:00'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.tooltip('Stop'));
+    await screen.settle();
+    expect(screen.player.status, PlayerStatus.ready);
+    expect(clock().center.dy, closeTo(recording.center.dy, 0.5));
+  });
+}
+
+void _recPaints() {
+  // While recording, the clock in the field changes every second: it is
+  // painted alone, not the rows round it.
+  testWidgets('recording paints little', (tester) async {
+    SharedPreferences.setMockInitialValues({'seen_guide': true});
+    final screen = await _open(tester);
+    await tester.tap(find.tooltip('Record'));
+    await screen.settle();
+    var paints = 0;
+    debugProfilePaintsEnabled = true;
+    debugOnProfilePaint = (_) => paints++;
+    addTearDown(() {
+      debugProfilePaintsEnabled = false;
+      debugOnProfilePaint = null;
+    });
+    for (var i = 0; i < 180; i++) {
+      await tester.pump(const Duration(microseconds: 16667));
+    }
+    debugProfilePaintsEnabled = false;
+    debugOnProfilePaint = null;
+    // About 560 with the rows and the clocks on layers of their own; some
+    // 750 when each second of the take painted the rows again.
+    expect(paints, greaterThan(0));
+    expect(paints, lessThan(600));
+    await tester.tap(find.tooltip('Stop'));
+    await screen.settle();
   });
 }

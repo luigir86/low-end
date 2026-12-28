@@ -7,7 +7,7 @@ import 'flip_detector.dart';
 import 'section_float.dart';
 
 /// The round dial at the heart of every section: the strobe of the tuner,
-/// the circle of fifths of the drone, the beats of the metronome. One
+/// the circle of fifths of the harmony, the beats of the metronome. One
 /// geometry and one place on screen for all three, so moving between tabs
 /// the circle stays put and only what is drawn in it changes.
 class DialGeometry {
@@ -115,7 +115,6 @@ class DialGeometry {
 
   /// A ring segment with rounded corners, from angle [a0] (0 is the right,
   /// as for [Canvas]) across [sweep], between radii [rIn] and [rOut].
-  @visibleForTesting
   Path roundedSegment(
     double a0,
     double sweep,
@@ -170,6 +169,14 @@ class DialGeometry {
     return center + Offset(math.sin(angle), -math.cos(angle)) * r;
   }
 
+  /// Which of [count] equal segments, the first one centred at the top, the
+  /// point [at] falls in, by its angle alone.
+  int segmentAt(Offset at, int count) {
+    final d = at - center;
+    final turn = math.atan2(d.dx, -d.dy) / (2 * math.pi);
+    return (turn * count).round() % count;
+  }
+
   /// Thickness of the ring.
   double get ringWidth => ringOuter - ringInner;
 }
@@ -186,7 +193,19 @@ class DialLayout extends StatelessWidget {
     required this.upper,
     required this.lower,
     this.dialOverlay,
+    this.headerSheet,
   });
+
+  /// What may open upwards from the first row, over the bottom of the dial
+  /// but never over its hub: Harmony's bars, all at once (RF-ARM-25).
+  /// Portrait only. It gets the width of the rows and the height from just
+  /// under the hub to the bottom of the first row; only what it puts there
+  /// takes touches.
+  final Widget? headerSheet;
+
+  /// Room left between the hub and [headerSheet], so that the hub's edge
+  /// stays in sight.
+  static const sheetHubGap = 8.0;
 
   final Widget dial;
 
@@ -199,16 +218,18 @@ class DialLayout extends StatelessWidget {
   /// How far [dialOverlay] reaches above and below the dial's square.
   static const overlayBleed = 48.0;
 
-  /// The first row under the dial: the tuner's cents scale (or its messages).
-  /// The metronome and Harmony leave it empty.
-  /// Their controls sit lower, nearer the thumb, in the same place as the tuner's.
+  /// The first row under the dial: the metronome's tempo scale, the chords of
+  /// Harmony's progression, the Player's strip, the tuner's cents scale (or
+  /// its messages).
   final Widget header;
 
-  /// The second row: the tempo, Root or Chord, the tuner's Chromatic /
-  /// instrument switch.
+  /// The second row: the time signature and what fills the beat, Harmony's
+  /// mode, tempo and style, the Player's passage and speed, the tuner's
+  /// instrument.
   final Widget upper;
 
-  /// The third row: TAP, the chord, Pause, the tuner's reference A.
+  /// The third row: TAP between − and +, the chord or the progression, the
+  /// track and REC, the tuner's reference A.
   final Widget lower;
 
   /// Largest dial, on tablets.
@@ -216,9 +237,8 @@ class DialLayout extends StatelessWidget {
 
   /// The height of each of the three rows, spacing included: the same for
   /// all, so that every tab is a dial and three equal rows whatever is in
-  /// them (or in none, as the first of the metronome and the harmony). With
-  /// large text a row grows and
-  /// the screen scrolls.
+  /// them (or nothing, as Harmony's first row in Chord mode). With large
+  /// text a row grows and the screen scrolls.
   static const rowHeight = LowEndShape.controlRowHeight;
 
   /// Between two rows. Their buttons and fields are 56 dp in a 64 dp row,
@@ -230,12 +250,18 @@ class DialLayout extends StatelessWidget {
   static const _bottomGap = 8.0;
 
   /// Keep the three rows aligned when enlarged captions need more room.
+  static double rowExtentOf(BuildContext context) => _rowExtent(context);
+
   static double _rowExtent(BuildContext context) =>
       math.max(rowHeight, MediaQuery.textScalerOf(context).scale(rowHeight));
 
   Widget _row(BuildContext context, int index, Widget row, Axis axis) {
     final extent = _rowExtent(context);
-    final content = Center(child: SectionFloat.row(context, row, axis: axis));
+    // Each row a layer of its own: a clock or a scale that changes in one
+    // row does not paint the others again.
+    final content = Center(
+      child: RepaintBoundary(child: SectionFloat.row(context, row, axis: axis)),
+    );
     return ConstrainedBox(
       key: rowKeys[index],
       constraints: const BoxConstraints(
@@ -303,9 +329,34 @@ class DialLayout extends StatelessWidget {
             child: SizedBox(
               width: size,
               height: size + 2 * overlayBleed,
-              child: overlay,
+              child: RepaintBoundary(child: overlay),
             ),
           ),
+        ),
+      ],
+    );
+  }
+
+  /// [child] with [sheet] over it from [top] to [bottom], across its whole
+  /// width, see [headerSheet].
+  static Widget _withSheet(
+    Widget? sheet, {
+    required double top,
+    required double bottom,
+    required Widget child,
+  }) {
+    if (sheet == null || bottom <= top) return child;
+    return Stack(
+      fit: StackFit.passthrough,
+      clipBehavior: Clip.none,
+      children: [
+        child,
+        Positioned(
+          top: top,
+          left: 0,
+          right: 0,
+          height: bottom - top,
+          child: sheet,
         ),
       ],
     );
@@ -328,26 +379,41 @@ class DialLayout extends StatelessWidget {
             // The dial and the rows sit in the same place on every tab, and
             // the screen scrolls when they do not fit (very large text).
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: _withOverlay(
-              overlay,
-              top: m.top,
-              size: m.size,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  SizedBox(height: m.top),
-                  SizedBox.square(
-                    key: dialKey,
-                    dimension: m.size,
-                    child: SectionFloat.ring(context, dial),
-                  ),
-                  SizedBox(height: m.gap),
-                  for (final (i, row) in [header, upper, lower].indexed) ...[
-                    if (i > 0) const SizedBox(height: _rowGap),
-                    _row(context, i, row, Axis.horizontal),
+            child: _withSheet(
+              headerSheet,
+              // From just under the hub to the bottom of the first row.
+              top:
+                  m.top +
+                  m.size / 2 * (1 + DialGeometry.hubFraction) +
+                  sheetHubGap,
+              bottom: m.top + m.size + m.gap + _rowExtent(context),
+              child: _withOverlay(
+                overlay,
+                top: m.top,
+                size: m.size,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    SizedBox(height: m.top),
+                    SizedBox.square(
+                      key: dialKey,
+                      dimension: m.size,
+                      // A layer of its own: a hub that changes (a beat, the
+                      // clock, a chord) does not repaint the rows under it. Its
+                      // own accessible node, so that the hub stays its own size.
+                      child: Semantics(
+                        container: true,
+                        child: RepaintBoundary(child: dial),
+                      ),
+                    ),
+                    SizedBox(height: m.gap),
+                    for (final (i, row) in [header, upper, lower].indexed) ...[
+                      if (i > 0) const SizedBox(height: _rowGap),
+                      _row(context, i, row, Axis.horizontal),
+                    ],
+                    const SizedBox(height: _bottomGap),
                   ],
-                  const SizedBox(height: _bottomGap),
-                ],
+                ),
               ),
             ),
           ),
@@ -443,7 +509,12 @@ class DialLayout extends StatelessWidget {
                       child: SizedBox.square(
                         key: dialKey,
                         dimension: size,
-                        child: SectionFloat.ring(context, dial),
+                        // A layer of its own: a hub that changes (a beat, the
+                        // clock, a chord) does not repaint the rows under it.
+                        child: Semantics(
+                          container: true,
+                          child: RepaintBoundary(child: dial),
+                        ),
                       ),
                     ),
                   ),

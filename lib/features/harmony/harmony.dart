@@ -1,4 +1,4 @@
-/// Chords and progressions for the drone, in pure (just) intervals so the
+/// Chords and progressions for the harmony, in pure (just) intervals so the
 /// notes do not beat against each other, which is what you want when
 /// checking intonation.
 library;
@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import '../metronome/subdivision.dart';
 import '../metronome/time_signature.dart';
-import 'drone_controller.dart';
+import 'harmony_controller.dart';
 
 /// The kind of a chord: its notes above the root as pure ratios, as
 /// semitones, and as steps up the scale (2 for a third, 3 for a fourth, 6
@@ -125,21 +125,22 @@ class GiroChord {
   final ChordQuality quality;
 
   /// Semitones of the major scale above the key, by [degree].
-  static const _major = [0, 2, 4, 5, 7, 9, 11];
+  static const majorScale = [0, 2, 4, 5, 7, 9, 11];
 
-  static const _numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+  /// The numerals in capitals, by [degree].
+  static const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
   /// The Roman numeral, as [ProgressionStep] explains: a ♭ or a ♯ for a root
   /// off the major scale of the key (♭VII, ♭VI, as the minor keys are
   /// written), small letters for a chord with a minor third.
   String get numeral {
-    final sign = switch ((offset - _major[degree] + 18) % 12 - 6) {
+    final sign = switch ((offset - majorScale[degree] + 18) % 12 - 6) {
       -1 => '♭',
       1 => '♯',
       _ => '',
     };
     final minorThird = quality.semitones.contains(3);
-    final roman = _numerals[degree];
+    final roman = numerals[degree];
     return '$sign${minorThird ? roman.toLowerCase() : roman}';
   }
 
@@ -159,8 +160,8 @@ class GiroChord {
 
 /// A progression as Harmony plays it, one chord a bar or two (see
 /// [secondHalves]), in a key not yet
-/// chosen: one of the [Progression]s ([Progression.giro]), or one day one
-/// the player writes. Everything Harmony shows and plays of a progression is
+/// chosen: one of the [Progression]s ([Progression.giro]), or one the player
+/// wrote (Song in lib/features/songs). Everything Harmony shows and plays of a progression is
 /// read from it, never from the menu's list.
 @immutable
 class Giro {
@@ -256,6 +257,30 @@ enum Progression {
     ProgressionStep(5, ChordQuality.major, 'IV'),
   ]),
 
+  /// Pachelbel's Canon, eight bars: I–V–vi–iii–IV–I–IV–V, in D, D A Bm
+  /// F♯m G D G A. Triads, as the Baroque wrote them; the progression pop
+  /// has borrowed most.
+  pachelbel([
+    ProgressionStep(0, ChordQuality.major, 'I'),
+    ProgressionStep(7, ChordQuality.major, 'V'),
+    ProgressionStep(9, ChordQuality.minor, 'vi'),
+    ProgressionStep(4, ChordQuality.minor, 'iii'),
+    ProgressionStep(5, ChordQuality.major, 'IV'),
+    ProgressionStep(0, ChordQuality.major, 'I'),
+    ProgressionStep(5, ChordQuality.major, 'IV'),
+    ProgressionStep(7, ChordQuality.major, 'V'),
+  ]),
+
+  /// Mixolydian, I–♭VII–IV–I: in F, F E♭ B♭ F, as in the long coda of
+  /// Hey Jude.
+  /// The ♭VII of a major key: the scale with a minor seventh.
+  mixolydian([
+    ProgressionStep(0, ChordQuality.major, 'I'),
+    ProgressionStep(10, ChordQuality.major, '♭VII'),
+    ProgressionStep(5, ChordQuality.major, 'IV'),
+    ProgressionStep(0, ChordQuality.major, 'I'),
+  ]),
+
   /// Andalusian cadence, in a minor key: in A, Am G F E.
   andalusian([
     ProgressionStep(0, ChordQuality.minor, 'i'),
@@ -296,6 +321,41 @@ enum Progression {
     ProgressionStep(0, ChordQuality.minor7, 'i'),
     ProgressionStep(7, ChordQuality.dominantFlat9, 'V'),
   ], minor: true),
+
+  /// Jazz blues, twelve bars with the ii–V's of a jam session, two chords
+  /// in four of them: in F, F7 | B♭7 | F7 | Cm7 F7 | B♭7 | B° | F7 | D7 |
+  /// Gm7 | C7 | F7 D7 | Gm7 C7, as in Billie's Bounce. The B° (♯iv°) leads
+  /// the IV back up to the I; the D7 (VI7) leads to the ii.
+  jazzBlues(
+    [
+      ProgressionStep(0, ChordQuality.dominant, 'I'),
+      ProgressionStep(5, ChordQuality.dominant, 'IV'),
+      ProgressionStep(0, ChordQuality.dominant, 'I'),
+      ProgressionStep(7, ChordQuality.minor7, 'v'),
+      ProgressionStep(5, ChordQuality.dominant, 'IV'),
+      ProgressionStep(6, ChordQuality.diminished, '♯iv'),
+      ProgressionStep(0, ChordQuality.dominant, 'I'),
+      ProgressionStep(9, ChordQuality.dominant, 'VI'),
+      ProgressionStep(2, ChordQuality.minor7, 'ii'),
+      ProgressionStep(7, ChordQuality.dominant, 'V'),
+      ProgressionStep(0, ChordQuality.dominant, 'I'),
+      ProgressionStep(2, ChordQuality.minor7, 'ii'),
+    ],
+    secondHalves: [
+      null,
+      null,
+      null,
+      ProgressionStep(0, ChordQuality.dominant, 'I'),
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      ProgressionStep(9, ChordQuality.dominant, 'VI'),
+      ProgressionStep(7, ChordQuality.dominant, 'V'),
+    ],
+  ),
 
   /// Major ii–V–I, closed by the VI7 that turns it around to the II: in C,
   /// Dm7 G7 Cmaj7 A7, and A7 leads back to Dm7.
@@ -366,7 +426,21 @@ enum Progression {
     ProgressionStep(4, ChordQuality.dominantFlat9, 'III'),
     ProgressionStep(9, ChordQuality.minor7, 'vi'),
     ProgressionStep(9, ChordQuality.dominant, 'VI'),
-  ]);
+  ]),
+
+  /// Down the circle of fifths in a minor key, eight bars that come home to
+  /// the i: in A minor, Am7 Dm7 G7 Cmaj7 Fmaj7 Bm7♭5 E7♭9 Am7, the first
+  /// eight bars of Fly Me to the Moon.
+  minorCircleOfFifths([
+    ProgressionStep(0, ChordQuality.minor7, 'i'),
+    ProgressionStep(5, ChordQuality.minor7, 'iv'),
+    ProgressionStep(10, ChordQuality.dominant, '♭VII'),
+    ProgressionStep(3, ChordQuality.major7, '♭III'),
+    ProgressionStep(8, ChordQuality.major7, '♭VI'),
+    ProgressionStep(2, ChordQuality.halfDiminished, 'ii'),
+    ProgressionStep(7, ChordQuality.dominantFlat9, 'V'),
+    ProgressionStep(0, ChordQuality.minor7, 'i'),
+  ], minor: true);
 
   const Progression(
     this.steps, {
@@ -388,6 +462,12 @@ enum Progression {
   /// The progression as Harmony plays it (see [Giro]).
   Giro get giro => _giros[this]!;
 
+  /// The one whose chords are those of [giro], or null: a giro the player
+  /// wrote.
+  static Progression? of(Giro giro) => _byGiro[giro];
+
+  static final _byGiro = {for (final p in values) p.giro: p};
+
   static final _giros = {
     for (final p in values)
       p: Giro(
@@ -404,8 +484,10 @@ enum Progression {
   ProgressionSection get section => switch (this) {
     oneFiveSixFour ||
     oneSixFourFive ||
+    pachelbel ||
+    mixolydian ||
     andalusian => ProgressionSection.popRock,
-    blues || minorBlues => ProgressionSection.blues,
+    blues || minorBlues || jazzBlues => ProgressionSection.blues,
     _ => ProgressionSection.jazz,
   };
 }
@@ -417,10 +499,9 @@ enum ProgressionSection { popRock, blues, jazz }
 /// (as a pitch class) and progression in Harmony with the way the piano
 /// plays it, and the metronome's time signature and tempo, with its
 /// subdivision and its click on 2 and 4 when the song asks for them. The
-/// example songs are written here; a song can also be read from and written
-/// to JSON ([ExampleSong.fromJson], [ExampleSong.toJson]), so that one made elsewhere (by an
-/// assistant, or one day by the player) is the same object. The names are
-/// the songs' own and are not translated.
+/// example songs are written here; the player's own are written by
+/// the app's song page, with chords
+/// of their own. The names are the songs' own and are not translated.
 class ExampleSong {
   const ExampleSong(
     this.title,
@@ -433,42 +514,6 @@ class ExampleSong {
     this.subdivision,
     this.backbeat,
   });
-
-  /// Reads a song written by [toJson]; throws a [FormatException] naming
-  /// the field that is missing or wrong.
-  factory ExampleSong.fromJson(Map<String, Object?> json) {
-    T field<T>(String name) => switch (json[name]) {
-      final T value => value,
-      _ => throw FormatException('"$name" is missing or wrong in a song.'),
-    };
-    T named<T>(String name, Iterable<T> values, String Function(T) id) {
-      final text = field<String>(name);
-      return values.where((v) => id(v) == text).firstOrNull ??
-          (throw FormatException('"$name" cannot be "$text" in a song.'));
-    }
-
-    final pitchClass = field<int>('key');
-    final bpm = field<int>('bpm');
-    if (pitchClass < 0 || pitchClass > 11) {
-      throw const FormatException('"key" must be from 0 (C) to 11 (B).');
-    }
-    if (bpm <= 0) throw const FormatException('"bpm" must be positive.');
-    return ExampleSong(
-      field<String>('title'),
-      json['artist'] == null ? '' : field<String>('artist'),
-      pitchClass,
-      named('progression', Progression.values, (p) => p.name),
-      bpm,
-      named('style', DroneStyle.values, (s) => s.name),
-      signature: json['signature'] == null
-          ? TimeSignature.fourFour
-          : named('signature', TimeSignature.all, (s) => s.label),
-      subdivision: json['subdivision'] == null
-          ? null
-          : named<Subdivision>('subdivision', Subdivision.values, (s) => s.id),
-      backbeat: json['backbeat'] == null ? null : field<bool>('backbeat'),
-    );
-  }
 
   final String title;
 
@@ -488,29 +533,15 @@ class ExampleSong {
   final TimeSignature signature;
 
   /// How the piano plays it, as the song is played: a jazz standard over
-  /// a walking bass, the bossa nova arpeggiated, the slow anthem held a
-  /// bar, the rest struck on every beat (a shuffle blues is not walked).
-  final DroneStyle style;
+  /// a walking bass, the bossa nova arpeggiated, the Canon and the slow
+  /// anthem held a bar, the rest struck on every beat (a shuffle blues is not walked).
+  final HarmonyStyle style;
 
   /// What fills each beat of the metronome; null leaves the player's.
   final Subdivision? subdivision;
 
   /// Whether the click falls on 2 and 4 only; null leaves the player's.
   final bool? backbeat;
-
-  /// The song as JSON, with the names the actions use; the fields left to
-  /// the player are left out.
-  Map<String, Object> toJson() => {
-    'title': title,
-    if (artist.isNotEmpty) 'artist': artist,
-    'key': pitchClass,
-    'progression': progression.name,
-    'bpm': bpm,
-    'style': style.name,
-    'signature': signature.label,
-    if (subdivision case final s?) 'subdivision': s.id,
-    'backbeat': ?backbeat,
-  };
 }
 
 /// The songs offered, in the order of the progression menu; none is in
@@ -522,7 +553,7 @@ const exampleSongs = [
     9,
     Progression.oneSixFourFive,
     118,
-    DroneStyle.beat,
+    HarmonyStyle.beat,
   ),
   ExampleSong(
     'With or Without You',
@@ -530,7 +561,26 @@ const exampleSongs = [
     2,
     Progression.oneFiveSixFour,
     110,
-    DroneStyle.held,
+    HarmonyStyle.held,
+  ),
+  // Two seconds a chord: room to tune each one. Held, not arpeggiated: the
+  // notes of an arpeggio would be taken for Pachelbel's melody, which is
+  // another.
+  ExampleSong(
+    'Canon in D',
+    'Johann Pachelbel',
+    2,
+    Progression.pachelbel,
+    120,
+    HarmonyStyle.held,
+  ),
+  ExampleSong(
+    'Hey Jude',
+    'The Beatles',
+    5,
+    Progression.mixolydian,
+    74,
+    HarmonyStyle.beat,
   ),
   ExampleSong(
     'Hit the Road Jack',
@@ -538,7 +588,7 @@ const exampleSongs = [
     9,
     Progression.andalusian,
     144,
-    DroneStyle.beat,
+    HarmonyStyle.beat,
   ),
   ExampleSong(
     'Sweet Home Chicago',
@@ -546,7 +596,7 @@ const exampleSongs = [
     4,
     Progression.blues,
     100,
-    DroneStyle.beat,
+    HarmonyStyle.beat,
   ),
   ExampleSong(
     'Mr. P.C.',
@@ -554,15 +604,23 @@ const exampleSongs = [
     0,
     Progression.minorBlues,
     132,
-    DroneStyle.walking,
+    HarmonyStyle.walking,
+  ),
+  ExampleSong(
+    "Billie's Bounce",
+    'Charlie Parker',
+    5,
+    Progression.jazzBlues,
+    120,
+    HarmonyStyle.walking,
   ),
   ExampleSong(
     'Tune Up',
-    'Miles Davis',
+    'Miles Davis / Eddie Vinson',
     2,
     Progression.twoFiveOne,
     120,
-    DroneStyle.walking,
+    HarmonyStyle.walking,
   ),
   ExampleSong(
     'Blue Bossa',
@@ -570,7 +628,7 @@ const exampleSongs = [
     0,
     Progression.minorTwoFiveOne,
     126,
-    DroneStyle.arpeggio,
+    HarmonyStyle.arpeggio,
   ),
   // The whole A section, two chords a bar (RF-ARM-21).
   ExampleSong(
@@ -579,7 +637,7 @@ const exampleSongs = [
     10,
     Progression.rhythmChanges,
     120,
-    DroneStyle.walking,
+    HarmonyStyle.walking,
   ),
   ExampleSong(
     'Autumn Leaves',
@@ -587,6 +645,14 @@ const exampleSongs = [
     7,
     Progression.circleOfFifths,
     112,
-    DroneStyle.walking,
+    HarmonyStyle.walking,
+  ),
+  ExampleSong(
+    'Fly Me to the Moon',
+    'Frank Sinatra',
+    9,
+    Progression.minorCircleOfFifths,
+    116,
+    HarmonyStyle.walking,
   ),
 ];

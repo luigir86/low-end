@@ -16,9 +16,9 @@ class _Output extends SilentTrackOutput {
   final loops = <(Duration, Duration)?>[];
 
   @override
-  Future<void> setLoop(Duration? start, Duration? end) {
+  Future<void> setLoop(Duration? start, Duration? end, {required Duration at}) {
     loops.add(start != null && end != null ? (start, end) : null);
-    return super.setLoop(start, end);
+    return super.setLoop(start, end, at: at);
   }
 }
 
@@ -304,11 +304,11 @@ void main() {
   group('the ends moved by touches (RF-PLY-10)', () {
     test('a touch moves the number at once, by a hundredth', () async {
       await player.setLoop(_s(10), _s(20));
-      expect(PlayerController.fineStep, const Duration(milliseconds: 10));
+      const hundredth = Duration(milliseconds: 10);
       expect(PlayerController.coarseStep, const Duration(milliseconds: 100));
-      player.nudge(LoopEdge.start, PlayerController.fineStep);
+      player.nudge(LoopEdge.start, hundredth);
       expect(player.loopStart, _s(10.01));
-      player.nudge(LoopEdge.end, -PlayerController.fineStep);
+      player.nudge(LoopEdge.end, -hundredth);
       expect(player.loopEnd, _s(19.99));
     });
 
@@ -372,7 +372,7 @@ void main() {
       await player.start();
       output.loops.clear();
       for (var i = 0; i < 3; i++) {
-        player.nudge(LoopEdge.start, PlayerController.fineStep);
+        player.nudge(LoopEdge.start, const Duration(milliseconds: 10));
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(output.loops, isEmpty);

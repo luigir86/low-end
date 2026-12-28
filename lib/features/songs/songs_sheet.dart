@@ -1,0 +1,458 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/notice.dart';
+import '../../app/theme.dart';
+import '../../audio/audio_scope.dart';
+import '../../audio/pitch.dart';
+import '../../l10n/app_localizations.dart';
+import '../../widgets/choice_menu.dart';
+import '../../widgets/row_controls.dart';
+import '../../widgets/section_group.dart';
+import '../../widgets/section_icons.dart';
+import '../harmony/harmony.dart';
+import '../harmony/harmony_names.dart';
+import '../harmony/harmony_setup.dart';
+import '../harmony/harmony_styles.dart';
+import '../metronome/time_signature.dart';
+import 'example_song.dart';
+import 'receive_song.dart';
+import 'song.dart';
+import 'song_editor.dart';
+import 'song_link.dart';
+import 'song_share_page.dart';
+
+/// The songs, in two pages: the examples and the player's own, which opens
+/// first when one of them is on screen. Choosing a song applies it and
+/// closes the list.
+Future<void> showSongsSheet(BuildContext context) {
+  final scope = AudioScope.of(context);
+  // A jazz standard may be chosen: its double bass is read meanwhile.
+  scope.harmony.prepareBass();
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (sheet) {
+      final l10n = AppLocalizations.of(sheet);
+      return SafeArea(
+        child: FractionallySizedBox(
+          // Always the same height, whatever the page holds: it must not
+          // jump from one to the other.
+          heightFactor: 0.85,
+          child: DefaultTabController(
+            length: 2,
+            initialIndex: scope.songs.ownPlaying(scope.harmony.music) == null
+                ? 0
+                : 1,
+            child: Column(
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.songsTitle,
+                    style: Theme.of(sheet).textTheme.titleLarge,
+                  ),
+                ),
+                TabBar(
+                  tabs: [
+                    Tab(text: l10n.songsExamples),
+                    Tab(text: l10n.songsMine),
+                  ],
+                ),
+                const Expanded(
+                  child: TabBarView(children: [_ExampleSongs(), _OwnSongs()]),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _ExampleSongs extends StatelessWidget {
+  const _ExampleSongs();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scope = AudioScope.of(context);
+    final names = scope.settings.noteNames(Localizations.localeOf(context));
+    final open = switch (scope.songs.playing(scope.harmony.music)) {
+      (:final title, own: false) => title,
+      _ => null,
+    };
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: _Hint(),
+          ),
+          // The sections of the progression menu, in the same order.
+          for (final section in _songSections())
+            SectionGroup(
+              title: progressionSectionName(l10n, section),
+              grouped: true,
+              children: [
+                for (final song in exampleSongs)
+                  if (song.progression.section == section)
+                    ListTile(
+                      key: ValueKey('song-${song.title}'),
+                      selected: song.title == open,
+                      selectedColor: Theme.of(context).colorScheme.onSurface,
+                      trailing: song.title == open ? const _OpenMark() : null,
+                      title: Text(song.title),
+                      isThreeLine: true,
+                      // Who made it known, the harmony, then the preset.
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${song.artist}\n'
+                            '${progressionShort(l10n, song.progression)} · '
+                            '${_songKey(song, names)}',
+                          ),
+                          _Preset(
+                            signature: song.signature,
+                            bpm: song.bpm,
+                            style: song.style,
+                          ),
+                        ],
+                      ),
+                      onTap: () {
+                        applySong(
+                          song,
+                          harmony: scope.harmony,
+                          metronome: scope.metronome,
+                          songs: scope.songs,
+                        );
+                        Navigator.of(context).pop();
+                      },
+                    ),
+              ],
+            ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
+
+/// The player's own songs, the newest first, under the two ways to get one:
+/// writing it, or taking one that someone sent.
+class _OwnSongs extends StatelessWidget {
+  const _OwnSongs();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scope = AudioScope.of(context);
+    final names = scope.settings.noteNames(Localizations.localeOf(context));
+    return ListenableBuilder(
+      listenable: scope.songs,
+      builder: (context, _) {
+        final songs = scope.songs.songs;
+        final open = scope.songs.ownPlaying(scope.harmony.music);
+        // Only the songs in sight are built: writing out the chords of a
+        // hundred of them would be felt.
+        return CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        key: const Key('newSong'),
+                        onPressed: () {
+                          final navigator = Navigator.of(context)..pop();
+                          openSongEditor(navigator, blank: true);
+                        },
+                        icon: const Icon(Icons.add),
+                        label: _whole(l10n.songNew),
+                      ),
+                    ),
+                    const SizedBox(width: rowGap),
+                    Expanded(
+                      child: Builder(
+                        builder: (button) => OutlinedButton.icon(
+                          key: const Key('importSong'),
+                          onPressed: () => _import(button),
+                          icon: const Icon(Icons.file_download_outlined),
+                          label: _whole(l10n.songImport),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (songs.isEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(32, 16, 32, 32),
+                  child: Text(
+                    l10n.songsMineEmpty,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              )
+            else ...[
+              const SliverPadding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                sliver: SliverToBoxAdapter(child: _Hint()),
+              ),
+              SliverList.builder(
+                itemCount: songs.length,
+                itemBuilder: (context, i) => GroupBlock(
+                  first: i == 0,
+                  last: i == songs.length - 1,
+                  child: _OwnSongTile(
+                    song: songs[i],
+                    names: names,
+                    open: songs[i] == open,
+                  ),
+                ),
+              ),
+            ],
+            const SliverToBoxAdapter(child: SizedBox(height: 8)),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Asks where the song is: in a picture with its QR code, or in a message
+  /// copied from a chat.
+  Future<void> _import(BuildContext button) async {
+    final l10n = AppLocalizations.of(button);
+    final pictures = AudioScope.of(button).songPictures;
+    final navigator = Navigator.of(button);
+    final fromPicture = await showChoiceMenu<bool>(
+      anchor: button,
+      selected: null,
+      choices: [
+        Choice(
+          value: true,
+          title: l10n.songImportPicture,
+          leading: const Icon(Icons.qr_code_2),
+        ),
+        Choice(
+          value: false,
+          title: l10n.songImportLink,
+          leading: const Icon(Icons.content_paste),
+        ),
+      ],
+    );
+    if (fromPicture == null || !button.mounted) return;
+    if (!fromPicture) return _paste(button);
+    // Nothing awaited between the touch and the chooser: see pick.
+    final picture = await pictures.pick();
+    if (picture != null && navigator.mounted) {
+      await receiveSongPicture(navigator, picture);
+    }
+  }
+
+  /// Opens the song of the message copied from a chat; nothing is kept until
+  /// the player saves it.
+  Future<void> _paste(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    final notices = NoticeHost.of(context);
+    final l10n = AppLocalizations.of(context);
+    final text = await _clipboardText();
+    final Song? song;
+    try {
+      song = text == null ? null : songFromMessage(text);
+    } on FormatException {
+      notices.show(l10n.songUnreadable);
+      return;
+    }
+    if (song == null) {
+      notices.show(l10n.songPasteNothing);
+    } else if (navigator.mounted) {
+      receiveSong(navigator, song);
+    }
+  }
+}
+
+/// What the list is for, over the songs of both pages.
+class _Hint extends StatelessWidget {
+  const _Hint();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      AppLocalizations.of(context).songsHint,
+      textAlign: TextAlign.center,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+/// The [words] of a button on one line, smaller where they do not fit: the
+/// two buttons stay as high as each other.
+Widget _whole(String words) =>
+    FittedBox(fit: BoxFit.scaleDown, child: Text(words, softWrap: false));
+
+/// The text copied, or null: nothing copied, a picture, or a browser that
+/// does not let the page read it.
+Future<String?> _clipboardText() async {
+  try {
+    return (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+  } on Exception {
+    return null;
+  }
+}
+
+/// The tick of the song on screen, as in the menus; the line says by itself
+/// to a screen reader that it is the one chosen.
+class _OpenMark extends StatelessWidget {
+  const _OpenMark();
+
+  @override
+  Widget build(BuildContext context) =>
+      Icon(Icons.check, color: LowEndColors.of(context).activeFill);
+}
+
+class _OwnSongTile extends StatelessWidget {
+  const _OwnSongTile({
+    required this.song,
+    required this.names,
+    required this.open,
+  });
+
+  final Song song;
+  final NoteNames names;
+
+  /// Whether it is the one on screen.
+  final bool open;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scope = AudioScope.of(context);
+    return ListTile(
+      key: ValueKey('own-${song.title}'),
+      selected: open,
+      selectedColor: Theme.of(context).colorScheme.onSurface,
+      title: Text(song.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      isThreeLine: true,
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (song.artist.isNotEmpty)
+            Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(
+            songSummary(l10n, song, names),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          _Preset(signature: song.signature, bpm: song.bpm, style: song.style),
+        ],
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (open) const _OpenMark(),
+          IconButton(
+            tooltip: l10n.songShareOne(song.title),
+            onPressed: () => shareSong(context, song),
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
+      ),
+      onTap: () {
+        applyOwnSong(
+          song,
+          harmony: scope.harmony,
+          metronome: scope.metronome,
+          songs: scope.songs,
+        );
+        Navigator.of(context).pop();
+      },
+    );
+  }
+}
+
+/// How a song is played: its tempo beside the metronome, and its style
+/// beside the picture the style menu shows for it.
+class _Preset extends StatelessWidget {
+  const _Preset({
+    required this.signature,
+    required this.bpm,
+    required this.style,
+  });
+
+  final TimeSignature signature;
+  final int bpm;
+  final HarmonyStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final size = (theme.textTheme.bodyMedium?.fontSize ?? 14) * 1.3;
+    // The time signature, only when it is not the usual 4/4: "2/4 · ♩ = 160".
+    final meter = signature == TimeSignature.fourFour
+        ? ''
+        : '${signature.label} · ';
+    WidgetSpan picture(Widget icon) => WidgetSpan(
+      alignment: PlaceholderAlignment.middle,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(end: 6),
+        child: IconTheme.merge(
+          data: IconThemeData(
+            size: size,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          child: icon,
+        ),
+      ),
+    );
+    // Where both do not fit on a line, the style goes below as a whole.
+    return Wrap(
+      spacing: 16,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text.rich(
+          TextSpan(
+            children: [
+              picture(const SectionIcon(SectionGlyph.metronome)),
+              TextSpan(text: '$meter${signature.beatUnit.symbol} = $bpm'),
+            ],
+          ),
+        ),
+        Text.rich(
+          TextSpan(
+            children: [
+              picture(styleIconOf(style)),
+              TextSpan(text: styleNameOf(l10n, style)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+String _songKey(ExampleSong song, NoteNames names) {
+  final tonic = Note(song.pitchClass, 4).name(names);
+  return writtenKey(tonic, names, minor: song.progression.minor);
+}
+
+/// The sections of the example songs, in the order of the progression menu.
+List<ProgressionSection> _songSections() => [
+  for (final section in ProgressionSection.values)
+    if (exampleSongs.any((s) => s.progression.section == section)) section,
+];
