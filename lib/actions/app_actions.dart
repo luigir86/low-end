@@ -783,7 +783,6 @@ class AppActions {
         'jazzBlues',
         'twoFiveOne',
         'minorTwoFiveOne',
-        'oneSixTwoFive',
         'rhythmChanges',
         'circleOfFifths',
         'minorCircleOfFifths',
@@ -797,8 +796,7 @@ class AppActions {
           'minor), blues (12-bar blues, minor blues, the jazz blues of a '
           'jam session as F7 | Bb7 | F7 | Cm7 F7 | Bb7 | Bdim | F7 | D7 | '
           'Gm7 | C7 | F7 D7 | Gm7 C7) and jazz (ii-V-I as '
-          'Dm7 G7 Cmaj7 A7, minor ii-V-i as Dm7b5 G7b9 Cm7 Cm7, I-VI-ii-V as '
-          'Cmaj7 A7 Dm7 G7, the turnaround of I Got Rhythm, Rhythm changes as '
+          'Dm7 G7 Cmaj7 A7, minor ii-V-i as Dm7b5 G7b9 Cm7 Cm7, Rhythm changes as '
           'the 8-bar A section of I Got Rhythm with two chords a bar, Cmaj7 '
           'A7 | Dm7 G7 | Cmaj7 A7 | Dm7 G7 | Cmaj7 C7 | Fmaj7 F#dim | Cmaj7 '
           'A7 | Dm7 G7, the second chord halfway through the bar in 4/4, '
@@ -1294,7 +1292,10 @@ class AppActions {
         : _enum(HarmonyVoicing.values, args['voicing']);
     final progression = args['progression'] == null
         ? null
-        : _enum(Progression.values, args['progression']);
+        : _enum(
+            Progression.values,
+            Progression.formerNames[args['progression']] ?? args['progression'],
+          );
     final chord = args['chord'] == null
         ? null
         : _enum(ChordQuality.values, args['chord']);

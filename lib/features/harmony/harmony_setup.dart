@@ -76,7 +76,8 @@ HarmonySetup? harmonySetupFromJson(Object? json) {
     chord: pick(ChordQuality.values, 'chord', ChordQuality.major),
     giro:
         _writtenGiro(json) ??
-        pick(Progression.values, 'progression', Progression.values.first).giro,
+        (Progression.byName(json['progression']) ?? Progression.values.first)
+            .giro,
     style: pick(HarmonyStyle.values, 'style', HarmonyStyle.beat),
     continuous: json['continuous'] == true,
     flats: {

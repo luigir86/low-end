@@ -628,7 +628,7 @@ void main() {
 
       test('in 2/4 the walking bass plays two notes a chord, the root '
           'on the one', () {
-        final chords = _chords(Progression.oneSixTwoFive);
+        final chords = _chords(Progression.twoFiveOne);
         final line = WalkingBass.line(chords, TimeSignature.twoFour);
         for (var bar = 0; bar < chords.length; bar++) {
           final notes = [

@@ -922,8 +922,6 @@
   "@progressionAndalusian": {"description": "The name of i-bVII-bVI-V in the progression menu."},
   "progressionMixolydian": "Mixolydian",
   "@progressionMixolydian": {"description": "The name of I-bVII-IV-I, in the Mixolydian mode, in the progression menu."},
-  "progressionTurnaround": "Turnaround",
-  "@progressionTurnaround": {"description": "The name of I-VI-ii-V in the progression menu; in French the Anatole."},
   "progressionNumeralsLike": "{numerals}, like {song}",
   "@progressionNumeralsLike": {"description": "The line under a progression with a common name in the menu: its Roman numerals and a well-known song.", "placeholders": {"numerals": {"type": "String"}, "song": {"type": "String"}}},
   "progressionNumeralsLikeEnding": "{numerals}, like the ending of {song}",

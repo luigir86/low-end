@@ -2089,12 +2089,6 @@ abstract class AppLocalizations {
   /// **'Mixolydian'**
   String get progressionMixolydian;
 
-  /// The name of I-VI-ii-V in the progression menu; in French the Anatole.
-  ///
-  /// In en, this message translates to:
-  /// **'Turnaround'**
-  String get progressionTurnaround;
-
   /// The line under a progression with a common name in the menu: its Roman numerals and a well-known song.
   ///
   /// In en, this message translates to:
