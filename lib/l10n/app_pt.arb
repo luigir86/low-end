@@ -235,6 +235,7 @@
   "songReceived": "Música recebida",
   "songReceivedHint": "Só fica nas suas músicas se você salvar",
   "songName": "Nome",
+  "songArtistAdd": "Adicionar o artista",
   "songArtistOpen": "Artista",
   "songArtist": "Artista (opcional)",
   "songNumbered": "Música {number}",

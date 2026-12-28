@@ -235,6 +235,7 @@
   "songReceived": "Song erhalten",
   "songReceivedHint": "Er bleibt nur bei deinen Songs, wenn du ihn speicherst",
   "songName": "Name",
+  "songArtistAdd": "Interpret hinzufügen",
   "songArtistOpen": "Interpret",
   "songArtist": "Interpret (optional)",
   "songNumbered": "Song {number}",

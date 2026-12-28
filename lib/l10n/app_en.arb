@@ -589,6 +589,8 @@
   "@songName": {
     "description": "The field with the title of a song."
   },
+  "songArtistAdd": "Add the artist",
+  "@songArtistAdd": {"description": "What a screen reader says for the button songArtistOpen."},
   "songArtistOpen": "Artist",
   "@songArtistOpen": {"description": "Button at the end of the field with the name of a song: opens the field of the artist under it. One short word."},
   "songArtist": "Artist (optional)",

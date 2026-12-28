@@ -1023,6 +1023,52 @@ void main() {
     expect(scope.songs.songs.single.title, 'Ballad');
   });
 
+  testWidgets('an artist left empty closes again, on Done or on a bar', (
+    tester,
+  ) async {
+    await _open(tester, songs: [_ballad], playing: _ballad);
+    await _tapKey(tester, _edit);
+    const field = Key('songArtist');
+    const open = Key('songArtistOpen');
+    await _tapKey(tester, open);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.byKey(field), findsNothing);
+    await _tapKey(tester, open);
+    await _tapKey(tester, SongBars.chordKey(0));
+    expect(find.byKey(field), findsNothing);
+    // With something in it, it stays.
+    await _tapKey(tester, const Key('songBarDone'));
+    await _tapKey(tester, open);
+    await tester.enterText(find.byKey(field), 'The Band');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.byKey(field), findsOneWidget);
+  });
+
+  testWidgets('the longest name is read whole, on more lines', (tester) async {
+    await _open(tester, songs: [_ballad], playing: _ballad);
+    await _tapKey(tester, _edit);
+    const name = Key('songName');
+    final line = tester.getSize(find.byKey(name)).height;
+    final long = ('Somewhere ' * 5).substring(0, Song.titleLength);
+    await tester.enterText(find.byKey(name), '$long\n');
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(find.byKey(name)).controller!.text,
+      isNot(contains('\n')),
+    );
+    expect(tester.getSize(find.byKey(name)).height, greaterThan(line));
+    final text = tester.state<EditableTextState>(
+      find.descendant(
+        of: find.byKey(name),
+        matching: find.byType(EditableText),
+      ),
+    );
+    // Nothing scrolled out of sight.
+    expect(text.renderEditable.maxScrollExtent, 0);
+  });
+
   testWidgets('the chords can go back to those the page opened on', (
     tester,
   ) async {

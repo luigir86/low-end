@@ -825,6 +825,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get songName => 'Nome';
 
   @override
+  String get songArtistAdd => 'Adicionar o artista';
+
+  @override
   String get songArtistOpen => 'Artista';
 
   @override

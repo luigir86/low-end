@@ -10,6 +10,7 @@ import '../../app/style.dart';
 import '../../app/system_io.dart'
     if (dart.library.js_interop) '../../app/system_web.dart'
     as system;
+import '../../app/theme.dart';
 import '../../audio/audio_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/choice_menu.dart';
@@ -323,6 +324,7 @@ class _SongEditorPageState extends State<SongEditorPage> {
     _nameFocus.unfocus();
     _artistFocus.unfocus();
     setState(() {
+      _closeEmptyArtist();
       _bar = bar;
       _half = half;
     });
@@ -558,6 +560,21 @@ class _SongEditorPageState extends State<SongEditorPage> {
     );
   }
 
+  /// A long name goes on under itself (maxLines null), to be read whole: one
+  /// line would cut it at the edge, or at the button of the artist. It is
+  /// still one line of text.
+  static final _nameFormatters = [
+    FilteringTextInputFormatter.singleLineFormatter,
+    LengthLimitingTextInputFormatter(Song.titleLength),
+  ];
+
+  /// An artist's field opened and left empty gives its line back: when the
+  /// writing is over, not at every loss of focus, which would move what is
+  /// under the finger.
+  void _closeEmptyArtist() {
+    if (_draft.song.artist.isEmpty) _artistOpen = false;
+  }
+
   Widget _nameField(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return TextField(
@@ -565,8 +582,14 @@ class _SongEditorPageState extends State<SongEditorPage> {
       controller: _name,
       focusNode: _nameFocus,
       textCapitalization: TextCapitalization.sentences,
-      textInputAction: TextInputAction.done,
-      inputFormatters: [LengthLimitingTextInputFormatter(Song.titleLength)],
+      // From the name to the artist, when its field is there.
+      textInputAction: _artistOpen
+          ? TextInputAction.next
+          : TextInputAction.done,
+      minLines: 1,
+      maxLines: null,
+      keyboardType: TextInputType.text,
+      inputFormatters: _nameFormatters,
       // A name proposed by the app is replaced by the first letter typed.
       onTap: () {
         if (_draft.saved == null && _name.text == _named) {
@@ -606,9 +629,16 @@ class _SongEditorPageState extends State<SongEditorPage> {
         setState(() => _artistOpen = true);
         _artistFocus.requestFocus();
       },
+      // In the colour of touch: in ivory it reads as a piece of the name.
+      style: TextButton.styleFrom(
+        foregroundColor: LowEndColors.of(context).pressFill,
+      ),
       iconAlignment: IconAlignment.end,
       icon: const Icon(Icons.expand_more),
-      label: Text(AppLocalizations.of(context).songArtistOpen),
+      label: Text(
+        AppLocalizations.of(context).songArtistOpen,
+        semanticsLabel: AppLocalizations.of(context).songArtistAdd,
+      ),
     ),
   );
 
@@ -618,8 +648,12 @@ class _SongEditorPageState extends State<SongEditorPage> {
     focusNode: _artistFocus,
     textCapitalization: TextCapitalization.words,
     textInputAction: TextInputAction.done,
-    inputFormatters: [LengthLimitingTextInputFormatter(Song.titleLength)],
+    minLines: 1,
+    maxLines: null,
+    keyboardType: TextInputType.text,
+    inputFormatters: _nameFormatters,
     onChanged: _draft.setArtist,
+    onSubmitted: (_) => setState(_closeEmptyArtist),
     decoration: InputDecoration(
       labelText: AppLocalizations.of(context).songArtist,
       floatingLabelBehavior: FloatingLabelBehavior.always,

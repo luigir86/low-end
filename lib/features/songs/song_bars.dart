@@ -141,7 +141,7 @@ class _SongBarsState extends State<SongBars> {
           width: SongBars.margin,
           child: ExcludeSemantics(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
+              padding: const EdgeInsetsDirectional.only(end: 2),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
