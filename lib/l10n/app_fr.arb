@@ -326,5 +326,10 @@
   "installHomeScreenSteps": "1. Touchez Partager (sur iOS 26, dans le menu •••).\n2. Choisissez Sur l'écran d'accueil (si vous ne le voyez pas, faites défiler ou touchez Afficher plus).\n3. Touchez Ajouter. Low End s'ouvre depuis son icône, en plein écran, comme une app.",
   "installDockSteps": "1. Dans la barre des menus, choisissez Fichier › Ajouter au Dock.\n2. Cliquez sur Ajouter. Low End s'ouvre depuis le Dock dans sa propre fenêtre, comme une app.",
   "installBrowserMenuSteps": "1. Ouvrez le menu ⋮ du navigateur.\n2. Choisissez Installer, ou Ajouter à l'écran d'accueil.\nLow End s'ouvre depuis son icône, comme une app.",
-  "installSeparateNote": "L'app installée garde ses propres réglages : la langue et le La reviennent aux valeurs de départ, et elle redemande le micro."
+  "installSeparateNote": "L'app installée garde ses propres réglages : la langue et le La reviennent aux valeurs de départ, et elle redemande le micro.",
+  "progressionJazzBlues": "Blues jazz",
+  "progressionMinorCircleOfFifths": "Cycle des quintes mineur",
+  "progressionPachelbel": "Canon de Pachelbel",
+  "progressionCanonNote": "Du baroque à la pop d’aujourd’hui",
+  "progressionMixolydianLike": "Mixolydien, comme dans {song}"
 }

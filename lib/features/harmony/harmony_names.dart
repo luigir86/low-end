@@ -115,6 +115,10 @@ String progressionName(AppLocalizations l10n, Progression p) => switch (p) {
   Progression.oneSixFourFive => 'I–vi–IV–V',
   Progression.oneFiveSixFour => 'I–V–vi–IV',
   Progression.andalusian => 'i–♭VII–♭VI–V',
+  Progression.pachelbel => l10n.progressionPachelbel,
+  Progression.mixolydian => 'I–♭VII–IV–I',
+  Progression.minorCircleOfFifths => l10n.progressionMinorCircleOfFifths,
+  Progression.jazzBlues => l10n.progressionJazzBlues,
 };
 
 /// The name of any giro: that of the menu's progression with its chords, or
@@ -160,6 +164,10 @@ String progressionSong(Progression p) => switch (p) {
   Progression.oneSixFourFive => 'Stand by Me',
   Progression.oneFiveSixFour => 'With or Without You',
   Progression.andalusian => 'Hit the Road Jack',
+  Progression.pachelbel => 'Canon in D',
+  Progression.mixolydian => 'Sympathy for the Devil',
+  Progression.minorCircleOfFifths => 'I Will Survive',
+  Progression.jazzBlues => "Now's the Time",
 };
 
 /// The heading of a section of the progression menu.
@@ -179,6 +187,9 @@ String progressionNote(AppLocalizations l10n, Progression p) => switch (p) {
   Progression.andalusian => l10n.progressionAndalusianLike(progressionSong(p)),
   Progression.oneSixTwoFive => l10n.progressionAnatoleLike(progressionSong(p)),
   Progression.rhythmChanges => l10n.progressionRhythmLike(progressionSong(p)),
+  Progression.mixolydian => l10n.progressionMixolydianLike(progressionSong(p)),
+  // Named after the Canon itself: where it comes from instead.
+  Progression.pachelbel => l10n.progressionCanonNote,
   _ => l10n.progressionLike(progressionSong(p)),
 };
 
@@ -259,6 +270,7 @@ String hubKeyLine(
     final p? &&
         (Progression.blues ||
             Progression.minorBlues ||
+            Progression.jazzBlues ||
             Progression.rhythmChanges ||
             Progression.circleOfFifths) =>
       l10n.keyLine(progressionShort(l10n, p), key),

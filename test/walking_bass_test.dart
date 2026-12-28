@@ -578,15 +578,20 @@ void main() {
           applySong(song(title), harmony: harmony, metronome: metronome);
 
       test('each song sets its style: the jazz standards walked, the bossa '
-          'arpeggiated, the slow anthem held, the rest on every beat', () {
+          'and the Canon arpeggiated, the slow anthem held, the rest on every '
+          'beat', () {
         expect(
           {for (final s in exampleSongs) s.title: s.style},
           {
             'Stand by Me': HarmonyStyle.beat,
             'With or Without You': HarmonyStyle.held,
+            'Canon in D': HarmonyStyle.arpeggio,
+            'Sympathy for the Devil': HarmonyStyle.beat,
             'Hit the Road Jack': HarmonyStyle.beat,
+            'I Will Survive': HarmonyStyle.beat,
             'Sweet Home Chicago': HarmonyStyle.beat,
             'Mr. P.C.': HarmonyStyle.walking,
+            "Now's the Time": HarmonyStyle.walking,
             'Tune Up': HarmonyStyle.walking,
             'Blue Bossa': HarmonyStyle.arpeggio,
             'I Got Rhythm': HarmonyStyle.walking,

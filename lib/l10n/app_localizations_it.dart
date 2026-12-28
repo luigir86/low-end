@@ -1144,4 +1144,21 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get installSeparateNote =>
       'L\'app installata ha impostazioni sue: lingua e La ripartono da quelle iniziali, e chiede di nuovo il microfono.';
+
+  @override
+  String get progressionJazzBlues => 'Blues jazz';
+
+  @override
+  String get progressionMinorCircleOfFifths => 'Ciclo delle quinte minore';
+
+  @override
+  String get progressionPachelbel => 'Canone di Pachelbel';
+
+  @override
+  String get progressionCanonNote => 'Dal barocco al pop di oggi';
+
+  @override
+  String progressionMixolydianLike(String song) {
+    return 'Misolidio, come $song';
+  }
 }

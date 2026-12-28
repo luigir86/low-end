@@ -2064,6 +2064,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The installed app keeps its own settings: language and A start again from the defaults, and it asks for the microphone again.'**
   String get installSeparateNote;
+
+  /// The name of the 12-bar jazz blues with ii-V chords (as played at jam sessions) in the progression menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Jazz blues'**
+  String get progressionJazzBlues;
+
+  /// The name of the circle of fifths in a minor key (i-iv-bVII-bIII-bVI-ii-V) in the progression menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle of fifths in minor'**
+  String get progressionMinorCircleOfFifths;
+
+  /// The name of the progression of Pachelbel's Canon (I-V-vi-iii-IV-I-IV-V) in the progression menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Pachelbel’s Canon'**
+  String get progressionPachelbel;
+
+  /// The line under Pachelbel's Canon in the progression menu: it comes from the Baroque and much of pop uses it.
+  ///
+  /// In en, this message translates to:
+  /// **'From the Baroque to today’s pop'**
+  String get progressionCanonNote;
+
+  /// The caption of I-bVII-IV-I in the progression menu: the Mixolydian mode, with a well-known song.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixolydian, like {song}'**
+  String progressionMixolydianLike(String song);
 }
 
 class _AppLocalizationsDelegate

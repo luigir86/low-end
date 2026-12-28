@@ -706,18 +706,22 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Blues')).dy),
     );
     // Each song shows the style it sets with the style menu's picture: the
-    // footprints for the four jazz standards, walked.
+    // footprints for the five jazz standards, walked.
     expect(
       find.byWidgetPredicate(
         (w) => w is StyleIcon && w.glyph == StyleGlyph.footprints,
       ),
-      findsNWidgets(4),
+      findsNWidgets(5),
     );
     expect(
       find.textContaining('Walking bass', findRichText: true),
-      findsNWidgets(4),
+      findsNWidgets(5),
     );
-    expect(find.textContaining('Arpeggio', findRichText: true), findsOneWidget);
+    // The Canon and the bossa.
+    expect(
+      find.textContaining('Arpeggio', findRichText: true),
+      findsNWidgets(2),
+    );
     expect(find.byIcon(Icons.directions_walk), findsNothing);
     // Lower down the sheet: scrolled to first.
     await tester.ensureVisible(find.text('Blue Bossa'));

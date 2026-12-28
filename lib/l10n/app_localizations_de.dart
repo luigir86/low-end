@@ -1149,4 +1149,21 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get installSeparateNote =>
       'Die installierte App hat eigene Einstellungen: Sprache und Kammerton beginnen wieder bei den Grundwerten, und sie fragt erneut nach dem Mikrofon.';
+
+  @override
+  String get progressionJazzBlues => 'Jazz-Blues';
+
+  @override
+  String get progressionMinorCircleOfFifths => 'Quintfallsequenz in Moll';
+
+  @override
+  String get progressionPachelbel => 'Pachelbel-Kanon';
+
+  @override
+  String get progressionCanonNote => 'Vom Barock bis zum Pop von heute';
+
+  @override
+  String progressionMixolydianLike(String song) {
+    return 'Mixolydisch, wie in $song';
+  }
 }

@@ -3,11 +3,12 @@ import 'package:low_end/audio/pitch.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/features/harmony/harmony.dart';
 import 'package:low_end/features/harmony/harmony_controller.dart';
+import 'package:low_end/features/harmony/harmony_names.dart';
 
 import 'degree_labels.dart';
 
 /// The giro as data and what Harmony plays as music (HarmonyMusic), apart
-/// from the controller that plays it: the ten progressions read the same
+/// from the controller that plays it: the progressions read the same
 /// as before, and a giro that is not one of them goes through all the same.
 void main() {
   group('the giro', () {
@@ -70,6 +71,25 @@ void main() {
       // G♯ minor, not A♭ minor; A♭ major stays A♭.
       expect(giroIn(8, Progression.minorBlues).keyLetter, letterOf(7));
       expect(giroIn(8, Progression.blues).keyLetter, letterOf(8, flat: true));
+    });
+
+    test('the giri added on 28/12 read as their songs are played', () {
+      String chords(int key, Progression p) =>
+          giroChords(giroIn(key, p), NoteNames.letters);
+      expect(
+        chords(2, Progression.pachelbel),
+        'D | A | B− | F♯− | G | D | G | A',
+      );
+      expect(chords(4, Progression.mixolydian), 'E | D | A | E');
+      expect(
+        chords(9, Progression.minorCircleOfFifths),
+        'A−7 | D−7 | G7 | CΔ7 | FΔ7 | Bø | Esus4 | E7',
+      );
+      expect(
+        chords(5, Progression.jazzBlues),
+        'F7 | B♭7 | F7 | C−7 F7 | B♭7 | B° | F7 | D7 | G−7 | C7 | F7 D7 | '
+        'G−7 C7',
+      );
     });
 
     test('the held tone plays the 7♭9 without its ♭9', () {

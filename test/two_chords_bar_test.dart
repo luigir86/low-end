@@ -121,15 +121,23 @@ void main() {
       );
     });
 
-    test('only Rhythm changes has them in the menu, in every bar', () {
+    test('only Rhythm changes, in every bar, and the jazz blues have them '
+        'in the menu', () {
       for (final p in Progression.values) {
-        if (p == Progression.rhythmChanges) continue;
+        if (p == Progression.rhythmChanges || p == Progression.jazzBlues) {
+          continue;
+        }
         expect(p.giro.secondHalves, isEmpty, reason: p.name);
       }
       final rhythm = Progression.rhythmChanges.giro;
       expect(rhythm.length, 8);
       expect(rhythm.secondHalves.nonNulls, hasLength(8));
       expect(rhythm.toString(), 'I VI–ii V–I VI–ii V–I I–IV ♯iv–I VI–ii V');
+      // The ii–V's of a jam session: into the IV, and the turnaround.
+      final blues = Progression.jazzBlues.giro;
+      expect(blues.length, 12);
+      expect(blues.secondHalves.nonNulls, hasLength(3));
+      expect(blues.toString(), 'I–IV–I–v I–IV–♯iv–I–VI–ii–V–I VI–ii V');
     });
   });
 
