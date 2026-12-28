@@ -53,7 +53,7 @@ void main() {
     await _open(tester);
     // Chosen, the field says only the name: the song would not fit.
     // The giro di Do comes first, and is the one chosen.
-    expect(_field('I–vi–IV–V'), findsOneWidget);
+    expect(_field('’50s progression'), findsOneWidget);
     await tester.tap(find.byKey(const Key('progressionMenu')));
     await tester.pumpAndSettle();
     // The genre is a section heading, the song is under each name.
@@ -65,16 +65,20 @@ void main() {
       );
     }
     expect(find.text('Like With or Without You'), findsOneWidget);
-    expect(find.text('The ’50s progression, like Stand by Me'), findsOneWidget);
-    expect(find.text('i–♭VII–♭VI–V'), findsOneWidget);
+    // One with a common name goes by it, its numerals beside the song.
+    expect(find.text('I–vi–IV–V, like Stand by Me'), findsOneWidget);
+    expect(find.text('Andalusian cadence'), findsOneWidget);
+    expect(find.text('i–♭VII–♭VI–V, like Hit the Road Jack'), findsOneWidget);
+    expect(find.text('Mixolydian'), findsOneWidget);
     expect(
-      find.text('Andalusian cadence, like Hit the Road Jack'),
+      find.text('I–♭VII–IV–I, like the ending of Hey Jude'),
       findsOneWidget,
     );
     expect(find.text('Like Sweet Home Chicago'), findsOneWidget);
     expect(find.text('Like Mr. P.C.'), findsOneWidget);
     expect(find.text('Like Tune Up'), findsOneWidget);
-    expect(find.text('The turnaround, like I Got Rhythm'), findsOneWidget);
+    expect(find.text('Turnaround'), findsOneWidget);
+    expect(find.text('I–VI–ii–V, like I Got Rhythm'), findsOneWidget);
     expect(find.text('Like Autumn Leaves'), findsOneWidget);
     // From the easiest to the richest.
     expect(
@@ -98,8 +102,8 @@ void main() {
     await _open(tester, language: 'it', size: const Size(840, 1700));
     await tester.tap(find.byKey(const Key('progressionMenu')));
     await tester.pumpAndSettle();
-    expect(find.text('Giro di Do, come Stand by Me'), findsOneWidget);
-    expect(find.text('Turnaround, come I Got Rhythm'), findsOneWidget);
+    expect(find.text('I–vi–IV–V, come Stand by Me'), findsOneWidget);
+    expect(find.text('I–VI–ii–V, come I Got Rhythm'), findsOneWidget);
     expect(find.text('Pop e rock'), findsOneWidget);
     expect(find.text('Blues di 12 battute'), findsOneWidget);
     expect(tester.takeException(), isNull);

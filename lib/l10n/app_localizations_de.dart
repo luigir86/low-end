@@ -133,16 +133,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get progressionBlues => '12-taktiger Blues';
 
   @override
-  String progressionAndalusianLike(String song) {
-    return 'Andalusische Kadenz, wie in $song';
-  }
-
-  @override
-  String progressionAnatoleLike(String song) {
-    return 'Turnaround, wie in $song';
-  }
-
-  @override
   String get progressionCircleOfFifths => 'Quintfallsequenz';
 
   @override
@@ -156,11 +146,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String progressionRhythmLike(String song) {
     return 'Der A-Teil von $song, zwei Akkorde pro Takt';
-  }
-
-  @override
-  String progressionGiroLike(String song) {
-    return '50er-Jahre-Folge, wie in $song';
   }
 
   @override
@@ -768,7 +753,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Unter dem Kreis stehen die Akkorde der Folge, vier Takte auf einmal wie auf einem Leadsheet, jeder mit seiner römischen Ziffer: Der elfenbeinfarbene ist der klingende Takt. Tippe auf einen Takt, um zu wählen, wo die Folge beginnt (während sie spielt, springt sie am nächsten Taktstrich dorthin); dieser Takt hat einen elfenbeinfarbenen Rand. Die Mitte des Kreises startet und stoppt sie; die Pfeile zeigen die anderen.';
+      'Unter dem Kreis stehen die Akkorde der Folge, vier Takte auf einmal wie auf einem Leadsheet, jeder mit seiner römischen Ziffer (in Kleinbuchstaben bei Mollakkorden): Der elfenbeinfarbene ist der klingende Takt. Tippe auf einen Takt, um zu wählen, wo die Folge beginnt (während sie spielt, springt sie am nächsten Taktstrich dorthin); dieser Takt hat einen elfenbeinfarbenen Rand. Die Mitte des Kreises startet und stoppt sie; die Pfeile zeigen die anderen.';
 
   @override
   String get songsTitle => 'Songs';
@@ -1163,7 +1148,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get progressionCanonNote => 'Vom Barock bis zum Pop von heute';
 
   @override
-  String progressionMixolydianLike(String song) {
-    return 'Mixolydisch, wie in $song';
+  String get progressionFifties => '50er-Jahre-Folge';
+
+  @override
+  String get progressionAndalusian => 'Andalusische Kadenz';
+
+  @override
+  String get progressionMixolydian => 'Mixolydisch';
+
+  @override
+  String get progressionTurnaround => 'Turnaround';
+
+  @override
+  String progressionNumeralsLike(String numerals, String song) {
+    return '$numerals, wie in $song';
+  }
+
+  @override
+  String progressionNumeralsLikeEnding(String numerals, String song) {
+    return '$numerals, wie am Ende von $song';
   }
 }

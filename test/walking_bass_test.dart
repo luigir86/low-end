@@ -588,7 +588,6 @@ void main() {
             'Canon in D': HarmonyStyle.arpeggio,
             'Hey Jude': HarmonyStyle.beat,
             'Hit the Road Jack': HarmonyStyle.beat,
-            'Fly Me to the Moon': HarmonyStyle.beat,
             'Sweet Home Chicago': HarmonyStyle.beat,
             'Mr. P.C.': HarmonyStyle.walking,
             "Billie's Bounce": HarmonyStyle.walking,
@@ -596,8 +595,18 @@ void main() {
             'Blue Bossa': HarmonyStyle.arpeggio,
             'I Got Rhythm': HarmonyStyle.walking,
             'Autumn Leaves': HarmonyStyle.walking,
+            'Fly Me to the Moon': HarmonyStyle.walking,
           },
         );
+      });
+
+      test('the Canon has a beat for every note of its chords: in 2/4 the '
+          'arpeggio left some without their third', () {
+        apply('Canon in D');
+        expect(harmony.style, HarmonyStyle.arpeggio);
+        for (final chord in harmony.music.pianoChords) {
+          expect(metronome.signature.beats, greaterThanOrEqualTo(chord.length));
+        }
       });
 
       test('a song is a preset: its style and tempo, whatever was set', () {

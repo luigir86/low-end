@@ -10,7 +10,10 @@ sixteen recorded (5 soft, 8 normal, 11 firm), and the sound of the dampers
 The author released it into the public domain on 4 March 2022
 (https://rytmenpinne.wordpress.com/sounds-and-such/salamander-grandpiano/);
 the 48 kHz 24-bit edition was taken from
-https://github.com/sfzinstruments/SalamanderGrandPiano.
+https://github.com/sfzinstruments/SalamanderGrandPiano. The README there still
+says CC BY 3.0 (seen on 28 December 2026), the licence the recordings had before
+the author's statement, which is the one that counts; the app credits him in
+the licences page all the same.
 
 Each file is one channel (`L` or `R`) of the stereo recording, 48 kHz 16-bit
 FLAC, kept at the level it was recorded at: the normal layer cut to 10 s, the

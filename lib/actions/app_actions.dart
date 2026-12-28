@@ -778,7 +778,6 @@ class AppActions {
         'pachelbel',
         'mixolydian',
         'andalusian',
-        'minorCircleOfFifths',
         'blues',
         'minorBlues',
         'jazzBlues',
@@ -787,15 +786,15 @@ class AppActions {
         'oneSixTwoFive',
         'rhythmChanges',
         'circleOfFifths',
+        'minorCircleOfFifths',
       ],
       'description':
           'The progression played when voicing is "progression", one chord a '
           'bar (two in some bars of Rhythm changes and the jazz blues), each '
           '4, 8 or 12 bars long, from the easiest: pop and rock '
           '(I-vi-IV-V, I-V-vi-IV, Pachelbel\'s Canon as D A Bm F#m G D G A, '
-          'Mixolydian I-bVII-IV-I as F Eb Bb F, the Andalusian cadence, minor, '
-          'or the circle of fifths in minor as Am7 Dm7 G7 Cmaj7 Fmaj7 Bm7b5 '
-          'Esus4 E7), blues (12-bar blues, minor blues, the jazz blues of a '
+          'Mixolydian I-bVII-IV-I as F Eb Bb F, or the Andalusian cadence, '
+          'minor), blues (12-bar blues, minor blues, the jazz blues of a '
           'jam session as F7 | Bb7 | F7 | Cm7 F7 | Bb7 | Bdim | F7 | D7 | '
           'Gm7 | C7 | F7 D7 | Gm7 C7) and jazz (ii-V-I as '
           'Dm7 G7 Cmaj7 A7, minor ii-V-i as Dm7b5 G7b9 Cm7 Cm7, I-VI-ii-V as '
@@ -803,8 +802,9 @@ class AppActions {
           'the 8-bar A section of I Got Rhythm with two chords a bar, Cmaj7 '
           'A7 | Dm7 G7 | Cmaj7 A7 | Dm7 G7 | Cmaj7 C7 | Fmaj7 F#dim | Cmaj7 '
           'A7 | Dm7 G7, the second chord halfway through the bar in 4/4, '
-          'circle of fifths in 8 bars as in Autumn Leaves; the major ii-V-I '
-          'and the circle end on a VI7 that turns the loop around, the minor '
+          'circle of fifths in 8 bars as in Autumn Leaves, and the one in minor '
+          'as Am7 Dm7 G7 Cmaj7 Fmaj7 Bm7b5 E7b9 Am7; the major ii-V-I '
+          'and the major circle end on a VI7 that turns the loop around, the minor '
           'ii-V-i rests on the i for two bars). I-vi-IV-V, the "giro di Do", is the one '
           'chosen first. Numerals are written as musicians write them: small '
           'letters for minor chords (i, ii, iv, vi), capitals for major and '
@@ -856,12 +856,12 @@ class AppActions {
           'style on the piano (the held tone gives way to it), as touching '
           'it in the list of songs does. One of the examples: Stand by Me, '
           "With or Without You, Canon in D, Hey Jude, Hit the "
-          'Road Jack, Fly Me to the Moon, Sweet Home Chicago, Mr. P.C., '
-          "Billie's Bounce, Tune Up, Blue Bossa, I Got Rhythm or Autumn Leaves "
-          '(all in 4/4 but Canon in D, in 2/4 at 60, a chord every two '
-          'seconds; I Got Rhythm plays Rhythm changes, two chords a bar; '
-          "walking for Mr. P.C., Billie's Bounce, Tune Up, I Got Rhythm and "
-          'Autumn Leaves, arpeggio for Canon in D and Blue Bossa, held for '
+          'Road Jack, Sweet Home Chicago, Mr. P.C., '
+          "Billie's Bounce, Tune Up, Blue Bossa, I Got Rhythm, Autumn Leaves "
+          'or Fly Me to the Moon '
+          '(all in 4/4; I Got Rhythm plays Rhythm changes, two chords a bar; '
+          "walking for Mr. P.C., Billie's Bounce, Tune Up, I Got Rhythm, "
+          'Autumn Leaves and Fly Me to the Moon, arpeggio for Canon in D and Blue Bossa, held for '
           'With or Without You, beat for the others). '
           "Or one of the player's own, listed in the state "
           'under songs (see song_save). A note, progression, style or held '

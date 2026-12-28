@@ -130,17 +130,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get progressionMinorTwoFiveOne => 'ii–V–i menor';
 
   @override
-  String get progressionBlues => 'Blues mayor';
-
-  @override
-  String progressionAndalusianLike(String song) {
-    return 'Cadencia andaluza, como en $song';
-  }
-
-  @override
-  String progressionAnatoleLike(String song) {
-    return 'El turnaround, como en $song';
-  }
+  String get progressionBlues => 'Blues de 12 compases';
 
   @override
   String get progressionCircleOfFifths => 'Ciclo de quintas';
@@ -156,11 +146,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String progressionRhythmLike(String song) {
     return 'La sección A de $song, dos acordes por compás';
-  }
-
-  @override
-  String progressionGiroLike(String song) {
-    return 'La progresión de los años 50, como en $song';
   }
 
   @override
@@ -259,7 +244,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chordMajor7 => 'Séptima mayor (Δ7)';
 
   @override
-  String get chordMinor7 => 'Séptima menor (−7)';
+  String get chordMinor7 => 'Menor séptima (−7)';
 
   @override
   String get chordHalfDiminished => 'Semidisminuido (ø)';
@@ -764,7 +749,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Bajo el círculo, los acordes de la progresión de cuatro en cuatro compases, como en una partitura, cada uno con su número romano: el de marfil es el compás que suena. Toca un compás para elegir dónde empieza la progresión (si está sonando, va allí en la siguiente barra de compás): ese compás tiene el borde de marfil. El centro del círculo la inicia y la detiene; las flechas muestran los demás.';
+      'Bajo el círculo, los acordes de la progresión de cuatro en cuatro compases, como en una partitura, cada uno con su número romano (en minúsculas si el acorde es menor): el de marfil es el compás que suena. Toca un compás para elegir dónde empieza la progresión (si está sonando, va allí en la siguiente barra de compás): ese compás tiene el borde de marfil. El centro del círculo la inicia y la detiene; las flechas muestran los demás.';
 
   @override
   String get songsTitle => 'Temas';
@@ -1158,7 +1143,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get progressionCanonNote => 'Del barroco al pop de hoy';
 
   @override
-  String progressionMixolydianLike(String song) {
-    return 'Mixolidio, como en $song';
+  String get progressionFifties => 'Progresión de los años 50';
+
+  @override
+  String get progressionAndalusian => 'Cadencia andaluza';
+
+  @override
+  String get progressionMixolydian => 'Mixolidio';
+
+  @override
+  String get progressionTurnaround => 'Turnaround';
+
+  @override
+  String progressionNumeralsLike(String numerals, String song) {
+    return '$numerals, como en $song';
+  }
+
+  @override
+  String progressionNumeralsLikeEnding(String numerals, String song) {
+    return '$numerals, como el final de $song';
   }
 }

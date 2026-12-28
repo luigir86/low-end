@@ -235,8 +235,7 @@ class Giro {
 /// Standard progressions, one chord per bar, played over and over in the
 /// key of the note touched. Each lasts 4, 8 or 12 bars, as musical phrases
 /// do: a loop of three bars would start again where the ear still expects
-/// the I. Jazz ones, the blues and the minor circle of fifths are in
-/// sevenths, the others in triads.
+/// the I. Jazz ones and the blues are in sevenths, the others in triads.
 /// The menu lists them in this order: the giro di Do first, the one chosen
 /// at the start, then from the easiest to the richest, in sections by
 /// [ProgressionSection].
@@ -288,21 +287,6 @@ enum Progression {
     ProgressionStep(10, ChordQuality.major, '♭VII'),
     ProgressionStep(8, ChordQuality.major, '♭VI'),
     ProgressionStep(7, ChordQuality.major, 'V'),
-  ], minor: true),
-
-  /// Down the circle of fifths in a minor key, eight bars, resting on the
-  /// V: in A minor, Am7 Dm7 G7 Cmaj7 Fmaj7 Bm7♭5 Esus4 E7, as in the
-  /// first bars of Fly Me to the Moon (and in I Will Survive). The sus4 holds the
-  /// V a bar before its third arrives.
-  minorCircleOfFifths([
-    ProgressionStep(0, ChordQuality.minor7, 'i'),
-    ProgressionStep(5, ChordQuality.minor7, 'iv'),
-    ProgressionStep(10, ChordQuality.dominant, '♭VII'),
-    ProgressionStep(3, ChordQuality.major7, '♭III'),
-    ProgressionStep(8, ChordQuality.major7, '♭VI'),
-    ProgressionStep(2, ChordQuality.halfDiminished, 'ii'),
-    ProgressionStep(7, ChordQuality.sus4, 'V'),
-    ProgressionStep(7, ChordQuality.dominant, 'V'),
   ], minor: true),
 
   /// Twelve-bar blues: I I I I, IV IV I I, V IV I V, all dominant sevenths.
@@ -442,7 +426,21 @@ enum Progression {
     ProgressionStep(4, ChordQuality.dominantFlat9, 'III'),
     ProgressionStep(9, ChordQuality.minor7, 'vi'),
     ProgressionStep(9, ChordQuality.dominant, 'VI'),
-  ]);
+  ]),
+
+  /// Down the circle of fifths in a minor key, eight bars that come home to
+  /// the i: in A minor, Am7 Dm7 G7 Cmaj7 Fmaj7 Bm7♭5 E7♭9 Am7, the first
+  /// eight bars of Fly Me to the Moon.
+  minorCircleOfFifths([
+    ProgressionStep(0, ChordQuality.minor7, 'i'),
+    ProgressionStep(5, ChordQuality.minor7, 'iv'),
+    ProgressionStep(10, ChordQuality.dominant, '♭VII'),
+    ProgressionStep(3, ChordQuality.major7, '♭III'),
+    ProgressionStep(8, ChordQuality.major7, '♭VI'),
+    ProgressionStep(2, ChordQuality.halfDiminished, 'ii'),
+    ProgressionStep(7, ChordQuality.dominantFlat9, 'V'),
+    ProgressionStep(0, ChordQuality.minor7, 'i'),
+  ], minor: true);
 
   const Progression(
     this.steps, {
@@ -488,8 +486,7 @@ enum Progression {
     oneSixFourFive ||
     pachelbel ||
     mixolydian ||
-    andalusian ||
-    minorCircleOfFifths => ProgressionSection.popRock,
+    andalusian => ProgressionSection.popRock,
     blues || minorBlues || jazzBlues => ProgressionSection.blues,
     _ => ProgressionSection.jazz,
   };
@@ -531,9 +528,8 @@ class ExampleSong {
   /// The tempo, counted in the beats of [signature].
   final int bpm;
 
-  /// The metronome's time signature, 4/4 for every song of the list but
-  /// the Canon, in 2/4: one with two chords a bar has them in its giro
-  /// (RF-ARM-21).
+  /// The metronome's time signature, 4/4 for every song of the list: one
+  /// with two chords a bar has them in its giro (RF-ARM-21).
   final TimeSignature signature;
 
   /// How the piano plays it, as the song is played: a jazz standard over
@@ -567,15 +563,15 @@ const exampleSongs = [
     110,
     HarmonyStyle.held,
   ),
-  // Two seconds a chord, as the Canon goes: room to tune each one.
+  // Two seconds a chord: room to tune each one, and four beats for the
+  // arpeggio to sound all its notes.
   ExampleSong(
     'Canon in D',
     'Johann Pachelbel',
     2,
     Progression.pachelbel,
-    60,
+    120,
     HarmonyStyle.arpeggio,
-    signature: TimeSignature.twoFour,
   ),
   ExampleSong(
     'Hey Jude',
@@ -591,14 +587,6 @@ const exampleSongs = [
     9,
     Progression.andalusian,
     144,
-    HarmonyStyle.beat,
-  ),
-  ExampleSong(
-    'Fly Me to the Moon',
-    'Frank Sinatra',
-    9,
-    Progression.minorCircleOfFifths,
-    116,
     HarmonyStyle.beat,
   ),
   ExampleSong(
@@ -627,7 +615,7 @@ const exampleSongs = [
   ),
   ExampleSong(
     'Tune Up',
-    'Miles Davis',
+    'Miles Davis / Eddie Vinson',
     2,
     Progression.twoFiveOne,
     120,
@@ -656,6 +644,14 @@ const exampleSongs = [
     7,
     Progression.circleOfFifths,
     112,
+    HarmonyStyle.walking,
+  ),
+  ExampleSong(
+    'Fly Me to the Moon',
+    'Frank Sinatra',
+    9,
+    Progression.minorCircleOfFifths,
+    116,
     HarmonyStyle.walking,
   ),
 ];

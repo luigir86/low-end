@@ -132,16 +132,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressionBlues => '12-bar blues';
 
   @override
-  String progressionAndalusianLike(String song) {
-    return 'Andalusian cadence, like $song';
-  }
-
-  @override
-  String progressionAnatoleLike(String song) {
-    return 'The turnaround, like $song';
-  }
-
-  @override
   String get progressionCircleOfFifths => 'Circle of fifths';
 
   @override
@@ -155,11 +145,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String progressionRhythmLike(String song) {
     return 'The A section of $song, two chords a bar';
-  }
-
-  @override
-  String progressionGiroLike(String song) {
-    return 'The ’50s progression, like $song';
   }
 
   @override
@@ -762,7 +747,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the ivory one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has an ivory outline. The middle of the circle starts and stops it; the arrows show the other bars.';
+      'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral (in small letters if the chord is minor): the ivory one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has an ivory outline. The middle of the circle starts and stops it; the arrows show the other bars.';
 
   @override
   String get songsTitle => 'Songs';
@@ -1157,7 +1142,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressionCanonNote => 'From the Baroque to today’s pop';
 
   @override
-  String progressionMixolydianLike(String song) {
-    return 'Mixolydian, like $song';
+  String get progressionFifties => '’50s progression';
+
+  @override
+  String get progressionAndalusian => 'Andalusian cadence';
+
+  @override
+  String get progressionMixolydian => 'Mixolydian';
+
+  @override
+  String get progressionTurnaround => 'Turnaround';
+
+  @override
+  String progressionNumeralsLike(String numerals, String song) {
+    return '$numerals, like $song';
+  }
+
+  @override
+  String progressionNumeralsLikeEnding(String numerals, String song) {
+    return '$numerals, like the ending of $song';
   }
 }

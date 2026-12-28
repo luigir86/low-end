@@ -107,16 +107,16 @@ String progressionName(AppLocalizations l10n, Progression p) => switch (p) {
   Progression.twoFiveOne => 'ii–V–I',
   Progression.minorTwoFiveOne => l10n.progressionMinorTwoFiveOne,
   Progression.circleOfFifths => l10n.progressionCircleOfFifths,
-  Progression.oneSixTwoFive => 'I–VI–ii–V',
+  Progression.oneSixTwoFive => l10n.progressionTurnaround,
   // The name jazz musicians give it in every language.
   Progression.rhythmChanges => 'Rhythm changes',
   Progression.blues => l10n.progressionBlues,
   Progression.minorBlues => l10n.progressionMinorBlues,
-  Progression.oneSixFourFive => 'I–vi–IV–V',
+  Progression.oneSixFourFive => l10n.progressionFifties,
   Progression.oneFiveSixFour => 'I–V–vi–IV',
-  Progression.andalusian => 'i–♭VII–♭VI–V',
+  Progression.andalusian => l10n.progressionAndalusian,
   Progression.pachelbel => l10n.progressionPachelbel,
-  Progression.mixolydian => 'I–♭VII–IV–I',
+  Progression.mixolydian => l10n.progressionMixolydian,
   Progression.minorCircleOfFifths => l10n.progressionMinorCircleOfFifths,
   Progression.jazzBlues => l10n.progressionJazzBlues,
 };
@@ -178,16 +178,26 @@ String progressionSectionName(AppLocalizations l10n, ProgressionSection s) =>
       ProgressionSection.jazz => l10n.progressionSectionJazz,
     };
 
-/// The line under the name in the menu: "Like With or Without You"; for I–vi–IV–V,
-/// i–♭VII–♭VI–V and I–VI–ii–V also their common names, the "giro di Do" of
-/// Italian musicians, the Andalusian cadence and the turnaround of jazz
-/// musicians.
+/// A progression by the numerals of its bars: "I–vi–IV–V".
+String progressionNumerals(Progression p) =>
+    p.steps.map((s) => s.numeral).join('–');
+
+/// The line under the name in the menu: "Like With or Without You"; one
+/// called by its common name (the '50s progression, the Andalusian cadence,
+/// the Mixolydian, the turnaround) also says its numerals.
 String progressionNote(AppLocalizations l10n, Progression p) => switch (p) {
-  Progression.oneSixFourFive => l10n.progressionGiroLike(progressionSong(p)),
-  Progression.andalusian => l10n.progressionAndalusianLike(progressionSong(p)),
-  Progression.oneSixTwoFive => l10n.progressionAnatoleLike(progressionSong(p)),
+  Progression.oneSixFourFive ||
+  Progression.andalusian ||
+  Progression.oneSixTwoFive => l10n.progressionNumeralsLike(
+    progressionNumerals(p),
+    progressionSong(p),
+  ),
   Progression.rhythmChanges => l10n.progressionRhythmLike(progressionSong(p)),
-  Progression.mixolydian => l10n.progressionMixolydianLike(progressionSong(p)),
+  // Its last part, not its verses.
+  Progression.mixolydian => l10n.progressionNumeralsLikeEnding(
+    progressionNumerals(p),
+    progressionSong(p),
+  ),
   // Named after the Canon itself: where it comes from instead.
   Progression.pachelbel => l10n.progressionCanonNote,
   _ => l10n.progressionLike(progressionSong(p)),
@@ -221,6 +231,10 @@ String writtenKey(String tonic, NoteNames names, {required bool minor}) {
 /// to list (the key says whether it is minor): "ii–V–I", "Blues".
 String progressionShort(AppLocalizations l10n, Progression p) => switch (p) {
   Progression.minorTwoFiveOne => 'ii–V–i',
+  Progression.oneSixFourFive ||
+  Progression.andalusian ||
+  Progression.mixolydian ||
+  Progression.oneSixTwoFive => progressionNumerals(p),
   Progression.blues || Progression.minorBlues => l10n.progressionBluesShort,
   _ => progressionName(l10n, p),
 };

@@ -83,7 +83,7 @@ void main() {
       expect(chords(4, Progression.mixolydian), 'E | D | A | E');
       expect(
         chords(9, Progression.minorCircleOfFifths),
-        'A−7 | D−7 | G7 | CΔ7 | FΔ7 | Bø | Esus4 | E7',
+        'A−7 | D−7 | G7 | CΔ7 | FΔ7 | Bø | E7♭9 | A−7',
       );
       expect(
         chords(5, Progression.jazzBlues),

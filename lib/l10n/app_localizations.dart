@@ -331,18 +331,6 @@ abstract class AppLocalizations {
   /// **'12-bar blues'**
   String get progressionBlues;
 
-  /// Under i–♭VII–♭VI–V in the progression menu: its name and a well-known song that uses it.
-  ///
-  /// In en, this message translates to:
-  /// **'Andalusian cadence, like {song}'**
-  String progressionAndalusianLike(String song);
-
-  /// Under I–VI–ii–V in the progression menu: its name among jazz musicians (the turnaround of the A section of rhythm changes; French jazz musicians call it l’Anatole) and a well-known song that uses it.
-  ///
-  /// In en, this message translates to:
-  /// **'The turnaround, like {song}'**
-  String progressionAnatoleLike(String song);
-
   /// No description provided for @progressionCircleOfFifths.
   ///
   /// In en, this message translates to:
@@ -366,12 +354,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The A section of {song}, two chords a bar'**
   String progressionRhythmLike(String song);
-
-  /// Under I–vi–IV–V in the progression menu: its common name (in Italian, the giro di Do) and a well-known song that uses it.
-  ///
-  /// In en, this message translates to:
-  /// **'The ’50s progression, like {song}'**
-  String progressionGiroLike(String song);
 
   /// No description provided for @progressionSectionPopRock.
   ///
@@ -1408,7 +1390,7 @@ abstract class AppLocalizations {
   /// No description provided for @legendBars.
   ///
   /// In en, this message translates to:
-  /// **'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral: the ivory one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has an ivory outline. The middle of the circle starts and stops it; the arrows show the other bars.'**
+  /// **'Under the circle, the chords of the progression four bars at a time, as on a lead sheet, each with its Roman numeral (in small letters if the chord is minor): the ivory one is the bar playing. Tap a bar to choose where the progression starts (while it plays, it moves there at the next bar line); that bar has an ivory outline. The middle of the circle starts and stops it; the arrows show the other bars.'**
   String get legendBars;
 
   /// No description provided for @songsTitle.
@@ -2089,11 +2071,41 @@ abstract class AppLocalizations {
   /// **'From the Baroque to today’s pop'**
   String get progressionCanonNote;
 
-  /// The caption of I-bVII-IV-I in the progression menu: the Mixolydian mode, with a well-known song.
+  /// The name of I-vi-IV-V in the progression menu; in Italian the giro di Do.
   ///
   /// In en, this message translates to:
-  /// **'Mixolydian, like {song}'**
-  String progressionMixolydianLike(String song);
+  /// **'’50s progression'**
+  String get progressionFifties;
+
+  /// The name of i-bVII-bVI-V in the progression menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Andalusian cadence'**
+  String get progressionAndalusian;
+
+  /// The name of I-bVII-IV-I, in the Mixolydian mode, in the progression menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixolydian'**
+  String get progressionMixolydian;
+
+  /// The name of I-VI-ii-V in the progression menu; in French the Anatole.
+  ///
+  /// In en, this message translates to:
+  /// **'Turnaround'**
+  String get progressionTurnaround;
+
+  /// The line under a progression with a common name in the menu: its Roman numerals and a well-known song.
+  ///
+  /// In en, this message translates to:
+  /// **'{numerals}, like {song}'**
+  String progressionNumeralsLike(String numerals, String song);
+
+  /// As progressionNumeralsLike, when only the last part of the song has the progression.
+  ///
+  /// In en, this message translates to:
+  /// **'{numerals}, like the ending of {song}'**
+  String progressionNumeralsLikeEnding(String numerals, String song);
 }
 
 class _AppLocalizationsDelegate

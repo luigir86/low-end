@@ -129,17 +129,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get progressionMinorTwoFiveOne => 'ii–V–i menor';
 
   @override
-  String get progressionBlues => 'Blues maior';
-
-  @override
-  String progressionAndalusianLike(String song) {
-    return 'Cadência andaluza, como $song';
-  }
-
-  @override
-  String progressionAnatoleLike(String song) {
-    return 'Turnaround, como $song';
-  }
+  String get progressionBlues => 'Blues de 12 compassos';
 
   @override
   String get progressionCircleOfFifths => 'Ciclo das quintas';
@@ -155,11 +145,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String progressionRhythmLike(String song) {
     return 'A seção A de $song, dois acordes por compasso';
-  }
-
-  @override
-  String progressionGiroLike(String song) {
-    return 'A progressão dos anos 50, como $song';
   }
 
   @override
@@ -258,7 +243,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chordMajor7 => 'Sétima maior (Δ7)';
 
   @override
-  String get chordMinor7 => 'Sétima menor (−7)';
+  String get chordMinor7 => 'Menor com sétima (−7)';
 
   @override
   String get chordHalfDiminished => 'Meio-diminuto (ø)';
@@ -763,7 +748,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Abaixo do círculo, os acordes da progressão de quatro em quatro compassos, como numa partitura, cada um com seu número romano: o de marfim é o compasso que soa. Toque em um compasso para escolher onde a progressão começa (enquanto toca, ela vai para lá na próxima barra de compasso): esse compasso tem a borda de marfim. O centro do círculo inicia e para; as setas mostram os outros.';
+      'Abaixo do círculo, os acordes da progressão de quatro em quatro compassos, como numa partitura, cada um com seu número romano (em minúsculas se o acorde é menor): o de marfim é o compasso que soa. Toque em um compasso para escolher onde a progressão começa (enquanto toca, ela vai para lá na próxima barra de compasso): esse compasso tem a borda de marfim. O centro do círculo inicia e para; as setas mostram os outros.';
 
   @override
   String get songsTitle => 'Músicas';
@@ -1157,7 +1142,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get progressionCanonNote => 'Do barroco ao pop de hoje';
 
   @override
-  String progressionMixolydianLike(String song) {
-    return 'Mixolídio, como $song';
+  String get progressionFifties => 'Progressão dos anos 50';
+
+  @override
+  String get progressionAndalusian => 'Cadência andaluza';
+
+  @override
+  String get progressionMixolydian => 'Mixolídio';
+
+  @override
+  String get progressionTurnaround => 'Turnaround';
+
+  @override
+  String progressionNumeralsLike(String numerals, String song) {
+    return '$numerals, como $song';
+  }
+
+  @override
+  String progressionNumeralsLikeEnding(String numerals, String song) {
+    return '$numerals, como o final de $song';
   }
 }

@@ -132,16 +132,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get progressionBlues => 'Blues 12 mesures';
 
   @override
-  String progressionAndalusianLike(String song) {
-    return 'Cadence andalouse, comme dans $song';
-  }
-
-  @override
-  String progressionAnatoleLike(String song) {
-    return 'L’Anatole, comme dans $song';
-  }
-
-  @override
   String get progressionCircleOfFifths => 'Cycle des quintes';
 
   @override
@@ -155,11 +145,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String progressionRhythmLike(String song) {
     return 'La partie A de $song, deux accords par mesure';
-  }
-
-  @override
-  String progressionGiroLike(String song) {
-    return 'La progression des années 50, comme dans $song';
   }
 
   @override
@@ -258,7 +243,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chordMajor7 => 'Septième majeure (Δ7)';
 
   @override
-  String get chordMinor7 => 'Septième mineure (−7)';
+  String get chordMinor7 => 'Mineur septième (−7)';
 
   @override
   String get chordHalfDiminished => 'Demi-diminué (ø)';
@@ -765,7 +750,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Sous le cercle, les accords de la progression quatre mesures à la fois, comme sur une grille, chacun avec son chiffre romain : celui en ivoire est la mesure qui sonne. Touchez une mesure pour choisir où la progression commence (pendant qu\'elle joue, elle y va à la barre de mesure suivante) : cette mesure a un contour ivoire. Le centre du cercle la lance et l\'arrête ; les flèches montrent les autres.';
+      'Sous le cercle, les accords de la progression quatre mesures à la fois, comme sur une grille, chacun avec son chiffre romain (en minuscules si l\'accord est mineur) : celui en ivoire est la mesure qui sonne. Touchez une mesure pour choisir où la progression commence (pendant qu\'elle joue, elle y va à la barre de mesure suivante) : cette mesure a un contour ivoire. Le centre du cercle la lance et l\'arrête ; les flèches montrent les autres.';
 
   @override
   String get songsTitle => 'Morceaux';
@@ -1160,7 +1145,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get progressionCanonNote => 'Du baroque à la pop d’aujourd’hui';
 
   @override
-  String progressionMixolydianLike(String song) {
-    return 'Mixolydien, comme dans $song';
+  String get progressionFifties => 'Progression années 50';
+
+  @override
+  String get progressionAndalusian => 'Cadence andalouse';
+
+  @override
+  String get progressionMixolydian => 'Mixolydien';
+
+  @override
+  String get progressionTurnaround => 'Anatole';
+
+  @override
+  String progressionNumeralsLike(String numerals, String song) {
+    return '$numerals, comme dans $song';
+  }
+
+  @override
+  String progressionNumeralsLikeEnding(String numerals, String song) {
+    return '$numerals, comme à la fin de $song';
   }
 }

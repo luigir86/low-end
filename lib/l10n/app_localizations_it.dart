@@ -132,16 +132,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get progressionBlues => 'Blues di 12 battute';
 
   @override
-  String progressionAndalusianLike(String song) {
-    return 'Cadenza andalusa, come $song';
-  }
-
-  @override
-  String progressionAnatoleLike(String song) {
-    return 'Turnaround, come $song';
-  }
-
-  @override
   String get progressionCircleOfFifths => 'Ciclo delle quinte';
 
   @override
@@ -155,11 +145,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String progressionRhythmLike(String song) {
     return 'La sezione A di $song, due accordi a battuta';
-  }
-
-  @override
-  String progressionGiroLike(String song) {
-    return 'Giro di Do, come $song';
   }
 
   @override
@@ -258,7 +243,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chordMajor7 => 'Settima maggiore (Δ7)';
 
   @override
-  String get chordMinor7 => 'Settima minore (−7)';
+  String get chordMinor7 => 'Minore settima (−7)';
 
   @override
   String get chordHalfDiminished => 'Semidiminuito (ø)';
@@ -764,7 +749,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legendBars =>
-      'Sotto il cerchio, gli accordi della progressione a quattro battute per volta, come su uno spartito, ognuno con il suo numero romano: quello in avorio è la battuta che suona. Tocca una battuta per scegliere da dove parte la progressione (mentre suona, ci va alla stanghetta successiva): quella battuta ha il bordo avorio. Il centro del cerchio avvia e ferma; le frecce mostrano le altre battute.';
+      'Sotto il cerchio, gli accordi della progressione a quattro battute per volta, come su uno spartito, ognuno con il suo numero romano (in minuscolo se l\'accordo è minore): quello in avorio è la battuta che suona. Tocca una battuta per scegliere da dove parte la progressione (mentre suona, ci va alla stanghetta successiva): quella battuta ha il bordo avorio. Il centro del cerchio avvia e ferma; le frecce mostrano le altre battute.';
 
   @override
   String get songsTitle => 'Brani';
@@ -1158,7 +1143,24 @@ class AppLocalizationsIt extends AppLocalizations {
   String get progressionCanonNote => 'Dal barocco al pop di oggi';
 
   @override
-  String progressionMixolydianLike(String song) {
-    return 'Misolidio, come $song';
+  String get progressionFifties => 'Giro di Do';
+
+  @override
+  String get progressionAndalusian => 'Cadenza andalusa';
+
+  @override
+  String get progressionMixolydian => 'Misolidio';
+
+  @override
+  String get progressionTurnaround => 'Turnaround';
+
+  @override
+  String progressionNumeralsLike(String numerals, String song) {
+    return '$numerals, come $song';
+  }
+
+  @override
+  String progressionNumeralsLikeEnding(String numerals, String song) {
+    return '$numerals, come il finale di $song';
   }
 }

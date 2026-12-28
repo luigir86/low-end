@@ -706,16 +706,16 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Blues')).dy),
     );
     // Each song shows the style it sets with the style menu's picture: the
-    // footprints for the five jazz standards, walked.
+    // footprints for the six jazz standards, walked.
     expect(
       find.byWidgetPredicate(
         (w) => w is StyleIcon && w.glyph == StyleGlyph.footprints,
       ),
-      findsNWidgets(5),
+      findsNWidgets(6),
     );
     expect(
       find.textContaining('Walking bass', findRichText: true),
-      findsNWidgets(5),
+      findsNWidgets(6),
     );
     // The Canon and the bossa.
     expect(
