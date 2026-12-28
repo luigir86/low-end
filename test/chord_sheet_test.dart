@@ -334,6 +334,63 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('playing, the line after the one heard is always in sight, and '
+      'the lines move only when it would not be', (tester) async {
+    // A small phone (360 × 640 dp): fewer lines fit than Rhythm changes has.
+    final (scope, _) = await open(
+      tester,
+      size: const Size(945, 1680),
+      prefs: {'harmony_all_bars': true},
+    );
+    final harmony = scope.harmony
+      ..setVoicing(HarmonyVoicing.progression)
+      ..setGiro(Progression.rhythmChanges.giro);
+    await tester.pumpAndSettle();
+    final perLine = ChordRow.barsPerLine(harmony.music.giro);
+    final scroll = tester.state<ScrollableState>(
+      find.descendant(
+        of: find.byKey(ChordSheet.sheetKey),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    Future<double> playAt(int bar) async {
+      harmony.goToBar(bar);
+      if (!harmony.isPlaying) await harmony.tapNote(10);
+      for (var i = 0; i < 30 && harmony.step != bar; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      return scroll.position.pixels;
+    }
+
+    final first = await playAt(0);
+    // The first line and the next are in sight: nothing moved.
+    expect(first, 0);
+    expect(
+      inSheet(find.byKey(ChordRow.barKey(perLine))).hitTestable(),
+      findsOneWidget,
+    );
+    // Wherever it plays, the bar heard and the first bar of the next line
+    // can be seen.
+    for (final line in [1, 2, 3, 4]) {
+      final bar = line * perLine;
+      if (bar + perLine >= harmony.music.giro.length) break;
+      await playAt(bar);
+      expect(
+        inSheet(find.byKey(ChordRow.barKey(bar))).hitTestable(),
+        findsOneWidget,
+      );
+      expect(
+        inSheet(find.byKey(ChordRow.barKey(bar + perLine))).hitTestable(),
+        findsOneWidget,
+      );
+    }
+    await harmony.stop();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('in landscape the row keeps its arrows and nothing opens', (
     tester,
   ) async {

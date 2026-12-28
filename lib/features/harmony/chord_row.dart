@@ -825,13 +825,18 @@ class _Drawer {
     return closed + (opened - closed) * open - (top(open) + over) + offset;
   }
 
-  /// How far the open lines scroll from [offset] to have [line] in sight.
+  /// How far the open lines scroll from [offset] to have [line] in sight,
+  /// with the line after it: what comes next is always seen. While both are
+  /// in sight nothing moves; when they are not, [line] goes to the top, so
+  /// that the lines move once for all those that fit, not at every line.
   double offsetFor(int line, double offset) {
     final room = height - _openTop - (arrow - overhang);
     final top = _openLine(line) - overhang;
-    final bottom = _openLine(line) + cell + ChordRow.inset;
-    final to = bottom > offset + room ? bottom - room : offset;
-    return math.min(to, top).clamp(0, math.max(0, content - room));
+    final next = math.min(line + 1, lines - 1);
+    final bottom = _openLine(next) + cell + ChordRow.inset;
+    final inSight = top >= offset && bottom <= offset + room;
+    final to = inSight ? offset : top;
+    return to.clamp(0, math.max(0, content - room));
   }
 }
 
