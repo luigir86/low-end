@@ -591,6 +591,14 @@ void main() {
       },
     );
 
+    test('a sketch of the whole track is drawn before its peaks', () async {
+      await player.pick();
+      expect(player.peaks!.drawable, isFalse);
+      files.sketchTo.single!(Uint16List.fromList([1000, 2000]));
+      expect(player.peaks!.drawable, isTrue);
+      expect(player.peaks!.length, 0);
+    });
+
     test('a track that cannot be read has no wave and no message', () async {
       await player.pick();
       files.peakStreams.single.addError(StateError('no'));

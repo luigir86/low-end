@@ -25,7 +25,8 @@ import kotlin.math.min
 // The peaks of a track (see lib/audio/track_files.dart, RF-PLY-15): the
 // strongest sample of every 10 ms, decoded with the system's own codecs in
 // the background and sent in pieces while the file is read, as little-endian
-// 16-bit values (0..32767). One track at a time: a new request ends the
+// 16-bit values (0..32767); a long track first sends a sketch of its whole
+// wave, as {"sketch": bytes}, 480 values spread evenly over it. One track at a time: a new request ends the
 // previous one. It reads the file again from the start, apart from what the
 // player has already opened: the player does not share its decoder.
 object TrackPeaks {
@@ -168,6 +169,114 @@ object TrackPeaks {
         return out
     }
 
+    // A long track first gets a sketch of its whole wave, so that the ring
+    // fills at once: a fifth of a second listened to at each of these
+    // points, before the pieces read it all. Read in order from the start,
+    // the wave grew slowly over its first quarter and then came all at once
+    // (Luigi, 28/12).
+    private const val SKETCH_POINTS = 480
+    private const val SKETCH_LISTEN_US = 200_000L
+
+    // The middle of each of the [points] equal slices of a track.
+    internal fun sketchTimes(durationUs: Long, points: Int): LongArray =
+        LongArray(points) { durationUs * (2L * it + 1) / (2L * points) }
+
+    // The strongest sample near each of the sketch's points, or null when the
+    // file cannot be read that way: then the pieces alone fill the ring.
+    private fun sketch(context: Context, uri: Uri, track: Int, durationUs: Long, stopped: () -> Boolean): ShortArray? {
+        var extractor: MediaExtractor? = null
+        var codec: MediaCodec? = null
+        try {
+            extractor = MediaExtractor()
+            extractor.setDataSource(context, uri, null)
+            extractor.selectTrack(track)
+            val format = extractor.getTrackFormat(track)
+            val decoder = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
+            codec = decoder
+            decoder.configure(format, null, null, 0)
+            decoder.start()
+            var encoding = AudioFormat.ENCODING_PCM_16BIT
+            val out = ShortArray(SKETCH_POINTS)
+            val info = MediaCodec.BufferInfo()
+            for ((point, at) in sketchTimes(durationUs, SKETCH_POINTS).withIndex()) {
+                if (stopped()) return null
+                extractor.seekTo(at, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+                decoder.flush()
+                var peak = 0
+                var inputDone = false
+                var tries = 0
+                // Until a fifth of a second from the point has been heard;
+                // a buffer before it (the decoder settling) does not count.
+                listen@ while (tries++ < 400) {
+                    while (!inputDone) {
+                        val index = decoder.dequeueInputBuffer(0)
+                        if (index < 0) break
+                        val size = extractor.readSampleData(decoder.getInputBuffer(index)!!, 0)
+                        if (size < 0) {
+                            decoder.queueInputBuffer(index, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                            inputDone = true
+                        } else {
+                            decoder.queueInputBuffer(index, 0, size, extractor.sampleTime, 0)
+                            extractor.advance()
+                        }
+                    }
+                    val index = decoder.dequeueOutputBuffer(info, TIMEOUT_US)
+                    if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                        val f = decoder.outputFormat
+                        encoding = if (f.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
+                            f.getInteger(MediaFormat.KEY_PCM_ENCODING)
+                        } else {
+                            AudioFormat.ENCODING_PCM_16BIT
+                        }
+                    } else if (index >= 0) {
+                        val time = info.presentationTimeUs
+                        if (info.size > 0 && time >= at) {
+                            val buffer = decoder.getOutputBuffer(index)!!
+                            buffer.position(info.offset)
+                            buffer.limit(info.offset + info.size)
+                            buffer.order(ByteOrder.LITTLE_ENDIAN)
+                            peak = max(peak, strongest(buffer, encoding))
+                        }
+                        decoder.releaseOutputBuffer(index, false)
+                        val end = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
+                        if (end || time >= at + SKETCH_LISTEN_US) break@listen
+                    }
+                }
+                out[point] = peak.toShort()
+            }
+            return out
+        } catch (e: Exception) {
+            return null
+        } finally {
+            try { codec?.stop() } catch (_: Exception) {}
+            try { codec?.release() } catch (_: Exception) {}
+            try { extractor?.release() } catch (_: Exception) {}
+        }
+    }
+
+    // The strongest sample of a decoded buffer, 0 to 32767.
+    private fun strongest(buffer: java.nio.ByteBuffer, encoding: Int): Int {
+        var peak = 0
+        if (encoding == AudioFormat.ENCODING_PCM_FLOAT) {
+            val samples = buffer.asFloatBuffer()
+            while (samples.hasRemaining()) peak = max(peak, min(32767, (abs(samples.get()) * 32767f).toInt()))
+        } else if (encoding == AudioFormat.ENCODING_PCM_16BIT) {
+            val samples = buffer.asShortBuffer()
+            while (samples.hasRemaining()) peak = max(peak, min(32767, abs(samples.get().toInt())))
+        }
+        return peak
+    }
+
+    // 16-bit values as little-endian bytes, as the peaks are sent.
+    internal fun littleEndian(values: ShortArray): ByteArray {
+        val out = ByteArray(values.size * 2)
+        for ((i, v) in values.withIndex()) {
+            out[2 * i] = (v.toInt() and 0xFF).toByte()
+            out[2 * i + 1] = ((v.toInt() shr 8) and 0xFF).toByte()
+        }
+        return out
+    }
+
     private fun read(context: Context, uri: Uri, cache: File?, events: EventChannel.EventSink, stop: AtomicBoolean) {
         if (cache != null && cache.isFile && cache.length() > 0 && cache.length() % 2 == 0L) {
             try {
@@ -219,6 +328,13 @@ object TrackPeaks {
             }, "track-peaks-piece")
         })
         try {
+            if (count > 1) {
+                val drawn = sketch(context, uri, track, durationUs) { stop.get() }
+                if (drawn != null) {
+                    val data = littleEndian(drawn)
+                    main.post { if (!stop.get()) events.success(mapOf("sketch" to data)) }
+                }
+            }
             for (piece in pieces) decoders.execute { decode(context, uri, track, piece) { stop.get() || abandon.get() } }
             var sent = 0L
             val all = ByteArrayOutputStream()   // everything, to keep in the cache

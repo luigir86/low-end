@@ -392,7 +392,11 @@ class PlayerController extends ChangeNotifier implements SoundSection {
     final peaks = TrackPeaks();
     _peaks = peaks;
     _peaksReading = _files
-        .peaks(track, duration: duration)
+        .peaks(
+          track,
+          duration: duration,
+          onSketch: (sketch) => peaks.sketch(sketch, duration),
+        )
         .listen(
           peaks.add,
           onDone: peaks.finish,

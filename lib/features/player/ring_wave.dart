@@ -131,7 +131,7 @@ class RingWave extends CustomPainter {
         ..drawCircle(dial.center, dial.ringOuter, line);
     }
     final peaks = this.peaks;
-    if (peaks == null || window.length <= Duration.zero || peaks.length == 0) {
+    if (peaks == null || window.length <= Duration.zero || !peaks.drawable) {
       return;
     }
     // Worked out again only when the peaks or the window change.

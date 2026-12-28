@@ -118,7 +118,11 @@ class AndroidTrackFiles implements TrackFiles {
   }
 
   @override
-  Stream<Uint16List> peaks(TrackRef track, {required Duration duration}) {
+  Stream<Uint16List> peaks(
+    TrackRef track, {
+    required Duration duration,
+    void Function(Uint16List sketch)? onSketch,
+  }) {
     if (!_supported) return const Stream.empty();
     StreamSubscription<Object?>? source;
     late final StreamController<Uint16List> out;
@@ -128,7 +132,11 @@ class AndroidTrackFiles implements TrackFiles {
             .receiveBroadcastStream({'uri': track.uri, 'size': track.size})
             .listen(
               (data) {
-                if (data is Uint8List) out.add(_unpack(data));
+                if (data is Uint8List) {
+                  out.add(_unpack(data));
+                } else if (data is Map && data['sketch'] is Uint8List) {
+                  onSketch?.call(_unpack(data['sketch'] as Uint8List));
+                }
               },
               onError: out.addError,
               onDone: out.close,

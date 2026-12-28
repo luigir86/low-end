@@ -570,7 +570,7 @@ class _StripPainter extends CustomPainter {
     // Between the pennants, once there is one; until then, the whole strip.
     final edge = start == null && end == null ? inset + 6.0 : pennantH;
     final top = edge + 2, bottom = size.height - edge - 2;
-    if (read != null && read.length > 0 && bottom > top) {
+    if (read != null && read.drawable && bottom > top) {
       final count = math.max(
         0,
         math.min(
