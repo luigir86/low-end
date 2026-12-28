@@ -533,8 +533,8 @@ class ExampleSong {
   final TimeSignature signature;
 
   /// How the piano plays it, as the song is played: a jazz standard over
-  /// a walking bass, the bossa nova arpeggiated, the slow anthem held a
-  /// bar, the rest struck on every beat (a shuffle blues is not walked).
+  /// a walking bass, the bossa nova arpeggiated, the Canon and the slow
+  /// anthem held a bar, the rest struck on every beat (a shuffle blues is not walked).
   final HarmonyStyle style;
 
   /// What fills each beat of the metronome; null leaves the player's.
@@ -563,15 +563,16 @@ const exampleSongs = [
     110,
     HarmonyStyle.held,
   ),
-  // Two seconds a chord: room to tune each one, and four beats for the
-  // arpeggio to sound all its notes.
+  // Two seconds a chord: room to tune each one. Held, not arpeggiated: the
+  // notes of an arpeggio would be taken for Pachelbel's melody, which is
+  // another.
   ExampleSong(
     'Canon in D',
     'Johann Pachelbel',
     2,
     Progression.pachelbel,
     120,
-    HarmonyStyle.arpeggio,
+    HarmonyStyle.held,
   ),
   ExampleSong(
     'Hey Jude',

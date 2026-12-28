@@ -717,11 +717,8 @@ void main() {
       find.textContaining('Walking bass', findRichText: true),
       findsNWidgets(6),
     );
-    // The Canon and the bossa.
-    expect(
-      find.textContaining('Arpeggio', findRichText: true),
-      findsNWidgets(2),
-    );
+    // The bossa.
+    expect(find.textContaining('Arpeggio', findRichText: true), findsOneWidget);
     expect(find.byIcon(Icons.directions_walk), findsNothing);
     // Lower down the sheet: scrolled to first.
     await tester.ensureVisible(find.text('Blue Bossa'));

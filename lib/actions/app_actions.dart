@@ -861,8 +861,8 @@ class AppActions {
           'or Fly Me to the Moon '
           '(all in 4/4; I Got Rhythm plays Rhythm changes, two chords a bar; '
           "walking for Mr. P.C., Billie's Bounce, Tune Up, I Got Rhythm, "
-          'Autumn Leaves and Fly Me to the Moon, arpeggio for Canon in D and Blue Bossa, held for '
-          'With or Without You, beat for the others). '
+          'Autumn Leaves and Fly Me to the Moon, arpeggio for Blue Bossa, held '
+          'for With or Without You and Canon in D, beat for the others). '
           "Or one of the player's own, listed in the state "
           'under songs (see song_save). A note, progression, style or held '
           'tone given too is applied after it.',

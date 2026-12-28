@@ -578,14 +578,14 @@ void main() {
           applySong(song(title), harmony: harmony, metronome: metronome);
 
       test('each song sets its style: the jazz standards walked, the bossa '
-          'and the Canon arpeggiated, the slow anthem held, the rest on every '
+          'arpeggiated, the Canon and the slow anthem held, the rest on every '
           'beat', () {
         expect(
           {for (final s in exampleSongs) s.title: s.style},
           {
             'Stand by Me': HarmonyStyle.beat,
             'With or Without You': HarmonyStyle.held,
-            'Canon in D': HarmonyStyle.arpeggio,
+            'Canon in D': HarmonyStyle.held,
             'Hey Jude': HarmonyStyle.beat,
             'Hit the Road Jack': HarmonyStyle.beat,
             'Sweet Home Chicago': HarmonyStyle.beat,
@@ -598,15 +598,6 @@ void main() {
             'Fly Me to the Moon': HarmonyStyle.walking,
           },
         );
-      });
-
-      test('the Canon has a beat for every note of its chords: in 2/4 the '
-          'arpeggio left some without their third', () {
-        apply('Canon in D');
-        expect(harmony.style, HarmonyStyle.arpeggio);
-        for (final chord in harmony.music.pianoChords) {
-          expect(metronome.signature.beats, greaterThanOrEqualTo(chord.length));
-        }
       });
 
       test('a song is a preset: its style and tempo, whatever was set', () {
