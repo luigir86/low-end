@@ -335,9 +335,9 @@ class _PlayerDialState extends State<PlayerDial> {
                 ),
               ),
             ),
-            // The bars: resting with no track, the wave filling in as the
+            // The ring: resting with no track, the wave filling in as the
             // file is read (RF-PLY-15), the take while recording. A track
-            // with no wave (too long for a web page) keeps them resting.
+            // with no wave (too long for a web page) keeps it resting.
             _layer(
               RingWave(
                 peaks: recording
@@ -354,9 +354,6 @@ class _PlayerDialState extends State<PlayerDial> {
                     : null,
                 passageColor: LowEndColors.of(context).activeFill,
                 rest: theme.colorScheme.outlineVariant,
-                // Short from the first moment of a recording, before the
-                // microphone gives a level, and not only after it.
-                restHeight: recording ? RingWave.resting : RingWave.idle,
                 restEdge: theme.colorScheme.outline,
               ),
             ),
@@ -756,7 +753,7 @@ class _HubBox extends StatelessWidget {
 }
 
 /// The times of the track round the ring, once a track is open: a tick at
-/// round times outside the ring, clear of the bars, with the time on the
+/// round times outside the ring, clear of the wave, with the time on the
 /// longer ones (RF-PLY-03).
 class _RingPainter extends CustomPainter {
   _RingPainter({required this.window, required this.tick, required this.label});

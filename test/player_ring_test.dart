@@ -258,29 +258,49 @@ void main() {
   group('the wave', () {
     final dial = DialGeometry(const Size(300, 300));
 
-    test('a bar stays inside the ring, stands on its inner edge, and grows '
-        'with the height', () {
+    test('the wave stays inside the ring, stands on its inner edge, and '
+        'grows with the height', () {
       final (quietIn, quietOut) = RingWave.radii(dial, 0);
       final (loudIn, loudOut) = RingWave.radii(dial, 1);
-      final (restIn, restOut) = RingWave.radii(dial, RingWave.resting);
       expect(loudIn, closeTo(dial.ringInner, 0.01));
       expect(loudOut, closeTo(dial.ringOuter, 0.01));
-      // The middle of the dial stays as big as on the other tabs: every
-      // bar starts on the ring's inner edge.
-      for (final inner in [quietIn, restIn, loudIn]) {
-        expect(inner, closeTo(dial.ringInner, 0.01));
-      }
-      expect(quietOut - quietIn, lessThan(restOut - restIn));
-      expect(restOut - restIn, lessThan(loudOut - loudIn));
-      // A resting bar is about half the ring, like a block of the tuner's
-      // inner band.
-      expect((restOut - restIn) / dial.ringWidth, closeTo(0.47, 0.01));
-      // With no track they are much longer, nearly the whole ring.
-      final (idleIn, idleOut) = RingWave.radii(dial, RingWave.idle);
-      expect(idleIn, closeTo(dial.ringInner, 0.01));
-      expect((idleOut - idleIn) / dial.ringWidth, closeTo(0.91, 0.01));
+      // The middle of the dial stays as big as on the other tabs: the wave
+      // starts on the ring's inner edge.
+      expect(quietIn, closeTo(dial.ringInner, 0.01));
+      expect(quietOut, greaterThan(quietIn));
+      expect(quietOut, lessThan(loudOut));
       // Out of range heights stay inside the ring.
       expect(RingWave.radii(dial, 3).$2, closeTo(dial.ringOuter, 0.01));
+    });
+
+    test('the wave is one shape from the top to what is read, between the '
+        "ring's edges", () {
+      final heights = Float32List(RingWave.count)
+        ..fillRange(0, RingWave.count, double.nan);
+      for (var i = 0; i < RingWave.count ~/ 4; i++) {
+        heights[i] = 1;
+      }
+      final read = RingWave.readCount(heights);
+      expect(read, RingWave.count ~/ 4);
+      final quarter = RingWave.wavePath(dial, heights, read).getBounds();
+      // A quarter of the turn, from 12 to 3 o'clock, loud: up to the
+      // ring's outer edge, never past it.
+      expect(quarter.top, closeTo(dial.center.dy - dial.ringOuter, 0.5));
+      expect(quarter.right, closeTo(dial.center.dx + dial.ringOuter, 0.5));
+      expect(quarter.left, closeTo(dial.center.dx, 0.5));
+      expect(quarter.bottom, closeTo(dial.center.dy, 0.5));
+      // All read: a whole ring with its middle empty.
+      heights.fillRange(0, RingWave.count, 0.5);
+      final whole = RingWave.wavePath(
+        dial,
+        heights,
+        RingWave.readCount(heights),
+      );
+      expect(whole.contains(dial.center), isFalse);
+      final (inner, outer) = RingWave.radii(dial, 0.5);
+      final between = dial.center + Offset(0, (inner + outer) / 2);
+      expect(whole.contains(between), isTrue);
+      expect(whole.contains(dial.center + Offset(0, outer + 2)), isFalse);
     });
 
     test('the bars are worked out once for the peaks and the window, not '
@@ -333,12 +353,6 @@ void main() {
         isTrue,
       );
     });
-    test('a ring of resting bars has a bar for every place', () {
-      final rest = RingWave.restingHeights();
-      expect(rest.length, RingWave.count);
-      expect(rest.every((h) => h.isNaN), isTrue);
-    });
-
     test('rests with no track, and with none read and no rest colour paints '
         'nothing, with no error', () {
       for (final rest in [null, const Color(0xFF444444)]) {
