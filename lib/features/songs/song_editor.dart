@@ -301,7 +301,7 @@ class _SongEditorPageState extends State<SongEditorPage> {
   /// The copy is among the songs at once, and the page goes on with it.
   void _duplicate() {
     final title = _draft.saved!.title;
-    final copy = _draft.duplicate();
+    final copy = _draft.duplicate(_title);
     setState(() {
       _copyOf = title;
       _name.text = _named = copy.title;

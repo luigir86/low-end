@@ -54,6 +54,7 @@ The app is always dark. Its colours come from one four-colour palette (`BrandPal
 | Chosen menu row / selected segmented controls | `primaryContainer` / `onPrimaryContainer` |
 | Inactive segments / borders | `outlineVariant` / `outline` |
 | Navigation bar and rail | `navigationBackground`, `navigationIndicator`, `navigationInk`; the bottom bar (`bottomNavigation*`) is on the ground (ebony) under a single bronze line that fades into the ebony, icons only (their names are tooltips and screen-reader labels), no pill: the open tab is the light colour with a filled icon, the others a warm grey; 48 dp (`LowEndShape.navigationBarHeight`) above three-button navigation, while with gesture navigation the icons centre in one band down to the edge, `navigationGestureOverlap` (8 dp) of it over the home strip; the landscape rail has the same ground, inks and line (on its side) and keeps the names, for which it has room; the line is a single bronze line that fades into the ebony, and there is no band along the top of the screen |
+| Harmony's open bars | `surfaceContainerLow` over the circle, under the same bronze line as the tabs, which follows the round top corners and fades down the sides |
 | Strobe | Grey `strobeIdle` without a live reading; both bands use the same `inTune`, `close`, `off` verdict as the symbol and cents scale |
 | Tuner verdict | Sage green `#A9BC8B` in tune, honey `#DEC27A` near, terracotta `#E8735F` far off (the same terracotta as errors and REC); words, tick/arrows and cents mark, never colour alone |
 

@@ -698,6 +698,40 @@ void main() {
     expect(scope.songs.ownPlaying(scope.harmony.music), saved);
   });
 
+  testWidgets('saved while it plays from a bar, the music goes on and starts '
+      'from the first the next time', (tester) async {
+    final scope = await _open(tester, songs: [_ballad], playing: _ballad);
+    await _tapKey(tester, _edit);
+    await _tapKey(tester, SongBars.chordKey(2));
+    await tester.tap(find.byKey(_listen));
+    await tester.pump();
+    expect(scope.harmony.step, 2);
+    await _tapKey(tester, _save);
+    expect(scope.harmony.isPlaying, isTrue);
+    expect(scope.harmony.goingToBar, isFalse);
+    expect(scope.harmony.step, 2);
+    expect(scope.harmony.music.startBar, 0);
+    await _stop(tester, scope);
+    unawaited(scope.harmony.start());
+    await tester.pump();
+    expect(scope.harmony.step, 0);
+    await _stop(tester, scope);
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('duplicate keeps the name just written for the copy', (
+    tester,
+  ) async {
+    final scope = await _open(tester, songs: [_ballad], playing: _ballad);
+    await _tapKey(tester, _edit);
+    await tester.enterText(find.byKey(const Key('songName')), 'My verse');
+    await _tapKey(tester, const Key('songMore'));
+    await _tap(tester, find.text('Duplicate'));
+    expect(_name(tester), 'My verse');
+    expect(find.textContaining('Copy of Ballad'), findsOneWidget);
+    expect(scope.songs.songs.map((s) => s.title), ['My verse', 'Ballad']);
+  });
+
   testWidgets('duplicate goes on with a copy, delete asks first', (
     tester,
   ) async {

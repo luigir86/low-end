@@ -329,6 +329,18 @@ class HarmonyController extends ChangeNotifier implements SoundSection {
     );
   }
 
+  /// The progression starts from its first bar the next time; while it
+  /// plays, the music goes on where it is.
+  void startFromTheTop() {
+    if (_music.startBar == 0) return;
+    if (!_playing) {
+      setStartBar(0);
+      return;
+    }
+    _music = _music.copyWith(startBar: 0);
+    _notify();
+  }
+
   /// While the progression plays, goes to [bar] on the next bar line and
   /// plays on from there, also when it is already the bar it started from
   /// (started from bar 2, touching bar 2 again while bar 4 plays goes back

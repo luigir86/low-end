@@ -322,10 +322,11 @@ class SongDraft extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Keeps the song as it is now as a new one, and goes on with that; the
-  /// one that was open stays as it was saved. Returns the new one.
-  Song duplicate() {
-    final copy = songs.save(_song.retitled(_saved!.title));
+  /// Keeps the song as it is now as a new one under [title], or the next
+  /// free one, and goes on with that; the one that was open stays as it was
+  /// saved. Returns the new one.
+  Song duplicate(String title) {
+    final copy = songs.save(_song.retitled(title));
     _saved = copy;
     _opened = _song;
     _moved = {};
@@ -339,7 +340,7 @@ class SongDraft extends ChangeNotifier {
   Song save(String title) {
     _letGo();
     // "Listen" may have started from the bar being written.
-    if (!harmony.isPlaying) harmony.setStartBar(0);
+    harmony.startFromTheTop();
     final kept = songs.save(_song.retitled(title), replacing: _saved?.title);
     songs.load(kept.title, own: true);
     return kept;

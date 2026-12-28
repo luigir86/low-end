@@ -20,6 +20,7 @@ void main() {
     WidgetTester tester, {
     Size size = const Size(1080, 2400),
     Map<String, Object> prefs = const {},
+    FakeViewPadding padding = FakeViewPadding.zero,
   }) async {
     SharedPreferences.setMockInitialValues({
       'seen_guide': true,
@@ -29,6 +30,8 @@ void main() {
     });
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 2.625;
+    tester.view.padding = padding;
+    tester.view.viewPadding = padding;
     addTearDown(tester.view.reset);
     final settings = await AppSettings.load();
     await tester.pumpWidget(
@@ -108,6 +111,60 @@ void main() {
     await tester.pumpAndSettle();
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('harmony_all_bars'), isTrue);
+  });
+
+  // The common phones: 360 × 800 and 393 × 852 dp, with their system bars.
+  for (final size in const [Size(945, 2100), Size(1031.625, 2236.5)]) {
+    testWidgets('a blues fits whole at ${size / 2.625}, its arrow beside the '
+        'first line', (tester) async {
+      final (scope, _) = await open(
+        tester,
+        size: size,
+        padding: const FakeViewPadding(top: 63, bottom: 63),
+        prefs: {'harmony_all_bars': true},
+      );
+      scope.harmony
+        ..setVoicing(HarmonyVoicing.progression)
+        ..setGiro(Progression.blues.giro);
+      await tester.pumpAndSettle();
+      final scroll = tester.state<ScrollableState>(
+        inSheet(find.byType(Scrollable)),
+      );
+      expect(scroll.position.maxScrollExtent, 0);
+      final arrow = tester.getRect(find.byKey(ChordSheet.closeKey));
+      final last = tester.getRect(inSheet(find.byKey(ChordRow.barKey(3))));
+      expect(arrow.left, greaterThanOrEqualTo(last.right));
+      expect(arrow.center.dy, moreOrLessEquals(last.center.dy, epsilon: 0.5));
+      expect(arrow.width, greaterThanOrEqualTo(48));
+      expect(arrow.height, greaterThanOrEqualTo(48));
+    });
+  }
+
+  testWidgets('closed and opened again at once, the lines still follow', (
+    tester,
+  ) async {
+    final (scope, settings) = await open(
+      tester,
+      size: const Size(945, 1680),
+      prefs: {'harmony_all_bars': true},
+    );
+    scope.harmony
+      ..setVoicing(HarmonyVoicing.progression)
+      ..setGiro(Progression.blues.giro);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ChordSheet.closeKey));
+    await tester.pump(const Duration(milliseconds: 50));
+    settings.setAllBars(true);
+    await tester.pump(const Duration(milliseconds: 50));
+    // Both are on screen, one closing and one opening.
+    expect(find.byKey(ChordSheet.sheetKey), findsNWidgets(2));
+    scope.harmony.setStartBar(11);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+      inSheet(find.byKey(ChordRow.barKey(11))).hitTestable(),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a progression that fits the row has no arrows at all', (

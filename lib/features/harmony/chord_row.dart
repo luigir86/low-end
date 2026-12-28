@@ -9,6 +9,7 @@ import '../../app/theme.dart';
 import '../../audio/pitch.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/dial.dart';
+import '../../widgets/navigation_edge.dart';
 import '../../widgets/row_controls.dart';
 import 'harmony.dart';
 import 'harmony_controller.dart';
@@ -312,13 +313,13 @@ class _Bars {
 /// (RF-ARM-25, Luigi's idea of 28 December 2026): the arrow over the row
 /// opens them upwards, line under line as the row writes them, over the
 /// bottom of the circle and never over its hub, which still starts and
-/// stops; the lowest line in the place of the row, the arrow at the top
-/// closes them again. Open or closed is kept for every song. While the
+/// stops; the lowest line in the place of the row, the arrow beside the
+/// highest closes them again. Open or closed is kept for every song. While the
 /// player reads them the bar playing is lit as in the row, and a touch on a
 /// bar does what it does there. Where there is not room for every line
 /// (a small phone, two chords in a bar), the lines scroll and follow the
 /// music. In portrait only; in landscape the row keeps its arrows.
-class ChordSheet extends StatefulWidget {
+class ChordSheet extends StatelessWidget {
   const ChordSheet({
     super.key,
     required this.harmony,
@@ -339,70 +340,22 @@ class ChordSheet extends StatefulWidget {
   /// The arrow that closes them, for tests.
   static const closeKey = Key('chordSheetClose');
 
-  /// Room for the arrow: as tall as an icon button.
+  /// Room over the row for the arrow that opens them: as tall as an icon
+  /// button.
   static const arrowHeight = 48.0;
 
-  /// Between two lines of bars: room for the number of a line's first bar,
-  /// over its edge.
+  /// Over each line of bars: room for the number of its first bar, over its
+  /// edge.
   static const lineGap = 12.0;
-
-  @override
-  State<ChordSheet> createState() => _ChordSheetState();
-}
-
-class _ChordSheetState extends State<ChordSheet> {
-  final _scroll = ScrollController();
-
-  /// The line last brought into sight, so that the lines follow the music
-  /// only when it moves to another.
-  int? _followed;
-
-  HarmonyController get harmony => widget.harmony;
-
-  /// Height of a cell: as in the row.
-  static const _cellHeight = LowEndShape.controlRowHeight - 2 * ChordRow.inset;
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  /// Brings [line] into sight when the lines scroll.
-  void _follow(int line, Duration motion) {
-    if (line == _followed) return;
-    _followed = line;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scroll.hasClients) return;
-      final position = _scroll.position;
-      const pitch = _cellHeight + ChordSheet.lineGap;
-      final top = line * pitch;
-      final bottom = top + _cellHeight;
-      double? to;
-      if (top < position.pixels) to = top;
-      if (bottom > position.pixels + position.viewportDimension) {
-        to = bottom - position.viewportDimension;
-      }
-      if (to == null) return;
-      to = to.clamp(0, position.maxScrollExtent);
-      if (motion == Duration.zero) {
-        _scroll.jumpTo(to);
-      } else {
-        _scroll.animateTo(to, duration: motion, curve: Easing.standard);
-      }
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     final giro = harmony.music.giro;
     final active = harmony.music.voicing == HarmonyVoicing.progression;
     if (!active || !ChordRow.opens(context, giro)) {
-      _followed = null;
       return const SizedBox.shrink();
     }
     final l10n = AppLocalizations.of(context);
-    final settings = widget.settings;
     final open = settings.allBars;
     final reduce = MediaQuery.disableAnimationsOf(context);
     final motion = reduce ? Duration.zero : Durations.short4;
@@ -412,17 +365,23 @@ class _ChordSheetState extends State<ChordSheet> {
       builder: (context, box) {
         final Widget child;
         if (open) {
-          child = _sheet(context, box.maxHeight, motion);
-        } else if (box.maxHeight >= extent + ChordSheet.arrowHeight) {
+          child = _OpenBars(
+            harmony: harmony,
+            names: names,
+            maxHeight: box.maxHeight,
+            motion: motion,
+            onClose: () => settings.setAllBars(false),
+          );
+        } else if (box.maxHeight >= extent + arrowHeight) {
           // Just over the row, in the middle: borderless, as its arrows.
           child = Padding(
             padding: EdgeInsets.only(bottom: extent),
             child: SizedBox(
-              height: ChordSheet.arrowHeight,
+              height: arrowHeight,
               child: Semantics(
                 expanded: false,
                 child: IconButton(
-                  key: ChordSheet.openKey,
+                  key: openKey,
                   tooltip: l10n.chordRowAll,
                   onPressed: () => settings.setAllBars(true),
                   icon: const Icon(Icons.expand_less),
@@ -434,7 +393,6 @@ class _ChordSheetState extends State<ChordSheet> {
           // No room over the row: its arrows are enough.
           child = const SizedBox.shrink();
         }
-        if (!open) _followed = null;
         return Align(
           alignment: Alignment.bottomCenter,
           child: AnimatedSwitcher(
@@ -457,8 +415,75 @@ class _ChordSheetState extends State<ChordSheet> {
       },
     );
   }
+}
 
-  Widget _sheet(BuildContext context, double height, Duration motion) {
+/// The open bars of a [ChordSheet]. Opened again while they still close, the
+/// old ones and the new are on screen together: each has its own scroll.
+class _OpenBars extends StatefulWidget {
+  const _OpenBars({
+    required this.harmony,
+    required this.names,
+    required this.maxHeight,
+    required this.motion,
+    required this.onClose,
+  });
+
+  final HarmonyController harmony;
+  final NoteNames names;
+  final double maxHeight;
+  final Duration motion;
+  final VoidCallback onClose;
+
+  @override
+  State<_OpenBars> createState() => _OpenBarsState();
+}
+
+class _OpenBarsState extends State<_OpenBars> {
+  final _scroll = ScrollController();
+
+  /// The line last brought into sight, so that the lines follow the music
+  /// only when it moves to another.
+  int? _followed;
+
+  /// Height of a cell: as in the row.
+  static const _cellHeight = LowEndShape.controlRowHeight - 2 * ChordRow.inset;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Brings [line] into sight when the lines scroll.
+  void _follow(int line) {
+    if (line == _followed) return;
+    final motion = widget.motion;
+    _followed = line;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      final position = _scroll.position;
+      const pitch = _cellHeight + ChordSheet.lineGap;
+      // With the room for its number.
+      final top = line * pitch;
+      final bottom = top + pitch;
+      double? to;
+      if (top < position.pixels) to = top;
+      if (bottom > position.pixels + position.viewportDimension) {
+        to = bottom - position.viewportDimension;
+      }
+      if (to == null) return;
+      to = to.clamp(0, position.maxScrollExtent);
+      if (motion == Duration.zero) {
+        _scroll.jumpTo(to);
+      } else {
+        _scroll.animateTo(to, duration: motion, curve: Easing.standard);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final harmony = widget.harmony;
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final giro = harmony.music.giro;
@@ -467,8 +492,8 @@ class _ChordSheetState extends State<ChordSheet> {
     final playing = harmony.isPlaying
         ? (harmony.leavingBar ?? harmony.step)
         : null;
-    final bars = _Bars(context, harmony, widget.names, motion);
-    _follow((playing ?? harmony.music.startBar) ~/ perLine, motion);
+    final bars = _Bars(context, harmony, widget.names, widget.motion);
+    _follow((playing ?? harmony.music.startBar) ~/ perLine);
     return Material(
       key: ChordSheet.sheetKey,
       // A sheet over the circle: it takes the touches meant for the notes
@@ -481,63 +506,127 @@ class _ChordSheetState extends State<ChordSheet> {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: height),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              height: ChordSheet.arrowHeight,
-              child: Semantics(
-                expanded: true,
-                child: IconButton(
-                  key: ChordSheet.closeKey,
-                  tooltip: l10n.chordRowOne,
-                  onPressed: () => widget.settings.setAllBars(false),
-                  icon: const Icon(Icons.expand_more),
-                ),
-              ),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                controller: _scroll,
-                // The lowest line where the row's bars are.
-                padding: const EdgeInsets.only(bottom: ChordRow.inset),
-                child: Column(
-                  children: [
-                    for (var line = 0; line < lines; line++) ...[
-                      if (line > 0) const SizedBox(height: ChordSheet.lineGap),
-                      SizedBox(
-                        height: _cellHeight,
-                        child: Row(
-                          children: [
-                            // The places of the row's arrows: the bars
-                            // stand where they stand in the row.
-                            const SizedBox(width: ChordRow.sideWidth),
-                            for (var i = 0; i < perLine; i++) ...[
-                              if (i > 0) const SizedBox(width: rowGap),
-                              Expanded(
-                                child: bars.cell(
-                                  line * perLine + i,
-                                  lineStart: line * perLine,
-                                  playing: playing,
+      child: CustomPaint(
+        painter: _SheetEdgePainter(
+          LowEndColors.of(context).bottomNavigationBorder,
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: widget.maxHeight),
+          child: Stack(
+            children: [
+              Padding(
+                // The bars scroll under the line, never over it.
+                padding: const EdgeInsets.only(top: LowEndShape.navigationLine),
+                child: SingleChildScrollView(
+                  controller: _scroll,
+                  // The lowest line where the row's bars are.
+                  padding: const EdgeInsets.only(bottom: ChordRow.inset),
+                  child: Column(
+                    children: [
+                      for (var line = 0; line < lines; line++) ...[
+                        const SizedBox(height: ChordSheet.lineGap),
+                        SizedBox(
+                          height: _cellHeight,
+                          child: Row(
+                            children: [
+                              // The places of the row's arrows: the bars
+                              // stand where they stand in the row.
+                              const SizedBox(width: ChordRow.sideWidth),
+                              for (var i = 0; i < perLine; i++) ...[
+                                if (i > 0) const SizedBox(width: rowGap),
+                                Expanded(
+                                  child: bars.cell(
+                                    line * perLine + i,
+                                    lineStart: line * perLine,
+                                    playing: playing,
+                                  ),
                                 ),
-                              ),
+                              ],
+                              const SizedBox(width: ChordRow.sideWidth),
                             ],
-                            const SizedBox(width: ChordRow.sideWidth),
-                          ],
+                          ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ],
+              // In the place of the row's right arrow, beside the first line
+              // and still there when the lines scroll.
+              Positioned(
+                top: LowEndShape.navigationLine + ChordSheet.lineGap,
+                right: 0,
+                width: ChordRow.sideWidth,
+                height: _cellHeight,
+                child: Semantics(
+                  expanded: true,
+                  child: IconButton(
+                    key: ChordSheet.closeKey,
+                    tooltip: l10n.chordRowOne,
+                    onPressed: widget.onClose,
+                    icon: const Icon(Icons.expand_more),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// The edge of the open bars, so that they stand out from the circle under
+/// them (chosen by Luigi, 28 December 2026): the [accent] line of the tabs
+/// round the top corners, fading away down the sides and into the ground.
+class _SheetEdgePainter extends CustomPainter {
+  const _SheetEdgePainter(this.accent);
+
+  final Color accent;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const radius = LowEndShape.radius;
+    const line = LowEndShape.navigationLine;
+    // How far down the sides the line goes before it is gone.
+    const fade = 1.5 * radius;
+    final clear = accent.withValues(alpha: 0);
+    final top = Rect.fromLTWH(0, 0, size.width, fade);
+    canvas.drawRect(
+      top,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            accent.withValues(alpha: NavigationEdge.glowStrength),
+            clear,
+          ],
+        ).createShader(top),
+    );
+    const corner = Radius.circular(radius - line / 2);
+    canvas.drawPath(
+      Path()
+        ..moveTo(line / 2, fade)
+        ..lineTo(line / 2, radius)
+        ..arcToPoint(const Offset(radius, line / 2), radius: corner)
+        ..lineTo(size.width - radius, line / 2)
+        ..arcToPoint(Offset(size.width - line / 2, radius), radius: corner)
+        ..lineTo(size.width - line / 2, fade),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = line
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [accent, accent, clear],
+          stops: const [0, 0.3, 1],
+        ).createShader(top),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SheetEdgePainter old) => old.accent != accent;
 }
 
 /// One bar of the row: the chord above, its Roman numeral under it, each
