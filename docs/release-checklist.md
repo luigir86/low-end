@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.8.10+39` (name `1.8.10`, versionCode `39`),
+- [ ] `pubspec.yaml`: `version: 1.9.0+40` (name `1.9.0`, versionCode `40`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -143,9 +143,15 @@ marks anything that cannot be confirmed from the code.
       1.8.10+39 (every sound at the same level, on headphones and on the
       phone's speaker: click, Harmony's styles, continuous tone and the
       tuner's violin A; the piano nearer the centre, PR #357) prepared on
-      2026-12-25 for the internal test and production.
+      2026-12-25 for the internal test and production; promoted to
+      production on 2026-12-25.
+      1.9.0+40 (songs of your own: write, keep and share them by link or QR
+      code; four new progressions with their songs; the Player's new ring;
+      the fixes of the eight reviews of 27/12; the parallel branch of
+      PR #359-#373 brought to main) prepared on 2026-12-28 for the internal
+      test.
       Release notes in `store/listing/<locale>/release_notes.txt` are
-      written for people coming from 1.8.9.
+      written for people coming from 1.8.10.
       The number after `+`
       must grow with every upload to Play.
 - [ ] Target SDK: `flutter.targetSdkVersion` (36 with the current Flutter
