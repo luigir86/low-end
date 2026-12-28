@@ -499,8 +499,10 @@ class _PlayerDialState extends State<PlayerDial> {
   }
 }
 
-/// How wide the title and artist are, of the middle's diameter (RF-PLY-19).
-const _marqueeFraction = 0.8;
+/// How wide the title and the artist are, of the middle's diameter
+/// (RF-PLY-19): narrow enough for the top line, which has the shortest
+/// chord of the round middle, not to be shrunk.
+const _marqueeFraction = 0.62;
 
 /// The middle of the dial: the button that plays and pauses, or asks for a
 /// track.
@@ -519,7 +521,7 @@ class _Hub extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(
+    final small = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
     final status = player.status;
@@ -554,18 +556,20 @@ class _Hub extends StatelessWidget {
       ),
       PlayerStatus.ready => RowsToFit(
         children: [
+          // The title and the artist each on its own line, so that each
+          // goes by slowly enough to be read (Luigi, 28 December 2026: on
+          // one line a long one raced past).
           if (player.hasTags)
-            SizedBox(
-              width: diameter * _marqueeFraction,
-              child: Marquee(
-                text: [
-                  player.title,
-                  player.artist,
-                ].whereType<String>().join(' \u00b7 '),
-                style: muted,
-                playing: player.isPlaying,
-              ),
-            ),
+            for (final text in [player.title, player.artist])
+              if (text != null)
+                SizedBox(
+                  width: diameter * _marqueeFraction,
+                  child: Marquee(
+                    text: text,
+                    style: small,
+                    playing: player.isPlaying,
+                  ),
+                ),
           // Paused: what touching does, as the other dials say it.
           ..._clockLines(
             context,

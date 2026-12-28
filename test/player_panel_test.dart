@@ -377,13 +377,22 @@ void main() {
     final screen = await _open(tester, files: files);
     await screen.player.pick();
     await screen.settle();
-    expect(find.text('Blue Bossa · Kenny Dorham'), findsOneWidget);
+    // Each on its own line, the title above (RF-PLY-19).
+    Finder inHub(String text) =>
+        find.descendant(of: hub, matching: find.text(text));
+    expect(inHub('Blue Bossa'), findsOneWidget);
+    expect(inHub('Kenny Dorham'), findsOneWidget);
+    expect(
+      tester.getCenter(inHub('Blue Bossa')).dy,
+      lessThan(tester.getCenter(inHub('Kenny Dorham')).dy),
+    );
     expect(find.text('/ 6:00'), findsOneWidget);
     await tester.tap(hub);
     await screen.settle();
     // Playing, the hint is hidden; its line stays, so the clock keeps still.
     expect(find.text('Tap to start').hitTestable(), findsNothing);
-    expect(find.text('Blue Bossa · Kenny Dorham'), findsOneWidget);
+    expect(inHub('Blue Bossa'), findsOneWidget);
+    expect(inHub('Kenny Dorham'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
