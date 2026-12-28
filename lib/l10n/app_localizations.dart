@@ -901,18 +901,6 @@ abstract class AppLocalizations {
   /// **'Style: {style}'**
   String styleButton(String style);
 
-  /// styleHeld in a narrow field labelled "Style", beside its icon: at most about 13 letters.
-  ///
-  /// In en, this message translates to:
-  /// **'Every bar'**
-  String get styleHeldShort;
-
-  /// styleBeat in a narrow field labelled "Style", beside its icon: at most about 13 letters.
-  ///
-  /// In en, this message translates to:
-  /// **'Every beat'**
-  String get styleBeatShort;
-
   /// No description provided for @styleHeld.
   ///
   /// In en, this message translates to:
@@ -1543,7 +1531,7 @@ abstract class AppLocalizations {
   /// **'Copy of {title}: the original stays as it is'**
   String songCopyOf(String title);
 
-  /// How many bars the song has: 4, 8 or 12.
+  /// How many bars the song has (4, 8 or 12), over a very narrow field beside the time signature: one short word.
   ///
   /// In en, this message translates to:
   /// **'Bars'**

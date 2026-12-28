@@ -326,10 +326,6 @@
       }
     }
   },
-  "styleHeldShort": "Every bar",
-  "@styleHeldShort": {"description": "styleHeld in a narrow field labelled \"Style\", beside its icon: at most about 13 letters."},
-  "styleBeatShort": "Every beat",
-  "@styleBeatShort": {"description": "styleBeat in a narrow field labelled \"Style\", beside its icon: at most about 13 letters."},
   "styleHeld": "Chord every bar",
   "styleBeat": "Chord on every beat",
   "styleArpeggio": "Arpeggio",
@@ -615,7 +611,7 @@
   },
   "songBars": "Bars",
   "@songBars": {
-    "description": "How many bars the song has: 4, 8 or 12."
+    "description": "How many bars the song has (4, 8 or 12), over a very narrow field beside the time signature: one short word."
   },
   "songBarsCount": "{count} bars",
   "@songBarsCount": {"description": "How long a song is (4, 8 or 12 bars), before its key: \"12 bars · F major\".", "placeholders": {"count": {"type": "String"}}},

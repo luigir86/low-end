@@ -305,8 +305,11 @@ void main() {
     Navigator.of(tester.element(find.byType(TwelveKeys))).pop();
     await tester.pumpAndSettle();
     // Chords changed, there is a button to go back; then the page that shares.
-    await tester.ensureVisible(find.text('8'));
-    await tester.tap(find.text('8'));
+    await tester.ensureVisible(find.byKey(const Key('songLength')));
+    await tester.tap(find.byKey(const Key('songLength')));
+    await tester.pumpAndSettle();
+    await expectAccessible(tester);
+    await tester.tap(find.text('8').last);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('songRestore')));
     await tester.pumpAndSettle();

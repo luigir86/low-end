@@ -478,12 +478,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get styleHeldShort => 'Cada compás';
-
-  @override
-  String get styleBeatShort => 'Cada tiempo';
-
-  @override
   String get styleHeld => 'Acorde en cada compás';
 
   @override
@@ -845,7 +839,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get songBars => 'N.º de compases';
+  String get songBars => 'Compases';
 
   @override
   String songBarsCount(String count) {

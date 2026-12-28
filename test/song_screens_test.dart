@@ -43,6 +43,13 @@ final _ballad = Song(
 );
 
 const _edit = Key('editSongButton');
+
+/// Chooses how many bars the song has.
+Future<void> _setLength(WidgetTester tester, int bars) async {
+  await _tapKey(tester, const Key('songLength'));
+  await _tap(tester, find.text('$bars').last);
+}
+
 const _songs = Key('songsButton');
 const _save = Key('songSave');
 const _listen = Key('songListen');
@@ -375,26 +382,35 @@ void main() {
     expect(find.byKey(_edit), findsNothing);
   });
 
-  testWidgets('key and meter, then tempo and style, are four equal fields', (
-    tester,
-  ) async {
+  testWidgets('key, bars and meter, then style and tempo, over the edges of '
+      'the bars', (tester) async {
     await _open(tester, songs: [_ballad], playing: _ballad);
     await _tapKey(tester, _edit);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     for (final scale in [1.0, 1.5]) {
       tester.platformDispatcher.textScaleFactorTestValue = scale;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpAndSettle();
-      Rect at(String key) => tester.getRect(find.byKey(Key(key)));
-      final key = at('songKey');
-      final meter = at('songSignature');
-      final tempo = at('songTempo');
-      final style = at('songStyle');
-      for (final field in [meter, tempo, style]) {
-        expect(field.size, key.size);
-      }
-      expect((meter.top, tempo.left), (key.top, key.left));
-      expect(style.topLeft, Offset(meter.left, tempo.top));
-      expect(tempo.top, greaterThan(key.bottom));
+      Rect at(Key key) => tester.getRect(find.byKey(key));
+      final [key, bars, meter, style, tempo] = [
+        for (final name in [
+          'songKey',
+          'songLength',
+          'songSignature',
+          'songStyle',
+          'songTempo',
+        ])
+          at(Key(name)),
+      ];
+      expect({key.top, bars.top, meter.top}, hasLength(1));
+      expect({style.top, tempo.top}, hasLength(1));
+      expect(style.top, greaterThan(key.bottom));
+      expect({
+        for (final f in [key, bars, meter, style, tempo]) f.height,
+      }, hasLength(1));
+      expect(bars.left, moreOrLessEquals(at(SongBars.chordKey(2)).left));
+      expect(meter.left, moreOrLessEquals(at(SongBars.chordKey(3)).left));
+      expect(tempo.left, moreOrLessEquals(meter.left));
+      expect(tempo.right, moreOrLessEquals(meter.right));
     }
   });
 
@@ -495,7 +511,7 @@ void main() {
     await _tap(tester, find.text('My songs'));
     await _tapKey(tester, const Key('newSong'));
     await _choose(tester, 0);
-    await _tap(tester, find.text('12'));
+    await _setLength(tester, 12);
     await _tapKey(tester, const Key('songKey'));
     await _tap(tester, find.text('Minor'));
     expect(find.text('The chords you chose stay the same'), findsNothing);
@@ -637,10 +653,10 @@ void main() {
     Giro giro() => scope.harmony.music.giro;
     await _tapKey(tester, _edit);
     await _tapKey(tester, SongBars.chordKey(10));
-    await _tap(tester, find.text('4'));
+    await _setLength(tester, 4);
     expect(giro().length, 4);
     expect(find.byKey(const Key('songBarDone')), findsNothing);
-    await _tap(tester, find.text('12'));
+    await _setLength(tester, 12);
     expect(giro(), Progression.minorBlues.giro);
     await _tapKey(tester, SongBars.chordKey(1));
     const two = Key('songTwoChords');
@@ -989,7 +1005,7 @@ void main() {
     expect(find.byKey(restore), findsNothing);
     await _tapKey(tester, SongBars.chordKey(1));
     await _choose(tester, 2);
-    await _tap(tester, find.text('8'));
+    await _setLength(tester, 8);
     await _tapKey(tester, const Key('songBarDone'));
     await _tapKey(tester, const Key('songStyle'));
     await _tap(tester, find.text('Arpeggio').last);
@@ -1003,7 +1019,7 @@ void main() {
     // Only the chords: the rest is as chosen.
     expect(scope.harmony.style, HarmonyStyle.arpeggio);
     // Longer again, the bars added are not those thrown away.
-    await _tap(tester, find.text('8'));
+    await _setLength(tester, 8);
     expect(scope.harmony.music.giro.bars, [
       ..._ballad.giro.bars,
       ..._ballad.giro.bars,

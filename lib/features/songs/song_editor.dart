@@ -506,8 +506,6 @@ class _SongEditorPageState extends State<SongEditorPage> {
       const SizedBox(height: 16),
     ];
     final chords = [
-      _lengthRow(context),
-      const SizedBox(height: 8),
       SongBars(draft: _draft, bar: bar, half: _half, onChosen: _choose),
       // Under the bars, which do not move when it comes and goes.
       if (_draft.chordsChanged)
@@ -655,124 +653,138 @@ class _SongEditorPageState extends State<SongEditorPage> {
     );
   }
 
-  Widget _lengthRow(BuildContext context) => Wrap(
-    alignment: WrapAlignment.spaceBetween,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    spacing: 16,
-    children: [
-      Text(
-        AppLocalizations.of(context).songBars,
-        style: Theme.of(context).textTheme.bodyLarge,
-      ),
-      SegmentedButton<int>(
-        showSelectedIcon: false,
-        segments: [
-          for (final n in Song.lengths)
-            ButtonSegment(value: n, label: Text('$n')),
+  /// The key, how many bars and the meter; then the style and the tempo. The
+  /// narrow fields are as wide as a bar of the lines of four under them, so
+  /// that the edges of the page meet.
+  Widget _howItIsPlayed(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final bar = (room.maxWidth - 3 * rowGap) / 4;
+      return Column(
+        children: [
+          // The label of a field is on its edge: room for it to grow.
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(child: _keyField(context)),
+              const SizedBox(width: rowGap),
+              SizedBox(width: bar, child: _lengthField(context)),
+              const SizedBox(width: rowGap),
+              SizedBox(width: bar, child: _meterField(context)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(child: _styleField(context)),
+              const SizedBox(width: rowGap),
+              SizedBox(width: bar, child: _tempoField(context)),
+            ],
+          ),
         ],
-        selected: {_draft.giro.length},
-        onSelectionChanged: (s) {
-          _draft.setLength(s.single);
-          if ((_bar ?? 0) >= s.single) setState(() => _bar = null);
-        },
-      ),
-    ],
+      );
+    },
   );
 
-  /// The key and the bar, then the tempo and the style: four fields in two
-  /// lines, all as wide.
-  Widget _howItIsPlayed(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+  Widget _keyField(BuildContext context) {
     final song = _draft.song;
-    final metronome = _draft.metronome;
-    return Column(
-      children: [
-        // The label of a field is on its edge: room for it to grow.
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: LabeledField(
-                key: const Key('songKey'),
-                label: l10n.songKey,
-                value: songKeyName(
-                  context,
-                  song.pitchClass,
-                  minor: song.giro.minor,
-                  flat: song.flat,
+    return LabeledField(
+      key: const Key('songKey'),
+      label: AppLocalizations.of(context).songKey,
+      value: songKeyName(
+        context,
+        song.pitchClass,
+        minor: song.giro.minor,
+        flat: song.flat,
+      ),
+      fitValue: true,
+      onTap: () => showSongKeySheet(context, _draft),
+    );
+  }
+
+  Widget _lengthField(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final length = _draft.giro.length;
+    return Builder(
+      builder: (field) => LabeledField(
+        key: const Key('songLength'),
+        label: l10n.songBars,
+        value: '$length',
+        fitValue: true,
+        onTap: () async {
+          final picked = await showChoiceMenu<int>(
+            anchor: field,
+            selected: length,
+            choices: [
+              for (final n in Song.lengths) Choice(value: n, title: '$n'),
+            ],
+          );
+          if (picked == null || !mounted) return;
+          _draft.setLength(picked);
+          if ((_bar ?? 0) >= picked) setState(() => _bar = null);
+        },
+      ),
+    );
+  }
+
+  Widget _meterField(BuildContext context) {
+    final signature = _draft.song.signature;
+    return LabeledField(
+      key: const Key('songSignature'),
+      label: AppLocalizations.of(context).songMeter,
+      value: signature.label,
+      fitValue: true,
+      onTap: () async {
+        final s = await askSignature(context, current: signature);
+        if (s != null && mounted) _draft.setSignature(s);
+      },
+    );
+  }
+
+  Widget _styleField(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final style = _draft.song.style;
+    return Builder(
+      builder: (field) => LabeledField(
+        key: const Key('songStyle'),
+        label: l10n.songStyle,
+        value: styleNameOf(l10n, style),
+        leading: styleIconOf(style),
+        fitValue: true,
+        onTap: () async {
+          // The walking bass may be chosen: it is read meanwhile.
+          _draft.harmony.prepareBass();
+          final picked = await showChoiceMenu<HarmonyStyle>(
+            anchor: field,
+            selected: style,
+            choices: [
+              for (final s in HarmonyStyle.values)
+                Choice(
+                  value: s,
+                  title: styleNameOf(l10n, s),
+                  leading: styleIconOf(s),
                 ),
-                fitValue: true,
-                onTap: () => showSongKeySheet(context, _draft),
-              ),
-            ),
-            const SizedBox(width: rowGap),
-            Expanded(
-              child: LabeledField(
-                key: const Key('songSignature'),
-                label: l10n.songMeter,
-                value: song.signature.label,
-                fitValue: true,
-                onTap: () async {
-                  final s = await askSignature(
-                    context,
-                    current: song.signature,
-                  );
-                  if (s != null && mounted) _draft.setSignature(s);
-                },
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: LabeledField(
-                key: const Key('songTempo'),
-                typed: true,
-                label: l10n.tempoLabel,
-                value: '${song.bpm}',
-                spoken: l10n.bpmValue('${song.bpm}'),
-                fitValue: true,
-                onTap: () async {
-                  final bpm = await askTempo(context, metronome);
-                  if (bpm != null && mounted) _draft.setBpm(bpm);
-                },
-              ),
-            ),
-            const SizedBox(width: rowGap),
-            Expanded(
-              child: Builder(
-                builder: (field) => LabeledField(
-                  key: const Key('songStyle'),
-                  label: l10n.songStyle,
-                  value: styleShortNameOf(l10n, song.style),
-                  spoken: styleNameOf(l10n, song.style),
-                  leading: styleIconOf(song.style),
-                  fitValue: true,
-                  onTap: () async {
-                    // The walking bass may be chosen: it is read meanwhile.
-                    _draft.harmony.prepareBass();
-                    final picked = await showChoiceMenu<HarmonyStyle>(
-                      anchor: field,
-                      selected: song.style,
-                      choices: [
-                        for (final s in HarmonyStyle.values)
-                          Choice(
-                            value: s,
-                            title: styleNameOf(l10n, s),
-                            leading: styleIconOf(s),
-                          ),
-                      ],
-                    );
-                    if (picked != null && mounted) _draft.setStyle(picked);
-                  },
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
+            ],
+          );
+          if (picked != null && mounted) _draft.setStyle(picked);
+        },
+      ),
+    );
+  }
+
+  Widget _tempoField(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bpm = _draft.song.bpm;
+    return LabeledField(
+      key: const Key('songTempo'),
+      typed: true,
+      label: l10n.tempoLabel,
+      value: '$bpm',
+      spoken: l10n.bpmValue('$bpm'),
+      fitValue: true,
+      onTap: () async {
+        final typed = await askTempo(context, _draft.metronome);
+        if (typed != null && mounted) _draft.setBpm(typed);
+      },
     );
   }
 }

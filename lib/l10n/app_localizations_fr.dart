@@ -475,12 +475,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get styleHeldShort => 'Chaque mesure';
-
-  @override
-  String get styleBeatShort => 'Chaque temps';
-
-  @override
   String get styleHeld => 'Accord à chaque mesure';
 
   @override
@@ -847,7 +841,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get songBars => 'Nombre de mesures';
+  String get songBars => 'Mesures';
 
   @override
   String songBarsCount(String count) {
