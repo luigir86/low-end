@@ -166,6 +166,10 @@ class _SongEditorPageState extends State<SongEditorPage> {
   final _nameFocus = FocusNode();
   late final _artist = TextEditingController(text: _draft.song.artist);
   final _artistFocus = FocusNode();
+
+  /// Whether the field of the artist is there: many songs have none, and
+  /// closed it leaves its room to the bars.
+  late var _artistOpen = _draft.song.artist.isNotEmpty;
   final _songScroll = ScrollController();
   final _playedScroll = ScrollController();
 
@@ -500,8 +504,7 @@ class _SongEditorPageState extends State<SongEditorPage> {
     );
     final name = [
       _nameField(context),
-      const SizedBox(height: 16),
-      _artistField(context),
+      if (_artistOpen) ...[const SizedBox(height: 16), _artistField(context)],
       if (_draft.moved.isNotEmpty) _movedLine(context),
       const SizedBox(height: 16),
     ];
@@ -580,6 +583,7 @@ class _SongEditorPageState extends State<SongEditorPage> {
           null => widget.received ? l10n.songReceivedHint : null,
         },
         helperMaxLines: 2,
+        suffixIcon: _artistOpen ? null : _artistButton(context),
         floatingLabelBehavior: FloatingLabelBehavior.always,
         border: const OutlineInputBorder(
           borderRadius: BorderRadius.all(
@@ -589,6 +593,24 @@ class _SongEditorPageState extends State<SongEditorPage> {
       ),
     );
   }
+
+  /// At the end of the name, where it takes no line of its own: opens the
+  /// field of the artist, ready to write in.
+  Widget _artistButton(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    widthFactor: 1,
+    heightFactor: 1,
+    child: TextButton.icon(
+      key: const Key('songArtistOpen'),
+      onPressed: () {
+        setState(() => _artistOpen = true);
+        _artistFocus.requestFocus();
+      },
+      iconAlignment: IconAlignment.end,
+      icon: const Icon(Icons.expand_more),
+      label: Text(AppLocalizations.of(context).songArtistOpen),
+    ),
+  );
 
   Widget _artistField(BuildContext context) => TextField(
     key: const Key('songArtist'),

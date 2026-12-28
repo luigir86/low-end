@@ -235,6 +235,7 @@
   "songReceived": "Morceau reçu",
   "songReceivedHint": "Il ne reste dans vos morceaux que si vous le sauvegardez",
   "songName": "Nom",
+  "songArtistOpen": "Artiste",
   "songArtist": "Artiste (facultatif)",
   "songNumbered": "Morceau {number}",
   "songCopyOf": "Copie de {title} : l’original reste tel quel",

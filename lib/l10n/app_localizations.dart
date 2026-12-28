@@ -1513,6 +1513,12 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get songName;
 
+  /// Button at the end of the field with the name of a song: opens the field of the artist under it. One short word.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get songArtistOpen;
+
   /// Label of the field, on a song's page, for who made the song known.
   ///
   /// In en, this message translates to:

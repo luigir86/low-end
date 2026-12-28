@@ -235,6 +235,7 @@
   "songReceived": "Tema recibido",
   "songReceivedHint": "Se queda entre tus temas solo si lo guardas",
   "songName": "Nombre",
+  "songArtistOpen": "Artista",
   "songArtist": "Artista (opcional)",
   "songNumbered": "Tema {number}",
   "songCopyOf": "Copia de {title}: el original no cambia",

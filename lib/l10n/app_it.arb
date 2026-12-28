@@ -235,6 +235,7 @@
   "songReceived": "Brano ricevuto",
   "songReceivedHint": "Resta tra i tuoi brani solo se lo salvi",
   "songName": "Nome",
+  "songArtistOpen": "Artista",
   "songArtist": "Artista (facoltativo)",
   "songNumbered": "Brano {number}",
   "songCopyOf": "Copia di {title}: l'originale resta com'è",

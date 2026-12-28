@@ -996,6 +996,33 @@ void main() {
     expect(artist(), 'The Band');
   });
 
+  testWidgets('with no artist its field is closed: a touch opens it to write', (
+    tester,
+  ) async {
+    final scope = await _open(tester, songs: [_ballad], playing: _ballad);
+    await _tapKey(tester, _edit);
+    const field = Key('songArtist');
+    const open = Key('songArtistOpen');
+    expect(find.byKey(field), findsNothing);
+    final bars = tester.getTopLeft(find.byKey(SongBars.chordKey(0))).dy;
+    await _tapKey(tester, open);
+    expect(find.byKey(open), findsNothing);
+    expect(
+      tester.widget<TextField>(find.byKey(field)).focusNode!.hasFocus,
+      isTrue,
+    );
+    expect(
+      tester.getTopLeft(find.byKey(SongBars.chordKey(0))).dy,
+      greaterThan(bars),
+    );
+    // What is typed goes there, not in the name.
+    tester.testTextInput.enterText('The Band');
+    await tester.pumpAndSettle();
+    await _tapKey(tester, _save);
+    expect(scope.songs.songs.single.artist, 'The Band');
+    expect(scope.songs.songs.single.title, 'Ballad');
+  });
+
   testWidgets('the chords can go back to those the page opened on', (
     tester,
   ) async {
