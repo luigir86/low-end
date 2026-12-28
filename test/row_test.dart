@@ -146,6 +146,29 @@ void main() {
       return scope;
     }
 
+    testWidgets('− sits beside +, at the right end, after the fork', (
+      tester,
+    ) async {
+      // A thumb on − must not cover the pitch it changes (Luigi, 28/12):
+      // the field, the fork, then − and + side by side.
+      await openTuner(tester);
+      Rect button(IconData icon) => tester.getRect(
+        find.descendant(
+          of: find.byType(ReferencePitchRow),
+          matching: find.widgetWithIcon(FilledButton, icon),
+        ),
+      );
+      final pitch = tester.getRect(field());
+      final fork = tester.getRect(find.byKey(const Key('tuningFork')));
+      final minus = button(Icons.remove);
+      final plus = button(Icons.add);
+      expect(pitch.right, lessThan(fork.left));
+      expect(fork.right, lessThan(minus.left));
+      expect(minus.right, lessThan(plus.left));
+      expect(plus.left - minus.right, closeTo(rowGap, 0.5));
+      expect(minus.width, closeTo(plus.width, 0.5));
+    });
+
     testWidgets('− and + step through the pitches, up to their ends', (
       tester,
     ) async {

@@ -224,7 +224,7 @@ class _TunerPanelState extends State<TunerPanel> {
           // Listening starts and stops from the middle of the dial, like the
           // other two tabs; the last row is the reference A, in the same
           // pieces as the rows of the metronome and the harmony.
-          // The tuning fork ends the row, beside the pitch it plays.
+          // The tuning fork follows the pitch it plays, then − and +.
           lower: ReferencePitchRow(tone: _tone),
         );
       },

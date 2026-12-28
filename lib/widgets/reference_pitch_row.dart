@@ -14,7 +14,8 @@ import 'step_button.dart';
 
 /// The reference A, also in the settings, at hand on the tuner: a field with
 /// its name on the border with, beside it, the tuning fork, a toggle that
-/// sounds that pitch, between − and + to step through the hertz from 415 to 445.
+/// sounds that pitch, then − and + side by side at the right end, to step
+/// through the hertz from 415 to 445 without covering the field.
 /// A touch on the field types a pitch or chooses one of the standard ones. The same
 /// pieces as the rows of the metronome and the harmony.
 class ReferencePitchRow extends StatelessWidget {
@@ -61,15 +62,6 @@ class ReferencePitchRow extends StatelessWidget {
 
         return Row(
           children: [
-            // − and + at the ends, as on the metronome.
-            StepButton(
-              icon: Icons.remove,
-              tooltip: l10n.lowerPitch,
-              onStep: a4 > minReferencePitch ? () => step(-1) : null,
-              onHold: (unit) => step(-1, unit),
-              fivesAfter: _fivesAfter,
-            ),
-            const SizedBox(width: rowGap),
             Expanded(
               child: LabeledField(
                 label: l10n.referencePitch,
@@ -89,6 +81,16 @@ class ReferencePitchRow extends StatelessWidget {
                 ).name(settings.noteNames(Localizations.localeOf(context))),
                 '${a4.round()}',
               ),
+            ),
+            const SizedBox(width: rowGap),
+            // − beside +, both at the right end: a thumb on − no longer
+            // covers the pitch it changes (Luigi, 28/12).
+            StepButton(
+              icon: Icons.remove,
+              tooltip: l10n.lowerPitch,
+              onStep: a4 > minReferencePitch ? () => step(-1) : null,
+              onHold: (unit) => step(-1, unit),
+              fivesAfter: _fivesAfter,
             ),
             const SizedBox(width: rowGap),
             StepButton(
