@@ -272,7 +272,7 @@ enum Progression {
     ProgressionStep(7, ChordQuality.major, 'V'),
   ]),
 
-  /// Mixolydian, I–♭VII–IV–I: in E, E D A E, as in Sympathy for the Devil.
+  /// Mixolydian, I–♭VII–IV–I: in D, D C G D, as in the verse of Sweet Child O' Mine.
   /// The ♭VII of a major key: the scale with a minor seventh.
   mixolydian([
     ProgressionStep(0, ChordQuality.major, 'I'),
@@ -290,8 +290,8 @@ enum Progression {
   ], minor: true),
 
   /// Down the circle of fifths in a minor key, eight bars, resting on the
-  /// V: in A minor, Am7 Dm7 G7 Cmaj7 Fmaj7 Bm7♭5 Esus4 E7, as in I Will
-  /// Survive (and the first bars of Fly Me to the Moon). The sus4 holds the
+  /// V: in A minor, Am7 Dm7 G7 Cmaj7 Fmaj7 Bm7♭5 Esus4 E7, as in the
+  /// first bars of Fly Me to the Moon (and in I Will Survive). The sus4 holds the
   /// V a bar before its third arrives.
   minorCircleOfFifths([
     ProgressionStep(0, ChordQuality.minor7, 'i'),
@@ -339,7 +339,7 @@ enum Progression {
 
   /// Jazz blues, twelve bars with the ii–V's of a jam session, two chords
   /// in four of them: in F, F7 | B♭7 | F7 | Cm7 F7 | B♭7 | B° | F7 | D7 |
-  /// Gm7 | C7 | F7 D7 | Gm7 C7, as in Now's the Time. The B° (♯iv°) leads
+  /// Gm7 | C7 | F7 D7 | Gm7 C7, as in Straight, No Chaser. The B° (♯iv°) leads
   /// the IV back up to the I; the D7 (VI7) leads to the ii.
   jazzBlues(
     [
@@ -577,11 +577,11 @@ const exampleSongs = [
     signature: TimeSignature.twoFour,
   ),
   ExampleSong(
-    'Sympathy for the Devil',
-    'The Rolling Stones',
-    4,
+    "Sweet Child O' Mine",
+    "Guns N' Roses",
+    2,
     Progression.mixolydian,
-    116,
+    125,
     HarmonyStyle.beat,
   ),
   ExampleSong(
@@ -593,8 +593,8 @@ const exampleSongs = [
     HarmonyStyle.beat,
   ),
   ExampleSong(
-    'I Will Survive',
-    'Gloria Gaynor',
+    'Fly Me to the Moon',
+    'Frank Sinatra',
     9,
     Progression.minorCircleOfFifths,
     116,
@@ -617,8 +617,8 @@ const exampleSongs = [
     HarmonyStyle.walking,
   ),
   ExampleSong(
-    "Now's the Time",
-    'Charlie Parker',
+    'Straight, No Chaser',
+    'Thelonious Monk',
     5,
     Progression.jazzBlues,
     120,
