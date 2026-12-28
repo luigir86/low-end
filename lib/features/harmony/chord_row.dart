@@ -647,16 +647,32 @@ class _ChordSheetState extends State<ChordSheet>
   /// What is under the lines; it comes in as the drawer leaves the row.
   Widget _ground(BuildContext context, double open) {
     final shown = (open / 0.15).clamp(0.0, 1.0);
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerLow
-          .withValues(alpha: shown),
-      elevation: 3 * shown,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(LowEndShape.radius),
+    final theme = Theme.of(context);
+    const shape = BorderRadius.vertical(
+      top: Radius.circular(LowEndShape.radius),
+    );
+    // Lighter at the top, where it lies over the circle, and down to the
+    // ebony of the page at the bottom, so that it has no lower edge (Luigi,
+    // 28/12); its shadow falls only upwards, on the circle.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: shape,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            theme.colorScheme.surfaceContainerLow.withValues(alpha: shown),
+            theme.scaffoldBackgroundColor.withValues(alpha: shown),
+          ],
         ),
+        boxShadow: [
+          BoxShadow(
+            color: theme.colorScheme.shadow.withValues(alpha: 0.3 * shown),
+            blurRadius: 6,
+            offset: const Offset(0, -2),
+          ),
+        ],
       ),
-      clipBehavior: Clip.antiAlias,
       child: CustomPaint(
         painter: _SheetEdgePainter(
           LowEndColors.of(context).bottomNavigationBorder,

@@ -1,3 +1,4 @@
+import '../../app/settings.dart';
 import '../harmony/harmony.dart';
 import '../harmony/harmony_controller.dart';
 import '../metronome/metronome_controller.dart';
@@ -7,13 +8,17 @@ import 'song_book.dart';
 /// Applies [song] as a preset, as [applyOwnSong] does one of the player's
 /// own, and its subdivision and click on 2 and 4 if it has them. What
 /// touching it in the list of example songs does, and the `song` of the
-/// actions; the player may change any of it afterwards.
+/// actions; the player may change any of it afterwards. With [settings], the
+/// bars open over the circle close: a song chosen starts with them closed
+/// (Luigi, 28/12).
 void applySong(
   ExampleSong song, {
   required HarmonyController harmony,
   required MetronomeController metronome,
   SongBook? songs,
+  AppSettings? settings,
 }) {
+  settings?.setAllBars(false);
   playSong(
     Song(
       title: song.title,
@@ -36,13 +41,15 @@ void applySong(
 }
 
 /// Applies [song], one of the player's own, and remembers in [songs] that it
-/// is the one on screen.
+/// is the one on screen; with [settings], as [applySong].
 void applyOwnSong(
   Song song, {
   required HarmonyController harmony,
   required MetronomeController metronome,
   required SongBook songs,
+  AppSettings? settings,
 }) {
+  settings?.setAllBars(false);
   playSong(song, harmony: harmony, metronome: metronome);
   songs.load(song.title, own: true);
 }

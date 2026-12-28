@@ -8,6 +8,7 @@ import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/features/harmony/chord_row.dart';
 import 'package:low_end/features/harmony/harmony.dart';
 import 'package:low_end/features/harmony/harmony_controller.dart';
+import 'package:low_end/features/songs/example_song.dart';
 import 'package:low_end/widgets/dial.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -390,6 +391,39 @@ void main() {
     await harmony.stop();
     await tester.pumpAndSettle();
   });
+
+  testWidgets(
+    'open, it stays open when the key or the style changes, and a song '
+    'chosen starts with it closed',
+    (tester) async {
+      final (scope, settings) = await open(
+        tester,
+        prefs: {'harmony_all_bars': true},
+      );
+      final harmony = scope.harmony
+        ..setVoicing(HarmonyVoicing.progression)
+        ..setGiro(Progression.blues.giro);
+      await tester.pumpAndSettle();
+      settings.setAllBars(true);
+      await tester.pumpAndSettle();
+      expect(settings.allBars, isTrue);
+      harmony
+        ..setPitchClass(7)
+        ..setStyle(HarmonyStyle.values.last);
+      await tester.pumpAndSettle();
+      expect(settings.allBars, isTrue);
+      applySong(
+        exampleSongs.firstWhere((s) => s.progression == Progression.jazzBlues),
+        harmony: harmony,
+        metronome: scope.metronome,
+        songs: scope.songs,
+        settings: settings,
+      );
+      await tester.pumpAndSettle();
+      expect(settings.allBars, isFalse);
+      expect(find.byKey(ChordSheet.sheetKey), findsNothing);
+    },
+  );
 
   testWidgets('in landscape the row keeps its arrows and nothing opens', (
     tester,

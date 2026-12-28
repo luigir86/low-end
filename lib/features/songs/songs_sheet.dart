@@ -128,6 +128,7 @@ class _ExampleSongs extends StatelessWidget {
                           harmony: scope.harmony,
                           metronome: scope.metronome,
                           songs: scope.songs,
+                          settings: scope.settings,
                         );
                         Navigator.of(context).pop();
                       },
@@ -378,6 +379,7 @@ class _OwnSongTile extends StatelessWidget {
           harmony: scope.harmony,
           metronome: scope.metronome,
           songs: scope.songs,
+          settings: scope.settings,
         );
         Navigator.of(context).pop();
       },

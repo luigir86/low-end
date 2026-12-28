@@ -1261,6 +1261,8 @@ class _ChordMenu extends StatelessWidget {
     );
     if (giro == null || giro == harmony.music.giro) return;
     songs.leave();
+    // Another giro starts with its bars closed, as a song chosen does.
+    if (field.mounted) AudioScope.of(field).settings.setAllBars(false);
     harmony.setGiro(giro);
   }
 }
