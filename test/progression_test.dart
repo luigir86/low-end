@@ -262,7 +262,7 @@ void main() {
         expect(s.quality.semitones, hasLength(2), reason: p.name);
       }
     }
-    for (final p in [Progression.oneSixTwoFive]) {
+    for (final p in [Progression.twoFiveOne]) {
       for (final s in p.steps) {
         expect(s.quality.semitones, hasLength(3), reason: p.name);
       }

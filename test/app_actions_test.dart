@@ -210,6 +210,26 @@ void main() {
     );
   });
 
+  test(
+    'the Turnaround, out of the menu, gives the ii–V–I, its chords',
+    () async {
+      final result = await actions.call('harmony_set', {
+        'voicing': 'progression',
+        'progression': 'oneSixTwoFive',
+      });
+      expect(result['ok'], isTrue);
+      expect(actions.harmony.music.progression, Progression.twoFiveOne);
+      // Kept with it before 1.9.1: Harmony opens on the ii–V–I in that key.
+      final setup = harmonySetupFromJson({
+        'key': 5,
+        'voicing': 'progression',
+        'progression': 'oneSixTwoFive',
+      })!;
+      expect(setup.giro, Progression.twoFiveOne.giro);
+      expect(setup.pitchClass, 5);
+    },
+  );
+
   test('starts a progression from a bar of it (RF-ARM-20)', () async {
     var result = await actions.call('harmony_set', {
       'voicing': 'progression',

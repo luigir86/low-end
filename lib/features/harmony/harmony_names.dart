@@ -107,7 +107,6 @@ String progressionName(AppLocalizations l10n, Progression p) => switch (p) {
   Progression.twoFiveOne => 'ii–V–I',
   Progression.minorTwoFiveOne => l10n.progressionMinorTwoFiveOne,
   Progression.circleOfFifths => l10n.progressionCircleOfFifths,
-  Progression.oneSixTwoFive => l10n.progressionTurnaround,
   // The name jazz musicians give it in every language.
   Progression.rhythmChanges => 'Rhythm changes',
   Progression.blues => l10n.progressionBlues,
@@ -157,7 +156,6 @@ String progressionSong(Progression p) => switch (p) {
   Progression.twoFiveOne => 'Tune Up',
   Progression.minorTwoFiveOne => 'Blue Bossa',
   Progression.circleOfFifths => 'Autumn Leaves',
-  Progression.oneSixTwoFive => 'I Got Rhythm',
   Progression.rhythmChanges => 'I Got Rhythm',
   Progression.blues => 'Sweet Home Chicago',
   Progression.minorBlues => 'Mr. P.C.',
@@ -184,14 +182,10 @@ String progressionNumerals(Progression p) =>
 
 /// The line under the name in the menu: "Like With or Without You"; one
 /// called by its common name (the '50s progression, the Andalusian cadence,
-/// the Mixolydian, the turnaround) also says its numerals.
+/// the Mixolydian) also says its numerals.
 String progressionNote(AppLocalizations l10n, Progression p) => switch (p) {
-  Progression.oneSixFourFive ||
-  Progression.andalusian ||
-  Progression.oneSixTwoFive => l10n.progressionNumeralsLike(
-    progressionNumerals(p),
-    progressionSong(p),
-  ),
+  Progression.oneSixFourFive || Progression.andalusian =>
+    l10n.progressionNumeralsLike(progressionNumerals(p), progressionSong(p)),
   Progression.rhythmChanges => l10n.progressionRhythmLike(progressionSong(p)),
   // Its last part, not its verses.
   Progression.mixolydian => l10n.progressionNumeralsLikeEnding(
@@ -233,8 +227,7 @@ String progressionShort(AppLocalizations l10n, Progression p) => switch (p) {
   Progression.minorTwoFiveOne => 'ii–V–i',
   Progression.oneSixFourFive ||
   Progression.andalusian ||
-  Progression.mixolydian ||
-  Progression.oneSixTwoFive => progressionNumerals(p),
+  Progression.mixolydian => progressionNumerals(p),
   Progression.blues || Progression.minorBlues => l10n.progressionBluesShort,
   _ => progressionName(l10n, p),
 };

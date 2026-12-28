@@ -77,8 +77,13 @@ void main() {
     expect(find.text('Like Sweet Home Chicago'), findsOneWidget);
     expect(find.text('Like Mr. P.C.'), findsOneWidget);
     expect(find.text('Like Tune Up'), findsOneWidget);
-    expect(find.text('Turnaround'), findsOneWidget);
-    expect(find.text('I–VI–ii–V, like I Got Rhythm'), findsOneWidget);
+    // I–VI–ii–V is gone: the ii–V–I has its chords, and Rhythm changes is
+    // the I Got Rhythm of the menu.
+    expect(find.text('Turnaround'), findsNothing);
+    expect(
+      find.text('The A section of I Got Rhythm, two chords a bar'),
+      findsOneWidget,
+    );
     expect(find.text('Like Autumn Leaves'), findsOneWidget);
     // From the easiest to the richest.
     expect(
@@ -103,7 +108,10 @@ void main() {
     await tester.tap(find.byKey(const Key('progressionMenu')));
     await tester.pumpAndSettle();
     expect(find.text('I–vi–IV–V, come Stand by Me'), findsOneWidget);
-    expect(find.text('I–VI–ii–V, come I Got Rhythm'), findsOneWidget);
+    expect(
+      find.text('La sezione A di I Got Rhythm, due accordi a battuta'),
+      findsOneWidget,
+    );
     expect(find.text('Pop e rock'), findsOneWidget);
     expect(find.text('Blues di 12 battute'), findsOneWidget);
     expect(tester.takeException(), isNull);

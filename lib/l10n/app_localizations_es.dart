@@ -1152,9 +1152,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get progressionMixolydian => 'Mixolidio';
 
   @override
-  String get progressionTurnaround => 'Turnaround';
-
-  @override
   String progressionNumeralsLike(String numerals, String song) {
     return '$numerals, como en $song';
   }

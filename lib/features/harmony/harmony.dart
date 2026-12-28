@@ -378,15 +378,6 @@ enum Progression {
     ProgressionStep(0, ChordQuality.minor7, 'i'),
   ], minor: true),
 
-  /// I–VI–ii–V, the jazz turnaround that jazz musicians call the Anatole,
-  /// as in the A section of I Got Rhythm: in C, Cmaj7 A7 Dm7 G7.
-  oneSixTwoFive([
-    ProgressionStep(0, ChordQuality.major7, 'I'),
-    ProgressionStep(9, ChordQuality.dominant, 'VI'),
-    ProgressionStep(2, ChordQuality.minor7, 'ii'),
-    ProgressionStep(7, ChordQuality.dominant, 'V'),
-  ]),
-
   /// Rhythm changes, the A section of I Got Rhythm: eight bars of two
   /// chords each, I–VI–ii–V twice a bar, then I I7 | IV ♯iv° | I VI | ii V.
   /// In B♭: B♭maj7 G7 | Cm7 F7 | B♭maj7 G7 | Cm7 F7 | B♭maj7 B♭7 |
@@ -465,6 +456,15 @@ enum Progression {
   /// The one whose chords are those of [giro], or null: a giro the player
   /// wrote.
   static Progression? of(Giro giro) => _byGiro[giro];
+
+  /// The one called [name], also by a name it had before, or null.
+  static Progression? byName(Object? name) =>
+      values.asNameMap()[formerNames[name] ?? name];
+
+  /// Names of progressions taken out of the menu, kept for what was saved
+  /// or written with them: I–VI–ii–V (the Turnaround, out on 28/12) has
+  /// the same four chords as the ii–V–I, which ends on VI7.
+  static const formerNames = {'oneSixTwoFive': 'twoFiveOne'};
 
   static final _byGiro = {for (final p in values) p.giro: p};
 
