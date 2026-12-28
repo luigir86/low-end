@@ -793,7 +793,7 @@ class AppActions {
           'bar (two in some bars of Rhythm changes and the jazz blues), each '
           '4, 8 or 12 bars long, from the easiest: pop and rock '
           '(I-vi-IV-V, I-V-vi-IV, Pachelbel\'s Canon as D A Bm F#m G D G A, '
-          'Mixolydian I-bVII-IV-I as D C G D, the Andalusian cadence, minor, '
+          'Mixolydian I-bVII-IV-I as F Eb Bb F, the Andalusian cadence, minor, '
           'or the circle of fifths in minor as Am7 Dm7 G7 Cmaj7 Fmaj7 Bm7b5 '
           'Esus4 E7), blues (12-bar blues, minor blues, the jazz blues of a '
           'jam session as F7 | Bb7 | F7 | Cm7 F7 | Bb7 | Bdim | F7 | D7 | '
@@ -855,12 +855,12 @@ class AppActions {
           'tempo and time signature (the metronome goes to them) and its '
           'style on the piano (the held tone gives way to it), as touching '
           'it in the list of songs does. One of the examples: Stand by Me, '
-          "With or Without You, Canon in D, Sweet Child O' Mine, Hit the "
+          "With or Without You, Canon in D, Hey Jude, Hit the "
           'Road Jack, Fly Me to the Moon, Sweet Home Chicago, Mr. P.C., '
-          "Straight, No Chaser, Tune Up, Blue Bossa, I Got Rhythm or Autumn Leaves "
+          "Billie's Bounce, Tune Up, Blue Bossa, I Got Rhythm or Autumn Leaves "
           '(all in 4/4 but Canon in D, in 2/4 at 60, a chord every two '
           'seconds; I Got Rhythm plays Rhythm changes, two chords a bar; '
-          "walking for Mr. P.C., Straight, No Chaser, Tune Up, I Got Rhythm and "
+          "walking for Mr. P.C., Billie's Bounce, Tune Up, I Got Rhythm and "
           'Autumn Leaves, arpeggio for Canon in D and Blue Bossa, held for '
           'With or Without You, beat for the others). '
           "Or one of the player's own, listed in the state "

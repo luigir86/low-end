@@ -272,7 +272,8 @@ enum Progression {
     ProgressionStep(7, ChordQuality.major, 'V'),
   ]),
 
-  /// Mixolydian, I–♭VII–IV–I: in D, D C G D, as in the verse of Sweet Child O' Mine.
+  /// Mixolydian, I–♭VII–IV–I: in F, F E♭ B♭ F, as in the long coda of
+  /// Hey Jude.
   /// The ♭VII of a major key: the scale with a minor seventh.
   mixolydian([
     ProgressionStep(0, ChordQuality.major, 'I'),
@@ -339,7 +340,7 @@ enum Progression {
 
   /// Jazz blues, twelve bars with the ii–V's of a jam session, two chords
   /// in four of them: in F, F7 | B♭7 | F7 | Cm7 F7 | B♭7 | B° | F7 | D7 |
-  /// Gm7 | C7 | F7 D7 | Gm7 C7, as in Straight, No Chaser. The B° (♯iv°) leads
+  /// Gm7 | C7 | F7 D7 | Gm7 C7, as in Billie's Bounce. The B° (♯iv°) leads
   /// the IV back up to the I; the D7 (VI7) leads to the ii.
   jazzBlues(
     [
@@ -577,11 +578,11 @@ const exampleSongs = [
     signature: TimeSignature.twoFour,
   ),
   ExampleSong(
-    "Sweet Child O' Mine",
-    "Guns N' Roses",
-    2,
+    'Hey Jude',
+    'The Beatles',
+    5,
     Progression.mixolydian,
-    125,
+    74,
     HarmonyStyle.beat,
   ),
   ExampleSong(
@@ -617,8 +618,8 @@ const exampleSongs = [
     HarmonyStyle.walking,
   ),
   ExampleSong(
-    'Straight, No Chaser',
-    'Thelonious Monk',
+    "Billie's Bounce",
+    'Charlie Parker',
     5,
     Progression.jazzBlues,
     120,

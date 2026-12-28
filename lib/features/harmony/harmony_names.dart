@@ -165,9 +165,9 @@ String progressionSong(Progression p) => switch (p) {
   Progression.oneFiveSixFour => 'With or Without You',
   Progression.andalusian => 'Hit the Road Jack',
   Progression.pachelbel => 'Canon in D',
-  Progression.mixolydian => "Sweet Child O' Mine",
+  Progression.mixolydian => 'Hey Jude',
   Progression.minorCircleOfFifths => 'Fly Me to the Moon',
-  Progression.jazzBlues => 'Straight, No Chaser',
+  Progression.jazzBlues => "Billie's Bounce",
 };
 
 /// The heading of a section of the progression menu.
