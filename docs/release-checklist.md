@@ -5,7 +5,7 @@ marks anything that cannot be confirmed from the code.
 
 ## 1. Version and build
 
-- [ ] `pubspec.yaml`: `version: 1.9.1+41` (name `1.9.1`, versionCode `41`),
+- [ ] `pubspec.yaml`: `version: 1.9.2+42` (name `1.9.2`, versionCode `42`),
       and the same in `lib/app/version.dart` (shown in About; `version_test` checks it).
       1.0.0+1 went to the closed test on 2026-10-19, 1.3.0+4 on 2026-10-29;
       1.4.0+5 (2026-11-05) stayed on "Preparing sounds", fixed in 1.4.1+6;
@@ -155,6 +155,9 @@ marks anything that cannot be confirmed from the code.
       PR #375; the Player draws a long track's wave at once, #376; Turnaround
       out of the menu, thirteen progressions, #377; − beside + in the tuner
       and the metronome, #378) prepared on 2026-12-28 for the internal test.
+      1.9.2+42 (1.9.1 plus: the drawer's bronze glow follows its round
+      corners, shorter and fainter, PR #380) prepared on 2026-12-28 for the
+      internal test.
       Release notes in `store/listing/<locale>/release_notes.txt` are
       written for people coming from 1.8.10.
       The number after `+`

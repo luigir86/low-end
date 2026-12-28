@@ -930,18 +930,33 @@ class _SheetEdgePainter extends CustomPainter {
     final edge = accent.withValues(alpha: strength);
     final clear = accent.withValues(alpha: 0);
     final top = Rect.fromLTWH(0, 0, size.width, fade);
+    // Half as long as the tab bar's glow and fainter, so that it fades
+    // less into the lines (Luigi, 28/12).
+    final glow = Rect.fromLTWH(0, 0, size.width, fade / 2);
+    canvas.save();
+    // The glow keeps to the round corners of the line.
+    canvas.clipRRect(
+      RRect.fromRectAndCorners(
+        Rect.fromLTWH(0, 0, size.width, size.height),
+        topLeft: const Radius.circular(radius),
+        topRight: const Radius.circular(radius),
+      ),
+    );
     canvas.drawRect(
-      top,
+      glow,
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            accent.withValues(alpha: NavigationEdge.glowStrength * strength),
+            accent.withValues(
+              alpha: NavigationEdge.glowStrength * 0.6 * strength,
+            ),
             clear,
           ],
-        ).createShader(top),
+        ).createShader(glow),
     );
+    canvas.restore();
     const corner = Radius.circular(radius - line / 2);
     canvas.drawPath(
       Path()
