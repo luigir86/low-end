@@ -55,10 +55,10 @@ void main() {
       ..setVoicing(HarmonyVoicing.progression)
       ..setGiro(Progression.blues.giro);
     await tester.pumpAndSettle();
-    expect(find.byKey(ChordSheet.openKey), findsOneWidget);
+    expect(find.byKey(ChordSheet.arrowKey), findsOneWidget);
     // The row keeps its arrows.
     expect(find.tooltip('Later bars'), findsOneWidget);
-    await tester.tap(find.byKey(ChordSheet.openKey));
+    await tester.tap(find.byKey(ChordSheet.arrowKey));
     await tester.pumpAndSettle();
     expect(settings.allBars, isTrue);
     for (var bar = 0; bar < 12; bar++) {
@@ -95,7 +95,7 @@ void main() {
     expect(harmony.music.startBar, 6);
     expect(harmony.isPlaying, isFalse);
     // Closed, the row shows the line it starts from.
-    await tester.tap(find.byKey(ChordSheet.closeKey));
+    await tester.tap(find.byKey(ChordSheet.arrowKey));
     await tester.pumpAndSettle();
     expect(settings.allBars, isFalse);
     expect(find.byKey(ChordSheet.sheetKey), findsNothing);
@@ -107,7 +107,7 @@ void main() {
       findsOneWidget,
     );
     // Kept between launches.
-    await tester.tap(find.byKey(ChordSheet.openKey));
+    await tester.tap(find.byKey(ChordSheet.arrowKey));
     await tester.pumpAndSettle();
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('harmony_all_bars'), isTrue);
@@ -115,7 +115,7 @@ void main() {
 
   // The common phones: 360 × 800 and 393 × 852 dp, with their system bars.
   for (final size in const [Size(945, 2100), Size(1031.625, 2236.5)]) {
-    testWidgets('a blues fits whole at ${size / 2.625}, its arrow beside the '
+    testWidgets('a blues fits whole at ${size / 2.625}, its arrow over the '
         'first line', (tester) async {
       final (scope, _) = await open(
         tester,
@@ -131,14 +131,103 @@ void main() {
         inSheet(find.byType(Scrollable)),
       );
       expect(scroll.position.maxScrollExtent, 0);
-      final arrow = tester.getRect(find.byKey(ChordSheet.closeKey));
-      final last = tester.getRect(inSheet(find.byKey(ChordRow.barKey(3))));
-      expect(arrow.left, greaterThanOrEqualTo(last.right));
-      expect(arrow.center.dy, moreOrLessEquals(last.center.dy, epsilon: 0.5));
+      final sheet = tester.getRect(find.byKey(ChordSheet.sheetKey));
+      final arrow = tester.getRect(find.byKey(ChordSheet.arrowKey));
+      expect(arrow.center.dx, moreOrLessEquals(sheet.center.dx));
+      expect(arrow.top, moreOrLessEquals(sheet.top));
       expect(arrow.width, greaterThanOrEqualTo(48));
       expect(arrow.height, greaterThanOrEqualTo(48));
+      for (final bar in [0, 11]) {
+        final cell = tester.getRect(inSheet(find.byKey(ChordRow.barKey(bar))));
+        expect(cell.height, greaterThanOrEqualTo(48));
+        expect(cell.top, greaterThan(arrow.center.dy + 12));
+        expect(cell.bottom, lessThanOrEqualTo(sheet.bottom));
+      }
     });
   }
+
+  testWidgets('dragged from the row, its line rises with the finger and the '
+      'others follow; let go early, it falls back', (tester) async {
+    final (scope, settings) = await open(tester);
+    scope.harmony
+      ..setVoicing(HarmonyVoicing.progression)
+      ..setGiro(Progression.blues.giro)
+      ..setStartBar(5);
+    await tester.pumpAndSettle();
+    Finder bar(int n) => find.byKey(ChordRow.barKey(n));
+    Finder opened(int n) => inSheet(bar(n));
+    final row = tester.getRect(bar(5));
+    final arrow = tester.getRect(find.byKey(ChordSheet.arrowKey));
+    var finger = await tester.startGesture(row.center);
+    await finger.moveBy(const Offset(0, -20));
+    await tester.pump();
+    // Where it was, just risen: nothing vanished, nothing jumped.
+    expect(
+      (tester.getRect(opened(5)).center - row.center).distance,
+      lessThan(12),
+    );
+    expect(
+      tester.getRect(find.byKey(ChordSheet.arrowKey)).top,
+      moreOrLessEquals(arrow.top - 20, epsilon: 0.5),
+    );
+    await finger.moveBy(const Offset(0, -30));
+    await tester.pump();
+    expect(
+      tester.getRect(find.byKey(ChordSheet.arrowKey)).top,
+      moreOrLessEquals(arrow.top - 50, epsilon: 0.5),
+    );
+    final lines = [
+      for (final n in [1, 5, 9]) tester.getRect(opened(n)),
+    ];
+    expect(lines[0].bottom, lessThan(lines[1].top));
+    expect(lines[1].bottom, lessThan(lines[2].top));
+    // Held a moment, not thrown.
+    await tester.pump(const Duration(milliseconds: 300));
+    await finger.moveBy(Offset.zero, timeStamp: const Duration(seconds: 1));
+    await finger.up(timeStamp: const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(settings.allBars, isFalse);
+    expect(find.byKey(ChordSheet.sheetKey), findsNothing);
+    expect(tester.getRect(bar(5)), row);
+    // The touch chose no bar and started nothing.
+    expect(scope.harmony.music.startBar, 5);
+    expect(scope.harmony.isPlaying, isFalse);
+    // Thrown, it opens; thrown back from anywhere on it, it closes.
+    await tester.fling(
+      find.byKey(ChordSheet.arrowKey),
+      const Offset(0, -60),
+      900,
+    );
+    await tester.pumpAndSettle();
+    expect(settings.allBars, isTrue);
+    expect(opened(11).hitTestable(), findsOneWidget);
+    await tester.fling(opened(6), const Offset(0, 60), 900);
+    await tester.pumpAndSettle();
+    expect(settings.allBars, isFalse);
+    expect(tester.getRect(bar(5)), row);
+    finger = await tester.startGesture(row.center);
+    await finger.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the line looked at with the arrows is the one that rises', (
+    tester,
+  ) async {
+    final (scope, _) = await open(tester);
+    scope.harmony
+      ..setVoicing(HarmonyVoicing.progression)
+      ..setGiro(Progression.blues.giro);
+    await tester.pumpAndSettle();
+    await tester.tap(find.tooltip('Later bars'));
+    await tester.pumpAndSettle();
+    final row = tester.getRect(find.byKey(ChordRow.barKey(4)));
+    await tester.tap(find.byKey(ChordSheet.arrowKey));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    final cell = tester.getRect(inSheet(find.byKey(ChordRow.barKey(4))));
+    expect((cell.center - row.center).distance, lessThan(12));
+    await tester.pumpAndSettle();
+  });
 
   testWidgets('closed and opened again at once, the lines still follow', (
     tester,
@@ -150,21 +239,42 @@ void main() {
     );
     scope.harmony
       ..setVoicing(HarmonyVoicing.progression)
-      ..setGiro(Progression.blues.giro);
+      ..setGiro(Progression.rhythmChanges.giro);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ChordSheet.closeKey));
+    await tester.tap(find.byKey(ChordSheet.arrowKey));
+    await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
     settings.setAllBars(true);
     await tester.pump(const Duration(milliseconds: 50));
-    // Both are on screen, one closing and one opening.
-    expect(find.byKey(ChordSheet.sheetKey), findsNWidgets(2));
-    scope.harmony.setStartBar(11);
+    scope.harmony.setStartBar(7);
     await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
     expect(
-      inSheet(find.byKey(ChordRow.barKey(11))).hitTestable(),
+      inSheet(find.byKey(ChordRow.barKey(7))).hitTestable(),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a progression that fits in the middle of a drag takes the '
+      'drawer away, and it comes back as it was kept', (tester) async {
+    final (scope, _) = await open(tester);
+    scope.harmony
+      ..setVoicing(HarmonyVoicing.progression)
+      ..setGiro(Progression.blues.giro);
+    await tester.pumpAndSettle();
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byKey(ChordSheet.arrowKey)),
+    );
+    await finger.moveBy(const Offset(0, -40));
+    await tester.pump();
+    expect(find.byKey(ChordSheet.sheetKey), findsOneWidget);
+    scope.harmony.setGiro(Progression.values.first.giro);
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChordSheet.sheetKey), findsNothing);
+    await finger.up();
+    scope.harmony.setGiro(Progression.blues.giro);
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChordSheet.sheetKey), findsNothing);
+    expect(find.byKey(ChordSheet.arrowKey), findsOneWidget);
   });
 
   testWidgets('a progression that fits the row has no arrows at all', (
@@ -176,7 +286,7 @@ void main() {
       ..setGiro(Progression.values.first.giro);
     await tester.pumpAndSettle();
     expect(Progression.values.first.giro.length, 4);
-    expect(find.byKey(ChordSheet.openKey), findsNothing);
+    expect(find.byKey(ChordSheet.arrowKey), findsNothing);
     expect(find.byKey(ChordSheet.sheetKey), findsNothing);
     expect(find.tooltip('Later bars'), findsNothing);
     expect(find.tooltip('Earlier bars'), findsNothing);
@@ -236,7 +346,7 @@ void main() {
       ..setVoicing(HarmonyVoicing.progression)
       ..setGiro(Progression.blues.giro);
     await tester.pumpAndSettle();
-    expect(find.byKey(ChordSheet.openKey), findsNothing);
+    expect(find.byKey(ChordSheet.arrowKey), findsNothing);
     expect(find.byKey(ChordSheet.sheetKey), findsNothing);
     expect(find.tooltip('Later bars'), findsOneWidget);
   });

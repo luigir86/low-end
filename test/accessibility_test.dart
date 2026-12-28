@@ -350,9 +350,9 @@ void main() {
     });
     await tester.pumpAndSettle();
     // Closed: the arrow over the row.
-    expect(find.byKey(ChordSheet.openKey), findsOneWidget);
+    expect(find.byKey(ChordSheet.arrowKey), findsOneWidget);
     await expectAccessible(tester);
-    await tester.tap(find.byKey(ChordSheet.openKey));
+    await tester.tap(find.byKey(ChordSheet.arrowKey));
     await tester.pumpAndSettle();
     expect(find.byKey(ChordSheet.sheetKey), findsOneWidget);
     await expectAccessible(tester);

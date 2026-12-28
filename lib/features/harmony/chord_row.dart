@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,6 +39,7 @@ class ChordRow extends StatefulWidget {
     required this.harmony,
     required this.names,
     required this.settings,
+    required this.place,
   });
 
   final HarmonyController harmony;
@@ -45,6 +47,9 @@ class ChordRow extends StatefulWidget {
 
   /// Whether every bar is open over the circle ([ChordSheet]).
   final AppSettings settings;
+
+  /// Where the row says which line it shows, for the [ChordSheet].
+  final ChordRowPlace place;
 
   /// Whether [giro] is longer than a line, so that all its bars can open
   /// over the circle (RF-ARM-25): in portrait, where there is room for them
@@ -126,6 +131,7 @@ class _ChordRowState extends State<ChordRow> {
       _browsed = null;
     }
     final line = (_browsed ?? home).clamp(0, lines - 1);
+    widget.place.line = line;
     final from = line * perLine;
     final motion = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
@@ -225,6 +231,12 @@ class _ChordRowState extends State<ChordRow> {
   }
 }
 
+/// The line the [ChordRow] shows, for the [ChordSheet]: it is the one that
+/// rises from the row's place.
+class ChordRowPlace {
+  int line = 0;
+}
+
 /// How each bar is written, the same in the row and in the open bars: the
 /// chord (or the two of a bar of two), its numeral, its edge and its fill.
 class _Bars {
@@ -310,196 +322,331 @@ class _Bars {
 }
 
 /// Every bar of a progression longer than the chord row at once
-/// (RF-ARM-25, Luigi's idea of 28 December 2026): the arrow over the row
-/// opens them upwards, line under line as the row writes them, over the
-/// bottom of the circle and never over its hub, which still starts and
-/// stops; the lowest line in the place of the row, the arrow beside the
-/// highest closes them again. Open or closed is kept for every song. While the
-/// player reads them the bar playing is lit as in the row, and a touch on a
-/// bar does what it does there. Where there is not room for every line
-/// (a small phone, two chords in a bar), the lines scroll and follow the
-/// music. In portrait only; in landscape the row keeps its arrows.
-class ChordSheet extends StatelessWidget {
+/// (RF-ARM-25, Luigi's idea of 28 December 2026): a drawer pulled up from
+/// the row over the bottom of the circle, never over its hub, which still
+/// starts and stops. The line of the row rises with the finger and the
+/// others follow it, in their order, so nothing vanishes and nothing jumps;
+/// the arrow rides on the edge of the drawer, ^ at the bottom and v at the
+/// top (Luigi's choice of 28 December). It is dragged from the arrow, from
+/// the row or, open, from anywhere on it; touching the arrow moves it too.
+/// Open or closed is kept for every song. While the player reads them the
+/// bar playing is lit as in the row, and a touch on a bar does what it does
+/// there. Where the lines do not fit they first come closer and become a
+/// little lower, then (a very small phone, two chords in a bar) they scroll
+/// and follow the music. In portrait only; in landscape the row keeps its
+/// arrows.
+class ChordSheet extends StatefulWidget {
   const ChordSheet({
     super.key,
     required this.harmony,
     required this.names,
     required this.settings,
+    required this.place,
   });
 
   final HarmonyController harmony;
   final NoteNames names;
   final AppSettings settings;
 
-  /// The arrow that opens every bar, for tests.
-  static const openKey = Key('chordSheetOpen');
+  /// The line the row shows, see [ChordRowPlace].
+  final ChordRowPlace place;
+
+  /// The arrow that opens and closes every bar, for tests.
+  static const arrowKey = Key('chordSheetArrow');
 
   /// The open bars, for tests.
   static const sheetKey = Key('chordSheet');
 
-  /// The arrow that closes them, for tests.
-  static const closeKey = Key('chordSheetClose');
-
-  /// Room over the row for the arrow that opens them: as tall as an icon
-  /// button.
+  /// Room for the arrow over the lines: as tall as an icon button.
   static const arrowHeight = 48.0;
 
-  /// Over each line of bars: room for the number of its first bar, over its
-  /// edge.
-  static const lineGap = 12.0;
-
   @override
-  Widget build(BuildContext context) {
-    final giro = harmony.music.giro;
-    final active = harmony.music.voicing == HarmonyVoicing.progression;
-    if (!active || !ChordRow.opens(context, giro)) {
-      return const SizedBox.shrink();
-    }
-    final l10n = AppLocalizations.of(context);
-    final open = settings.allBars;
-    final reduce = MediaQuery.disableAnimationsOf(context);
-    final motion = reduce ? Duration.zero : Durations.short4;
-    final grow = reduce ? Duration.zero : Durations.medium2;
-    final extent = DialLayout.rowExtentOf(context);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final Widget child;
-        if (open) {
-          child = _OpenBars(
-            harmony: harmony,
-            names: names,
-            maxHeight: box.maxHeight,
-            motion: motion,
-            onClose: () => settings.setAllBars(false),
-          );
-        } else if (box.maxHeight >= extent + arrowHeight) {
-          // Just over the row, in the middle: borderless, as its arrows.
-          child = Padding(
-            padding: EdgeInsets.only(bottom: extent),
-            child: SizedBox(
-              height: arrowHeight,
-              child: Semantics(
-                expanded: false,
-                child: IconButton(
-                  key: openKey,
-                  tooltip: l10n.chordRowAll,
-                  onPressed: () => settings.setAllBars(true),
-                  icon: const Icon(Icons.expand_less),
-                ),
-              ),
-            ),
-          );
-        } else {
-          // No room over the row: its arrows are enough.
-          child = const SizedBox.shrink();
-        }
-        return Align(
-          alignment: Alignment.bottomCenter,
-          child: AnimatedSwitcher(
-            duration: grow,
-            switchInCurve: Easing.emphasizedDecelerate,
-            switchOutCurve: Easing.emphasizedAccelerate,
-            layoutBuilder: (current, previous) => Stack(
-              alignment: Alignment.bottomCenter,
-              children: [...previous, ?current],
-            ),
-            // The bars grow upwards from the row, and go back into it.
-            transitionBuilder: (child, animation) => SizeTransition(
-              sizeFactor: animation,
-              alignment: Alignment.bottomCenter,
-              child: child,
-            ),
-            child: KeyedSubtree(key: ValueKey(open), child: child),
-          ),
-        );
-      },
-    );
-  }
+  State<ChordSheet> createState() => _ChordSheetState();
 }
 
-/// The open bars of a [ChordSheet]. Opened again while they still close, the
-/// old ones and the new are on screen together: each has its own scroll.
-class _OpenBars extends StatefulWidget {
-  const _OpenBars({
-    required this.harmony,
-    required this.names,
-    required this.maxHeight,
-    required this.motion,
-    required this.onClose,
-  });
+class _ChordSheetState extends State<ChordSheet>
+    with SingleTickerProviderStateMixin {
+  /// How far the drawer is open: 0 closed, 1 open.
+  late final AnimationController _open = AnimationController(
+    vsync: this,
+    value: widget.settings.allBars ? 1 : 0,
+  )..addStatusListener(_arrived);
 
-  final HarmonyController harmony;
-  final NoteNames names;
-  final double maxHeight;
-  final Duration motion;
-  final VoidCallback onClose;
+  var _dragging = false;
 
-  @override
-  State<_OpenBars> createState() => _OpenBarsState();
-}
+  /// The line that leaves the row's place, or goes back into it: it stays
+  /// the same during one movement, whatever the music does.
+  int _line = 0;
 
-class _OpenBarsState extends State<_OpenBars> {
-  final _scroll = ScrollController();
+  /// The lines, where they scroll: one for each time the drawer opens, so
+  /// that it can start from the line of the row.
+  ScrollController? _scroll;
 
   /// The line last brought into sight, so that the lines follow the music
   /// only when it moves to another.
   int? _followed;
 
-  /// Height of a cell: as in the row.
-  static const _cellHeight = LowEndShape.controlRowHeight - 2 * ChordRow.inset;
+  HarmonyController get harmony => widget.harmony;
+
+  /// The line playing or, while nothing plays, the one it starts from.
+  int get _home =>
+      (harmony.isPlaying
+          ? (harmony.leavingBar ?? harmony.step)
+          : harmony.music.startBar) ~/
+      ChordRow.barsPerLine(harmony.music.giro);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.settings.addListener(_settle);
+  }
+
+  @override
+  void didUpdateWidget(ChordSheet old) {
+    super.didUpdateWidget(old);
+    if (old.settings == widget.settings) return;
+    old.settings.removeListener(_settle);
+    widget.settings.addListener(_settle);
+  }
 
   @override
   void dispose() {
-    _scroll.dispose();
+    widget.settings.removeListener(_settle);
+    _open.dispose();
+    _scroll?.dispose();
     super.dispose();
   }
 
+  /// Chooses the line that moves, as a movement starts.
+  void _leave() {
+    if (_open.value == 0) _line = widget.place.line;
+    if (_open.value == 1) _line = _home;
+  }
+
+  void _arrived(AnimationStatus status) {
+    // Open again, the lines may have to follow the music.
+    if (status == AnimationStatus.completed && mounted) setState(() {});
+  }
+
+  /// Moves the drawer where the settings say, from where it is.
+  void _settle() {
+    if (_dragging || !mounted) return;
+    final to = widget.settings.allBars ? 1.0 : 0.0;
+    if (_open.value == to) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _leave();
+      _open.value = to;
+      return;
+    }
+    if (!_open.isAnimating) _leave();
+    // Let go near its end, it has less to do.
+    final left = (_open.value - to).abs();
+    _open.animateTo(
+      to,
+      duration: Durations.medium4 * (0.5 + left / 2),
+      curve: Easing.standard,
+    );
+  }
+
+  void _dragStart() {
+    if (!_open.isAnimating) _leave();
+    _dragging = true;
+    _open.stop();
+  }
+
+  void _dragEnd(double velocity) {
+    _dragging = false;
+    // Thrown, it goes that way; let go, to the nearer end.
+    final open = velocity.abs() >= 300 ? velocity < 0 : _open.value >= 0.5;
+    widget.settings.setAllBars(open);
+    _settle();
+  }
+
   /// Brings [line] into sight when the lines scroll.
-  void _follow(int line) {
+  void _follow(int line, _Drawer drawer, Duration motion) {
     if (line == _followed) return;
-    final motion = widget.motion;
     _followed = line;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scroll.hasClients) return;
-      final position = _scroll.position;
-      const pitch = _cellHeight + ChordSheet.lineGap;
-      // With the room for its number.
-      final top = line * pitch;
-      final bottom = top + pitch;
-      double? to;
-      if (top < position.pixels) to = top;
-      if (bottom > position.pixels + position.viewportDimension) {
-        to = bottom - position.viewportDimension;
-      }
-      if (to == null) return;
-      to = to.clamp(0, position.maxScrollExtent);
+      final scroll = _scroll;
+      if (scroll == null || !scroll.hasClients) return;
+      final to = drawer.offsetFor(line, scroll.offset);
+      if (to == scroll.offset) return;
       if (motion == Duration.zero) {
-        _scroll.jumpTo(to);
+        scroll.jumpTo(to);
       } else {
-        _scroll.animateTo(to, duration: motion, curve: Easing.standard);
+        scroll.animateTo(to, duration: motion, curve: Easing.standard);
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final harmony = widget.harmony;
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
     final giro = harmony.music.giro;
+    final active = harmony.music.voicing == HarmonyVoicing.progression;
+    if (!active || !ChordRow.opens(context, giro)) {
+      _followed = null;
+      if (_dragging) {
+        // Taken from under the finger: it goes where it was kept.
+        _dragging = false;
+        WidgetsBinding.instance.addPostFrameCallback((_) => _settle());
+      }
+      return const SizedBox.shrink();
+    }
+    final motion = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : Durations.short4;
     final perLine = ChordRow.barsPerLine(giro);
-    final lines = (giro.length + perLine - 1) ~/ perLine;
+    final count = (giro.length + perLine - 1) ~/ perLine;
     final playing = harmony.isPlaying
         ? (harmony.leavingBar ?? harmony.step)
         : null;
-    final bars = _Bars(context, harmony, widget.names, widget.motion);
-    _follow((playing ?? harmony.music.startBar) ~/ perLine);
+    final bars = _Bars(context, harmony, widget.names, motion);
+    final lines = [
+      for (var from = 0; from < giro.length; from += perLine)
+        // Each a layer of its own, moved without being painted again.
+        RepaintBoundary(
+          child: Row(
+            children: [
+              // The places of the row's arrows: the bars stand where they
+              // stand in the row.
+              const SizedBox(width: ChordRow.sideWidth),
+              for (var i = 0; i < perLine; i++) ...[
+                if (i > 0) const SizedBox(width: rowGap),
+                Expanded(
+                  child: bars.cell(from + i, lineStart: from, playing: playing),
+                ),
+              ],
+              const SizedBox(width: ChordRow.sideWidth),
+            ],
+          ),
+        ),
+    ];
+    final extent = DialLayout.rowExtentOf(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final drawer = _Drawer(
+          height: box.maxHeight,
+          rowExtent: extent,
+          lines: count,
+        );
+        return AnimatedBuilder(
+          animation: _open,
+          builder: (context, _) => _drawer(context, drawer, lines, motion),
+        );
+      },
+    );
+  }
+
+  Widget _drawer(
+    BuildContext context,
+    _Drawer drawer,
+    List<Widget> lines,
+    Duration motion,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final open = _open.value;
+    // No room over the row for the arrow: the row's own are enough.
+    if (open == 0 && drawer.closedTop < 0) {
+      _followed = null;
+      return const SizedBox.shrink();
+    }
+    final line = _line.clamp(0, lines.length - 1);
+    if (open == 0) {
+      _followed = null;
+      if (_scroll case final scroll?) {
+        _scroll = null;
+        // Its lines leave the screen in this frame.
+        WidgetsBinding.instance.addPostFrameCallback((_) => scroll.dispose());
+      }
+    } else {
+      if (_scroll == null) {
+        final from = open == 1 ? _home : line;
+        _scroll = ScrollController(
+          initialScrollOffset: drawer.offsetFor(from, 0),
+        );
+        _followed = from;
+      }
+      if (open == 1) _follow(_home, drawer, motion);
+    }
+    final top = drawer.top(open);
+    final arrow = Semantics(
+      expanded: widget.settings.allBars,
+      child: IconButton(
+        key: ChordSheet.arrowKey,
+        tooltip: widget.settings.allBars ? l10n.chordRowOne : l10n.chordRowAll,
+        onPressed: () => widget.settings.setAllBars(!widget.settings.allBars),
+        icon: _Arrow(open: open),
+      ),
+    );
+    return Stack(
+      children: [
+        if (open > 0)
+          // The row gives its place to the line that leaves it.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: drawer.rowExtent,
+            child: ColoredBox(color: Theme.of(context).scaffoldBackgroundColor),
+          ),
+        // Named, as the arrow in it: the drag under way stays with them when
+        // the rest comes in.
+        Positioned(
+          key: const ValueKey('drawer'),
+          top: top,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: GestureDetector(
+            // Closed, the notes and the bars under it have their touches;
+            // open, it is a sheet over the circle.
+            behavior: open > 0
+                ? HitTestBehavior.opaque
+                : HitTestBehavior.translucent,
+            excludeFromSemantics: true,
+            dragStartBehavior: DragStartBehavior.down,
+            onVerticalDragStart: (_) => _dragStart(),
+            onVerticalDragUpdate: (drag) =>
+                _open.value -= drag.primaryDelta! / drawer.travel,
+            onVerticalDragEnd: (drag) => _dragEnd(drag.primaryVelocity ?? 0),
+            child: Stack(
+              children: [
+                if (open > 0)
+                  Positioned.fill(
+                    key: ChordSheet.sheetKey,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(child: _ground(context, open)),
+                        Positioned.fill(
+                          top: drawer.arrow - _Drawer.overhang,
+                          child: _lines(drawer, lines, line, open),
+                        ),
+                      ],
+                    ),
+                  ),
+                Positioned(
+                  key: const ValueKey('arrow'),
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: ChordSheet.arrowHeight,
+                  child: Center(child: arrow),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// What is under the lines; it comes in as the drawer leaves the row.
+  Widget _ground(BuildContext context, double open) {
+    final shown = (open / 0.15).clamp(0.0, 1.0);
     return Material(
-      key: ChordSheet.sheetKey,
-      // A sheet over the circle: it takes the touches meant for the notes
-      // under it.
-      color: scheme.surfaceContainerLow,
-      elevation: 3,
+      color: Theme.of(context).colorScheme.surfaceContainerLow
+          .withValues(alpha: shown),
+      elevation: 3 * shown,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(LowEndShape.radius),
@@ -509,80 +656,245 @@ class _OpenBarsState extends State<_OpenBars> {
       child: CustomPaint(
         painter: _SheetEdgePainter(
           LowEndColors.of(context).bottomNavigationBorder,
+          strength: shown,
         ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: widget.maxHeight),
-          child: Stack(
-            children: [
-              Padding(
-                // The bars scroll under the line, never over it.
-                padding: const EdgeInsets.only(top: LowEndShape.navigationLine),
-                child: SingleChildScrollView(
-                  controller: _scroll,
-                  // The lowest line where the row's bars are.
-                  padding: const EdgeInsets.only(bottom: ChordRow.inset),
-                  child: Column(
-                    children: [
-                      for (var line = 0; line < lines; line++) ...[
-                        const SizedBox(height: ChordSheet.lineGap),
-                        SizedBox(
-                          height: _cellHeight,
-                          child: Row(
+      ),
+    );
+  }
+
+  Widget _lines(_Drawer drawer, List<Widget> lines, int line, double open) {
+    final scroll = _scroll!;
+    final offset = scroll.hasClients
+        ? scroll.offset
+        : scroll.initialScrollOffset;
+    // The row's own arrows go as its line leaves it.
+    final side = 1 - (open / 0.3).clamp(0.0, 1.0);
+    Widget arrow(IconData icon) => SizedBox(
+      width: ChordRow.sideWidth,
+      child: Opacity(opacity: side, child: Icon(icon)),
+    );
+    return SingleChildScrollView(
+      controller: scroll,
+      physics: open < 1 ? const NeverScrollableScrollPhysics() : null,
+      child: SizedBox(
+        height: drawer.content,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            for (final (i, bars) in lines.indexed)
+              Positioned(
+                key: ValueKey(i),
+                top: drawer.lineTop(i, from: line, open: open, offset: offset),
+                left: 0,
+                right: 0,
+                height: drawer.cellAt(open),
+                child: i == line && side > 0
+                    ? Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          bars,
+                          Row(
                             children: [
-                              // The places of the row's arrows: the bars
-                              // stand where they stand in the row.
-                              const SizedBox(width: ChordRow.sideWidth),
-                              for (var i = 0; i < perLine; i++) ...[
-                                if (i > 0) const SizedBox(width: rowGap),
-                                Expanded(
-                                  child: bars.cell(
-                                    line * perLine + i,
-                                    lineStart: line * perLine,
-                                    playing: playing,
-                                  ),
-                                ),
-                              ],
-                              const SizedBox(width: ChordRow.sideWidth),
+                              if (i > 0) arrow(Icons.chevron_left),
+                              const Spacer(),
+                              if (i < lines.length - 1)
+                                arrow(Icons.chevron_right),
                             ],
                           ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
+                        ],
+                      )
+                    : bars,
               ),
-              // In the place of the row's right arrow, beside the first line
-              // and still there when the lines scroll.
-              Positioned(
-                top: LowEndShape.navigationLine + ChordSheet.lineGap,
-                right: 0,
-                width: ChordRow.sideWidth,
-                height: _cellHeight,
-                child: Semantics(
-                  expanded: true,
-                  child: IconButton(
-                    key: ChordSheet.closeKey,
-                    tooltip: l10n.chordRowOne,
-                    onPressed: widget.onClose,
-                    icon: const Icon(Icons.expand_more),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          ],
         ),
       ),
     );
   }
 }
 
+/// Where the parts of a [ChordSheet] are, closed, open and between the two,
+/// in a space [height] tall with the row at its bottom.
+class _Drawer {
+  factory _Drawer({
+    required double height,
+    required double rowExtent,
+    required int lines,
+  }) {
+    // The row is in the middle of its place, taller with a larger text.
+    final floor =
+        (rowExtent - LowEndShape.controlRowHeight) / 2 + ChordRow.inset;
+    double needed(double arrow, double gap, double cell) =>
+        arrow + lines * cell + (lines - 1) * gap + floor;
+    if (needed(ChordSheet.arrowHeight, _gap, _cell) <= height) {
+      return _Drawer._(
+        height: height,
+        rowExtent: rowExtent,
+        lines: lines,
+        floor: floor,
+        arrow: ChordSheet.arrowHeight,
+        gap: _gap,
+        cell: _cell,
+      );
+    }
+    // A small phone: a tighter arrow, closer lines, lower bars.
+    const arrow = ChordSheet.arrowHeight - 4;
+    return _Drawer._(
+      height: height,
+      rowExtent: rowExtent,
+      lines: lines,
+      floor: floor,
+      arrow: arrow,
+      gap: overhang,
+      cell: ((height - needed(arrow, overhang, 0)) / lines).clamp(
+        _lowestCell,
+        _cell,
+      ),
+    );
+  }
+
+  _Drawer._({
+    required this.height,
+    required this.rowExtent,
+    required this.lines,
+    required this.floor,
+    required this.arrow,
+    required this.gap,
+    required this.cell,
+  });
+
+  /// Height of a bar and room over it, as the row has them.
+  static const _cell = LowEndShape.controlRowHeight - 2 * ChordRow.inset;
+  static const _gap = 12.0;
+
+  /// As low as a bar becomes on a small phone: still a full touch.
+  static const _lowestCell = 48.0;
+
+  /// How much the number of a line's first bar rises over its edge.
+  static const overhang = 8.0;
+
+  final double height;
+  final double rowExtent;
+  final int lines;
+
+  /// Room under the lowest line.
+  final double floor;
+
+  /// Room over the highest line, for the arrow.
+  final double arrow;
+
+  /// Between two open lines, and how tall they are.
+  final double gap;
+  final double cell;
+
+  /// Where the bars of the row are.
+  double get _rowTop => height - floor - _cell;
+
+  /// The edge of the drawer when it is closed, the arrow just over the row,
+  /// and when it is open.
+  double get closedTop => _rowTop - ChordSheet.arrowHeight;
+  double get _openTop => math.max(0, height - content - (arrow - overhang));
+
+  /// How far the edge goes from closed to open.
+  double get travel => math.max(1, closedTop - _openTop);
+
+  double top(double open) =>
+      math.max(0, closedTop + (_openTop - closedTop) * open);
+
+  double cellAt(double open) => _cell + (cell - _cell) * open;
+
+  /// The height of all the lines open, with the room over the first for its
+  /// overhang and that under the last.
+  double get content => overhang + lines * cell + (lines - 1) * gap + floor;
+
+  double _openLine(int line) => overhang + line * (cell + gap);
+
+  /// The top of [line] among the lines, scrolled by [offset], while the
+  /// drawer is [open] this much: closed, the line [from] is in the place of
+  /// the row and the others over and under it, out of sight.
+  double lineTop(
+    int line, {
+    required int from,
+    required double open,
+    required double offset,
+  }) {
+    if (open == 1) return _openLine(line);
+    final over = arrow - overhang;
+    final closed = _rowTop + (line - from) * (_cell + _gap);
+    final opened = _openTop + over + _openLine(line) - offset;
+    // Seen from the top of the lines, which moves with the edge.
+    return closed + (opened - closed) * open - (top(open) + over) + offset;
+  }
+
+  /// How far the open lines scroll from [offset] to have [line] in sight.
+  double offsetFor(int line, double offset) {
+    final room = height - _openTop - (arrow - overhang);
+    final top = _openLine(line) - overhang;
+    final bottom = _openLine(line) + cell + ChordRow.inset;
+    final to = bottom > offset + room ? bottom - room : offset;
+    return math.min(to, top).clamp(0, math.max(0, content - room));
+  }
+}
+
+/// The arrow of the drawer: ^ closed, flat halfway, v open, so that it
+/// always points where the drawer goes.
+class _Arrow extends StatelessWidget {
+  const _Arrow({required this.open});
+
+  final double open;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = IconTheme.of(context);
+    return CustomPaint(
+      size: Size.square(theme.size ?? 24),
+      painter: _ArrowPainter(
+        open,
+        theme.color ?? Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+class _ArrowPainter extends CustomPainter {
+  const _ArrowPainter(this.open, this.color);
+
+  final double open;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // The size and the stroke of the icons it stands for (expand_less and
+    // expand_more).
+    final unit = size.width / 24;
+    final middle = size.center(Offset.zero);
+    final rise = 3 * unit * (1 - 2 * open);
+    canvas.drawPath(
+      Path()
+        ..moveTo(middle.dx - 6 * unit, middle.dy + rise)
+        ..lineTo(middle.dx, middle.dy - rise)
+        ..lineTo(middle.dx + 6 * unit, middle.dy + rise),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2 * unit,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ArrowPainter old) =>
+      old.open != open || old.color != color;
+}
+
 /// The edge of the open bars, so that they stand out from the circle under
 /// them (chosen by Luigi, 28 December 2026): the [accent] line of the tabs
 /// round the top corners, fading away down the sides and into the ground.
 class _SheetEdgePainter extends CustomPainter {
-  const _SheetEdgePainter(this.accent);
+  const _SheetEdgePainter(this.accent, {required this.strength});
 
   final Color accent;
+
+  /// 0 to 1: how much of it is there.
+  final double strength;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -590,6 +902,7 @@ class _SheetEdgePainter extends CustomPainter {
     const line = LowEndShape.navigationLine;
     // How far down the sides the line goes before it is gone.
     const fade = 1.5 * radius;
+    final edge = accent.withValues(alpha: strength);
     final clear = accent.withValues(alpha: 0);
     final top = Rect.fromLTWH(0, 0, size.width, fade);
     canvas.drawRect(
@@ -599,7 +912,7 @@ class _SheetEdgePainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            accent.withValues(alpha: NavigationEdge.glowStrength),
+            accent.withValues(alpha: NavigationEdge.glowStrength * strength),
             clear,
           ],
         ).createShader(top),
@@ -619,14 +932,15 @@ class _SheetEdgePainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [accent, accent, clear],
+          colors: [edge, edge, clear],
           stops: const [0, 0.3, 1],
         ).createShader(top),
     );
   }
 
   @override
-  bool shouldRepaint(_SheetEdgePainter old) => old.accent != accent;
+  bool shouldRepaint(_SheetEdgePainter old) =>
+      old.accent != accent || old.strength != strength;
 }
 
 /// One bar of the row: the chord above, its Roman numeral under it, each

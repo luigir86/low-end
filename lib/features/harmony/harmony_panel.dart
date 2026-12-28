@@ -48,11 +48,19 @@ List<int> circleOrder(CircleLayout layout) => switch (layout) {
 /// The harmony: the twelve notes as segments of the dial, round the circle of
 /// fifths. Touching a segment plays that note and keeps it lit; touching
 /// another switches to it; touching the lit one again stops it.
-class HarmonyPanel extends StatelessWidget {
+class HarmonyPanel extends StatefulWidget {
   const HarmonyPanel({super.key});
 
   /// The chord shown in the middle at rest, in Chord mode.
   static const restSignKey = Key('harmonyRestSign');
+
+  @override
+  State<HarmonyPanel> createState() => _HarmonyPanelState();
+}
+
+class _HarmonyPanelState extends State<HarmonyPanel> {
+  /// The line of chords in the row, which the open bars start from.
+  final _chordPlace = ChordRowPlace();
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +122,7 @@ class HarmonyPanel extends StatelessWidget {
                 harmony: harmony,
                 names: names,
                 settings: scope.settings,
+                place: _chordPlace,
               ),
             ),
           ),
@@ -125,6 +134,7 @@ class HarmonyPanel extends StatelessWidget {
                 harmony: harmony,
                 names: names,
                 settings: scope.settings,
+                place: _chordPlace,
               ),
             ),
           ),
