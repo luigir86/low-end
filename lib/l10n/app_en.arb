@@ -525,11 +525,27 @@
   },
   "songImportPicture": "From a picture with a QR code",
   "@songImportPicture": {"description": "Menu of the Import button, in the songs: choose a picture that has the QR code of a song."},
-  "songImportLink": "From the copied link",
+  "songImportLink": "From a link",
   "@songImportLink": {"description": "Menu of the Import button, in the songs: the message or the link copied from a chat."},
   "songPasteNothing": "No song to paste. Copy the message with the song’s link first.",
   "@songPasteNothing": {
     "description": "Notice: the clipboard holds no song. It says what to copy."
+  },
+  "songLinkTitle": "Import from a link",
+  "@songLinkTitle": {
+    "description": "The title of the dialog where the link of a song is pasted."
+  },
+  "songLinkField": "Song link",
+  "@songLinkField": {
+    "description": "The field of that dialog."
+  },
+  "songLinkNone": "There is no song link here.",
+  "@songLinkNone": {
+    "description": "Under the field: what was pasted holds no song link."
+  },
+  "songLinkOpen": "Open",
+  "@songLinkOpen": {
+    "description": "The button of that dialog that opens the song found."
   },
   "songPictureNothing": "No song found in this picture. Check that the whole QR code is in it.",
   "@songPictureNothing": {"description": "Notice: the picture chosen has no QR code of a song that can be read."},

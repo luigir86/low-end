@@ -779,11 +779,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get songImportPicture => 'D’une image avec un code QR';
 
   @override
-  String get songImportLink => 'Du lien copié';
+  String get songImportLink => 'Depuis un lien';
 
   @override
   String get songPasteNothing =>
       'Aucun morceau à coller. Copiez d’abord le message avec le lien du morceau.';
+
+  @override
+  String get songLinkTitle => 'Importer depuis un lien';
+
+  @override
+  String get songLinkField => 'Lien du morceau';
+
+  @override
+  String get songLinkNone => 'Il n’y a pas de lien de morceau ici.';
+
+  @override
+  String get songLinkOpen => 'Ouvrir';
 
   @override
   String get songPictureNothing =>

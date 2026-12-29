@@ -916,28 +916,57 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('a song is pasted from the message copied', (tester) async {
+  testWidgets('a song is pasted in a field that shows what it found', (
+    tester,
+  ) async {
     await _open(tester);
     await _tapKey(tester, _songs);
     await _tap(tester, find.text('My songs'));
-    for (final (text, notice) in [
-      (null, 'No song to paste'),
-      ('Hello', 'No song to paste'),
+    const field = Key('songLinkField');
+    const open = Key('songLinkOpen');
+    bool canOpen() => tester.widget<TextButton>(find.byKey(open)).enabled;
+    _copy(tester, null);
+    await _tapKey(tester, const Key('importSong'));
+    await _tap(tester, find.text('From a link'));
+    expect(find.text('Import from a link'), findsOneWidget);
+    expect(canOpen(), isFalse);
+    // Nothing copied: the field says so.
+    await _tapKey(tester, const Key('songLinkPaste'));
+    expect(find.textContaining('No song to paste'), findsOneWidget);
+    for (final (text, error) in [
+      ('Hello', 'There is no song link here.'),
       ('lowend://song?title=X', 'This song cannot be read'),
     ]) {
-      _copy(tester, text);
-      await _tapKey(tester, const Key('importSong'));
-      await tester.tap(find.text('From the copied link'));
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.textContaining(notice), findsOneWidget, reason: '$text');
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(field), text);
+      await tester.pump();
+      expect(find.textContaining(error), findsOneWidget, reason: text);
+      expect(canOpen(), isFalse);
     }
+    // The whole message, pasted with the button: the song is shown first.
     _copy(tester, 'Ballad\nG | D\n\n${songLink(_ballad)}\nciao');
-    await _tapKey(tester, const Key('importSong'));
-    await _tap(tester, find.text('From the copied link'));
+    await _tapKey(tester, const Key('songLinkPaste'));
+    expect(find.text('Ballad'), findsOneWidget);
+    expect(find.textContaining('G major'), findsOneWidget);
+    expect(canOpen(), isTrue);
+    await _tapKey(tester, open);
     expect(find.text('Song received'), findsOneWidget);
     expect(_name(tester), 'Ballad');
+  });
+
+  testWidgets('Cancel in the link field opens nothing', (tester) async {
+    await _open(tester);
+    await _tapKey(tester, _songs);
+    await _tap(tester, find.text('My songs'));
+    await _tapKey(tester, const Key('importSong'));
+    await _tap(tester, find.text('From a link'));
+    await tester.enterText(
+      find.byKey(const Key('songLinkField')),
+      songLink(_ballad),
+    );
+    await tester.pump();
+    await _tap(tester, find.text('Cancel'));
+    expect(find.byType(SongEditorPage), findsNothing);
+    expect(find.text('Import from a link'), findsNothing);
   });
 
   /// The picture of [song] as it is sent; the drawing is real work, outside
