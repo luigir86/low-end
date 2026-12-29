@@ -268,6 +268,7 @@
   "songRestore": "Rétablir",
   "songOpen": "Le morceau ouvert",
   "songShareOne": "Partager {title}",
+  "songMoreOne": "Plus d'actions pour {title}",
   "songShareTitle": "Partager le morceau",
   "songQrHint": "Visez-le avec l’appareil photo d’un autre téléphone pour ouvrir le morceau",
   "songQrOf": "Code QR de {title}",

@@ -936,6 +936,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String songMoreOne(String title) {
+    return 'More actions for $title';
+  }
+
+  @override
   String get songShareTitle => 'Share the song';
 
   @override

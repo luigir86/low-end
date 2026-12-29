@@ -371,6 +371,7 @@ class _OwnSongTile extends StatelessWidget {
             onPressed: () => shareSong(context, song),
             icon: const Icon(Icons.share_outlined),
           ),
+          _OwnSongMenu(song: song),
         ],
       ),
       onTap: () {
@@ -384,6 +385,112 @@ class _OwnSongTile extends StatelessWidget {
         Navigator.of(context).pop();
       },
     );
+  }
+}
+
+/// What else can be done to one of the player's songs without choosing it
+/// first: open its page, copy it, delete it (Luigi, 29/12: on the page alone
+/// he had not found Delete).
+class _OwnSongMenu extends StatelessWidget {
+  const _OwnSongMenu({required this.song});
+
+  final Song song;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colours = Theme.of(context).colorScheme;
+    PopupMenuItem<VoidCallback> item(
+      Key key,
+      VoidCallback run,
+      IconData icon,
+      String words, {
+      bool loses = false,
+    }) {
+      // Delete in the colour of errors, as every button that deletes.
+      final ink = loses ? colours.error : null;
+      return PopupMenuItem(
+        key: key,
+        value: run,
+        child: Row(
+          children: [
+            Icon(icon, color: ink ?? colours.onSurfaceVariant),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                words,
+                style: ink == null ? null : TextStyle(color: ink),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return PopupMenuButton<VoidCallback>(
+      key: ValueKey('ownMore-${song.title}'),
+      tooltip: l10n.songMoreOne(song.title),
+      onSelected: (run) => run(),
+      itemBuilder: (_) => [
+        item(
+          const Key('ownEdit'),
+          () => _edit(context),
+          Icons.edit_outlined,
+          l10n.songEdit,
+        ),
+        item(
+          const Key('ownDuplicate'),
+          () => _duplicate(context),
+          Icons.content_copy,
+          l10n.songDuplicate,
+        ),
+        const PopupMenuDivider(),
+        item(
+          const Key('ownDelete'),
+          () => _delete(context),
+          Icons.delete_outline,
+          l10n.takeDelete,
+          loses: true,
+        ),
+      ],
+    );
+  }
+
+  /// Plays it, as a touch on the line, and opens its page.
+  void _edit(BuildContext context) {
+    final scope = AudioScope.of(context);
+    applyOwnSong(
+      song,
+      harmony: scope.harmony,
+      metronome: scope.metronome,
+      songs: scope.songs,
+      settings: scope.settings,
+    );
+    final navigator = Navigator.of(context)..pop();
+    openSongEditor(navigator);
+  }
+
+  /// The copy goes on top of the list, under a free title ("Ballad 2").
+  void _duplicate(BuildContext context) {
+    final copy = AudioScope.of(context).songs.save(song);
+    NoticeHost.of(context)
+        .show(AppLocalizations.of(context).songSaved(copy.title));
+  }
+
+  Future<void> _delete(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final songs = AudioScope.of(context).songs;
+    final notices = NoticeHost.of(context);
+    final sure = await askAboutSong(
+      context,
+      title: l10n.songDeleteQuestion(song.title),
+      no: MaterialLocalizations.of(context).cancelButtonLabel,
+      yes: l10n.takeDelete,
+      loses: true,
+    );
+    if (!sure) return;
+    songs.delete(song.title);
+    notices.show(l10n.songDeleted(song.title));
   }
 }
 

@@ -268,6 +268,7 @@
   "songRestore": "Ripristina",
   "songOpen": "Il brano aperto",
   "songShareOne": "Condividi {title}",
+  "songMoreOne": "Altre azioni per {title}",
   "songShareTitle": "Condividi il brano",
   "songQrHint": "Inquadralo con la fotocamera di un altro telefono per aprire il brano",
   "songQrOf": "QR di {title}",

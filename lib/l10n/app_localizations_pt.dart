@@ -936,6 +936,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String songMoreOne(String title) {
+    return 'Mais ações para $title';
+  }
+
+  @override
   String get songShareTitle => 'Compartilhar a música';
 
   @override

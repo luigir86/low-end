@@ -732,6 +732,15 @@
       }
     }
   },
+  "songMoreOne": "More actions for {title}",
+  "@songMoreOne": {
+    "description": "The menu beside one of the player's songs in the list (Edit, Duplicate, Delete), for screen readers.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "songShareTitle": "Share the song",
   "@songShareTitle": {"description": "Title of the page with a song's QR code."},
   "songQrHint": "Point another phone’s camera at it to open the song",

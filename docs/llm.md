@@ -53,7 +53,7 @@ Four sections: **Metronome**, **Harmony** (Armonia), **Player** and **Tuner**. H
 | `harmony_stop` | none | Stops Harmony, also during the countdown |
 | `harmony_set` | same as `harmony_play` | Changes Harmony without starting, stopping or changing section |
 | `song_save` | `title`, `key`, `chords`, `bpm` (required), `artist`, `time_signature`, `style` | Keeps a song among the player's own, in the place of the one with the same title (capitals aside) if there is one; the title of an example gets a number after it. Plays nothing. Not allowed from links |
-| `song_delete` | `title` (required) | Deletes one of the player's own songs, with no way back: ask the person first. Not allowed from links |
+| `song_delete` | `title` (required) | Deletes one of the player's own songs, with no way back: ask the person first. Not allowed from links. The person does it from the song's page or from the ⋮ beside it in *Songs*, *My songs*, which also has *Edit song* and *Duplicate* (to duplicate, `song_save` it under a new title) |
 | `song_share` | `title` (required) | Opens the page that shares one of the player's own songs: its QR code, which another phone's camera opens in Low End, and a button with which the person sends it through the phone's share sheet, as a picture with its chords and a link. Allowed from links |
 | `metronome_start` | all optional: `time_signature`, `bpm`, `subdivision`, `backbeat` | Opens the metronome, applies the arguments and starts it if it was not playing |
 | `metronome_stop` | none | Stops the metronome, also during the countdown |

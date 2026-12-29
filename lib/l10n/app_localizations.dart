@@ -1711,6 +1711,12 @@ abstract class AppLocalizations {
   /// **'Share {title}'**
   String songShareOne(String title);
 
+  /// The menu beside one of the player's songs in the list (Edit, Duplicate, Delete), for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions for {title}'**
+  String songMoreOne(String title);
+
   /// Title of the page with a song's QR code.
   ///
   /// In en, this message translates to:

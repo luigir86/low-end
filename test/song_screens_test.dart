@@ -627,6 +627,67 @@ void main() {
     expect(tick('own-Other'), findsNothing);
   });
 
+  testWidgets("the list's menu edits, copies and deletes a song without "
+      'choosing it first', (tester) async {
+    final other = _ballad.retitled('Other');
+    final scope = await _open(tester, songs: [other, _ballad], playing: other);
+    Future<void> menu(String title, Key item) async {
+      await _tapKey(tester, _songs);
+      await _tapKey(tester, ValueKey('ownMore-$title'));
+      await _tapKey(tester, item);
+    }
+
+    // Duplicate: the copy is on top, the list stays open and says it.
+    await menu('Ballad', const Key('ownDuplicate'));
+    expect(scope.songs.songs.map((s) => s.title), [
+      'Ballad 2',
+      'Other',
+      'Ballad',
+    ]);
+    expect(find.text('“Ballad 2” saved to your songs'), findsOneWidget);
+    expect(find.byKey(const ValueKey('own-Ballad 2')), findsOneWidget);
+    expect(find.tooltip('More actions for Ballad'), findsOneWidget);
+    await tester.tapAt(const Offset(200, 100));
+    await tester.pumpAndSettle();
+    // Delete asks first; Cancel keeps it.
+    await menu('Ballad 2', const Key('ownDelete'));
+    expect(find.text('Delete “Ballad 2”?'), findsOneWidget);
+    await _tap(tester, find.text('Cancel'));
+    expect(scope.songs.songs, hasLength(3));
+    await _tapKey(tester, const ValueKey('ownMore-Ballad 2'));
+    await _tapKey(tester, const Key('ownDelete'));
+    await _tapKey(tester, _yes);
+    expect(scope.songs.songs, [other, _ballad]);
+    expect(find.text('“Ballad 2” deleted'), findsOneWidget);
+    expect(find.byKey(const ValueKey('own-Ballad 2')), findsNothing);
+    // The one on screen still plays, its title in the dial.
+    expect(_inDial('Other'), findsOneWidget);
+    await tester.tapAt(const Offset(200, 100));
+    await tester.pumpAndSettle();
+    // Edit: the song is chosen and its page opens on it.
+    await menu('Ballad', const Key('ownEdit'));
+    expect(find.byType(SongEditorPage), findsOneWidget);
+    expect(_name(tester), 'Ballad');
+    await _tap(tester, find.byType(CloseButton));
+    expect(_inDial('Ballad'), findsOneWidget);
+  });
+
+  testWidgets('deleting the song on screen from the list keeps its chords', (
+    tester,
+  ) async {
+    final scope = await _open(tester, songs: [_ballad], playing: _ballad);
+    await _tapKey(tester, _songs);
+    await _tapKey(tester, const ValueKey('ownMore-Ballad'));
+    await _tapKey(tester, const Key('ownDelete'));
+    await _tapKey(tester, _yes);
+    expect(scope.songs.songs, isEmpty);
+    expect(find.textContaining('The songs you save are here'), findsOneWidget);
+    await tester.tapAt(const Offset(200, 100));
+    await tester.pumpAndSettle();
+    expect(_inDial('Ballad'), findsNothing);
+    expect(_inDial('G\u00A0major'), findsOneWidget);
+  });
+
   testWidgets('the tempo changed for something else is told, and put back', (
     tester,
   ) async {
