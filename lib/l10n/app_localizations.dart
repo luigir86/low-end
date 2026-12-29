@@ -1444,7 +1444,7 @@ abstract class AppLocalizations {
   /// Menu of the Import button, in the songs: the message or the link copied from a chat.
   ///
   /// In en, this message translates to:
-  /// **'From the copied link'**
+  /// **'From a link'**
   String get songImportLink;
 
   /// Notice: the clipboard holds no song. It says what to copy.
@@ -1452,6 +1452,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No song to paste. Copy the message with the song’s link first.'**
   String get songPasteNothing;
+
+  /// The title of the dialog where the link of a song is pasted.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from a link'**
+  String get songLinkTitle;
+
+  /// The field of that dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Song link'**
+  String get songLinkField;
+
+  /// Under the field: what was pasted holds no song link.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no song link here.'**
+  String get songLinkNone;
+
+  /// The button of that dialog that opens the song found.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get songLinkOpen;
 
   /// Notice: the picture chosen has no QR code of a song that can be read.
   ///
@@ -1710,6 +1734,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share {title}'**
   String songShareOne(String title);
+
+  /// The menu beside one of the player's songs in the list (Edit, Duplicate, Delete), for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions for {title}'**
+  String songMoreOne(String title);
 
   /// Title of the page with a song's QR code.
   ///

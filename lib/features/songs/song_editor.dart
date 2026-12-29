@@ -121,6 +121,41 @@ String _newTitle(AppLocalizations l10n, SongBook songs) {
   }
 }
 
+/// Asks a question about a song ("Delete “Ballad”?") with two answers;
+/// true when the second, [yes], is chosen. A [yes] that [loses] something is
+/// in the colour of errors.
+Future<bool> askAboutSong(
+  BuildContext context, {
+  required String title,
+  required String no,
+  required String yes,
+  bool loses = false,
+}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(no),
+          ),
+          TextButton(
+            key: const Key('songYes'),
+            // In the colour of errors, as every button that deletes.
+            style: loses
+                ? TextButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                  )
+                : null,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(yes),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
 /// The page where a song is written: its name, its bars, and how it is
 /// played. A bar touched opens the chords under it (SongChordPanel). See
 /// [openSongEditor].
@@ -242,7 +277,8 @@ class _SongEditorPageState extends State<SongEditorPage> {
   Future<void> _close() async {
     if (_draft.changed || _title != _named) {
       final l10n = AppLocalizations.of(context);
-      final leave = await _ask(
+      final leave = await askAboutSong(
+        context,
         title: l10n.songLeaveQuestion,
         no: l10n.songKeepEditing,
         yes: l10n.songLeave,
@@ -256,7 +292,8 @@ class _SongEditorPageState extends State<SongEditorPage> {
   Future<void> _delete() async {
     final l10n = AppLocalizations.of(context);
     final title = _draft.saved!.title;
-    final sure = await _ask(
+    final sure = await askAboutSong(
+      context,
       title: l10n.songDeleteQuestion(title),
       no: MaterialLocalizations.of(context).cancelButtonLabel,
       yes: l10n.takeDelete,
@@ -266,37 +303,6 @@ class _SongEditorPageState extends State<SongEditorPage> {
     _draft.delete();
     _leave(l10n.songDeleted(title));
   }
-
-  Future<bool> _ask({
-    required String title,
-    required String no,
-    required String yes,
-    bool loses = false,
-  }) async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(title),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(no),
-            ),
-            TextButton(
-              key: const Key('songYes'),
-              // In the colour of errors, as every button that deletes.
-              style: loses
-                  ? TextButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.error,
-                    )
-                  : null,
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(yes),
-            ),
-          ],
-        ),
-      ) ??
-      false;
 
   /// The copy is among the songs at once, and the page goes on with it.
   void _duplicate() {
@@ -310,7 +316,8 @@ class _SongEditorPageState extends State<SongEditorPage> {
 
   Future<void> _restoreChords() async {
     final l10n = AppLocalizations.of(context);
-    final sure = await _ask(
+    final sure = await askAboutSong(
+      context,
       title: l10n.songRestoreQuestion,
       no: MaterialLocalizations.of(context).cancelButtonLabel,
       yes: l10n.songRestore,

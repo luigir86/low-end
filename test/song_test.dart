@@ -176,6 +176,21 @@ void main() {
       }
     });
 
+    test('reads a link sent on WhatsApp, alone or in its message', () {
+      const link =
+          'https://luigir86.github.io/low-end/song.html#title=Fly%20Me%20to%20'
+          'the%20Moon%202&artist=Frank%20Sinatra&key=Cm&chords=i7-iv7-bVII7-'
+          'bIIImaj7-bVImaj7-iim7b5-V7b9-i7&bpm=110&time_signature=4/4'
+          '&style=walking';
+      for (final message in [link, 'Fly Me to the Moon 2\n\n$link']) {
+        final song = songFromMessage(message)!;
+        expect(song.title, 'Fly Me to the Moon 2');
+        expect(song.artist, 'Frank Sinatra');
+        expect(song.giro.length, 8);
+        expect(song.bpm, 110);
+      }
+    });
+
     test('says which field is missing or wrong', () {
       final good = _ballad.toFields();
       for (final (field, wrong) in [

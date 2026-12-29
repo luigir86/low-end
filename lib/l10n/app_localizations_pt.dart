@@ -777,11 +777,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get songImportPicture => 'De uma imagem com código QR';
 
   @override
-  String get songImportLink => 'Do link copiado';
+  String get songImportLink => 'De um link';
 
   @override
   String get songPasteNothing =>
       'Nenhuma música para colar. Copie antes a mensagem com o link da música.';
+
+  @override
+  String get songLinkTitle => 'Importar de um link';
+
+  @override
+  String get songLinkField => 'Link da música';
+
+  @override
+  String get songLinkNone => 'Aqui não há link de música.';
+
+  @override
+  String get songLinkOpen => 'Abrir';
 
   @override
   String get songPictureNothing =>
@@ -933,6 +945,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String songShareOne(String title) {
     return 'Compartilhar $title';
+  }
+
+  @override
+  String songMoreOne(String title) {
+    return 'Mais ações para $title';
   }
 
   @override

@@ -262,25 +262,130 @@ class _OwnSongs extends StatelessWidget {
     }
   }
 
-  /// Opens the song of the message copied from a chat; nothing is kept until
-  /// the player saves it.
+  /// Asks for the link, or the whole message copied from a chat, in a field
+  /// that shows what was pasted and the song found in it (Luigi, 29/12: the
+  /// clipboard read unseen opened what he had not meant). Nothing is kept
+  /// until the player saves it.
   Future<void> _paste(BuildContext context) async {
     final navigator = Navigator.of(context);
-    final notices = NoticeHost.of(context);
+    final song = await showDialog<Song>(
+      context: context,
+      builder: (_) => const _LinkDialog(),
+    );
+    if (song != null && navigator.mounted) receiveSong(navigator, song);
+  }
+}
+
+/// The field where the link of a song is pasted, with a button that pastes
+/// it in one touch; under it the song found, or why there is none. Open
+/// gives the song back.
+class _LinkDialog extends StatefulWidget {
+  const _LinkDialog();
+
+  @override
+  State<_LinkDialog> createState() => _LinkDialogState();
+}
+
+class _LinkDialogState extends State<_LinkDialog> {
+  final _text = TextEditingController();
+  Song? _song;
+  String? _error;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _read() {
     final l10n = AppLocalizations.of(context);
+    final text = _text.text.trim();
+    Song? song;
+    String? error;
+    if (text.isNotEmpty) {
+      try {
+        song = songFromMessage(text);
+        if (song == null) error = l10n.songLinkNone;
+      } on FormatException {
+        error = l10n.songUnreadable;
+      }
+    }
+    setState(() {
+      _song = song;
+      _error = error;
+    });
+  }
+
+  Future<void> _pasteNow() async {
     final text = await _clipboardText();
-    final Song? song;
-    try {
-      song = text == null ? null : songFromMessage(text);
-    } on FormatException {
-      notices.show(l10n.songUnreadable);
+    if (!mounted) return;
+    if (text == null || text.trim().isEmpty) {
+      setState(() => _error = AppLocalizations.of(context).songPasteNothing);
       return;
     }
-    if (song == null) {
-      notices.show(l10n.songPasteNothing);
-    } else if (navigator.mounted) {
-      receiveSong(navigator, song);
-    }
+    _text.text = text;
+    _read();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final names = AudioScope.of(context).settings
+        .noteNames(Localizations.localeOf(context));
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final song = _song;
+    return AlertDialog(
+      title: Text(l10n.songLinkTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              key: const Key('songLinkField'),
+              controller: _text,
+              minLines: 1,
+              maxLines: 4,
+              keyboardType: TextInputType.url,
+              onChanged: (_) => _read(),
+              decoration: InputDecoration(
+                labelText: l10n.songLinkField,
+                errorText: _error,
+                errorMaxLines: 3,
+                suffixIcon: IconButton(
+                  key: const Key('songLinkPaste'),
+                  tooltip: MaterialLocalizations.of(context).pasteButtonLabel,
+                  onPressed: _pasteNow,
+                  icon: const Icon(Icons.content_paste),
+                ),
+              ),
+            ),
+            if (song != null) ...[
+              const SizedBox(height: 16),
+              Text(song.title, style: theme.textTheme.titleMedium),
+              if (song.artist.isNotEmpty) Text(song.artist, style: muted),
+              Text(songSummary(l10n, song, names), style: muted),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+        TextButton(
+          key: const Key('songLinkOpen'),
+          onPressed: song == null
+              ? null
+              : () => Navigator.of(context).pop(song),
+          child: Text(l10n.songLinkOpen),
+        ),
+      ],
+    );
   }
 }
 
@@ -371,6 +476,7 @@ class _OwnSongTile extends StatelessWidget {
             onPressed: () => shareSong(context, song),
             icon: const Icon(Icons.share_outlined),
           ),
+          _OwnSongMenu(song: song),
         ],
       ),
       onTap: () {
@@ -384,6 +490,112 @@ class _OwnSongTile extends StatelessWidget {
         Navigator.of(context).pop();
       },
     );
+  }
+}
+
+/// What else can be done to one of the player's songs without choosing it
+/// first: open its page, copy it, delete it (Luigi, 29/12: on the page alone
+/// he had not found Delete).
+class _OwnSongMenu extends StatelessWidget {
+  const _OwnSongMenu({required this.song});
+
+  final Song song;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colours = Theme.of(context).colorScheme;
+    PopupMenuItem<VoidCallback> item(
+      Key key,
+      VoidCallback run,
+      IconData icon,
+      String words, {
+      bool loses = false,
+    }) {
+      // Delete in the colour of errors, as every button that deletes.
+      final ink = loses ? colours.error : null;
+      return PopupMenuItem(
+        key: key,
+        value: run,
+        child: Row(
+          children: [
+            Icon(icon, color: ink ?? colours.onSurfaceVariant),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                words,
+                style: ink == null ? null : TextStyle(color: ink),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return PopupMenuButton<VoidCallback>(
+      key: ValueKey('ownMore-${song.title}'),
+      tooltip: l10n.songMoreOne(song.title),
+      onSelected: (run) => run(),
+      itemBuilder: (_) => [
+        item(
+          const Key('ownEdit'),
+          () => _edit(context),
+          Icons.edit_outlined,
+          l10n.songEdit,
+        ),
+        item(
+          const Key('ownDuplicate'),
+          () => _duplicate(context),
+          Icons.content_copy,
+          l10n.songDuplicate,
+        ),
+        const PopupMenuDivider(),
+        item(
+          const Key('ownDelete'),
+          () => _delete(context),
+          Icons.delete_outline,
+          l10n.takeDelete,
+          loses: true,
+        ),
+      ],
+    );
+  }
+
+  /// Plays it, as a touch on the line, and opens its page.
+  void _edit(BuildContext context) {
+    final scope = AudioScope.of(context);
+    applyOwnSong(
+      song,
+      harmony: scope.harmony,
+      metronome: scope.metronome,
+      songs: scope.songs,
+      settings: scope.settings,
+    );
+    final navigator = Navigator.of(context)..pop();
+    openSongEditor(navigator);
+  }
+
+  /// The copy goes on top of the list, under a free title ("Ballad 2").
+  void _duplicate(BuildContext context) {
+    final copy = AudioScope.of(context).songs.save(song);
+    NoticeHost.of(context)
+        .show(AppLocalizations.of(context).songSaved(copy.title));
+  }
+
+  Future<void> _delete(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final songs = AudioScope.of(context).songs;
+    final notices = NoticeHost.of(context);
+    final sure = await askAboutSong(
+      context,
+      title: l10n.songDeleteQuestion(song.title),
+      no: MaterialLocalizations.of(context).cancelButtonLabel,
+      yes: l10n.takeDelete,
+      loses: true,
+    );
+    if (!sure) return;
+    songs.delete(song.title);
+    notices.show(l10n.songDeleted(song.title));
   }
 }
 

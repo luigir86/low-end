@@ -627,6 +627,67 @@ void main() {
     expect(tick('own-Other'), findsNothing);
   });
 
+  testWidgets("the list's menu edits, copies and deletes a song without "
+      'choosing it first', (tester) async {
+    final other = _ballad.retitled('Other');
+    final scope = await _open(tester, songs: [other, _ballad], playing: other);
+    Future<void> menu(String title, Key item) async {
+      await _tapKey(tester, _songs);
+      await _tapKey(tester, ValueKey('ownMore-$title'));
+      await _tapKey(tester, item);
+    }
+
+    // Duplicate: the copy is on top, the list stays open and says it.
+    await menu('Ballad', const Key('ownDuplicate'));
+    expect(scope.songs.songs.map((s) => s.title), [
+      'Ballad 2',
+      'Other',
+      'Ballad',
+    ]);
+    expect(find.text('“Ballad 2” saved to your songs'), findsOneWidget);
+    expect(find.byKey(const ValueKey('own-Ballad 2')), findsOneWidget);
+    expect(find.tooltip('More actions for Ballad'), findsOneWidget);
+    await tester.tapAt(const Offset(200, 100));
+    await tester.pumpAndSettle();
+    // Delete asks first; Cancel keeps it.
+    await menu('Ballad 2', const Key('ownDelete'));
+    expect(find.text('Delete “Ballad 2”?'), findsOneWidget);
+    await _tap(tester, find.text('Cancel'));
+    expect(scope.songs.songs, hasLength(3));
+    await _tapKey(tester, const ValueKey('ownMore-Ballad 2'));
+    await _tapKey(tester, const Key('ownDelete'));
+    await _tapKey(tester, _yes);
+    expect(scope.songs.songs, [other, _ballad]);
+    expect(find.text('“Ballad 2” deleted'), findsOneWidget);
+    expect(find.byKey(const ValueKey('own-Ballad 2')), findsNothing);
+    // The one on screen still plays, its title in the dial.
+    expect(_inDial('Other'), findsOneWidget);
+    await tester.tapAt(const Offset(200, 100));
+    await tester.pumpAndSettle();
+    // Edit: the song is chosen and its page opens on it.
+    await menu('Ballad', const Key('ownEdit'));
+    expect(find.byType(SongEditorPage), findsOneWidget);
+    expect(_name(tester), 'Ballad');
+    await _tap(tester, find.byType(CloseButton));
+    expect(_inDial('Ballad'), findsOneWidget);
+  });
+
+  testWidgets('deleting the song on screen from the list keeps its chords', (
+    tester,
+  ) async {
+    final scope = await _open(tester, songs: [_ballad], playing: _ballad);
+    await _tapKey(tester, _songs);
+    await _tapKey(tester, const ValueKey('ownMore-Ballad'));
+    await _tapKey(tester, const Key('ownDelete'));
+    await _tapKey(tester, _yes);
+    expect(scope.songs.songs, isEmpty);
+    expect(find.textContaining('The songs you save are here'), findsOneWidget);
+    await tester.tapAt(const Offset(200, 100));
+    await tester.pumpAndSettle();
+    expect(_inDial('Ballad'), findsNothing);
+    expect(_inDial('G\u00A0major'), findsOneWidget);
+  });
+
   testWidgets('the tempo changed for something else is told, and put back', (
     tester,
   ) async {
@@ -855,28 +916,57 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('a song is pasted from the message copied', (tester) async {
+  testWidgets('a song is pasted in a field that shows what it found', (
+    tester,
+  ) async {
     await _open(tester);
     await _tapKey(tester, _songs);
     await _tap(tester, find.text('My songs'));
-    for (final (text, notice) in [
-      (null, 'No song to paste'),
-      ('Hello', 'No song to paste'),
+    const field = Key('songLinkField');
+    const open = Key('songLinkOpen');
+    bool canOpen() => tester.widget<TextButton>(find.byKey(open)).enabled;
+    _copy(tester, null);
+    await _tapKey(tester, const Key('importSong'));
+    await _tap(tester, find.text('From a link'));
+    expect(find.text('Import from a link'), findsOneWidget);
+    expect(canOpen(), isFalse);
+    // Nothing copied: the field says so.
+    await _tapKey(tester, const Key('songLinkPaste'));
+    expect(find.textContaining('No song to paste'), findsOneWidget);
+    for (final (text, error) in [
+      ('Hello', 'There is no song link here.'),
       ('lowend://song?title=X', 'This song cannot be read'),
     ]) {
-      _copy(tester, text);
-      await _tapKey(tester, const Key('importSong'));
-      await tester.tap(find.text('From the copied link'));
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.textContaining(notice), findsOneWidget, reason: '$text');
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(field), text);
+      await tester.pump();
+      expect(find.textContaining(error), findsOneWidget, reason: text);
+      expect(canOpen(), isFalse);
     }
+    // The whole message, pasted with the button: the song is shown first.
     _copy(tester, 'Ballad\nG | D\n\n${songLink(_ballad)}\nciao');
-    await _tapKey(tester, const Key('importSong'));
-    await _tap(tester, find.text('From the copied link'));
+    await _tapKey(tester, const Key('songLinkPaste'));
+    expect(find.text('Ballad'), findsOneWidget);
+    expect(find.textContaining('G major'), findsOneWidget);
+    expect(canOpen(), isTrue);
+    await _tapKey(tester, open);
     expect(find.text('Song received'), findsOneWidget);
     expect(_name(tester), 'Ballad');
+  });
+
+  testWidgets('Cancel in the link field opens nothing', (tester) async {
+    await _open(tester);
+    await _tapKey(tester, _songs);
+    await _tap(tester, find.text('My songs'));
+    await _tapKey(tester, const Key('importSong'));
+    await _tap(tester, find.text('From a link'));
+    await tester.enterText(
+      find.byKey(const Key('songLinkField')),
+      songLink(_ballad),
+    );
+    await tester.pump();
+    await _tap(tester, find.text('Cancel'));
+    expect(find.byType(SongEditorPage), findsNothing);
+    expect(find.text('Import from a link'), findsNothing);
   });
 
   /// The picture of [song] as it is sent; the drawing is real work, outside
