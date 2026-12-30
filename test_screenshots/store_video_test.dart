@@ -387,9 +387,13 @@ void main() {
       }
     }
 
-    Future<void> tapAt(Offset at, {double press = 0.1}) async {
+    Future<void> tapAt(
+      Offset at, {
+      double press = 0.1,
+      bool shown = true,
+    }) async {
       final touch = _Touch(videoTime(), at);
-      touches.add(touch);
+      if (shown) touches.add(touch);
       _log.add({'e': 'tap', 't': _now, 'x': at.dx, 'y': at.dy});
       final g = await tester.startGesture(at);
       await hold(press);
@@ -459,64 +463,8 @@ void main() {
     void mark(String scene) =>
         _log.add({'e': 'scene', 't': _now, 'name': scene});
 
-    // ---- Harmony: choose Billie's Bounce, start it, jump to a bar.
-    mark('harmony');
+    // ---- Before the film: Billie's Bounce chosen, the track opened.
     final hub = tester.getCenter(find.text(l10n.harmonyHint));
-    await hold(1.0);
-    await tapAt(tester.getCenter(find.byKey(const Key('songsButton'))));
-    await hold(0.6);
-    final billie = find.text("Billie's Bounce");
-    for (var i = 0; i < 4; i++) {
-      final visible =
-          billie.evaluate().isNotEmpty && tester.getCenter(billie).dy < 600;
-      if (visible) break;
-      await drag(const Offset(205, 640), const Offset(205, 250), 0.45);
-      await hold(0.25);
-    }
-    await hold(0.3);
-    await tapAt(tester.getCenter(billie));
-    await hold(0.8);
-    await tapAt(hub);
-    await hold(3.2);
-    await tapAt(tester.getCenter(find.byKey(ChordSheet.arrowKey)));
-    await hold(1.0);
-    // A bar further on in the open sheet: the music goes there on the
-    // next bar line.
-    final sheet = find.byKey(ChordSheet.sheetKey);
-    final cells = find.descendant(
-      of: sheet,
-      matching: find.byType(GestureDetector),
-    );
-    stdout.writeln('sheet cells: ${cells.evaluate().length}');
-    final target = find.descendant(
-      of: sheet,
-      matching: find.textContaining(Platform.environment['VIDEO_BAR'] ?? 'B°'),
-    );
-    stdout.writeln(
-      'targets: ${target.evaluate().length} ${[for (final e in target.evaluate()) tester.getCenter(find.byWidget(e.widget))]}',
-    );
-    await tapAt(tester.getCenter(target.first));
-    await hold(2.6);
-
-    // ---- Metronome: the click comes in on the Harmony's bar line.
-    mark('metronome');
-    await tapAt(tester.getCenter(tab(l10n.metronomeTab)));
-    await hold(0.7);
-    await tapAt(tester.getCenter(find.text(l10n.metronomeHint)));
-    await hold(4.8);
-
-    // ---- Tuner: touching it pauses the music; a string comes up to pitch.
-    mark('tuner');
-    await tapAt(tester.getCenter(tab(l10n.tunerTab)));
-    await hold(0.5);
-    await tapAt(tester.getCenter(find.byKey(const Key('tunerHub'))));
-    await hold(0.3);
-    _log.add({'e': 'tunerSound', 't': _now});
-    tunerFrom = 0;
-    await hold(2.1);
-
-    // ---- Player: a passage looped, slowed down.
-    mark('player');
     final player = AudioScope.of(tester.element(find.byType(HomeShell))).player;
     await player.open(files.next!);
     files.peakStreams.last.add(peaks);
@@ -526,14 +474,62 @@ void main() {
       const Duration(seconds: 36),
     );
     await player.seek(const Duration(seconds: 33));
+    await tester.tap(find.byKey(const Key('songsButton')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text("Billie's Bounce"),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("Billie's Bounce"));
+    await tester.pumpAndSettle();
+    _log.clear();
+    playerLog.clear();
+    frame = 0;
+    _zero = clock.now();
+
+    // ---- Harmony, playing from the first frame (under the opening).
+    mark('harmony');
+    await tapAt(hub, shown: false);
+    await hold(4.0);
+    await tapAt(tester.getCenter(find.byKey(ChordSheet.arrowKey)));
+    await hold(0.9);
+    final sheet = find.byKey(ChordSheet.sheetKey);
+    final target = find.descendant(
+      of: sheet,
+      matching: find.textContaining('B°'),
+    );
+    await tapAt(tester.getCenter(target.first));
+    await hold(2.6);
+
+    // ---- Metronome: the click comes in on the Harmony's bar line.
+    mark('metronome');
+    await tapAt(tester.getCenter(tab(l10n.metronomeTab)));
+    await hold(0.6);
+    await tapAt(tester.getCenter(find.text(l10n.metronomeHint)));
+    await hold(4.2);
+
+    // ---- Player: the track takes over, then slows down.
+    mark('player');
     await tapAt(tester.getCenter(tab(l10n.playerTab)));
     await hold(0.6);
-    await tapAt(tester.getCenter(find.byKey(const Key('playerSpeed'))));
-    await hold(0.5);
-    await tapAt(tester.getCenter(find.textContaining('80').last));
-    await hold(0.5);
     await tapAt(tester.getCenter(find.byKey(const Key('playerHub'))));
-    await hold(4.6);
+    await hold(1.5);
+    await tapAt(tester.getCenter(find.byKey(const Key('playerSpeed'))));
+    await hold(0.4);
+    await tapAt(tester.getCenter(find.textContaining('80').last));
+    await hold(2.4);
+
+    // ---- Tuner: the sound has faded; a string comes up to pitch.
+    mark('tuner');
+    await tapAt(tester.getCenter(tab(l10n.tunerTab)));
+    await hold(0.6);
+    await tapAt(tester.getCenter(find.byKey(const Key('tunerHub'))));
+    await hold(0.3);
+    _log.add({'e': 'tunerSound', 't': _now});
+    tunerFrom = 0;
+    await hold(2.1);
     mark('end');
 
     harmony.removeListener(onHarmony);
