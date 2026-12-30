@@ -34,14 +34,16 @@ segs.sort()
 for i,(t,s) in enumerate(segs):
     if t>=stop: break
     t1=min(segs[i+1][0] if i+1<len(segs) else stop, stop)
-    a=int(s*L*R); n=int((t1-t)*R)+(240 if t1<stop else 0)
+    ring=int(1.8*R) if t1>=stop else 240
+    a=int(s*L*R); n=int((t1-t)*R)+ring
     chunk=loop[(np.arange(a,a+n))%len(loop)].copy()
-    put(fade(chunk,120 if i else 9600, 120 if t1<stop else 7200),t)
+    if t1>=stop: chunk[-ring:]*=(np.linspace(1,0,ring,dtype=np.float32)**2)[:,None]
+    put(fade(chunk,120 if i else 9600, 120),t)
 # click
 cstop=[e['t'] for e in ev if e['e']=='clickStop'][0]
 for c in [e for e in ev if e['e']=='click']:
     w=load(out+'/'+c['wav']); t0=c['t']+c['delay']; n=int((cstop-t0)*R)
-    if n>0: put(fade(w[np.arange(n)%len(w)].copy(),240,7200),t0)
+    if n>0: put(fade(w[np.arange(n)%len(w)].copy(),240,240),t0)
 # player: split where it jumps back or changes speed
 track=load(out+'/track.wav')
 rows=log['player']; segsP=[]; seg=None
@@ -70,11 +72,12 @@ print('audio ok', total)
 def ss(x): x=min(1,max(0,x)); return x*x*(3-2*x)
 ebony=np.array([0x18,0x14,0x0F],np.float32); bronze=np.array([0xD4,0xA3,0x73],np.float32); ivory=np.array([0xF1,0xE8,0xD5],np.float32)
 # the breathing bronze ground, worked out at quarter size
+LY=860
 qy,qx=np.mgrid[0:H//4,0:W//4].astype(np.float32)
 def ground(t):
     b=0.5+0.5*math.sin(2*math.pi*t/4.2)
-    c1x,c1y=W/8+60*math.sin(t*0.35),H/8-40+50*math.cos(t*0.27)
-    c2x,c2y=W/8-140*math.cos(t*0.21),H/8+330+60*math.sin(t*0.31)
+    c1x,c1y=W/8+4*math.sin(t*0.35),LY/4+4*math.cos(t*0.27)
+    c2x,c2y=W/8-120*math.cos(t*0.21),H/8+300+50*math.sin(t*0.31)
     d1=((qx-c1x)**2+(qy-c1y)**2)/(170+25*b)**2
     d2=((qx-c2x)**2+(qy-c2y)**2)/(150)**2
     k=(0.20+0.10*b)*np.exp(-d1)+0.10*np.exp(-d2)
@@ -82,10 +85,11 @@ def ground(t):
     return np.array(Image.fromarray(img.astype(np.uint8)).resize((W,H),Image.BILINEAR),np.float32)
 # camera keyframes: time, scale (0.84 = whole phone in sight), focus in app pixels
 T=scene; h=T['harmony']
-K=[(0.0,0.70,540,960),(2.4,0.84,540,960),(3.9,1.06,540,760),(4.25,1.06,540,760),(4.8,1.18,540,1130),(7.4,1.18,540,1030),
-   (7.95,0.84,540,960),(8.5,0.84,540,960),(9.0,1.18,540,700),(12.5,1.22,540,700),(13.0,0.84,540,960),
-   (13.7,0.84,540,960),(14.3,1.12,540,760),(15.0,1.12,540,760),(15.4,1.0,620,1250),(16.6,1.0,620,1250),(17.2,1.14,540,800),
-   (18.3,1.14,540,800),(18.4,0.84,540,960),(19.1,0.84,540,960),(19.7,1.25,540,640),(21.7,1.30,540,640)]
+B=0.88
+K=[(0.0,0.74,540,960),(2.4,B,540,960),
+   (4.7,B,540,960),(5.4,1.12,540,1100),(7.0,1.12,540,1100),(7.8,B,540,960),
+   (9.1,B,540,960),(9.8,1.12,540,700),(11.9,1.12,540,700),(12.7,B,540,960),
+   (22.2,B,540,960),(22.9,1.15,540,700),(24.6,1.17,540,700)]
 # move the keyframes by where the scenes really began
 def cam(t):
     if t<=K[0][0]: return K[0][1:]
@@ -107,12 +111,12 @@ def card(fr,t,k_in,scale):
     al=a[:,:,3:]/255*k_in
     halo=Image.fromarray((a[:,:,3]).astype(np.uint8)).resize((s//4,s//4)).filter(ImageFilter.GaussianBlur(12)).resize((s,s),Image.BILINEAR)
     hal=np.array(halo,np.float32)[:,:,None]/255*0.55*k_in*(0.8+0.2*math.sin(t*2.2))
-    x0=(W-s)//2; y0=760-s//2
+    x0=(W-s)//2; y0=LY-s//2
     x1,y1=max(0,x0),max(0,y0); x2,y2=min(W,x0+s),min(H,y0+s)
     sub=fr[y1:y2,x1:x2]; sl=(slice(y1-y0,y2-y0),slice(x1-x0,x2-x0))
     sub[:]=sub*(1-hal[sl])+bronze*hal[sl]
     sub[:]=sub*(1-al[sl])+a[sl][:,:,:3]*al[sl]
-    ty=760+380; ta=txt[:,:,None]*k_in
+    ty=LY+330; ta=txt[:,:,None]*k_in
     fr[ty:ty+200]=fr[ty:ty+200]*(1-ta)+ivory*ta
     return fr
 dec=subprocess.Popen(['ffmpeg','-v','quiet','-i',out+'/app.mp4','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)

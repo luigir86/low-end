@@ -489,10 +489,21 @@ void main() {
     mark('metronome');
     await tapAt(tester.getCenter(tab(l10n.metronomeTab)));
     await hold(0.6);
-    await tapAt(tester.getCenter(find.text(l10n.metronomeHint)));
+    final metronomeHub = tester.getCenter(find.text(l10n.metronomeHint));
+    await tapAt(metronomeHub);
     await hold(4.2);
 
-    // ---- Player: the track takes over, then slows down.
+    // ---- The player stops the click and the Harmony, which rings out.
+    mark('stop');
+    await tapAt(metronomeHub);
+    await hold(0.5);
+    await tapAt(tester.getCenter(tab(l10n.harmonyTab)));
+    await hold(0.6);
+    await tapAt(hub);
+    _log.add({'e': 'harmonyStopTap', 't': _now});
+    await hold(1.4);
+
+    // ---- Player: a track of the player's own, then slowed down.
     mark('player');
     await tapAt(tester.getCenter(tab(l10n.playerTab)));
     await hold(0.6);
