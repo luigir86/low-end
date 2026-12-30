@@ -471,56 +471,61 @@ void main() {
     frame = 0;
     _zero = clock.now();
 
-    // ---- Harmony, playing from the first frame (under the opening).
-    mark('harmony');
+    // A title over the screen (put on afterwards): what happens under it
+    // is not seen.
+    void card(String name, double seconds) {
+      _log.add({'e': 'card', 't': _now, 'name': name, 'length': seconds});
+    }
+
+    // ---- Opening and the Harmony title, the Harmony already playing.
+    card('opening', 2.0);
     await tapAt(hub, shown: false);
-    await hold(4.0);
+    card('Harmony', 1.3);
+    await hold(3.2 + 1.6);
+    mark('harmony');
     await tapAt(tester.getCenter(find.byKey(ChordSheet.arrowKey)));
-    await hold(0.9);
+    await hold(1.2);
     final sheet = find.byKey(ChordSheet.sheetKey);
     final target = find.descendant(
       of: sheet,
       matching: find.textContaining('B°'),
     );
     await tapAt(tester.getCenter(target.first));
-    await hold(2.6);
+    await hold(2.8);
+    await tapAt(hub);
+    await hold(1.0);
 
-    // ---- Metronome: the click comes in on the Harmony's bar line.
+    // ---- Metronome, alone.
+    card('Metronome', 1.3);
+    await tapAt(tester.getCenter(tab(l10n.metronomeTab)), shown: false);
+    await hold(1.3 + 0.5);
     mark('metronome');
-    await tapAt(tester.getCenter(tab(l10n.metronomeTab)));
-    await hold(0.6);
     final metronomeHub = tester.getCenter(find.text(l10n.metronomeHint));
     await tapAt(metronomeHub);
-    await hold(4.2);
-
-    // ---- The player stops the click and the Harmony, which rings out.
-    mark('stop');
+    await hold(3.4);
     await tapAt(metronomeHub);
     await hold(0.5);
-    await tapAt(tester.getCenter(tab(l10n.harmonyTab)));
-    await hold(0.6);
-    await tapAt(hub);
-    _log.add({'e': 'harmonyStopTap', 't': _now});
-    await hold(1.4);
 
     // ---- Player: a track of the player's own, then slowed down.
+    card('Player', 1.3);
+    await tapAt(tester.getCenter(tab(l10n.playerTab)), shown: false);
+    await hold(1.3 + 0.4);
     mark('player');
-    await tapAt(tester.getCenter(tab(l10n.playerTab)));
-    await hold(0.6);
     await tapAt(tester.getCenter(find.byKey(const Key('playerHub'))));
     await hold(1.5);
     await tapAt(tester.getCenter(find.byKey(const Key('playerSpeed'))));
-    await hold(0.4);
+    await hold(0.5);
     await tapAt(tester.getCenter(find.textContaining('80').last));
-    await hold(2.4);
+    await hold(2.2);
     await tapAt(tester.getCenter(find.byKey(const Key('playerHub'))));
-    await hold(0.8);
+    await hold(0.5);
 
-    // ---- Tuner: a string comes up to pitch.
+    // ---- Tuner: with nothing playing it listens as soon as it is open; a
+    // string comes up to pitch.
+    card('Tuner', 1.3);
+    await tapAt(tester.getCenter(tab(l10n.tunerTab)), shown: false);
+    await hold(1.3 + 0.3);
     mark('tuner');
-    // With nothing playing, it listens as soon as it is open.
-    await tapAt(tester.getCenter(tab(l10n.tunerTab)));
-    await hold(1.0);
     _log.add({'e': 'tunerSound', 't': _now});
     tunerFrom = 0;
     await hold(3.6);
