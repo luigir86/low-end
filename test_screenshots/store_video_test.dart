@@ -402,24 +402,6 @@ void main() {
       await oneFrame();
     }
 
-    Future<void> drag(Offset from, Offset to, double seconds) async {
-      final touch = _Touch(videoTime(), from);
-      touches.add(touch);
-      final g = await tester.startGesture(from);
-      await oneFrame();
-      final n = (seconds * 30).round();
-      for (var i = 1; i <= n; i++) {
-        final k = Curves.easeInOut.transform(i / n);
-        final p = Offset.lerp(from, to, k)!;
-        await g.moveTo(p);
-        touch.at = p;
-        await oneFrame();
-      }
-      await g.up();
-      touch.up = videoTime();
-      await oneFrame();
-    }
-
     Finder tab(String tooltip) => find.descendant(
       of: find.byType(NavigationBar),
       matching: find.tooltip(tooltip),
