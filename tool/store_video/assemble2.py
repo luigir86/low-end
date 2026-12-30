@@ -25,7 +25,12 @@ segs=[]; prev=None
 for e in ev:
     if e['e']!='step' or not e['playing'] or e['starting']: continue
     if prev is not None and e['step']==prev['step']: continue
-    segs.append((e['t'],e['step'])); prev=e
+    t=e['t']
+    # a bar chosen while it plays is shown at once, but heard on the bar line the hand-over waits for
+    ho=[h for h in ev if h['e']=='handOver' and abs(h['t']-t)<0.05]
+    if ho: t+=ho[0]['wait']
+    segs.append((t,e['step'])); prev=e
+segs.sort()
 for i,(t,s) in enumerate(segs):
     if t>=stop: break
     t1=min(segs[i+1][0] if i+1<len(segs) else stop, stop)
