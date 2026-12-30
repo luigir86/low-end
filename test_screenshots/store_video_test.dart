@@ -485,13 +485,8 @@ void main() {
     mark('harmony');
     await tapAt(tester.getCenter(find.byKey(ChordSheet.arrowKey)));
     await hold(1.2);
-    final sheet = find.byKey(ChordSheet.sheetKey);
-    final target = find.descendant(
-      of: sheet,
-      matching: find.textContaining('B°'),
-    );
-    await tapAt(tester.getCenter(target.first));
-    await hold(2.8);
+    // The giro goes on as written, line after line.
+    await hold(2.9);
     await tapAt(hub);
     await hold(1.0);
 
