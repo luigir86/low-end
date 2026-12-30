@@ -513,16 +513,17 @@ void main() {
     await hold(0.4);
     await tapAt(tester.getCenter(find.textContaining('80').last));
     await hold(2.4);
+    await tapAt(tester.getCenter(find.byKey(const Key('playerHub'))));
+    await hold(0.8);
 
-    // ---- Tuner: the sound has faded; a string comes up to pitch.
+    // ---- Tuner: a string comes up to pitch.
     mark('tuner');
+    // With nothing playing, it listens as soon as it is open.
     await tapAt(tester.getCenter(tab(l10n.tunerTab)));
-    await hold(0.6);
-    await tapAt(tester.getCenter(find.byKey(const Key('tunerHub'))));
-    await hold(0.3);
+    await hold(1.0);
     _log.add({'e': 'tunerSound', 't': _now});
     tunerFrom = 0;
-    await hold(2.1);
+    await hold(3.6);
     mark('end');
 
     harmony.removeListener(onHarmony);

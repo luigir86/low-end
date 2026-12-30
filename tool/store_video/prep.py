@@ -26,13 +26,18 @@ def pluck(cents_fn, dur):
         out[i]=s[k]*(1-f)+s[k+1]*f
         pos+=2**(cents_fn(i/R)/1200)
     return out
+# the recording's own pitch, measured every 0.1 s (cents from A1), so that the string can be held where wanted
+mt=np.arange(0.2,1.85,0.1)
+mc=np.array([-1.7,3.0,5.9,2.7,2.5,-2.8,1.3,-3.6,-3.2,-8.3,-8.9,-11.7,-11.8,-10.4,-9.4,-4.2,-4.3])
+mc=np.convolve(np.pad(mc,1,mode='edge'),[0.25,0.5,0.25],'valid')
+own=lambda t: float(np.interp(t,mt,mc))
 def glide(t):
-    # the recording itself is about 11 cents flat
-    if t<0.3: return -28.0
-    if t<1.1: return -28.0+39.0*((t-0.3)/0.8)**0.8
-    return 11.0
-p1=pluck(glide,2.6)
-tun=p1.copy()
+    want=-28.0 if t<0.3 else (-28.0+28.0*min(1,(t-0.3)/0.8)**0.8)
+    return want-own(t)
+p1=pluck(glide,1.85); p2=pluck(lambda t: -own(t),1.85)
+for p in (p1,p2): p[-2400:]*=np.linspace(1,0,2400,dtype=np.float32)
+tun=np.zeros(int(3.9*R),np.float32)
+tun[:len(p1)]+=p1; o=int(1.9*R); tun[o:o+len(p2)]+=p2
 tun/=np.abs(tun).max()/0.8
 save('/tmp/video/out/tuner.wav',tun)
 r16=subprocess.run(['ffmpeg','-v','quiet','-f','f32le','-ac','1','-ar',str(R),'-i','-','-f','f32le','-ar','16000','-'],input=tun.tobytes(),capture_output=True).stdout

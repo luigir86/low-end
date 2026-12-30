@@ -52,14 +52,14 @@ for t,pl,pos,sp in rows:
     if seg: segsP.append(seg); seg=None
     if pl: seg=[t-1/FPS,t,pos-sp/FPS,pos,sp]
 if seg: segsP.append(seg)
-pfade0=scene['tuner']-0.3; pfade1=scene['tuner']+0.9
+pfade0=1e9; pfade1=1e9+1
 for t0,t1,p0,p1,sp in segsP:
     src=track[int(p0*R):int((p1+0.3)*R)]
     st=subprocess.run(['ffmpeg','-v','quiet','-f','f32le','-ac','2','-ar',str(R),'-i','-','-af',f'atempo={sp}','-f','f32le','-'],input=src.tobytes(),capture_output=True).stdout
     x=np.frombuffer(st,np.float32).reshape(-1,2).copy()[:int((t1-t0)*R)+240]
     tt=t0+np.arange(len(x))/R
     g=np.clip((pfade1-tt)/(pfade1-pfade0),0,1).astype(np.float32)[:,None]
-    put(fade(x,240,240)*g,t0,1.45)
+    put(fade(x,240,2400)*g,t0,1.45)
 # tuner
 ts=[e['t'] for e in ev if e['e']=='tunerSound'][0]
 tun=load(out+'/tuner.wav'); put(fade(tun,240,24000),ts,1.1)
@@ -86,10 +86,7 @@ def ground(t):
 # camera keyframes: time, scale (0.84 = whole phone in sight), focus in app pixels
 T=scene; h=T['harmony']
 B=0.88
-K=[(0.0,0.74,540,960),(2.4,B,540,960),
-   (4.7,B,540,960),(5.4,1.12,540,1100),(7.0,1.12,540,1100),(7.8,B,540,960),
-   (9.1,B,540,960),(9.8,1.12,540,700),(11.9,1.12,540,700),(12.7,B,540,960),
-   (22.2,B,540,960),(22.9,1.15,540,700),(24.6,1.17,540,700)]
+K=[(0.0,0.74,540,960),(2.4,B,540,960)]
 # move the keyframes by where the scenes really began
 def cam(t):
     if t<=K[0][0]: return K[0][1:]
