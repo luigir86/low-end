@@ -453,6 +453,8 @@ class _LowEndAppState extends State<LowEndApp> with WidgetsBindingObserver {
     onHide: () {
       if (_playerWrite != null) _writePlayer();
     },
+    // Another tab of the web app may have changed the songs.
+    onShow: () => unawaited(_settings.songs.refresh()),
   );
 
   void _onSettingsChanged() {

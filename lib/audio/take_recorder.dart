@@ -7,6 +7,7 @@ import 'package:record/record.dart';
 import 'phone_mic.dart';
 import 'recorded_track.dart';
 import 'system_track_files.dart' as system;
+import 'web_audio_engine.dart';
 import 'web_audio_session.dart';
 
 /// Records a take from the microphone into a temporary file (RF-PLY-20).
@@ -30,6 +31,10 @@ abstract class TakeRecorder {
   /// sample it can take), for the wave drawn while recording.
   Future<double> level();
 
+  /// Fires when the browser takes the microphone by itself (a call, Siri):
+  /// the take gets nothing more, and is to be stopped and kept.
+  Stream<void> get cuts;
+
   /// The file extension of a take: compressed on Android, WAV on the web.
   String get extension;
 
@@ -48,6 +53,9 @@ class RecordTakeRecorder implements TakeRecorder {
   AudioRecorder? _recorder;
   final WebAudioSessionSetter _session;
   String? _name;
+
+  @override
+  Stream<void> get cuts => webMicCuts;
 
   AudioRecorder get _rec => _recorder ??= AudioRecorder();
 
@@ -167,6 +175,13 @@ class FakeTakeRecorder implements TakeRecorder {
   var takes = 0;
   var cancelled = 0;
   var disposed = false;
+  final _cuts = StreamController<void>.broadcast();
+
+  /// Acts as if a call had taken the microphone.
+  void cut() => _cuts.add(null);
+
+  @override
+  Stream<void> get cuts => _cuts.stream;
 
   @override
   String get extension => 'm4a';
@@ -200,5 +215,8 @@ class FakeTakeRecorder implements TakeRecorder {
   }
 
   @override
-  Future<void> dispose() async => disposed = true;
+  Future<void> dispose() async {
+    disposed = true;
+    await _cuts.close();
+  }
 }

@@ -118,9 +118,50 @@
     return result;
   };
   const Context = window.AudioContext;
+  // What the phone does by itself, for the tests to do in its place:
+  // interrupt() is a call or Siri, which hold every AudioContext in
+  // Safari's own state "interrupted"; interruptionEnds() lets them go on
+  // when they are asked to; pauseTrack() is the system pausing an audio
+  // element, with no pause() from the page; hide() and show() are the page
+  // sent to the background and back.
+  const made = [];
+  const pauseElement = HTMLMediaElement.prototype.pause;
+  let interrupted = false;
+  const hidden = (value) => {
+    for (const [name, now] of [['hidden', value], ['visibilityState', value ? 'hidden' : 'visible']]) {
+      Object.defineProperty(document, name, { configurable: true, get: () => now });
+    }
+    document.dispatchEvent(new Event('visibilitychange'));
+  };
+  window.__phone = {
+    contexts: made,
+    interrupt() {
+      interrupted = true;
+      for (const context of made) {
+        if (context.state === 'closed') continue;
+        Context.prototype.suspend.call(context);
+        Object.defineProperty(context, 'state', { configurable: true, get: () => 'interrupted' });
+        context.dispatchEvent(new Event('statechange'));
+      }
+    },
+    interruptionEnds() {
+      interrupted = false;
+      for (const context of made) delete context.state;
+    },
+    pauseTrack: (element) => pauseElement.call(element),
+    hide: () => hidden(true),
+    show: () => hidden(false),
+  };
+  const resume = Context.prototype.resume;
+  Context.prototype.resume = function () {
+    // A call holds the sound; some versions of Safari never answer
+    // (WebKit bug 291892).
+    return interrupted ? new Promise(() => {}) : resume.call(this);
+  };
   window.AudioContext = class extends Context {
     constructor(...args) {
       super(...args);
+      made.push(this);
       const entry = { state: this.state, at: performance.now() };
       probe.contexts.push(entry);
       this.addEventListener('statechange', () => { entry.state = this.state; });
@@ -129,7 +170,13 @@
 
   // Audio elements (the Player): what play() answers.
   const play = HTMLMediaElement.prototype.play;
+  window.__phone.elements = [];
   HTMLMediaElement.prototype.play = function () {
+    if (!window.__phone.elements.includes(this)) window.__phone.elements.push(this);
+    if (window.__phone.refusePlay) {
+      probe.plays.push('refused: NotAllowedError');
+      return Promise.reject(new DOMException('The request is not allowed.', 'NotAllowedError'));
+    }
     const promise = play.call(this);
     if (promise && promise.then) {
       promise.then(() => probe.plays.push('playing'), (error) => probe.plays.push('refused: ' + error.name));

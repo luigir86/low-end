@@ -1,5 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../audio/audio_scope.dart';
+import '../features/songs/song.dart';
+import '../features/songs/song_link.dart';
 import '../l10n/app_localizations.dart';
 import 'install_app.dart';
 
@@ -24,19 +28,30 @@ Future<void> installLowEndFrom(
     await install.openBrowserWindow();
     return;
   }
+  final songs = AudioScope.of(context).songs.songs;
   await showDialog<void>(
     context: context,
-    builder: (context) => InstallGuide(install: install, way: way),
+    builder: (context) =>
+        InstallGuide(install: install, way: way, songs: songs),
   );
 }
 
 /// The steps for a browser that cannot install by itself (iPhone, iPad,
 /// Safari on a Mac, Firefox on Android).
 class InstallGuide extends StatelessWidget {
-  const InstallGuide({required this.install, required this.way, super.key});
+  const InstallGuide({
+    required this.install,
+    required this.way,
+    this.songs = const [],
+    super.key,
+  });
 
   final AppInstall install;
   final InstallWay way;
+
+  /// The player's own songs, which on Apple's devices do not follow by
+  /// themselves into the installed app: copied here, pasted there.
+  final List<Song> songs;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +85,7 @@ class InstallGuide extends StatelessWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                    if (songs.isNotEmpty) _CopySongs(songs: songs),
                   ],
                 ],
               ),
@@ -93,6 +109,51 @@ class InstallGuide extends StatelessWidget {
             onPressed: () => Navigator.pop(context),
             child: Text(l10n.guideDone),
           ),
+      ],
+    );
+  }
+}
+
+/// The player's songs, copied to be pasted in the installed app.
+class _CopySongs extends StatefulWidget {
+  const _CopySongs({required this.songs});
+
+  final List<Song> songs;
+
+  @override
+  State<_CopySongs> createState() => _CopySongsState();
+}
+
+class _CopySongsState extends State<_CopySongs> {
+  var _copied = false;
+
+  Future<void> _copy() async {
+    try {
+      await Clipboard.setData(ClipboardData(text: songsMessage(widget.songs)));
+    } on Exception catch (error) {
+      debugPrint('The songs could not be copied: $error');
+      return;
+    }
+    if (mounted) setState(() => _copied = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 16),
+        Text(l10n.installSongsNote),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const Key('installCopySongs'),
+          onPressed: _copy,
+          icon: Icon(_copied ? Icons.check : Icons.content_copy),
+          label: Text(
+            _copied ? l10n.installSongsCopied : l10n.installSongsCopy,
+          ),
+        ),
       ],
     );
   }

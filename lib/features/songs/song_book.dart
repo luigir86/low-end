@@ -19,7 +19,22 @@ typedef LoadedSong = ({String title, bool own});
 class SongBook extends ChangeNotifier {
   /// Reads the songs kept on the phone; without a store nothing is kept
   /// (tests).
-  SongBook([this._prefs]) {
+  SongBook([this._prefs, @visibleForTesting this._shared = kIsWeb]) {
+    _read();
+    final loaded = _prefs?.get(_loadedKey);
+    if (loaded is String && loaded.length > 1) {
+      _loaded = (title: loaded.substring(1), own: loaded.startsWith('+'));
+    }
+  }
+
+  /// Whether another copy of the app may write the same store: two tabs of
+  /// the web app do (a song's link opens a new one). Each kept the songs as
+  /// it had read them, and the one that saved last erased the other's.
+  final bool _shared;
+
+  void _read() {
+    _songs.clear();
+    _unread.clear();
     final kept = _prefs?.get(_songsKey);
     if (kept is List) {
       for (final text in kept.whereType<String>()) {
@@ -33,10 +48,6 @@ class SongBook extends ChangeNotifier {
           _unread.add(text);
         }
       }
-    }
-    final loaded = _prefs?.get(_loadedKey);
-    if (loaded is String && loaded.length > 1) {
-      _loaded = (title: loaded.substring(1), own: loaded.startsWith('+'));
     }
   }
 
@@ -69,27 +80,96 @@ class SongBook extends ChangeNotifier {
   /// one, on top; under a title still free (see [freeTitle]). Returns it as
   /// kept.
   Song save(Song song, {String? replacing}) {
-    final kept = song.retitled(freeTitle(song.title, but: replacing));
-    final at = _songs.indexWhere((s) => s.title == replacing);
-    if (at < 0) {
-      _songs.insert(0, kept);
-    } else {
-      _songs[at] = kept;
-    }
-    _write();
-    if (_loaded == (title: replacing ?? '', own: true)) {
-      load(kept.title, own: true);
-    }
-    notifyListeners();
+    late Song kept;
+    String? before = replacing;
+    _change(() {
+      kept = song.retitled(freeTitle(song.title, but: replacing));
+      final at = _songs.indexWhere((s) => s.title == replacing);
+      if (at < 0) {
+        _songs.insert(0, kept);
+      } else {
+        _songs[at] = kept;
+      }
+      if (_loaded == (title: before ?? '', own: true)) {
+        load(kept.title, own: true);
+      }
+      // Done again over another tab's songs, its title may be another.
+      before = kept.title;
+    });
     return kept;
   }
 
+  /// Keeps those of [songs] that are not yet among the player's own, on top
+  /// and in their order; returns how many. For the songs of a whole message,
+  /// carried from the browser to the installed app.
+  int addAll(List<Song> songs) {
+    var added = 0;
+    _change(() {
+      added = 0;
+      for (final song in songs.reversed) {
+        if (_songs.contains(song)) continue;
+        _songs.insert(0, song.retitled(freeTitle(song.title)));
+        added++;
+      }
+    });
+    return added;
+  }
+
   /// Deletes the player's own song called [title]. Harmony keeps its chords.
-  void delete(String title) {
+  void delete(String title) => _change(() {
     _songs.removeWhere((s) => s.title == title);
-    _write();
     if (_loaded == (title: title, own: true)) leave();
+  });
+
+  /// The changes not yet written, in a store that another tab may have
+  /// written meanwhile.
+  final _changes = <void Function()>[];
+  Future<void>? _writing;
+
+  /// Makes a [change] to the songs and keeps them. In a [_shared] store the
+  /// songs kept are read again first, and the change is made on those.
+  void _change(void Function() change) {
+    change();
+    if (_shared && _prefs != null) {
+      _changes.add(change);
+      _writing ??= _writeOver().whenComplete(() => _writing = null);
+    } else {
+      _write();
+    }
     notifyListeners();
+  }
+
+  Future<void> _writeOver() async {
+    while (_changes.isNotEmpty) {
+      await _reload();
+      // Nothing is awaited from here to the write.
+      _read();
+      for (final change in _changes) {
+        change();
+      }
+      _changes.clear();
+      _write();
+      notifyListeners();
+    }
+  }
+
+  Future<void> _reload() async {
+    try {
+      await _prefs?.reload();
+    } catch (error) {
+      debugPrint('The songs kept could not be read again: $error');
+    }
+  }
+
+  /// Reads the songs again as the page comes back on screen: another tab may
+  /// have saved or deleted some.
+  Future<void> refresh() async {
+    if (!_shared || _prefs == null || _writing != null) return;
+    final before = [..._songs];
+    await _reload();
+    if (_changes.isNotEmpty) return;
+    _read();
+    if (!listEquals(before, _songs)) notifyListeners();
   }
 
   /// Harmony now plays the song called [title], one of the player's [own] or

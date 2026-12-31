@@ -386,6 +386,94 @@ void main() {
     });
   });
 
+  group('two tabs of the web app', () {
+    late SharedPreferences prefs;
+    late SongBook book;
+
+    /// What another tab writes, past this one's back.
+    void elsewhere(List<Song> songs) => SharedPreferences.setMockInitialValues({
+      'songs': [for (final song in songs) jsonEncode(song.toFields())],
+    });
+    Future<List<String>> kept() async {
+      await pumpEventQueue();
+      await prefs.reload();
+      return [
+        for (final text in prefs.getStringList('songs') ?? const <String>[])
+          (jsonDecode(text) as Map)['title'] as String,
+      ];
+    }
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      prefs = await SharedPreferences.getInstance();
+      book = SongBook(prefs, true);
+    });
+
+    test('a song saved in one is not lost when the other saves', () async {
+      elsewhere([_longest]);
+      expect(book.save(_ballad), _ballad);
+      // Seen at once here, the other's as soon as it is read.
+      expect(book.songs, [_ballad]);
+      expect(await kept(), ['Ballad', _longest.title]);
+      expect(book.songs, [_ballad, _longest]);
+    });
+
+    test('a title taken by the other tab gets a number', () async {
+      elsewhere([_longest.retitled('Ballad')]);
+      book
+        ..save(_ballad)
+        ..load('Ballad', own: true);
+      expect(await kept(), ['Ballad 2', 'Ballad']);
+      // The song on screen is still this one.
+      expect(book.playing(_music(_ballad.giro))!.title, 'Ballad 2');
+    });
+
+    test('changes one after the other are all kept', () async {
+      elsewhere([_longest]);
+      book
+        ..save(_ballad)
+        ..save(_ballad.retitled('Slow'), replacing: 'Ballad')
+        ..save(_ballad.retitled('Third'))
+        ..delete('Slow');
+      expect(await kept(), ['Third', _longest.title]);
+    });
+
+    test('a song deleted here goes from the store, the rest stays', () async {
+      book.save(_ballad);
+      await pumpEventQueue();
+      elsewhere([_longest, _ballad]);
+      book.delete('Ballad');
+      expect(await kept(), [_longest.title]);
+    });
+
+    test('coming back to a tab shows what the other did', () async {
+      var told = 0;
+      book.addListener(() => told++);
+      await book.refresh();
+      expect(told, 0);
+      elsewhere([_longest]);
+      await book.refresh();
+      expect(book.songs, [_longest]);
+      expect(told, 1);
+    });
+  });
+
+  test('all the songs go in one message, and come back from it', () {
+    final songs = [_ballad, _longest];
+    final message = songsMessage(songs);
+    expect(songsFromMessage('Hello\n$message\nciao'), songs);
+    // One cut by a chat is left out, not the others.
+    expect(songsFromMessage('lowend://song?title=X\n$message'), songs);
+    expect(songsFromMessage('Hello'), isEmpty);
+    final book = SongBook()..save(_longest);
+    expect(book.addAll(songs), 1);
+    expect(book.songs, [_ballad, _longest]);
+    expect(book.addAll(songs), 0);
+    final empty = SongBook();
+    expect(empty.addAll(songs), 2);
+    expect(empty.songs, songs);
+  });
+
   test('Harmony opens again on chords of the player\'s own', () async {
     SharedPreferences.setMockInitialValues({});
     final settings = await AppSettings.load();

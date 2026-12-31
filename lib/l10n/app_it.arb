@@ -85,6 +85,7 @@
   "chordSpokenMinor7": "{note} minore settima",
   "chordSpokenSus4": "{note} quarta sospesa",
   "audioUnavailable": "Non è stato possibile avviare l'audio su questo dispositivo.",
+  "audioHeld": "Il browser non dà il suono a Low End. Tocca di nuovo; se non cambia nulla, chiudi l'app e riaprila.",
   "audioDownloadFailed": "Download dei suoni non riuscito: controlla la connessione e tocca di nuovo.",
   "soundsPreparing": "Preparo i suoni…",
   "soundsDownloadingSlowly": "Sto scaricando i suoni: la connessione è lenta. Attendi.",
@@ -337,5 +338,11 @@
   "progressionAndalusian": "Cadenza andalusa",
   "progressionMixolydian": "Misolidio",
   "progressionNumeralsLike": "{numerals}, come {song}",
-  "progressionNumeralsLikeEnding": "{numerals}, come il finale di {song}"
+  "progressionNumeralsLikeEnding": "{numerals}, come il finale di {song}",
+  "songsSafariNote": "Safari può cancellare questi brani se non apri Low End per 7 giorni. L'app installata li conserva.",
+  "installSongsNote": "I tuoi brani non passano da soli. Copiali qui, poi nell'app installata apri Armonia, Brani, I miei, Importa, Da un link, e incollali.",
+  "installSongsCopy": "Copia i miei brani",
+  "installSongsCopied": "Copiati",
+  "songsFound": "{count, plural, one{1 brano trovato} other{{count} brani trovati}}",
+  "songsAdded": "{count, plural, =0{Questi brani sono già tra i tuoi} one{1 brano salvato tra i tuoi} other{{count} brani salvati tra i tuoi}}"
 }

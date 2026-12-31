@@ -28,6 +28,22 @@ external JSFunction? get _idle;
 @JS('lowEndAudioCut')
 external set _cut(JSFunction? value);
 
+@JS('lowEndAudioAwake')
+external JSFunction? get _awake;
+
+@JS('lowEndMicCut')
+external set _micCut(JSFunction? value);
+
+@JS('lowEndTrackCut')
+external set _trackCut(JSFunction? value);
+
+@JS('navigator.userActivation')
+external _UserActivation? get _touches;
+
+extension type _UserActivation(JSObject _) implements JSObject {
+  external bool get hasBeenActive;
+}
+
 extension type _AudioContext(JSObject _) implements JSObject {
   external JSNumber? get baseLatency;
   external JSNumber? get outputLatency;
@@ -79,20 +95,35 @@ bool webPageIsolated() => _crossOriginIsolated ?? false;
 /// and waits until it plays, then [warmUp]: the output comes up again as it
 /// wakes. Asked for in answer to a touch it wakes at once; with no touch
 /// (a link) it may not, and the sound then waits for the next touch.
+///
+/// Throws when the page has been touched and the browser still gives no
+/// sound (a call going on, or Safari back from the background with a context
+/// that never answers): the section then says that the sound could not
+/// start, instead of looking as if it played.
 Future<void> webAudioAwake(Duration warmUp) async {
-  final context = _context;
+  bool awake() {
+    final answer = _awake?.callAsFunction();
+    return answer.isA<JSBoolean>() && (answer as JSBoolean).toDart;
+  }
+
+  _held = false;
   final wake = _wake;
-  if (context == null || wake == null) return;
-  if (context.state.toDart == 'running') return;
+  if (_context == null || wake == null || awake()) return;
   final asked = wake.callAsFunction() as JSPromise<JSAny?>?;
   if (asked == null) return;
-  try {
-    await asked.toDart.timeout(const Duration(seconds: 2));
-  } on TimeoutException {
-    return;
+  await asked.toDart.timeout(const Duration(seconds: 4), onTimeout: () => null);
+  if (awake()) return Future<void>.delayed(warmUp);
+  if (_touches?.hasBeenActive ?? false) {
+    _held = true;
+    throw StateError('The browser gives no sound: ${_context?.state.toDart}.');
   }
-  if (context.state.toDart == 'running') await Future<void>.delayed(warmUp);
 }
+
+var _held = false;
+
+/// Whether the last sound asked for could not start because the browser
+/// held the engine (see [webAudioAwake]), and not for a failed download.
+bool webSoundHeld() => _held;
 
 /// Tells the page whether nothing plays, so that it puts the engine to
 /// sleep a while after the last sound (web/flutter_bootstrap.js).
@@ -101,3 +132,17 @@ void setWebAudioIdle(bool idle) => _idle?.callAsFunction(null, idle.toJS);
 /// Calls [cut] whenever the browser stops the engine's sound by itself, as
 /// Safari does for a call or the locked screen.
 void onWebAudioCut(void Function() cut) => _cut = cut.toJS;
+
+/// Fires when the browser takes the microphone's sound by itself, as Safari
+/// does for a call or Siri: nothing more is heard, with no error.
+final Stream<void> webMicCuts = _cuts((call) => _micCut = call);
+
+/// Fires when the browser stops the Player's audio element by itself, or
+/// refuses to play it.
+final Stream<void> webTrackCuts = _cuts((call) => _trackCut = call);
+
+Stream<void> _cuts(void Function(JSFunction call) listen) {
+  final cuts = StreamController<void>.broadcast();
+  listen((() => cuts.add(null)).toJS);
+  return cuts.stream;
+}

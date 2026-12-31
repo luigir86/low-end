@@ -85,6 +85,7 @@
   "chordSpokenMinor7": "{note} menor com sétima",
   "chordSpokenSus4": "{note} com quarta suspensa",
   "audioUnavailable": "Não foi possível iniciar o som neste aparelho.",
+  "audioHeld": "O navegador não está dando som ao Low End. Toque de novo; se nada mudar, feche o app e abra-o outra vez.",
   "audioDownloadFailed": "Não foi possível baixar os sons. Verifique a conexão e toque de novo.",
   "soundsPreparing": "Preparando os sons…",
   "soundsDownloadingSlowly": "Baixando os sons: a conexão está lenta. Aguarde um pouco.",
@@ -337,5 +338,11 @@
   "progressionAndalusian": "Cadência andaluza",
   "progressionMixolydian": "Mixolídio",
   "progressionNumeralsLike": "{numerals}, como {song}",
-  "progressionNumeralsLikeEnding": "{numerals}, como o final de {song}"
+  "progressionNumeralsLikeEnding": "{numerals}, como o final de {song}",
+  "songsSafariNote": "O Safari pode apagar estas músicas se você não abrir o Low End por 7 dias. O app instalado as mantém.",
+  "installSongsNote": "Suas músicas não vão sozinhas. Copie-as aqui e depois, no app instalado, abra Harmonia, Músicas, Minhas músicas, Importar, De um link, e cole-as.",
+  "installSongsCopy": "Copiar minhas músicas",
+  "installSongsCopied": "Copiadas",
+  "songsFound": "{count, plural, one{1 música encontrada} other{{count} músicas encontradas}}",
+  "songsAdded": "{count, plural, =0{Estas músicas já estão entre as suas} one{1 música salva nas suas} other{{count} músicas salvas nas suas}}"
 }

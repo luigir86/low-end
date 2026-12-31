@@ -26,6 +26,14 @@ enum InstallWay {
   browserMenu,
 }
 
+/// Whether the browser may delete what the app keeps by itself: in a tab of
+/// Safari (every browser on the iPhone), after seven days of use without
+/// opening the page. The app on the Home Screen or in the Dock keeps it.
+bool safariMayForget(AppInstall install) => switch (install.way) {
+  InstallWay.homeScreen || InstallWay.dock => true,
+  _ => false,
+};
+
 /// Where the app runs, as the browser tells it.
 abstract class InstallPlatform {
   /// The way to install from here, now.

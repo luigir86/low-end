@@ -308,6 +308,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get audioUnavailable => 'Sound could not start on this device.';
 
   @override
+  String get audioHeld =>
+      'The browser is not giving Low End any sound. Tap again; if nothing changes, close the app and open it again.';
+
+  @override
   String get audioDownloadFailed =>
       'The sounds could not be downloaded. Check your connection and tap again.';
 
@@ -1175,5 +1179,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String progressionNumeralsLikeEnding(String numerals, String song) {
     return '$numerals, like the ending of $song';
+  }
+
+  @override
+  String get songsSafariNote =>
+      'Safari may delete these songs if you do not open Low End for 7 days. The installed app keeps them.';
+
+  @override
+  String get installSongsNote =>
+      'Your songs do not follow by themselves. Copy them here, then in the installed app open Harmony, Songs, My songs, Import, From a link, and paste them.';
+
+  @override
+  String get installSongsCopy => 'Copy my songs';
+
+  @override
+  String get installSongsCopied => 'Copied';
+
+  @override
+  String songsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs found',
+      one: '1 song found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String songsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs saved to yours',
+      one: '1 song saved to yours',
+      zero: 'These songs are already among yours',
+    );
+    return '$_temp0';
   }
 }

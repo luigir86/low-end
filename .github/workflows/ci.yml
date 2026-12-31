@@ -203,8 +203,8 @@ jobs:
       - run: flutter build web --wasm --release --no-web-resources-cdn --base-href /low-end/
       - run: dart run tool/web_offline.dart build/web
       # The web app in Safari's engine with the iPhone's rules (test_web/,
-      # docs/web.md): WebKitGTK's MiniBrowser, driven by WebDriver. The two
-      # test files run side by side, each with its own server and browser.
+      # docs/web.md): WebKitGTK's MiniBrowser, driven by WebDriver. The
+      # three test files run side by side, each with its own server and browser.
       - name: Install WebKit (Safari's engine)
         if: matrix.browser == 'webkit'
         run: |
@@ -214,7 +214,7 @@ jobs:
         if: matrix.browser == 'webkit'
         env:
           LOW_END_WEB_SHOTS: build/iphone-tests
-        run: xvfb-run -a node --test --test-reporter=spec test_web/iphone_test.mjs test_web/iphone_files_test.mjs
+        run: xvfb-run -a node --test --test-reporter=spec test_web/iphone_test.mjs test_web/iphone_files_test.mjs test_web/iphone_trouble_test.mjs
       # The same tests in Chrome, the browser of Android phones, with the
       # Chrome and ChromeDriver the runner comes with (CHROMEWEBDRIVER).
       - name: The same tests in Chrome
@@ -222,7 +222,7 @@ jobs:
         env:
           LOW_END_WEB_BROWSER: chrome
           LOW_END_WEB_SHOTS: build/chrome-tests
-        run: node --test --test-reporter=spec test_web/iphone_test.mjs test_web/iphone_files_test.mjs
+        run: node --test --test-reporter=spec test_web/iphone_test.mjs test_web/iphone_files_test.mjs test_web/iphone_trouble_test.mjs
       - name: Screens of the failed iPhone tests
         if: failure()
         uses: actions/upload-artifact@v7

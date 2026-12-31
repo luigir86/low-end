@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart' as wall;
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/sound_failure.dart';
 import '../../app/theme.dart';
 import '../../audio/audio_scope.dart';
 import '../../l10n/app_localizations.dart';
@@ -102,9 +102,8 @@ class MetronomeScreen extends StatelessWidget {
                 liveRegion: true,
                 child: Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  // In a browser it is almost always a download that failed.
                   child: Text(
-                    kIsWeb ? l10n.audioDownloadFailed : l10n.audioUnavailable,
+                    soundFailure(l10n),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: theme.colorScheme.error),
                   ),

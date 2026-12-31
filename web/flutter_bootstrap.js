@@ -121,8 +121,58 @@ if (window.AudioContext) {
       super(...args);
       if (window.lowEndCatchAudioContext) audioContextsMade.push(this);
     }
+    // The microphone's own: a call or Siri holds it ("interrupted"), and no
+    // more sound comes from it, with no error and no end. The app hears of
+    // it (web_audio_engine_web.dart), or the tuner would seem to listen and
+    // a take to record. Opened while the engine starts (the app opens on the
+    // tuner), it is not the engine's either.
+    createMediaStreamSource(stream) {
+      audioContextsMade = audioContextsMade.filter((c) => c !== this);
+      // Once each: another microphone may take over in the same context.
+      this.onstatechange = () => {
+        if (this.state === 'interrupted' && window.lowEndMicCut) window.lowEndMicCut();
+      };
+      return super.createMediaStreamSource(stream);
+    }
   };
 }
+
+// The Player's audio element: the app is told when the browser stops it by
+// itself (a call, another app's music, the headphones pulled out) or refuses
+// to play it, or the Player would look as if it played. A pause the app asks
+// for goes through pause(); the browser's own only sends the event.
+(function () {
+  const element = HTMLMediaElement.prototype;
+  const play = element.play, pause = element.pause;
+  const wanted = new WeakSet(), watched = new WeakSet();
+  function cut(audio) {
+    if (!wanted.has(audio)) return;
+    wanted.delete(audio);
+    if (window.lowEndTrackCut) window.lowEndTrackCut();
+  }
+  element.play = function () {
+    const audio = this;
+    wanted.add(audio);
+    if (!watched.has(audio)) {
+      watched.add(audio);
+      // Already playing again, or at its end: not a cut.
+      audio.addEventListener('pause', function () {
+        if (audio.paused && !audio.ended) cut(audio);
+      });
+    }
+    const answer = play.call(audio);
+    if (answer && answer.catch) {
+      answer.catch(function (error) {
+        if (error && error.name === 'NotAllowedError') cut(audio);
+      });
+    }
+    return answer;
+  };
+  element.pause = function () {
+    wanted.delete(this);
+    return pause.call(this);
+  };
+})();
 window.lowEndAudioEngineStarted = function () {
   window.lowEndCatchAudioContext = false;
   const open = audioContextsMade.filter(function (c) { return c.state !== 'closed'; });
@@ -139,6 +189,9 @@ window.lowEndAudioEngineStarted = function () {
 // which would leave the app silent from its second opening on. It is then
 // asked for again with less room: the engine never needs that much.
 (function () {
+  // Without WebAssembly (the iPhone's Lockdown Mode) nothing starts, and the
+  // page says so (index.html).
+  if (!window.WebAssembly) return;
   const Memory = WebAssembly.Memory;
   function SmallerIfRefused(descriptor) {
     try {
@@ -289,7 +342,8 @@ _flutter.loader.load({
   onEntrypointLoaded: async function (engineInitializer) {
     const appRunner = await engineInitializer.initializeEngine();
     await appRunner.runApp();
-    document.getElementById('loading')?.remove();
+    // The lion goes, and the message of a slow start (index.html).
+    window.lowEndStarted();
     // After the first frame.
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
@@ -347,14 +401,16 @@ function tookWasmOutsideChrome() {
   return !document.querySelector('script[src*="main.dart.js"]');
 }
 
-// An app on the Home Screen asks the browser to keep its files even when
-// the phone runs short of space, so that it still opens with no network.
-// A page in a tab does not ask: some browsers would put a question to the
-// player for it.
+// The page asks the browser to keep its files, and the player's songs, even
+// when the phone runs short of space. Safari and Chrome answer by themselves,
+// Safari with a yes to the app on the Home Screen; Firefox would put a
+// question to the player, so there only the installed app asks.
 function keepFiles() {
   const standalone = navigator.standalone === true ||
     window.matchMedia('(display-mode: standalone)').matches;
-  if (!standalone || !navigator.storage || !navigator.storage.persist) return;
+  const asksThePlayer = /Firefox\//.test(navigator.userAgent);
+  if (!standalone && asksThePlayer) return;
+  if (!navigator.storage || !navigator.storage.persist) return;
   navigator.storage.persisted()
     .then(function (kept) { if (!kept) return navigator.storage.persist(); })
     .catch(function () {});
@@ -368,14 +424,44 @@ function keepFiles() {
 // sound (lowEndWakeAudio), and waits until the engine is awake.
 function wakeAudio() {
   const context = window.lowEndAudioContext;
-  if (!context || context.state === 'running' || context.state === 'closed') {
+  if (!context || context.state === 'closed') {
     return Promise.resolve(context ? context.state : 'none');
   }
-  return context.resume().then(
-    function () { return context.state; },
-    function () { return context.state; });
+  // Asked at every call, while the touch that brought it still counts.
+  if (!resting && context.state !== 'running') context.resume().catch(function () {});
+  waking = waking || wakeUp(context).finally(function () { waking = null; });
+  return waking;
+}
+let waking = null;
+
+async function wakeUp(context) {
+  await resting;
+  const awake = function () { return context.state === 'running'; };
+  if (!awake()) await answered(context.resume(), 1000);
+  // Some versions of Safari never answer after the background (WebKit bug
+  // 291892): put to sleep and woken once more.
+  if (!awake() && context.state !== 'closed') {
+    audioAsleep = true;
+    await answered(context.suspend(), 200);
+    await answered(context.resume(), 800);
+  }
+  if (awake()) audioAsleep = false;
+  return context.state;
+}
+
+// Waits for [promise], whatever it says, [most] milliseconds at most.
+function answered(promise, most) {
+  return Promise.race([
+    promise.catch(function () {}),
+    new Promise(function (resolve) { setTimeout(resolve, most); }),
+  ]);
 }
 window.lowEndWakeAudio = wakeAudio;
+// Whether the engine sounds now, and is not just being put to sleep.
+window.lowEndAudioAwake = function () {
+  const context = window.lowEndAudioContext;
+  return !!context && context.state === 'running' && !audioAsleep;
+};
 ['pointerup', 'touchend', 'keydown'].forEach(function (type) {
   document.addEventListener(type, wakeAudio, true);
 });
@@ -385,34 +471,51 @@ window.lowEndWakeAudio = wakeAudio;
 // it. The app says whether something plays (lowEndAudioIdle, see
 // web_audio_engine_web.dart).
 let audioIdle = true, audioAsleep = false, audioSleep = 0;
+// While the engine is being put to sleep: a touch meanwhile waits for it.
+let resting = null;
+function restAudio() {
+  const context = window.lowEndAudioContext;
+  clearTimeout(audioSleep);
+  if (!audioIdle || resting || !context || context.state !== 'running') return;
+  audioAsleep = true;
+  resting = answered(context.suspend(), 500).then(function () { resting = null; });
+}
 function sleepAudioLater() {
   clearTimeout(audioSleep);
-  audioSleep = setTimeout(function () {
-    const context = window.lowEndAudioContext;
-    if (!audioIdle || !context || context.state !== 'running') return;
-    audioAsleep = true;
-    context.suspend().catch(function () {});
-  }, 20000);
+  audioSleep = setTimeout(restAudio, 20000);
 }
 window.lowEndAudioIdle = function (idle) {
   audioIdle = idle;
   clearTimeout(audioSleep);
-  if (idle) sleepAudioLater();
+  if (!idle) return;
+  if (document.hidden) restAudio(); else sleepAudioLater();
 };
+
+// Out of sight with nothing playing it sleeps at once, and again as it comes
+// back if the phone had woken it by itself (the end of a call): Safari can
+// come back from the background with a context that says "running" and is
+// mute, until it is put to sleep and woken (WebKit bugs 276687, 263627 and
+// 291892). What plays on out of sight (a computer) is left alone.
+document.addEventListener('visibilitychange', restAudio);
 
 // The app hears when the browser stops the engine's sound by itself (an
 // interruption, not our sleep), so as not to look as if it played on
 // unheard (lowEndAudioCut, set by web_audio_engine_web.dart).
 function watchAudio(context) {
+  let wasCut = false;
   context.addEventListener('statechange', function () {
     if (context.state === 'running') {
       // Woken with nothing to play (a touch, or the end of a call), it
       // goes back to sleep in a while.
       audioAsleep = false;
-      if (audioIdle) sleepAudioLater();
+      // Back by itself after a call: at rest at once (see above).
+      if (audioIdle && wasCut && !waking) restAudio();
+      else if (audioIdle) sleepAudioLater();
+      wasCut = false;
       return;
     }
     if (context.state === 'closed' || audioAsleep) return;
+    wasCut = true;
     if (window.lowEndAudioCut) window.lowEndAudioCut();
   });
   if (audioIdle) sleepAudioLater();

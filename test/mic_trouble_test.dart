@@ -93,6 +93,28 @@ void main() {
     expect(session.last, isTrue);
   });
 
+  test('a call that takes the microphone ends its stream', () async {
+    final call = StreamController<void>.broadcast();
+    // A microphone held by a call may not answer to being let go.
+    final microphone = StreamController<int>(
+      onCancel: () => Completer<void>().future,
+    );
+    final heard = <int>[];
+    var ended = false;
+    endedBy(
+      microphone.stream,
+      call.stream,
+    ).listen(heard.add, onDone: () => ended = true);
+    microphone.add(1);
+    await pumpEventQueue();
+    expect(heard, [1]);
+    expect(ended, isFalse);
+    call.add(null);
+    await pumpEventQueue();
+    expect(ended, isTrue);
+    expect(call.hasListener, isFalse);
+  });
+
   testWidgets('no microphone: the reason, and a button to try again', (
     tester,
   ) async {

@@ -66,6 +66,20 @@ Future<void> pumpApp(
   await tester.pumpAndSettle();
 }
 
+class _SafariTab implements InstallPlatform {
+  @override
+  InstallWay get way => InstallWay.homeScreen;
+
+  @override
+  bool get onPhone => true;
+
+  @override
+  Future<bool> openBrowserWindow() async => false;
+
+  @override
+  void listen(VoidCallback changed) {}
+}
+
 /// The Harmony and Metronome tabs: their names are not written anywhere
 /// else on the screen.
 final _harmonyTab = find.descendant(
@@ -263,6 +277,8 @@ void main() {
         pianoOutput: SilentPianoOutput(),
         micInput: FakeMicInput(),
         settings: settings,
+        // A tab of Safari: the list warns, and the guide carries the songs.
+        install: AppInstall(platform: _SafariTab()),
       ),
     );
     await tester.pumpAndSettle();
@@ -278,7 +294,14 @@ void main() {
     await tester.tap(find.tooltip('Songs'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('newSong')), findsOneWidget);
+    expect(find.byKey(const Key('songsSafariNote')), findsOneWidget);
     await expectAccessible(tester);
+    await tester.tap(find.byKey(const Key('songsInstall')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('installCopySongs')), findsOneWidget);
+    await expectAccessible(tester);
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Examples'));
     await tester.pumpAndSettle();
     await expectAccessible(tester);

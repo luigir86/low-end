@@ -49,14 +49,35 @@ bool isSongLink(Uri uri) =>
 /// read (a later version may write songs this one does not know).
 Song? songFromUri(Uri uri) => isSongLink(uri) ? _read(uri.query) : null;
 
+final _links = RegExp(r'(?:/song\.html#|lowend://song/?\?|#/song\?)(\S*[\w%])');
+
 /// The song in a message copied from a chat, by its link, without the full
 /// stop or the bracket someone wrote after it; null when there is none.
 /// Throws a [FormatException] when the link cannot be read.
 Song? songFromMessage(String message) {
-  final link = RegExp(r'(?:/song\.html#|lowend://song/?\?|#/song\?)(\S*[\w%])')
-      .firstMatch(message);
+  final link = _links.firstMatch(message);
   return link == null ? null : _read(link[1]!);
 }
+
+/// The songs of a whole message, one link each, as [songsMessage] writes
+/// them; the links that cannot be read are left out.
+List<Song> songsFromMessage(String message) => [
+  for (final link in _links.allMatches(message)) ?_readOrNull(link[1]!),
+];
+
+Song? _readOrNull(String query) {
+  try {
+    return _read(query);
+  } on FormatException {
+    return null;
+  }
+}
+
+/// All the player's [songs] in a message, to carry them from the browser to
+/// the installed app, or to keep them somewhere: a title and a link each.
+String songsMessage(List<Song> songs) =>
+    [for (final song in songs) '${song.signedTitle}\n${songLink(song)}']
+        .join('\n\n');
 
 Song _read(String query) {
   try {

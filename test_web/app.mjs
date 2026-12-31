@@ -1,4 +1,5 @@
-// What the web app's tests share (iphone_test.mjs, iphone_files_test.mjs):
+// What the web app's tests share (iphone_test.mjs, iphone_files_test.mjs,
+// iphone_trouble_test.mjs):
 // the test server, a browser with the iPhone's rules, and the helpers that
 // open the app, find its controls and listen for its sound.
 //
@@ -22,7 +23,7 @@
 // Usage (docs/web.md, "Tests in Safari's engine"):
 //   flutter build web --wasm --release --no-web-resources-cdn --base-href /low-end/
 //   dart run tool/web_offline.dart build/web
-//   xvfb-run -a node --test test_web/iphone_test.mjs test_web/iphone_files_test.mjs
+//   xvfb-run -a node --test test_web/iphone_test.mjs test_web/iphone_files_test.mjs test_web/iphone_trouble_test.mjs
 // LOW_END_WEB_FEATURES=+Name,-Name switches more WebKit settings (MiniBrowser
 // --features=help lists them). LOW_END_WEB=<dir> tests another build; LOW_END_WEB_SHOTS=<dir> keeps a
 // screenshot and the page's notes of each failed test there.
@@ -66,7 +67,7 @@ before(async () => {
 after(() => server?.kill());
 
 afterEach(async (t) => {
-  await setSite({ offline: 0, version: 1, holdWorker: 0 });
+  await setSite({ offline: 0, version: 1, holdWorker: 0, cached: 0, missing: '' });
   if (!browser) return;
   if (shots && t.passed === false) {
     fs.mkdirSync(shots, { recursive: true });

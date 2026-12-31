@@ -27,10 +27,16 @@ class RecordMicInput implements MicInput {
   RecordMicInput({
     @visibleForTesting this._recorder,
     @visibleForTesting this._session = setWebAudioSession,
-  });
+    @visibleForTesting Stream<void>? cuts,
+  }) : _cuts = cuts ?? webMicCuts;
 
   AudioRecorder? _recorder;
   final WebAudioSessionSetter _session;
+
+  /// When the browser takes the microphone by itself (a call, Siri): the
+  /// capture gives nothing more, with no error, so its stream is ended here
+  /// and the tuner says that it lost it.
+  final Stream<void> _cuts;
 
   AudioRecorder get _rec => _recorder ??= AudioRecorder();
 
@@ -69,7 +75,7 @@ class RecordMicInput implements MicInput {
         var config = _config(sampleRate);
         if (phone != null) config = config.copyWith(device: (value: phone));
         final bytes = await _rec.startStream(config);
-        return bytes.transform(const Pcm16Decoder());
+        return endedBy(bytes.transform(const Pcm16Decoder()), _cuts);
       } catch (error) {
         if (phone != null) {
           // The phone microphone went away: the browser's choice.
@@ -141,6 +147,38 @@ class RecordMicInput implements MicInput {
       _session(listening: false);
     }
   }
+}
+
+/// [source] until it ends, or until [end] fires.
+@visibleForTesting
+Stream<T> endedBy<T>(Stream<T> source, Stream<void> end) {
+  StreamSubscription<T>? samples;
+  StreamSubscription<void>? ending;
+  late final StreamController<T> out;
+  void close() {
+    ending?.cancel();
+    // Not waited for: a microphone held by a call may never answer, and the
+    // end of this stream would wait with it.
+    samples?.cancel().ignore();
+    samples = null;
+    out.close();
+  }
+
+  out = StreamController<T>(
+    // Each piece as it comes, as without this in between.
+    sync: true,
+    onListen: () {
+      ending = end.listen((_) => close());
+      samples = source.listen(out.add, onError: out.addError, onDone: close);
+    },
+    onPause: () => samples?.pause(),
+    onResume: () => samples?.resume(),
+    onCancel: () {
+      ending?.cancel();
+      return samples?.cancel();
+    },
+  );
+  return out.stream;
 }
 
 /// Opens the app's page in the phone settings, where the microphone can be

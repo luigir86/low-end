@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:low_end/app/app_navigation.dart';
 import 'package:low_end/app/home_shell.dart';
@@ -7,6 +8,10 @@ import 'package:low_end/app/settings.dart';
 import 'package:low_end/audio/audio_scope.dart';
 import 'package:low_end/audio/mic_input.dart';
 import 'package:low_end/audio/tone_output.dart';
+import 'package:low_end/features/harmony/giro_text.dart';
+import 'package:low_end/features/harmony/harmony_controller.dart';
+import 'package:low_end/features/songs/song.dart';
+import 'package:low_end/features/songs/song_link.dart';
 import 'package:low_end/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,12 +53,27 @@ void _portrait(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-Future<void> _open(WidgetTester tester, _FakeBrowser browser) async {
+final _ballad = Song(
+  title: 'Ballad',
+  pitchClass: 7,
+  giro: giroFromText('I | V | vi | IV'),
+  bpm: 72,
+  style: HarmonyStyle.held,
+);
+
+Future<void> _open(
+  WidgetTester tester,
+  _FakeBrowser browser, {
+  List<Song> songs = const [],
+  AppSection section = AppSection.metronome,
+}) async {
+  final settings = AppSettings()..rememberSection(section);
+  settings.songs.addAll(songs);
   await tester.pumpWidget(
     LowEndApp(
       toneOutput: SilentToneOutput(),
       micInput: FakeMicInput(),
-      settings: AppSettings()..rememberSection(AppSection.metronome),
+      settings: settings,
       install: AppInstall(platform: browser),
     ),
   );
@@ -172,6 +192,68 @@ void main() {
     });
   }
 
+  for (final way in [InstallWay.homeScreen, InstallWay.dock]) {
+    testWidgets("${way.name}: the player's songs are copied to be carried to "
+        'the installed app', (tester) async {
+      _portrait(tester);
+      String? copied;
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      final other = _ballad.retitled('Other');
+      await _open(tester, _FakeBrowser(way), songs: [_ballad, other]);
+      await tester.tap(_icon);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Copy my songs'));
+      await tester.tap(find.text('Copy my songs'));
+      await tester.pumpAndSettle();
+      expect(find.text('Copied'), findsOneWidget);
+      expect(songsFromMessage(copied!), [_ballad, other]);
+    });
+  }
+
+  for (final (way, warned) in [
+    (InstallWay.homeScreen, true),
+    (InstallWay.dock, true),
+    (InstallWay.browser, false),
+    (InstallWay.none, false),
+  ]) {
+    testWidgets('${way.name}: ${warned ? 'it says' : 'nothing says'} that the '
+        'browser may delete the songs', (tester) async {
+      _portrait(tester);
+      await _open(
+        tester,
+        _FakeBrowser(way),
+        songs: [_ballad],
+        section: AppSection.harmony,
+      );
+      AudioScope.of(tester.element(find.byType(HomeShell))).harmony
+          .setVoicing(HarmonyVoicing.progression);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('songsButton')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('My songs'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ballad'), findsOneWidget);
+      expect(
+        find.byKey(const Key('songsSafariNote')),
+        warned ? findsOneWidget : findsNothing,
+      );
+      if (!warned) return;
+      await tester.tap(find.byKey(const Key('songsInstall')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('installGuide')), findsOneWidget);
+      expect(find.byKey(const Key('installCopySongs')), findsOneWidget);
+    });
+  }
+
   testWidgets('the settings have the button next to Share', (tester) async {
     _portrait(tester);
     final browser = _FakeBrowser(InstallWay.homeScreen);
@@ -238,6 +320,16 @@ void main() {
         expect(text, contains('\n2. '), reason: '$locale');
       }
       expect(l10n.installHomeScreenSteps, contains('•••'), reason: '$locale');
+      // The way to paste the songs names the menus as they are.
+      for (final menu in [
+        l10n.harmonyTab,
+        l10n.songsTitle,
+        l10n.songsMine,
+        l10n.songImport,
+        l10n.songImportLink,
+      ]) {
+        expect(l10n.installSongsNote, contains(menu), reason: '$locale');
+      }
     }
   });
 }
