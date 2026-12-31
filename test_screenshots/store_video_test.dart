@@ -485,21 +485,13 @@ void main() {
     mark('harmony');
     await tapAt(tester.getCenter(find.byKey(ChordSheet.arrowKey)));
     await hold(1.2);
-    // The giro goes on as written, line after line.
+    // The giro goes on as written, line after line; the sheet closes
+    // before the Harmony stops.
     await hold(2.9);
+    await tapAt(tester.getCenter(find.byKey(ChordSheet.arrowKey)));
+    await hold(0.9);
     await tapAt(hub);
     await hold(1.0);
-
-    // ---- Metronome, alone.
-    card('Metronome', 1.3);
-    await tapAt(tester.getCenter(tab(l10n.metronomeTab)), shown: false);
-    await hold(1.3 + 0.5);
-    mark('metronome');
-    final metronomeHub = tester.getCenter(find.text(l10n.metronomeHint));
-    await tapAt(metronomeHub);
-    await hold(3.4);
-    await tapAt(metronomeHub);
-    await hold(0.5);
 
     // ---- Player: a track of the player's own, then slowed down.
     card('Player', 1.3);
@@ -513,6 +505,17 @@ void main() {
     await tapAt(tester.getCenter(find.textContaining('80').last));
     await hold(2.2);
     await tapAt(tester.getCenter(find.byKey(const Key('playerHub'))));
+    await hold(0.5);
+
+    // ---- Metronome, alone.
+    card('Metronome', 1.3);
+    await tapAt(tester.getCenter(tab(l10n.metronomeTab)), shown: false);
+    await hold(1.3 + 0.5);
+    mark('metronome');
+    final metronomeHub = tester.getCenter(find.text(l10n.metronomeHint));
+    await tapAt(metronomeHub);
+    await hold(3.4);
+    await tapAt(metronomeHub);
     await hold(0.5);
 
     // ---- Tuner: with nothing playing it listens as soon as it is open; a
