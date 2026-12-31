@@ -48,6 +48,10 @@ class RecordingController extends ChangeNotifier {
     navigation?.addListener(_checkVisible);
     player.addListener(_checkPlayer);
     _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
+    // The browser took the microphone: what was recorded is kept.
+    _cuts = _recorder.cuts.listen((_) {
+      if (_status == RecordingStatus.recording) unawaited(finish());
+    });
   }
 
   final TakeRecorder _recorder;
@@ -59,6 +63,7 @@ class RecordingController extends ChangeNotifier {
   final String Function(DateTime now)? nameTake;
   var _takesKept = 0;
   late final AppLifecycleListener _lifecycle;
+  late final StreamSubscription<void> _cuts;
 
   var _status = RecordingStatus.idle;
   final _clock = wall.clock.stopwatch();
@@ -271,6 +276,7 @@ class RecordingController extends ChangeNotifier {
     navigation?.removeListener(_checkVisible);
     player.removeListener(_checkPlayer);
     _lifecycle.dispose();
+    _cuts.cancel();
     _tick?.cancel();
     _sampler?.cancel();
     final startup = _startup;

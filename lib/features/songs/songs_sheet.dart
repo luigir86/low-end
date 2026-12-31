@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/install_app.dart';
+import '../../app/install_button.dart';
 import '../../app/notice.dart';
 import '../../app/theme.dart';
 import '../../audio/audio_scope.dart';
@@ -207,6 +209,11 @@ class _OwnSongs extends StatelessWidget {
                 ),
               )
             else ...[
+              if (safariMayForget(scope.install))
+                const SliverPadding(
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  sliver: SliverToBoxAdapter(child: _SafariNote()),
+                ),
               const SliverPadding(
                 padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
                 sliver: SliverToBoxAdapter(child: _Hint()),
@@ -268,17 +275,28 @@ class _OwnSongs extends StatelessWidget {
   /// until the player saves it.
   Future<void> _paste(BuildContext context) async {
     final navigator = Navigator.of(context);
-    final song = await showDialog<Song>(
+    final l10n = AppLocalizations.of(context);
+    final book = AudioScope.of(context).songs;
+    final notices = NoticeHost.of(context);
+    final songs = await showDialog<List<Song>>(
       context: context,
       builder: (_) => const _LinkDialog(),
     );
-    if (song != null && navigator.mounted) receiveSong(navigator, song);
+    if (songs == null) return;
+    // One opens on its page, to be heard before it is kept; a whole
+    // message of them is the player's own list, carried here to be kept.
+    if (songs.length > 1) {
+      notices.show(l10n.songsAdded(book.addAll(songs)));
+    } else if (navigator.mounted) {
+      receiveSong(navigator, songs.single);
+    }
   }
 }
 
 /// The field where the link of a song is pasted, with a button that pastes
-/// it in one touch; under it the song found, or why there is none. Open
-/// gives the song back.
+/// it in one touch; under it the song found, or why there is none; the
+/// titles, for a message with more than one. Open (Save, for more) gives
+/// the songs back.
 class _LinkDialog extends StatefulWidget {
   const _LinkDialog();
 
@@ -288,7 +306,7 @@ class _LinkDialog extends StatefulWidget {
 
 class _LinkDialogState extends State<_LinkDialog> {
   final _text = TextEditingController();
-  Song? _song;
+  List<Song> _songs = const [];
   String? _error;
 
   @override
@@ -300,18 +318,20 @@ class _LinkDialogState extends State<_LinkDialog> {
   void _read() {
     final l10n = AppLocalizations.of(context);
     final text = _text.text.trim();
-    Song? song;
+    var songs = const <Song>[];
     String? error;
     if (text.isNotEmpty) {
-      try {
-        song = songFromMessage(text);
-        if (song == null) error = l10n.songLinkNone;
-      } on FormatException {
-        error = l10n.songUnreadable;
+      songs = songsFromMessage(text);
+      if (songs.isEmpty) {
+        try {
+          if (songFromMessage(text) == null) error = l10n.songLinkNone;
+        } on FormatException {
+          error = l10n.songUnreadable;
+        }
       }
     }
     setState(() {
-      _song = song;
+      _songs = songs;
       _error = error;
     });
   }
@@ -336,7 +356,8 @@ class _LinkDialogState extends State<_LinkDialog> {
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final song = _song;
+    final song = _songs.length == 1 ? _songs.single : null;
+    final many = _songs.length > 1;
     return AlertDialog(
       title: Text(l10n.songLinkTitle),
       content: SingleChildScrollView(
@@ -369,6 +390,14 @@ class _LinkDialogState extends State<_LinkDialog> {
               if (song.artist.isNotEmpty) Text(song.artist, style: muted),
               Text(songSummary(l10n, song, names), style: muted),
             ],
+            if (many) ...[
+              const SizedBox(height: 16),
+              Text(
+                l10n.songsFound(_songs.length),
+                style: theme.textTheme.titleMedium,
+              ),
+              Text(_songs.map((s) => s.title).join(', '), style: muted),
+            ],
           ],
         ),
       ),
@@ -379,12 +408,46 @@ class _LinkDialogState extends State<_LinkDialog> {
         ),
         TextButton(
           key: const Key('songLinkOpen'),
-          onPressed: song == null
+          onPressed: _songs.isEmpty
               ? null
-              : () => Navigator.of(context).pop(song),
-          child: Text(l10n.songLinkOpen),
+              : () => Navigator.of(context).pop(_songs),
+          child: Text(many ? l10n.takeSave : l10n.songLinkOpen),
         ),
       ],
+    );
+  }
+}
+
+/// In a tab of Safari: the songs may go after a week without opening the
+/// app, and the installed app keeps them.
+class _SafariNote extends StatelessWidget {
+  const _SafariNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final install = AudioScope.of(context).install;
+    return Card.outlined(
+      key: const Key('songsSafariNote'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.songsSafariNote, style: theme.textTheme.bodyMedium),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                key: const Key('songsInstall'),
+                onPressed: () => installLowEndFrom(context, install),
+                child: Text(l10n.installButton),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

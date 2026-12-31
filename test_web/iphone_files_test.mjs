@@ -178,6 +178,10 @@ test('a take played to its end then loops between A and B', async () => {
       if (!window.__audioElements.includes(this)) window.__audioElements.push(this);
       return play.call(this);
     };
+    // Nothing here is the phone stopping the track (bootstrap).
+    const cut = window.lowEndTrackCut;
+    window.__cuts = 0;
+    window.lowEndTrackCut = () => { window.__cuts++; cut(); };
   });
   await goTo('Player');
   await tap(/^Record$/);
@@ -197,6 +201,7 @@ test('a take played to its end then loops between A and B', async () => {
   await tap(/^Play$/);
   // Safari left the player still after the end: the passage played on past
   // B to the end of the take, and then nothing.
+  await waitFor('the passage playing', async () => !(await audioElements()).at(-1).paused, 5000);
   let turned = false;
   let last = 0;
   for (let i = 0; i < 16; i++) {
@@ -208,5 +213,6 @@ test('a take played to its end then loops between A and B', async () => {
     last = take.at;
   }
   assert.ok(turned, 'the passage never started again from A');
+  assert.equal(await browser.run(() => window.__cuts), 0, 'taken for a call');
   assert.deepEqual((await probe()).errors, []);
 });

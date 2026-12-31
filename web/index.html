@@ -29,6 +29,16 @@
       display: flex; align-items: center; justify-content: center;
     }
     #loading img { width: min(288px, 100vw, 100vh); height: min(288px, 100vw, 100vh); object-fit: contain; }
+    #trouble {
+      position: fixed; inset: auto 0 0 0; box-sizing: border-box;
+      padding: 16px 24px max(32px, env(safe-area-inset-bottom)); text-align: center;
+      color: #F1E9DD; font: 16px/1.5 system-ui, sans-serif;
+    }
+    #trouble p { margin: 0 auto 16px; max-width: 420px; }
+    #trouble button {
+      min-height: 48px; padding: 12px 24px; border-radius: 24px; border: 0;
+      background: #D4A373; color: #18140F; font: inherit; font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -86,6 +96,57 @@
       window.lowEndInstall.installed = true;
       window.dispatchEvent(new Event('lowendinstallchange'));
     });
+  </script>
+  <script>
+    // An app that cannot start says so, with a button to try again, instead
+    // of the lion for ever: a file that did not come (the network, at the
+    // first opening), or a browser too old. Asked a few seconds after an
+    // error, since not every error stops it, and after a minute in any case;
+    // if it starts all the same (lowEndStarted, web/flutter_bootstrap.js),
+    // the message goes.
+    (function () {
+      var texts = {
+        en: ['Low End has not started. Check the network and try again. It needs iOS 16.4 or later.', 'Try again'],
+        it: ['Low End non si è avviata. Controlla la rete e riprova. Serve iOS 16.4 o successivo.', 'Riprova'],
+        es: ['Low End no se ha iniciado. Comprueba la red y vuelve a intentarlo. Necesita iOS 16.4 o posterior.', 'Reintentar'],
+        fr: ['Low End n’a pas démarré. Vérifiez le réseau et réessayez. Il faut iOS 16.4 ou une version ultérieure.', 'Réessayer'],
+        de: ['Low End ist nicht gestartet. Prüfe das Netz und versuche es erneut. Es braucht iOS 16.4 oder neuer.', 'Erneut versuchen'],
+        pt: ['O Low End não iniciou. Verifique a rede e tente de novo. É preciso iOS 16.4 ou posterior.', 'Tentar de novo'],
+      };
+      var started = false;
+      function trouble() {
+        if (started || document.getElementById('trouble')) return;
+        var language = (navigator.languages || [navigator.language || 'en'])
+          .map(function (tag) { return tag.slice(0, 2).toLowerCase(); })
+          .find(function (tag) { return texts[tag]; }) || 'en';
+        var box = document.createElement('div');
+        box.id = 'trouble';
+        box.lang = language;
+        box.setAttribute('role', 'alert');
+        var words = document.createElement('p');
+        words.textContent = texts[language][0];
+        var again = document.createElement('button');
+        again.type = 'button';
+        again.textContent = texts[language][1];
+        again.onclick = function () { location.reload(); };
+        box.append(words, again);
+        document.body.append(box);
+      }
+      function soon() { if (!started) setTimeout(trouble, 4000); }
+      // Also a script that did not come, which only the capture phase sees.
+      window.addEventListener('error', soon, true);
+      window.addEventListener('unhandledrejection', soon);
+      setTimeout(trouble, 60000);
+      window.lowEndStarted = function () {
+        started = true;
+        window.removeEventListener('error', soon, true);
+        window.removeEventListener('unhandledrejection', soon);
+        ['loading', 'trouble'].forEach(function (id) {
+          var element = document.getElementById(id);
+          if (element) element.remove();
+        });
+      };
+    })();
   </script>
   <noscript>Low End needs JavaScript.</noscript>
   <script src="flutter_bootstrap.js" async></script>

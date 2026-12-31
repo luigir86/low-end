@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/decimal.dart';
 import '../../app/settings.dart';
+import '../../app/sound_failure.dart';
 import '../../app/theme.dart';
 import '../../audio/audio_scope.dart';
 import '../../audio/pitch.dart';
@@ -104,10 +105,8 @@ class _HarmonyPanelState extends State<HarmonyPanel> {
                 if (harmony.audioFailed)
                   Semantics(
                     liveRegion: true,
-                    // In a browser it is almost always a download that
-                    // failed.
                     child: Text(
-                      kIsWeb ? l10n.audioDownloadFailed : l10n.audioUnavailable,
+                      soundFailure(l10n),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: theme.colorScheme.error),
                     ),

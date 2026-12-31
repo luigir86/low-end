@@ -613,6 +613,12 @@ abstract class AppLocalizations {
   /// **'Sound could not start on this device.'**
   String get audioUnavailable;
 
+  /// Web app: the sound failed to start because the browser holds it, as during a phone call or after a while in the background.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser is not giving Low End any sound. Tap again; if nothing changes, close the app and open it again.'**
+  String get audioHeld;
+
   /// Web app: the sound failed to start, almost always because a download failed.
   ///
   /// In en, this message translates to:
@@ -2130,6 +2136,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{numerals}, like the ending of {song}'**
   String progressionNumeralsLikeEnding(String numerals, String song);
+
+  /// Over the list of the player's own songs, in a tab of Safari: it deletes what a page keeps after 7 days without a visit.
+  ///
+  /// In en, this message translates to:
+  /// **'Safari may delete these songs if you do not open Low End for 7 days. The installed app keeps them.'**
+  String get songsSafariNote;
+
+  /// In the guide that installs the web app on an iPhone or a Mac, when the player has songs of their own: names the menus as they are in the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Your songs do not follow by themselves. Copy them here, then in the installed app open Harmony, Songs, My songs, Import, From a link, and paste them.'**
+  String get installSongsNote;
+
+  /// The button under installSongsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy my songs'**
+  String get installSongsCopy;
+
+  /// The same button, once the songs are copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get installSongsCopied;
+
+  /// How many songs a pasted message holds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 song found} other{{count} songs found}}'**
+  String songsFound(int count);
+
+  /// The notice once they are saved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{These songs are already among yours} one{1 song saved to yours} other{{count} songs saved to yours}}'**
+  String songsAdded(int count);
 }
 
 class _AppLocalizationsDelegate

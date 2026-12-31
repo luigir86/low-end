@@ -322,6 +322,27 @@ void main() {
     },
   );
 
+  test('a track the browser stops by itself is told, while it plays', () async {
+    JustAudioPlatform.instance = _SafariLikePlatform();
+    final cuts = StreamController<void>.broadcast();
+    final output = JustAudioTrackOutput(
+      useClipLoop: false,
+      freshPlayerPerTrack: true,
+      cuts: cuts.stream,
+    );
+    addTearDown(output.close);
+    final events = <TrackEvent>[];
+    output.events.listen(events.add);
+    await output.open(track(10));
+    cuts.add(null);
+    await pumpEventQueue();
+    expect(events, isEmpty);
+    await output.play();
+    cuts.add(null);
+    await pumpEventQueue();
+    expect(events, [TrackEvent.interrupted]);
+  });
+
   group('on Android', () {
     late _ExoLikePlatform platform;
     setUp(() => JustAudioPlatform.instance = platform = _ExoLikePlatform());

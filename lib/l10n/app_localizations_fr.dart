@@ -308,6 +308,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get audioUnavailable => 'Le son n’a pas pu démarrer sur cet appareil.';
 
   @override
+  String get audioHeld =>
+      'Le navigateur ne donne pas de son à Low End. Touchez à nouveau ; si rien ne change, fermez l’app et rouvrez-la.';
+
+  @override
   String get audioDownloadFailed =>
       'Les sons n’ont pas pu être téléchargés. Vérifiez la connexion et touchez à nouveau.';
 
@@ -1178,5 +1182,42 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String progressionNumeralsLikeEnding(String numerals, String song) {
     return '$numerals, comme à la fin de $song';
+  }
+
+  @override
+  String get songsSafariNote =>
+      'Safari peut effacer ces morceaux si vous n\'ouvrez pas Low End pendant 7 jours. L\'app installée les conserve.';
+
+  @override
+  String get installSongsNote =>
+      'Vos morceaux ne suivent pas tout seuls. Copiez-les ici puis, dans l\'app installée, ouvrez Harmonie, Morceaux, Mes morceaux, Importer, Depuis un lien, et collez-les.';
+
+  @override
+  String get installSongsCopy => 'Copier mes morceaux';
+
+  @override
+  String get installSongsCopied => 'Copiés';
+
+  @override
+  String songsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count morceaux trouvés',
+      one: '1 morceau trouvé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String songsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count morceaux ajoutés aux vôtres',
+      one: '1 morceau ajouté aux vôtres',
+      zero: 'Ces morceaux sont déjà parmi les vôtres',
+    );
+    return '$_temp0';
   }
 }

@@ -310,6 +310,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo iniciar el sonido en este dispositivo.';
 
   @override
+  String get audioHeld =>
+      'El navegador no le da sonido a Low End. Toca de nuevo; si no cambia nada, cierra la app y vuelve a abrirla.';
+
+  @override
   String get audioDownloadFailed =>
       'No se pudieron descargar los sonidos. Comprueba la conexión y toca de nuevo.';
 
@@ -1176,5 +1180,42 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String progressionNumeralsLikeEnding(String numerals, String song) {
     return '$numerals, como el final de $song';
+  }
+
+  @override
+  String get songsSafariNote =>
+      'Safari puede borrar estos temas si no abres Low End durante 7 días. La app instalada los conserva.';
+
+  @override
+  String get installSongsNote =>
+      'Tus temas no pasan solos. Cópialos aquí y luego, en la app instalada, abre Armonía, Temas, Mis temas, Importar, Desde un enlace, y pégalos.';
+
+  @override
+  String get installSongsCopy => 'Copiar mis temas';
+
+  @override
+  String get installSongsCopied => 'Copiados';
+
+  @override
+  String songsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count temas encontrados',
+      one: '1 tema encontrado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String songsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count temas guardados entre los tuyos',
+      one: '1 tema guardado entre los tuyos',
+      zero: 'Estos temas ya están entre los tuyos',
+    );
+    return '$_temp0';
   }
 }

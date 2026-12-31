@@ -16,8 +16,17 @@ bool webPageIsolated() => false;
 /// See web_audio_engine.dart: outside a web page the sound is never held.
 Future<void> webAudioAwake(Duration warmUp) async {}
 
+/// Never: only a browser holds the engine's sound.
+bool webSoundHeld() => false;
+
 /// See web_audio_engine.dart: nothing to tell outside a web page.
 void setWebAudioIdle(bool idle) {}
 
 /// See web_audio_engine.dart: no browser to cut the sound.
 void onWebAudioCut(void Function() cut) {}
+
+/// See web_audio_engine.dart: no browser to take the microphone.
+const Stream<void> webMicCuts = Stream.empty();
+
+/// See web_audio_engine.dart: no browser to stop the Player.
+const Stream<void> webTrackCuts = Stream.empty();

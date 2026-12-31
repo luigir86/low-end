@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 
 import 'track_output.dart';
+import 'web_audio_engine.dart';
 
 /// [TrackOutput] from the system's player: ExoPlayer on Android, the
 /// browser's audio element in a web page. It reads the file a piece at a
@@ -21,7 +22,13 @@ class JustAudioTrackOutput implements TrackOutput {
     this.freshPlayerPerTrack = kIsWeb,
     this.openTimeout = kIsWeb ? const Duration(seconds: 15) : null,
     this.reopenAtEnd = kIsWeb,
-  });
+    Stream<void>? cuts,
+  }) : _cuts = cuts ?? webTrackCuts;
+
+  /// When the browser stops the track by itself (a call, another app's
+  /// music) or refuses to play it: the Player must not look as if it played.
+  final Stream<void> _cuts;
+  StreamSubscription<void>? _cut;
 
   final bool useClipLoop;
 
@@ -129,6 +136,9 @@ class JustAudioTrackOutput implements TrackOutput {
       _events.add(TrackEvent.failed);
     });
     if (!kIsWeb) _listenForInterruptions(generation);
+    _cut ??= _cuts.listen((_) {
+      if (_playing) _events.add(TrackEvent.interrupted);
+    });
     return player;
   }
 
@@ -276,7 +286,12 @@ class JustAudioTrackOutput implements TrackOutput {
     final player = _player;
     _playing = true;
     _watchLoop();
-    if (player != null) unawaited(player.play());
+    // What stops it is told by the events above and by [_cuts].
+    unawaited(
+      player?.play().catchError((Object error) {
+        debugPrint('The track did not play: $error');
+      }),
+    );
   }
 
   @override
@@ -390,6 +405,7 @@ class JustAudioTrackOutput implements TrackOutput {
     await _state?.cancel();
     await _errors?.cancel();
     await _interruptions?.cancel();
+    await _cut?.cancel();
     final player = _player;
     _player = null;
     await player?.dispose();

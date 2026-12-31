@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/notice.dart';
+import '../../app/sound_failure.dart';
 import '../../app/style.dart';
 import '../../app/system_io.dart'
     if (dart.library.js_interop) '../../app/system_web.dart'
@@ -455,10 +456,7 @@ class _SongEditorPageState extends State<SongEditorPage> {
     final theme = Theme.of(context);
     final harmony = _draft.harmony;
     final (text, color) = harmony.audioFailed
-        ? (
-            kIsWeb ? l10n.audioDownloadFailed : l10n.audioUnavailable,
-            theme.colorScheme.error,
-          )
+        ? (soundFailure(l10n), theme.colorScheme.error)
         : harmony.isStarting && harmony.showsWait
         ? (
             kIsWeb && harmony.startsSlowly

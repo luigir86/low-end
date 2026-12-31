@@ -85,6 +85,7 @@
   "chordSpokenMinor7": "{note}-Moll-Septakkord",
   "chordSpokenSus4": "{note} mit Quartvorhalt",
   "audioUnavailable": "Der Ton konnte auf diesem Gerät nicht starten.",
+  "audioHeld": "Der Browser gibt Low End keinen Ton. Tippe erneut; wenn sich nichts ändert, schließe die App und öffne sie wieder.",
   "audioDownloadFailed": "Die Klänge konnten nicht geladen werden. Prüfe die Verbindung und tippe erneut.",
   "soundsPreparing": "Klänge werden vorbereitet…",
   "soundsDownloadingSlowly": "Die Klänge werden geladen: Die Verbindung ist langsam. Bitte warten.",
@@ -337,5 +338,11 @@
   "progressionAndalusian": "Andalusische Kadenz",
   "progressionMixolydian": "Mixolydisch",
   "progressionNumeralsLike": "{numerals}, wie in {song}",
-  "progressionNumeralsLikeEnding": "{numerals}, wie am Ende von {song}"
+  "progressionNumeralsLikeEnding": "{numerals}, wie am Ende von {song}",
+  "songsSafariNote": "Safari kann diese Songs löschen, wenn du Low End 7 Tage lang nicht öffnest. Die installierte App behält sie.",
+  "installSongsNote": "Deine Songs kommen nicht von selbst mit. Kopiere sie hier, öffne dann in der installierten App Harmonie, Songs, Meine Songs, Importieren, Aus einem Link, und füge sie ein.",
+  "installSongsCopy": "Meine Songs kopieren",
+  "installSongsCopied": "Kopiert",
+  "songsFound": "{count, plural, one{1 Song gefunden} other{{count} Songs gefunden}}",
+  "songsAdded": "{count, plural, =0{Diese Songs hast du schon} one{1 Song bei deinen gespeichert} other{{count} Songs bei deinen gespeichert}}"
 }

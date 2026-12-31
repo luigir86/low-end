@@ -42,6 +42,19 @@ void main() {
   String version(String sw) =>
       RegExp(r"const CACHE = 'low-end-([0-9a-f]+)'").firstMatch(sw)!.group(1)!;
 
+  test('the sounds kept for the next opening with no network are every kind, '
+      'and nothing is taken from the browser\'s own cache', () {
+    for (final kind in ['piano', 'violin']) {
+      File('${build.path}/assets/assets/$kind/a.wav')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(kind);
+    }
+    final sw = worker();
+    expect(sw, contains('piano/a.wav'));
+    expect(sw, contains('violin/a.wav'));
+    expect(sw, contains("cache: 'no-cache'"));
+  });
+
   test('a new holiday picture or licence changes the version, though '
       'neither is kept at install', () {
     final first = worker();

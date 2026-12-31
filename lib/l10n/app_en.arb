@@ -192,6 +192,10 @@
   "chordSpokenSus4": "{note} suspended 4th",
   "@chordSpokenSus4": {"description": "Csus4 as a screen reader says it.", "placeholders": {"note": {"type": "String"}}},
   "audioUnavailable": "Sound could not start on this device.",
+  "audioHeld": "The browser is not giving Low End any sound. Tap again; if nothing changes, close the app and open it again.",
+  "@audioHeld": {
+    "description": "Web app: the sound failed to start because the browser holds it, as during a phone call or after a while in the background."
+  },
   "audioDownloadFailed": "The sounds could not be downloaded. Check your connection and tap again.",
   "@audioDownloadFailed": {
     "description": "Web app: the sound failed to start, almost always because a download failed."
@@ -950,5 +954,17 @@
   "progressionNumeralsLike": "{numerals}, like {song}",
   "@progressionNumeralsLike": {"description": "The line under a progression with a common name in the menu: its Roman numerals and a well-known song.", "placeholders": {"numerals": {"type": "String"}, "song": {"type": "String"}}},
   "progressionNumeralsLikeEnding": "{numerals}, like the ending of {song}",
-  "@progressionNumeralsLikeEnding": {"description": "As progressionNumeralsLike, when only the last part of the song has the progression.", "placeholders": {"numerals": {"type": "String"}, "song": {"type": "String"}}}
+  "@progressionNumeralsLikeEnding": {"description": "As progressionNumeralsLike, when only the last part of the song has the progression.", "placeholders": {"numerals": {"type": "String"}, "song": {"type": "String"}}},
+  "songsSafariNote": "Safari may delete these songs if you do not open Low End for 7 days. The installed app keeps them.",
+  "@songsSafariNote": {"description": "Over the list of the player's own songs, in a tab of Safari: it deletes what a page keeps after 7 days without a visit."},
+  "installSongsNote": "Your songs do not follow by themselves. Copy them here, then in the installed app open Harmony, Songs, My songs, Import, From a link, and paste them.",
+  "@installSongsNote": {"description": "In the guide that installs the web app on an iPhone or a Mac, when the player has songs of their own: names the menus as they are in the app."},
+  "installSongsCopy": "Copy my songs",
+  "@installSongsCopy": {"description": "The button under installSongsNote."},
+  "installSongsCopied": "Copied",
+  "@installSongsCopied": {"description": "The same button, once the songs are copied."},
+  "songsFound": "{count, plural, one{1 song found} other{{count} songs found}}",
+  "@songsFound": {"description": "How many songs a pasted message holds.", "placeholders": {"count": {"type": "int"}}},
+  "songsAdded": "{count, plural, =0{These songs are already among yours} one{1 song saved to yours} other{{count} songs saved to yours}}",
+  "@songsAdded": {"description": "The notice once they are saved.", "placeholders": {"count": {"type": "int"}}}
 }

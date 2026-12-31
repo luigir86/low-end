@@ -343,6 +343,20 @@ void main() {
       expect(player.track, isA<RecordedTrack>());
     });
 
+    test(
+      'a call that takes the microphone keeps the take, like Stop',
+      () async {
+        recorder.cut();
+        await pumpEventQueue();
+        expect(player.track, _song);
+        await recording.start();
+        recorder.cut();
+        await pumpEventQueue();
+        expect(recording.active, isFalse);
+        expect(player.track, isA<RecordedTrack>());
+      },
+    );
+
     test('opening the settings over the Player stops it too', () async {
       await recording.start();
       navigation.setCovered(true);

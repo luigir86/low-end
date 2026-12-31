@@ -85,6 +85,7 @@
   "chordSpokenMinor7": "{note} mineur septième",
   "chordSpokenSus4": "{note} quarte suspendue",
   "audioUnavailable": "Le son n’a pas pu démarrer sur cet appareil.",
+  "audioHeld": "Le navigateur ne donne pas de son à Low End. Touchez à nouveau ; si rien ne change, fermez l’app et rouvrez-la.",
   "audioDownloadFailed": "Les sons n’ont pas pu être téléchargés. Vérifiez la connexion et touchez à nouveau.",
   "soundsPreparing": "Préparation des sons…",
   "soundsDownloadingSlowly": "Téléchargement des sons : la connexion est lente. Patientez.",
@@ -337,5 +338,11 @@
   "progressionAndalusian": "Cadence andalouse",
   "progressionMixolydian": "Mixolydien",
   "progressionNumeralsLike": "{numerals}, comme dans {song}",
-  "progressionNumeralsLikeEnding": "{numerals}, comme à la fin de {song}"
+  "progressionNumeralsLikeEnding": "{numerals}, comme à la fin de {song}",
+  "songsSafariNote": "Safari peut effacer ces morceaux si vous n'ouvrez pas Low End pendant 7 jours. L'app installée les conserve.",
+  "installSongsNote": "Vos morceaux ne suivent pas tout seuls. Copiez-les ici puis, dans l'app installée, ouvrez Harmonie, Morceaux, Mes morceaux, Importer, Depuis un lien, et collez-les.",
+  "installSongsCopy": "Copier mes morceaux",
+  "installSongsCopied": "Copiés",
+  "songsFound": "{count, plural, one{1 morceau trouvé} other{{count} morceaux trouvés}}",
+  "songsAdded": "{count, plural, =0{Ces morceaux sont déjà parmi les vôtres} one{1 morceau ajouté aux vôtres} other{{count} morceaux ajoutés aux vôtres}}"
 }

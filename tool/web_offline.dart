@@ -169,10 +169,15 @@ const ENGINE = /Chrome\\//.test(self.navigator.userAgent)
     ? ${jsonEncode(_engines['wasm-heavy'])}
     : ${jsonEncode(_engines['full'])};
 
+// Asked of the site again ("no-cache": a file that has not changed is not
+// downloaded twice): GitHub Pages lets a browser keep a file for ten minutes,
+// and a version published meanwhile kept files of the one before, for good.
+const fresh = (file) => new Request(file, { cache: 'no-cache' });
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll([...FILES, ...ENGINE]))
+      .then((cache) => cache.addAll([...FILES, ...ENGINE].map(fresh)))
       .then(() => self.skipWaiting()),
   );
 });
@@ -201,7 +206,7 @@ function keepSounds() {
     const next = async () => {
       for (let file; (file = missing.shift());) {
         try {
-          const response = await fetch(file);
+          const response = await fetch(fresh(file));
           if (response.ok) await cache.put(file, response);
         } catch (_) {
           // No network: the next opening tries again.
@@ -234,21 +239,35 @@ function isolated(response) {
   });
 }
 
+// Where each recording is, to look for it among the recordings.
+const SOUND_PATHS = new Set(SOUND_FILES.map((file) =>
+  new URL(file, self.location.href).pathname));
+
 // What is kept comes from the phone; anything else from the site, and is
-// kept for next time (a recording with the recordings).
+// kept for next time (a recording with the recordings). A browser that
+// cannot open what it kept (Safari short of space) still gets the app from
+// the site.
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  const sound = /\\/assets\\/assets\\/(piano|bass)\\//.test(url.pathname);
-  event.respondWith(caches.open(sound ? SOUNDS : CACHE).then(async (cache) => {
-    const kept = await cache.match(request, { ignoreSearch: true });
-    if (kept) return isolated(kept);
+  const name = SOUND_PATHS.has(url.pathname) ? SOUNDS : CACHE;
+  event.respondWith((async () => {
+    let cache = null;
+    try {
+      cache = await caches.open(name);
+      const kept = await cache.match(request, { ignoreSearch: true });
+      if (kept) return isolated(kept);
+    } catch (_) {
+      cache = null;
+    }
     const response = await fetch(request);
-    if (response.ok) cache.put(request, response.clone());
+    if (response.ok && cache) {
+      event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
+    }
     return isolated(response);
-  }));
+  })());
 });
 ''';
 

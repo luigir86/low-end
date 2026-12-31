@@ -85,6 +85,7 @@
   "chordSpokenMinor7": "{note} menor séptima",
   "chordSpokenSus4": "{note} cuarta suspendida",
   "audioUnavailable": "No se pudo iniciar el sonido en este dispositivo.",
+  "audioHeld": "El navegador no le da sonido a Low End. Toca de nuevo; si no cambia nada, cierra la app y vuelve a abrirla.",
   "audioDownloadFailed": "No se pudieron descargar los sonidos. Comprueba la conexión y toca de nuevo.",
   "soundsPreparing": "Preparando los sonidos…",
   "soundsDownloadingSlowly": "Descargando los sonidos: la conexión es lenta. Espera un momento.",
@@ -337,5 +338,11 @@
   "progressionAndalusian": "Cadencia andaluza",
   "progressionMixolydian": "Mixolidio",
   "progressionNumeralsLike": "{numerals}, como en {song}",
-  "progressionNumeralsLikeEnding": "{numerals}, como el final de {song}"
+  "progressionNumeralsLikeEnding": "{numerals}, como el final de {song}",
+  "songsSafariNote": "Safari puede borrar estos temas si no abres Low End durante 7 días. La app instalada los conserva.",
+  "installSongsNote": "Tus temas no pasan solos. Cópialos aquí y luego, en la app instalada, abre Armonía, Temas, Mis temas, Importar, Desde un enlace, y pégalos.",
+  "installSongsCopy": "Copiar mis temas",
+  "installSongsCopied": "Copiados",
+  "songsFound": "{count, plural, one{1 tema encontrado} other{{count} temas encontrados}}",
+  "songsAdded": "{count, plural, =0{Estos temas ya están entre los tuyos} one{1 tema guardado entre los tuyos} other{{count} temas guardados entre los tuyos}}"
 }

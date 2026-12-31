@@ -953,6 +953,25 @@ void main() {
     expect(_name(tester), 'Ballad');
   });
 
+  testWidgets('a message with many songs keeps them all at once', (
+    tester,
+  ) async {
+    final scope = await _open(tester);
+    await _tapKey(tester, _songs);
+    await _tap(tester, find.text('My songs'));
+    await _tapKey(tester, const Key('importSong'));
+    await _tap(tester, find.text('From a link'));
+    final songs = [_ballad, _ballad.retitled('Other')];
+    _copy(tester, songsMessage(songs));
+    await _tapKey(tester, const Key('songLinkPaste'));
+    expect(find.text('2 songs found'), findsOneWidget);
+    expect(find.text('Ballad, Other'), findsOneWidget);
+    await _tapKey(tester, const Key('songLinkOpen'));
+    expect(find.byType(SongEditorPage), findsNothing);
+    expect(find.text('2 songs saved to yours'), findsOneWidget);
+    expect(scope.songs.songs, songs);
+  });
+
   testWidgets('Cancel in the link field opens nothing', (tester) async {
     await _open(tester);
     await _tapKey(tester, _songs);
