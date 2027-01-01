@@ -1,7 +1,7 @@
 /// The app's version, the same as `version:` in pubspec.yaml (a test keeps
 /// them equal): shown in About, so that the player can tell which update
 /// the phone or the browser is running.
-const appVersion = '1.9.3+43';
+const appVersion = '1.9.4+44';
 
 /// The commit a web build was made from, passed by the deploy workflow
 /// (.github/workflows/web.yml); empty in the Android app.
