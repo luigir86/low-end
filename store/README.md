@@ -8,6 +8,7 @@ store/
   graphics/icon-512.png  app icon (512 × 512)
   graphics/<locale>/feature-graphic-1024x500.png  (text: tool/feature_graphic_text_test.dart)
   graphics/phone/<locale>/*.png   phone screenshots (1156 × 2312), five per language: Harmony, progressions, metronome, tuner, Player
+  video.txt              promo video, a https://www.youtube.com/watch?v=… link (unlisted on Luigi's channel), the same for every language
 ```
 
 Default language of the listing: English (United States), with Italian (Italy), Spanish (Spain, es-ES), French (France, fr-FR), German (Germany, de-DE) and Portuguese (Brazil, pt-BR) as translations. Spanish, French, German and Portuguese were written by Claude: have a musician who speaks each language read them before publishing. In Play Console, German is added under Store presence > Main store listing > Manage translations; Germany, Austria and Switzerland all see de-DE. Portuguese is one language for Brazil and Portugal, written as in Brazil: in the app, a phone in pt-PT gets it too; on Play, add only pt-BR (Portugal then sees the default English listing unless pt-PT is added with the same texts).

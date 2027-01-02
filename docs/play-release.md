@@ -31,7 +31,9 @@ itself refuses a versionCode it already has.
 ## The store listing (texts and images)
 
 `.github/workflows/store-listing.yml` ("Store listing") sends what is in
-`store/` to Play: title, short and full description, phone screenshots and
+`store/` to Play: title, short and full description, promo video
+(`store/video.txt`, a YouTube link: the listing is replaced whole, so a video
+set by hand in Play Console would be taken away), phone screenshots and
 feature graphic, in the five languages (`tool/play_listing.mjs`). It never
 publishes. GitHub > **Actions** > **Store listing** > **Run workflow**, branch
 `main`, *mode*:

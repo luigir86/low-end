@@ -49,6 +49,13 @@ for (const locale of locales) {
     }
     texts[name] = text;
   }
+  // The promo video: a YouTube link, the same for every language. It must be
+  // sent with the texts, because the listing is replaced whole: a listing
+  // without it would take away a video set by hand in Play Console.
+  texts.video = read(join('store', 'video.txt'));
+  if (!/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(texts.video)) {
+    throw new Error(`store/video.txt: "${texts.video}" is not a https://www.youtube.com/watch?v=… link`);
+  }
   listings[locale] = texts;
 }
 
@@ -111,6 +118,7 @@ try {
         title: texts.title,
         shortDescription: texts.short_description,
         fullDescription: texts.full_description,
+        video: texts.video,
       },
     });
     console.log(`${locale}: texts`);
