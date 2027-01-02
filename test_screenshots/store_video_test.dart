@@ -32,7 +32,6 @@ import 'package:low_end/audio/piano_sound.dart';
 import 'package:low_end/audio/tone_output.dart';
 import 'package:low_end/audio/track_files.dart';
 import 'package:low_end/audio/track_output.dart';
-import 'package:low_end/features/harmony/chord_row.dart';
 import 'package:low_end/features/metronome/time_signature.dart';
 import 'package:low_end/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -483,27 +482,18 @@ void main() {
     card('Harmony', 1.3);
     await hold(3.2 + 1.6);
     mark('harmony');
-    await tapAt(tester.getCenter(find.byKey(ChordSheet.arrowKey)));
-    await hold(1.2);
-    // The giro goes on as written, line after line; the sheet closes
-    // before the Harmony stops.
-    await hold(2.9);
-    await tapAt(tester.getCenter(find.byKey(ChordSheet.arrowKey)));
-    await hold(0.9);
+    await hold(3.4);
     await tapAt(hub);
     await hold(1.0);
 
-    // ---- Player: a track of the player's own, then slowed down.
+    // ---- Player: a track of the player's own, its passage looping.
     card('Player', 1.3);
     await tapAt(tester.getCenter(tab(l10n.playerTab)), shown: false);
     await hold(1.3 + 0.4);
     mark('player');
     await tapAt(tester.getCenter(find.byKey(const Key('playerHub'))));
-    await hold(1.5);
-    await tapAt(tester.getCenter(find.byKey(const Key('playerSpeed'))));
-    await hold(0.5);
-    await tapAt(tester.getCenter(find.textContaining('80').last));
-    await hold(2.2);
+    // The passage A-B loops.
+    await hold(3.8);
     await tapAt(tester.getCenter(find.byKey(const Key('playerHub'))));
     await hold(0.5);
 
@@ -514,7 +504,7 @@ void main() {
     mark('metronome');
     final metronomeHub = tester.getCenter(find.text(l10n.metronomeHint));
     await tapAt(metronomeHub);
-    await hold(3.4);
+    await hold(3.0);
     await tapAt(metronomeHub);
     await hold(0.5);
 
